@@ -22,7 +22,8 @@ export function resolveFieldMessageRegionVisible(options: {
   showMessageRegion: boolean
   hintPosition: FieldHintPosition
   hasHint: boolean
-  hasError: boolean
+  /** Non-empty inline validation copy (invalid chrome alone is not sufficient). */
+  hasErrorMessage: boolean
   hasDerivedMeta: boolean
   /** Stability reservation — message track mounts even when meta rows are empty. */
   reserveDerivedMetaSpace?: boolean
@@ -33,7 +34,7 @@ export function resolveFieldMessageRegionVisible(options: {
   return (
     options.hasDerivedMeta ||
     Boolean(options.reserveDerivedMetaSpace) ||
-    options.hasError ||
+    options.hasErrorMessage ||
     belowControlHint
   )
 }

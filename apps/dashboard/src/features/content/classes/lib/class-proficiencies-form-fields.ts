@@ -104,8 +104,12 @@ export function refineClassArmorProficiencies(
 ): void {
   const { armorProficiencyMode, proficiencies } = values
 
+  const armorCategories = proficiencies.armor.categories
+  const armorItems = proficiencies.armor.items ?? []
+  const hasNoArmorTraining = armorCategories.length === 0 && armorItems.length === 0
+
   if (armorProficiencyMode === 'categories') {
-    if (proficiencies.armor.categories.length === 0) {
+    if (armorCategories.length === 0 && !hasNoArmorTraining) {
       addCustomRefinementIssue(
         ctx,
         fieldValidationMessages.minSelections({ itemLabel: 'armor training category' }),
@@ -115,7 +119,7 @@ export function refineClassArmorProficiencies(
     return
   }
 
-  if ((proficiencies.armor.items ?? []).length === 0) {
+  if (!hasNoArmorTraining && armorItems.length === 0) {
     addCustomRefinementIssue(
       ctx,
       fieldValidationMessages.minSelections({ itemLabel: 'armor choice' }),

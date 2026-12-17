@@ -263,16 +263,30 @@ export function isPathTouched(fieldPath: string, touchedPaths: readonly string[]
   )
 }
 
+export function isPathRevealed(fieldPath: string, revealedPaths: ReadonlySet<string>): boolean {
+  if (revealedPaths.has(fieldPath)) return true
+  for (const revealed of revealedPaths) {
+    if (
+      revealed === fieldPath ||
+      isInactivePathPrefix(fieldPath, revealed) ||
+      isInactivePathPrefix(revealed, fieldPath)
+    ) {
+      return true
+    }
+  }
+  return false
+}
+
 export function shouldShowFieldErrorPresentation(
   fieldPath: string | undefined,
   session: PresentationSessionFlags,
   inactivePaths: ReadonlySet<string>,
-  touchedPaths: readonly string[],
+  revealedPaths: ReadonlySet<string>,
 ): boolean {
   if (!fieldPath) return false
   if (!isFieldPathEligibleForPresentation(fieldPath, inactivePaths)) return false
   if (isPresentationSessionExpanded(session)) return true
-  return isPathTouched(fieldPath, touchedPaths)
+  return isPathRevealed(fieldPath, revealedPaths)
 }
 
 export function issueMatchesFieldPath(

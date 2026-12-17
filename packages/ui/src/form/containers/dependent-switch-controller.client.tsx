@@ -1,11 +1,11 @@
 'use client'
 
-import { useController, useFormState } from 'react-hook-form'
+import { useController } from 'react-hook-form'
 
 import { SwitchField } from '../../components/field/switch-field/switch-field'
 import { pickFieldChromeProps } from '../../components/field/anatomy/field-chrome.variants'
+import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
 import { useSchemaFieldSizing } from '../context/form-section.context'
-import { resolveNestedFieldErrorMessage } from '../errors/resolve-field-error-message'
 import {
   resolveFieldHintPresentation,
   type DependentConfig,
@@ -14,6 +14,7 @@ import {
 import { collectDependentClearingFields } from '../config/confirm-before-clear.lib'
 import { useConfirmBeforeClear } from '../config/use-confirm-before-clear.client'
 import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
+import { useProgressiveFieldBinding } from '../session/use-progressive-field-binding.client'
 import { buildFieldControlId } from './form-conditional.client'
 
 interface DependentSwitchControllerProps {
@@ -40,8 +41,15 @@ export function DependentSwitchController({
     name: fullName,
     defaultValue: switchDefault,
   })
-  const { errors } = useFormState()
-  const errorMessage = fieldState.error?.message ?? resolveNestedFieldErrorMessage(errors, fullName)
+  const progressiveField = useProgressiveFieldBinding({
+    field,
+    renderConfig: controller,
+    fullName,
+    namePrefix,
+    boundPaths: [fullName],
+    commitPhase: 'change',
+  })
+  const validation = useFieldErrorPresentation(fieldState.error?.message, fullName)
   const clearingFields = collectDependentClearingFields(item.dependents.fields)
 
   const { attemptClear, confirmDialog } = useConfirmBeforeClear({
@@ -53,7 +61,7 @@ export function DependentSwitchController({
 
   const handleCheckedChange = (checked: boolean) => {
     if (checked) {
-      field.onChange(true)
+      progressiveField.onChange(true)
       return
     }
 
@@ -62,7 +70,7 @@ export function DependentSwitchController({
       return
     }
 
-    field.onChange(false)
+    progressiveField.onChange(false)
   }
 
   return (
@@ -73,8 +81,9 @@ export function DependentSwitchController({
         label={controller.label}
         labelVisibility={controller.labelVisibility}
         labelPosition={controller.labelPosition}
-        error={errorMessage}
-        invalid={Boolean(errorMessage)}
+        error={validation.error}
+        invalid={validation.invalid}
+        describedBy={validation.describedBy}
         hint={hintPresentation.text}
         hintPosition={hintPresentation.position}
         info={controller.info}
@@ -85,7 +94,7 @@ export function DependentSwitchController({
         disabled={controller.disabled}
         checked={field.value ?? false}
         onCheckedChange={handleCheckedChange}
-        onBlur={field.onBlur}
+        onBlur={progressiveField.onBlur}
       />
       {confirmDialog}
     </>

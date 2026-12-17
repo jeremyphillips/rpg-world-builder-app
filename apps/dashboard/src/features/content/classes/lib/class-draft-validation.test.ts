@@ -4,6 +4,8 @@ import { createClassDraftInputSchema } from '@rpg/contracts'
 import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
 import { rageProgressionTableFixture } from '../../components/tables/progression-table-fixtures'
 import { classFormDef, type ClassFormValues } from './class-form-def'
+import { evaluateClassFormDocument } from './class-form-document-evaluate.lib'
+import type { ClassFormParsedValues } from './class-form-fields'
 import { createClassDraftFormSchema } from './class-form-fields'
 
 describe('class create defaults draft persist path', () => {
@@ -18,7 +20,11 @@ describe('class create defaults draft persist path', () => {
   })
 
   it('toInput(draft) accepts create defaults and omits incomplete publish fields', () => {
-    const input = classFormDef.toInput(createDefaults, undefined, 'draft')
+    const input = classFormDef.toInput(
+      evaluateClassFormDocument(createDefaults, {}, 'draft'),
+      undefined,
+      'draft',
+    )
     expect(createClassDraftInputSchema.safeParse(input).success).toBe(true)
     expect(input.name).toBe('Untitled Class')
     expect(input).not.toHaveProperty('hitDie')
@@ -45,7 +51,7 @@ describe('class create defaults draft persist path', () => {
     const parsed = createClassDraftFormSchema().parse(formValues)
     expect(parsed.features[0]?.tables).toEqual([rageProgressionTableFixture])
 
-    const input = classFormDef.toInput(parsed as ClassFormValues, undefined, 'draft')
+    const input = classFormDef.toInput(parsed as ClassFormParsedValues, undefined, 'draft')
 
     expect(input.features?.[0]?.kind).toBe('custom')
     if (input.features?.[0]?.kind === 'custom') {
@@ -54,7 +60,11 @@ describe('class create defaults draft persist path', () => {
   })
 
   it('reload hydrates incomplete stored body back into form values', () => {
-    const input = classFormDef.toInput(createDefaults, undefined, 'draft')
+    const input = classFormDef.toInput(
+      evaluateClassFormDocument(createDefaults, {}, 'draft'),
+      undefined,
+      'draft',
+    )
     expect(createClassDraftInputSchema.safeParse(input).success).toBe(true)
 
     const reloaded = classFormDef.toFormValues(

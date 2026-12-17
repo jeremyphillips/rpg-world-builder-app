@@ -16,6 +16,7 @@ import {
   type FormValueSync,
 } from '../field-config'
 import { FORM_RHF_SHOULD_UNREGISTER } from './form-rhf-registration-policy.lib'
+import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import {
   touchSchemaFormDirtySnapshot,
   useMountCapturedSchemaFormDefaults,
@@ -147,6 +148,10 @@ export function Form<TFieldValues extends FieldValues>({
 
   const resolver = useSchemaFormResolver(schema, fields)
   const validateSilently = useSchemaFormValidateSilently(schema, fields) as ValidateSilently
+  const evaluateFormProgressive = React.useMemo(
+    () => createMemoizedFormEvaluator(schema, fields),
+    [schema, fields],
+  )
   const formDefaults = useMountCapturedSchemaFormDefaults(fields, defaultValues)
 
   React.useEffect(() => {
@@ -187,6 +192,7 @@ export function Form<TFieldValues extends FieldValues>({
       density={density}
       validationPresentation={validationPresentation}
       validateSilently={validateSilently}
+      evaluateFormProgressive={evaluateFormProgressive}
       producerBoundary={producerBoundary}
       onSubmit={onSubmit}
       externalFooter={externalFooter}

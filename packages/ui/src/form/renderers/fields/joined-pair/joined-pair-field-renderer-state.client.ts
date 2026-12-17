@@ -136,6 +136,14 @@ export function useJoinedPairFieldRendererState(
   const endField = presentationEnd ? presentationEndField : boundEndField
 
   const validation = useFieldErrorPresentation(undefined, startPath)
+  const startPresentation = useFieldErrorPresentation(
+    startController.fieldState.error?.message,
+    startPath,
+  )
+  const endPresentation = useFieldErrorPresentation(
+    endController.fieldState.error?.message,
+    endPath,
+  )
   const hintPresentation = resolveRowAwareFieldHintPresentation(config, hintValues, rowAwareHints)
   const labelVisibility = resolveFieldLabelVisibility(config)
   const controls = buildJoinedPairControls(
@@ -143,9 +151,10 @@ export function useJoinedPairFieldRendererState(
     ids,
     startField,
     endField,
-    startController.fieldState.error,
-    endController.fieldState.error,
-    endPath,
+    {
+      start: Boolean(startPresentation.invalid),
+      end: Boolean(endPresentation.invalid),
+    },
     validation,
   )
 

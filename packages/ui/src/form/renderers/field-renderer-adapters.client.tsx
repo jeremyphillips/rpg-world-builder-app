@@ -158,17 +158,20 @@ export const fieldRenderers: {
     value: textRegistrationValue,
     projectControl: projectTextControl,
     render: renderTextField,
+    commitPhase: 'blur',
   },
   number: {
     value: numberRegistrationValue,
     projectControl: projectNumberControl,
     render: renderNumberField,
     disclosureEnabled: numberDisclosureEnabled,
+    commitPhase: 'blur',
   },
   textarea: {
     value: textRegistrationValue,
     projectControl: projectTextareaControl,
     render: renderTextareaField,
+    commitPhase: 'blur',
   },
   segmentedControl: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
@@ -213,6 +216,7 @@ export const fieldRenderers: {
     value: booleanRegistrationValue,
     projectControl: projectBooleanControl,
     render: renderBooleanField,
+    commitPhase: 'change',
   },
   switch: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
@@ -245,6 +249,7 @@ export const fieldRenderers: {
     value: richTextRegistrationValue,
     projectControl: projectRichTextControl,
     render: renderRichTextField,
+    commitPhase: 'blur',
   },
   markdown: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
@@ -286,17 +291,20 @@ export const fieldRenderers: {
     value: comboboxRegistrationValue,
     projectControl: projectComboboxControl,
     render: renderComboboxField,
+    commitPhase: 'change',
   },
   select: {
     value: selectRegistrationValue,
     projectControl: projectSelectControl,
     render: renderSelectField,
+    commitPhase: 'change',
   },
   textSuggestions: {
     value: textRegistrationValue,
     projectControl: projectTextSuggestionsControl,
     revisionDependsOn: textSuggestionsRevisionDependsOn,
     render: renderTextSuggestionsField,
+    commitPhase: 'blur',
   },
   editableGrid: ({ config, field, namePrefix, ...args }) => (
     <LazyFieldSuspense>

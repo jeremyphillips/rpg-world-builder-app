@@ -1,3 +1,5 @@
+import { parseSelectNumberInput } from '@rpg/contracts'
+
 import type { FeatureRowForm } from '../class-feature-form-fields'
 
 export type SubclassTabMode = 'create' | 'edit'
@@ -33,5 +35,5 @@ export function resolveDefaultFeatureLevel(
   subclassChoiceFeature: Pick<FeatureRowForm, 'level'> | undefined,
 ): number | null {
   if (!subclassChoiceFeature) return null
-  return Number(subclassChoiceFeature.level)
+  return parseSelectNumberInput(subclassChoiceFeature.level) ?? null
 }

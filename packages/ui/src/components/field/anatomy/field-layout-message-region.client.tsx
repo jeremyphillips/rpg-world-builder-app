@@ -11,7 +11,7 @@ export function FieldLayoutMessageRegionContent({
   hintPosition: FieldHintPosition
   autoRowIntrinsicSizing: boolean
 }) {
-  const { hasDerivedMeta, hasError } = useFieldRootContext('FieldLayoutMessageRegionContent')
+  const { hasDerivedMeta, hasErrorMessage } = useFieldRootContext('FieldLayoutMessageRegionContent')
   const belowControlHint = hintPosition === 'below-control' ? <Field.Hint /> : null
 
   if (!autoRowIntrinsicSizing) {
@@ -32,7 +32,7 @@ export function FieldLayoutMessageRegionContent({
         </FieldIntrinsicSpill>
       ) : null}
       {belowControlHint ? <FieldIntrinsicSpill>{belowControlHint}</FieldIntrinsicSpill> : null}
-      {hasError ? (
+      {hasErrorMessage ? (
         <FieldIntrinsicSpill>
           <Field.Error />
         </FieldIntrinsicSpill>

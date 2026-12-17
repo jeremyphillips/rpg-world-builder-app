@@ -114,7 +114,7 @@ export function CheckboxField({
         controlBandClassName={presentation.controlBandClassName}
         {...checkboxProps}
       />
-      {inAnatomyRow || showHintInMessageRegion || error || invalid ? (
+      {inAnatomyRow || showHintInMessageRegion || Boolean(error) ? (
         <FieldMessageRegion size={size}>
           {showHintInMessageRegion ? <Field.Hint /> : null}
           <Field.Error />

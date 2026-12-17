@@ -29,6 +29,7 @@ import {
 } from '../../lib/forms/shells/edit/content-edit-load'
 import { useContentFormSubmit } from '../../lib/forms/shells/submit/content-form-submit'
 import { buildClassTabs, type ClassFormValues } from './class-form-fields'
+import { evaluateClassFormDocument } from './class-form-document-evaluate.lib'
 import { classFormDef } from './class-form-def'
 
 const RULESET_ID = 'srd-cc-5.2.1'
@@ -143,7 +144,9 @@ function renderClassFeaturesPipeline(
         activateView: () => undefined,
       },
       prepareWrite: (values) => ({
-        payload: classFormDef.toInput(values, { entity: loaded.entity }),
+        payload: classFormDef.toInput(evaluateClassFormDocument(values, loaded.layoutCtx), {
+          entity: loaded.entity,
+        }),
         provenance: {},
       }),
       persist,

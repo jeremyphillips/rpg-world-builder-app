@@ -13,7 +13,7 @@ describe('resolveFieldMessageRegionVisible', () => {
         showMessageRegion: true,
         hintPosition: 'below-label',
         hasHint: false,
-        hasError: false,
+        hasErrorMessage: false,
         hasDerivedMeta: false,
         reserveDerivedMetaSpace: true,
       }),
@@ -27,7 +27,33 @@ describe('resolveFieldMessageRegionVisible', () => {
         showMessageRegion: true,
         hintPosition: 'below-control',
         hasHint: true,
-        hasError: false,
+        hasErrorMessage: false,
+        hasDerivedMeta: false,
+      }),
+    ).toBe(true)
+  })
+
+  it('does not mount the message region for invalid chrome without presentable copy', () => {
+    expect(
+      resolveFieldMessageRegionVisible({
+        preserveEmptyRegions: false,
+        showMessageRegion: true,
+        hintPosition: 'below-label',
+        hasHint: false,
+        hasErrorMessage: false,
+        hasDerivedMeta: false,
+      }),
+    ).toBe(false)
+  })
+
+  it('mounts the message region when inline validation copy is present', () => {
+    expect(
+      resolveFieldMessageRegionVisible({
+        preserveEmptyRegions: false,
+        showMessageRegion: true,
+        hintPosition: 'below-label',
+        hasHint: false,
+        hasErrorMessage: true,
         hasDerivedMeta: false,
       }),
     ).toBe(true)

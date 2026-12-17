@@ -152,7 +152,7 @@ export function SwitchField({
           placement: 'inlineSwitch',
         }}
       />
-      {inAnatomyRow || resolvedHintPosition === 'below-control' || error || invalid ? (
+      {inAnatomyRow || resolvedHintPosition === 'below-control' || Boolean(error) ? (
         <FieldMessageRegion size={size}>
           {inAnatomyRow && <Field.Hint />}
           <Field.Error />

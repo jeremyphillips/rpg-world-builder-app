@@ -1,3 +1,4 @@
+import { parseSelectNumberInput } from '@rpg/contracts'
 import {
   formatClassSpellcastingFeatureRules,
   spellcastingGrantingFeatureDisplayName,
@@ -46,8 +47,12 @@ function resolveSpellcastingGrantingFeatureRulesDocumentFromInput(
   if (!isSpellcastingGrantingFeatureRow(input.featureRow)) return null
   if (!input.spellcasting) return null
 
+  const level = parseSelectNumberInput(input.featureRow.level)
+  if (level === undefined) return null
+
   const feature = featureFromFormRow({
     ...input.featureRow,
+    level,
     id: input.featureRow.id ?? 'spellcasting-rules-preview',
   })
 

@@ -59,7 +59,8 @@ describe('class feature form round-trip', () => {
     const row = featureToFormRow(existing)
     expect(row.tables).toEqual(existing.tables)
 
-    const saved = featureFromFormRow({ ...row, id: existing.id })
+    const parsed = createFeatureRowFormSchema().parse(row)
+    const saved = featureFromFormRow({ ...parsed, id: existing.id })
     expect(saved.kind).toBe('custom')
     if (saved.kind === 'custom') {
       expect(saved.tables).toEqual(existing.tables)
@@ -87,7 +88,8 @@ describe('class feature form round-trip', () => {
       tables: [editedTable],
     }))
 
-    const saved = featuresFromFormValues(rows, existing)[0]
+    const parsedRows = rows.map((featureRow) => createFeatureRowFormSchema().parse(featureRow))
+    const saved = featuresFromFormValues(parsedRows, existing)[0]
     expect(saved?.kind).toBe('custom')
     if (saved?.kind === 'custom') {
       expect(saved.tables).toEqual([editedTable])
@@ -116,7 +118,8 @@ describe('class feature form round-trip', () => {
     }
     const row = featureToFormRow(feature)
     expect(row.kind).toBe('subclass-choice')
-    expect(featureFromFormRow({ ...row, id: feature.id }).kind).toBe('subclass-choice')
+    const parsed = createFeatureRowFormSchema().parse(row)
+    expect(featureFromFormRow({ ...parsed, id: feature.id }).kind).toBe('subclass-choice')
   })
 
   it('omits available from subclass feature save', () => {
@@ -297,7 +300,8 @@ describe('featureFromFormRow spellcasting granting rows', () => {
       intro: '<p>Narrative</p>',
       description: '<p>Should not persist</p>',
     }
-    const saved = featureFromFormRow({ ...row, id: row.id! })
+    const parsed = createFeatureRowFormSchema().parse(row)
+    const saved = featureFromFormRow({ ...parsed, id: parsed.id! })
     expect(saved.kind === 'spellcasting' && saved.intro).toBe('<p>Narrative</p>')
     expect(saved).not.toHaveProperty('description')
   })

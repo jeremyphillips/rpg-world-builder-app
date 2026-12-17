@@ -5,6 +5,7 @@ import type { FieldValues } from 'react-hook-form'
 
 import type { FormItem } from '../field-config'
 import type { SilentValidationResult } from '../config/form-resolver'
+import type { FormSchemaEvaluationResult } from '../lifecycle/form-evaluation.types'
 import type { FormIssue } from '../errors/form-issue.types'
 import { cancelPendingInvalidSubmitFocus } from '../config/invalid-submit-focus-generation.lib'
 
@@ -35,6 +36,9 @@ export interface FormUiContextValue {
   validationSessionExpandKeys: ReadonlySet<ValidationSessionExpandKey>
   addValidationSessionExpandKeys: (keys: readonly ValidationSessionExpandKey[]) => void
   removeValidationSessionExpandKeys: (keys: readonly ValidationSessionExpandKey[]) => void
+  /** Field paths committed for progressive error chrome within the current session. */
+  validationSessionRevealedPaths: ReadonlySet<string>
+  markFieldsRevealed: (paths: readonly string[]) => void
   /** Clears progressive submit/publish presentation flags after confirmed save or discard. */
   resetValidationPresentation: () => void
   /**
@@ -47,6 +51,14 @@ export interface FormUiContextValue {
    * Provided by `<Form>` / `<TabbedForm>`; absent outside schema-driven shells.
    */
   validateSilently?: ValidateSilently
+  /** Pure evaluator for progressive scoped publication (schema shells only). */
+  evaluateFormProgressive?: (values: FieldValues) => FormSchemaEvaluationResult<unknown>
+  /** Bumps on presentation reset and submit attempt — gates progressive error writes. */
+  progressiveValidationEpoch: number
+  /** Called when a submit handler starts so in-flight progressive work cannot publish. */
+  notifySubmitValidationStarted: () => void
+  /** Synchronous gate for mount-time progressive validation (submit / reset boundaries). */
+  shouldSuppressProgressiveMountValidation: () => boolean
 }
 
 const defaultContext: FormUiContextValue = {
@@ -61,8 +73,14 @@ const defaultContext: FormUiContextValue = {
   validationSessionExpandKeys: new Set(),
   addValidationSessionExpandKeys: () => undefined,
   removeValidationSessionExpandKeys: () => undefined,
+  validationSessionRevealedPaths: new Set(),
+  markFieldsRevealed: () => undefined,
   resetValidationPresentation: () => undefined,
   sessionResetGeneration: 0,
+  evaluateFormProgressive: undefined,
+  progressiveValidationEpoch: 0,
+  notifySubmitValidationStarted: () => undefined,
+  shouldSuppressProgressiveMountValidation: () => false,
 }
 
 export const FormUiContext = React.createContext<FormUiContextValue>(defaultContext)
@@ -84,6 +102,7 @@ export interface FormUiProviderProps {
   publishPresentationIssues?: FormIssue[]
   publishPresentationEnabled?: boolean
   validateSilently?: ValidateSilently
+  evaluateFormProgressive?: (values: FieldValues) => FormSchemaEvaluationResult<unknown>
   /** Parent-owned reset when submit/publish flags are controlled externally. */
   onResetValidationPresentation?: () => void
   children: React.ReactNode
@@ -101,6 +120,7 @@ export function FormUiProvider({
   publishPresentationIssues = [],
   publishPresentationEnabled = false,
   validateSilently,
+  evaluateFormProgressive,
   onResetValidationPresentation,
   children,
 }: FormUiProviderProps) {
@@ -109,17 +129,12 @@ export function FormUiProvider({
   const [validationSessionExpandKeys, setValidationSessionExpandKeys] = React.useState<
     ReadonlySet<ValidationSessionExpandKey>
   >(() => new Set())
+  const [validationSessionRevealedPaths, setValidationSessionRevealedPaths] = React.useState<
+    ReadonlySet<string>
+  >(() => new Set())
 
   const hasAttemptedSubmit = externalHasAttemptedSubmit ?? localHasAttemptedSubmit
   const hasAttemptedPublish = externalHasAttemptedPublish ?? localHasAttemptedPublish
-
-  const markSubmitAttempted = React.useCallback(() => {
-    if (onMarkSubmitAttempted) {
-      onMarkSubmitAttempted()
-      return
-    }
-    setLocalHasAttemptedSubmit(true)
-  }, [onMarkSubmitAttempted])
 
   const markPublishAttempted = React.useCallback(() => {
     if (onMarkPublishAttempted) {
@@ -153,17 +168,51 @@ export function FormUiProvider({
     [],
   )
 
+  const markFieldsRevealed = React.useCallback((paths: readonly string[]) => {
+    if (paths.length === 0) return
+    setValidationSessionRevealedPaths((previous) => {
+      const next = new Set(previous)
+      for (const path of paths) next.add(path)
+      return next
+    })
+  }, [])
+
   const [sessionResetGeneration, setSessionResetGeneration] = React.useState(0)
+  const [progressiveValidationEpoch, setProgressiveValidationEpoch] = React.useState(0)
+  const suppressProgressiveMountValidationRef = React.useRef(false)
+  const bumpProgressiveValidationEpoch = React.useCallback(() => {
+    setProgressiveValidationEpoch((epoch) => epoch + 1)
+  }, [])
+  const notifySubmitValidationStarted = React.useCallback(() => {
+    suppressProgressiveMountValidationRef.current = true
+    bumpProgressiveValidationEpoch()
+  }, [bumpProgressiveValidationEpoch])
+  const shouldSuppressProgressiveMountValidation = React.useCallback(
+    () => suppressProgressiveMountValidationRef.current,
+    [],
+  )
   const resetValidationPresentation = React.useCallback(() => {
+    suppressProgressiveMountValidationRef.current = false
     setSessionResetGeneration((generation) => generation + 1)
+    bumpProgressiveValidationEpoch()
     setValidationSessionExpandKeys(new Set())
+    setValidationSessionRevealedPaths(new Set())
     if (onResetValidationPresentation) {
       onResetValidationPresentation()
       return
     }
     setLocalHasAttemptedSubmit(false)
     setLocalHasAttemptedPublish(false)
-  }, [onResetValidationPresentation])
+  }, [bumpProgressiveValidationEpoch, onResetValidationPresentation])
+
+  const markSubmitAttempted = React.useCallback(() => {
+    suppressProgressiveMountValidationRef.current = true
+    if (onMarkSubmitAttempted) {
+      onMarkSubmitAttempted()
+      return
+    }
+    setLocalHasAttemptedSubmit(true)
+  }, [onMarkSubmitAttempted])
 
   React.useEffect(() => () => cancelPendingInvalidSubmitFocus(), [])
 
@@ -181,9 +230,15 @@ export function FormUiProvider({
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
+      validationSessionRevealedPaths,
+      markFieldsRevealed,
       resetValidationPresentation,
       sessionResetGeneration,
       validateSilently,
+      evaluateFormProgressive,
+      progressiveValidationEpoch,
+      notifySubmitValidationStarted,
+      shouldSuppressProgressiveMountValidation,
     }),
     [
       uiStateKey,
@@ -199,8 +254,15 @@ export function FormUiProvider({
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
+      validationSessionRevealedPaths,
+      markFieldsRevealed,
       resetValidationPresentation,
       validateSilently,
+      evaluateFormProgressive,
+      progressiveValidationEpoch,
+      bumpProgressiveValidationEpoch,
+      notifySubmitValidationStarted,
+      shouldSuppressProgressiveMountValidation,
     ],
   )
 

@@ -21,6 +21,7 @@ import {
 } from '../lib/subclasses/subclass-form-fields'
 import { isSubclassFormValuesLike } from '../lib/subclasses/subclass-form-value-snapshot'
 import { isDraftSubclassId } from '../lib/subclasses/subclass-editor-constants'
+import { evaluateSubclassFormDocument } from '../lib/subclasses/subclass-form-document-evaluate.lib'
 import { subclassFormDef } from '../lib/subclasses/subclass-form-values'
 
 type UseSubclassDetailEditorOptions = {
@@ -76,10 +77,14 @@ export function useSubclassDetailEditor({
       overlayBaselineRef.current = null
       return
     }
-    overlayBaselineRef.current = subclassFormDef.normalizeOverlayBody!(defaultValues, classId, {
-      entity,
-    })
-  }, [classId, defaultValues, entity, overlayBaselineRef])
+    overlayBaselineRef.current = subclassFormDef.normalizeOverlayBody!(
+      evaluateSubclassFormDocument(defaultValues, formCtx),
+      classId,
+      {
+        entity,
+      },
+    )
+  }, [classId, defaultValues, entity, formCtx, overlayBaselineRef])
 
   const onSaveRef = useRef(onSave)
   const onValuesChangeRef = useRef(onValuesChange)

@@ -1,12 +1,8 @@
 'use client'
 
 import * as React from 'react'
-import { useController, useFormContext, useFormState } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
-import {
-  applyFieldAssignOnValueChange,
-  resolveAssignOnValueChangeSiblingPath,
-} from '../config/field-assign-on-value-change.lib'
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../config/optional-disclosure-config.lib'
 import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
@@ -22,6 +18,7 @@ import {
   resolveLeafPresenceFrame,
 } from './presence/resolve-leaf-presence-frame'
 import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
+import { useProgressiveFieldBinding } from '../session/use-progressive-field-binding.client'
 import { useValueCommands } from './presence/use-value-commands.client'
 
 const bothSizes = { sizes: 'both', label: 'visible' } as const
@@ -45,19 +42,18 @@ export function renderRegisteredField<TControl>(
   resolved: ResolvedFieldRender,
 ): React.ReactElement {
   const renderConfig = resolved.config
-  const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
+  const { getValues } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
   useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
     renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
-  const { field } = useController({
+  const { field, fieldState } = useController({
     name: resolved.fullName,
     defaultValue: retainedValue !== undefined ? retainedValue : authoredDefault,
     ...(renderConfig.shouldUnregister === undefined
       ? {}
       : { shouldUnregister: renderConfig.shouldUnregister }),
   })
-  const formState = useFormState({ name: resolved.fullName, exact: true })
   const boundPaths = React.useMemo(
     () =>
       resolveFieldConfigBoundNames(renderConfig).map((name) =>
@@ -65,36 +61,15 @@ export function renderRegisteredField<TControl>(
       ),
     [resolved.namePrefix, renderConfig],
   )
-  const runFieldTrigger = React.useCallback(() => {
-    void trigger(boundPaths.length === 1 ? boundPaths[0]! : boundPaths, { shouldFocus: false })
-  }, [boundPaths, trigger])
-  const progressiveField = {
-    ...field,
-    onBlur: () => {
-      field.onBlur()
-      runFieldTrigger()
-    },
-    onChange: (value: Parameters<typeof field.onChange>[0]) => {
-      const assign = renderConfig.assignOnValueChange
-      const siblingPath = assign
-        ? resolveAssignOnValueChangeSiblingPath(resolved.namePrefix, assign.siblingName)
-        : undefined
-      const siblingBeforeChange = siblingPath ? getValues(siblingPath) : undefined
-      field.onChange(value)
-      applyFieldAssignOnValueChange(assign, {
-        namePrefix: resolved.namePrefix,
-        getValues,
-        setValue,
-        unregister,
-        nextValue: value,
-        siblingBeforeChange,
-      })
-      if (getFieldState(resolved.fullName, formState).isTouched) {
-        runFieldTrigger()
-      }
-    },
-  }
-  const validation = useFieldErrorPresentation(undefined, resolved.fullName)
+  const progressiveField = useProgressiveFieldBinding({
+    field,
+    renderConfig,
+    fullName: resolved.fullName,
+    namePrefix: resolved.namePrefix,
+    boundPaths,
+    commitPhase: registration.commitPhase,
+  })
+  const validation = useFieldErrorPresentation(fieldState.error?.message, resolved.fullName)
   assertOptionalDisclosureFieldConfig(resolved.authored)
   const labelVisibility = resolveFieldLabelVisibility(renderConfig)
   const binding = registration.value(renderConfig)

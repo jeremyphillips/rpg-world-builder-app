@@ -75,4 +75,8 @@ describe('resolveDefaultFeatureLevel', () => {
   it('returns numeric level from subclass choice feature', () => {
     expect(resolveDefaultFeatureLevel(subclassChoiceFeature(3))).toBe(3)
   })
+
+  it('returns null when subclass choice level is blank', () => {
+    expect(resolveDefaultFeatureLevel({ level: '' })).toBeNull()
+  })
 })

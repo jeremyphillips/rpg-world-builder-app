@@ -31,6 +31,8 @@ interface FieldContextValue {
   errorId: string
   derivedMetaId: string
   hasError: boolean
+  /** Drives message-region mount and inline `Field.Error` — requires non-empty copy. */
+  hasErrorMessage: boolean
   hasHint: boolean
   hasDerivedMeta: boolean
   reserveDerivedMetaSpace: boolean
@@ -467,8 +469,8 @@ FieldHint.displayName = 'Field.Hint'
 export type FieldErrorProps = React.HTMLAttributes<HTMLParagraphElement>
 
 function FieldError({ className, children, ...props }: FieldErrorProps) {
-  const { errorId, hasError, error, size } = useFieldContext('Field.Error')
-  if (!hasError) return null
+  const { errorId, hasErrorMessage, error, size } = useFieldContext('Field.Error')
+  if (!hasErrorMessage) return null
   const message = children ?? error
   if (message == null || message === '') return null
   return (
