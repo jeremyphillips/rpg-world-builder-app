@@ -21101,7 +21101,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
       "line": 49,
       "column": 9,
       "context": "story_fixture",
@@ -21110,7 +21110,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
       "line": 65,
       "column": 12,
       "context": "story_fixture",
@@ -21119,7 +21119,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/catalog-picker-sheet.types.ts",
+      "path": "packages/ui/src/components/ui/catalog-picker-sheet.types.ts",
       "line": 66,
       "column": 3,
       "context": "comment",
@@ -21128,7 +21128,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-toolbar.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-toolbar.stories.tsx",
       "line": 52,
       "column": 75,
       "context": "story_fixture",
@@ -21137,7 +21137,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-toolbar.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-toolbar.stories.tsx",
       "line": 55,
       "column": 16,
       "context": "story_fixture",
@@ -21173,7 +21173,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/choose-from-chips-field/__stories__/inline-choose-count-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/inline-choose-count-field.stories.tsx",
       "line": 57,
       "column": 35,
       "context": "story_fixture",
@@ -21182,7 +21182,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
       "line": 51,
       "column": 9,
       "context": "story_fixture",
@@ -21191,7 +21191,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
       "line": 52,
       "column": 12,
       "context": "story_fixture",
@@ -21200,7 +21200,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/field/inline-sentence-field/__stories__/inline-sentence-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/inline-sentence-field.stories.tsx",
       "line": 76,
       "column": 39,
       "context": "story_fixture",
@@ -21209,7 +21209,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
       "line": 114,
       "column": 1,
       "context": "comment",
@@ -21218,7 +21218,7 @@
       "variantForms": ["derived_collection_label", "label"]
     },
     {
-      "path": "packages/ui/src/components/typography/semantic-text/__stories__/semantic-text.stories.tsx",
+      "path": "packages/ui/src/components/ui/semantic-text/semantic-text.stories.tsx",
       "line": 119,
       "column": 1,
       "context": "comment",

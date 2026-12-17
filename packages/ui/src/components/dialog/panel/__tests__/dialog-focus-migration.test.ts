@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../..')
+const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../../../..')
 
 const OBSOLETE_FOCUS_PATTERNS = [
   'modal-focus.lib',
@@ -52,6 +52,14 @@ function collectSourceFiles(dir: string, files: string[] = []): string[] {
 describe('dialog focus migration gate', () => {
   it('does not reference deleted modal focus heuristics in product code', () => {
     const violations: string[] = []
+
+    for (const root of SCAN_ROOTS) {
+      expect(existsSync(root), `scan root must exist: ${root}`).toBe(true)
+      expect(
+        collectSourceFiles(root).length,
+        `scan root must yield files: ${root}`,
+      ).toBeGreaterThan(0)
+    }
 
     for (const root of SCAN_ROOTS) {
       for (const file of collectSourceFiles(root)) {

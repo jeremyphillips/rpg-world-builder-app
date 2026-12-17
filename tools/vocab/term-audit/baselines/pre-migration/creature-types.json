@@ -1756,7 +1756,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
       "line": 13,
       "column": 14,
       "context": "story_fixture",
@@ -1765,7 +1765,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 16,
       "column": 14,
       "context": "test_expectation",
@@ -1774,7 +1774,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 40,
       "column": 29,
       "context": "test_expectation",
@@ -1783,7 +1783,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 48,
       "column": 29,
       "context": "test_expectation",
@@ -1792,7 +1792,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__stories__/sheet.stories.tsx",
+      "path": "packages/ui/src/components/ui/sheet.stories.tsx",
       "line": 24,
       "column": 20,
       "context": "story_fixture",

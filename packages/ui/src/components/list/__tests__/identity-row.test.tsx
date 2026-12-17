@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { IdentityRow, IdentityRowHeadingLine } from '../identity-row.client'
 
 const copyScaleCss = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../../ui/copy-scale.css'),
+  join(dirname(fileURLToPath(import.meta.url)), '../../copy-scale/copy-scale.css'),
   'utf8',
 )
   .replace('@layer components {', '')

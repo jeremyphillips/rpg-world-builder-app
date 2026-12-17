@@ -2,8 +2,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { FilterPopover } from '../filter-popover.client'
-import { LayerPortalContainerProvider } from '../../components/layer-portal/layer-portal-container.client'
+import { FilterPopover } from './filter-popover.client'
+import { LayerPortalContainerProvider } from '../components/layer-portal/layer-portal-container.client'
 
 beforeAll(() => {
   if (!Element.prototype.hasPointerCapture) {

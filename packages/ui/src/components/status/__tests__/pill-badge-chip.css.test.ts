@@ -25,7 +25,7 @@ function expectSurfaceRelativeNeutralBorderMix(block: string): void {
 describe('pill and badge surfaces', () => {
   const pillCss = readFileSync(join(statusDir, 'pill.css'), 'utf8')
   const badgeCss = readFileSync(join(statusDir, 'badge.css'), 'utf8')
-  const uiBorderCss = readFileSync(join(statusDir, '../ui/ui-border.css'), 'utf8')
+  const uiBorderCss = readFileSync(join(statusDir, '../border-strength/ui-border.css'), 'utf8')
   const surfaceUtilitiesCss = readFileSync(
     join(stylesDir, 'surface-relative-chrome.utilities.css'),
     'utf8',

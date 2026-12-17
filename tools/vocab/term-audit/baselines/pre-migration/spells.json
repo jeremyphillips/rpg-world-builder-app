@@ -12605,7 +12605,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
       "line": 39,
       "column": 13,
       "context": "story_fixture",
@@ -12614,7 +12614,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__stories__/builder-option-details-sheet.stories.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.stories.tsx",
       "line": 40,
       "column": 13,
       "context": "story_fixture",
@@ -12623,7 +12623,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 101,
       "column": 19,
       "context": "test_expectation",
@@ -12632,7 +12632,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 102,
       "column": 19,
       "context": "test_expectation",
@@ -12641,7 +12641,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 112,
       "column": 29,
       "context": "test_expectation",
@@ -12650,7 +12650,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 113,
       "column": 29,
       "context": "test_expectation",
@@ -12659,7 +12659,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 131,
       "column": 19,
       "context": "test_expectation",
@@ -12668,7 +12668,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/dialog/sheet/__tests__/builder-option-details-sheet.test.tsx",
+      "path": "packages/ui/src/components/ui/builder-option-details-sheet.test.tsx",
       "line": 132,
       "column": 19,
       "context": "test_expectation",
@@ -12677,7 +12677,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
       "line": 24,
       "column": 9,
       "context": "story_fixture",
@@ -12686,7 +12686,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/catalog-picker/__stories__/catalog-filter-chips.stories.tsx",
+      "path": "packages/ui/src/components/ui/catalog-filter-chips.stories.tsx",
       "line": 36,
       "column": 12,
       "context": "story_fixture",
@@ -12695,7 +12695,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 71,
       "column": 12,
       "context": "story_fixture",
@@ -12704,7 +12704,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 75,
       "column": 18,
       "context": "story_fixture",
@@ -12713,7 +12713,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 91,
       "column": 12,
       "context": "story_fixture",
@@ -12722,7 +12722,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 101,
       "column": 12,
       "context": "story_fixture",
@@ -12731,7 +12731,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 105,
       "column": 12,
       "context": "story_fixture",
@@ -12740,7 +12740,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__stories__/combobox-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.stories.tsx",
       "line": 158,
       "column": 12,
       "context": "story_fixture",
@@ -12749,7 +12749,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 160,
       "column": 30,
       "context": "test_expectation",
@@ -12758,7 +12758,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 160,
       "column": 45,
       "context": "test_expectation",
@@ -12767,7 +12767,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 162,
       "column": 59,
       "context": "test_expectation",
@@ -12776,7 +12776,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 163,
       "column": 58,
       "context": "test_expectation",
@@ -12785,7 +12785,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 164,
       "column": 58,
       "context": "test_expectation",
@@ -12794,7 +12794,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 217,
       "column": 30,
       "context": "test_expectation",
@@ -12803,7 +12803,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 217,
       "column": 45,
       "context": "test_expectation",
@@ -12812,7 +12812,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 219,
       "column": 59,
       "context": "test_expectation",
@@ -12821,7 +12821,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 220,
       "column": 58,
       "context": "test_expectation",
@@ -12830,7 +12830,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 334,
       "column": 12,
       "context": "test_expectation",
@@ -12839,7 +12839,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 335,
       "column": 15,
       "context": "test_expectation",
@@ -12848,7 +12848,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 345,
       "column": 49,
       "context": "test_expectation",
@@ -12857,7 +12857,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 391,
       "column": 12,
       "context": "test_expectation",
@@ -12866,7 +12866,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/combobox-field/__tests__/combobox-field.test.tsx",
+      "path": "packages/ui/src/components/ui/combobox-field.test.tsx",
       "line": 392,
       "column": 15,
       "context": "test_expectation",
@@ -12875,7 +12875,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/data-table/data-table.client.tsx",
+      "path": "packages/ui/src/components/ui/data-table.client.tsx",
       "line": 794,
       "column": 3,
       "context": "comment",
@@ -12884,7 +12884,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/data-table/__tests__/data-table.test.tsx",
+      "path": "packages/ui/src/components/ui/data-table.test.tsx",
       "line": 609,
       "column": 18,
       "context": "test_expectation",
@@ -12893,7 +12893,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/data-table/__tests__/data-table.test.tsx",
+      "path": "packages/ui/src/components/ui/data-table.test.tsx",
       "line": 623,
       "column": 46,
       "context": "test_expectation",
@@ -12902,7 +12902,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__stories__/editable-grid.stories.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.stories.tsx",
       "line": 14,
       "column": 36,
       "context": "story_fixture",
@@ -12911,7 +12911,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__stories__/editable-grid.stories.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.stories.tsx",
       "line": 52,
       "column": 12,
       "context": "story_fixture",
@@ -12920,7 +12920,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__stories__/editable-grid.stories.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.stories.tsx",
       "line": 53,
       "column": 16,
       "context": "story_fixture",
@@ -12929,7 +12929,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__stories__/editable-grid.stories.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.stories.tsx",
       "line": 105,
       "column": 16,
       "context": "story_fixture",
@@ -12938,7 +12938,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__tests__/editable-grid.test.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.test.tsx",
       "line": 28,
       "column": 36,
       "context": "test_expectation",
@@ -12947,7 +12947,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__tests__/editable-grid.test.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.test.tsx",
       "line": 68,
       "column": 16,
       "context": "test_expectation",
@@ -12956,7 +12956,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__tests__/editable-grid.test.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.test.tsx",
       "line": 74,
       "column": 29,
       "context": "test_expectation",
@@ -12965,7 +12965,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__tests__/editable-grid.test.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.test.tsx",
       "line": 94,
       "column": 47,
       "context": "test_expectation",
@@ -12974,7 +12974,7 @@
       "variantForms": ["derived_collection_label"]
     },
     {
-      "path": "packages/ui/src/components/field/editable-grid-field/__tests__/editable-grid.test.tsx",
+      "path": "packages/ui/src/components/ui/editable-grid.test.tsx",
       "line": 161,
       "column": 16,
       "context": "test_expectation",
@@ -12983,7 +12983,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/typography/__stories__/eyebrow.stories.tsx",
+      "path": "packages/ui/src/components/ui/eyebrow.stories.tsx",
       "line": 21,
       "column": 15,
       "context": "story_fixture",
@@ -12992,7 +12992,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
       "line": 20,
       "column": 31,
       "context": "test_expectation",
@@ -13001,7 +13001,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/typography/__tests__/eyebrow.test.tsx",
+      "path": "packages/ui/src/components/ui/eyebrow.test.tsx",
       "line": 21,
       "column": 29,
       "context": "test_expectation",
@@ -13010,7 +13010,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/groups/__stories__/field-group.stories.tsx",
+      "path": "packages/ui/src/components/ui/field-group.stories.tsx",
       "line": 65,
       "column": 18,
       "context": "story_fixture",
@@ -13019,7 +13019,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/groups/__stories__/field-group.stories.tsx",
+      "path": "packages/ui/src/components/ui/field-group.stories.tsx",
       "line": 166,
       "column": 13,
       "context": "story_fixture",
@@ -13028,7 +13028,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/groups/__stories__/field-group.stories.tsx",
+      "path": "packages/ui/src/components/ui/field-group.stories.tsx",
       "line": 224,
       "column": 21,
       "context": "story_fixture",
@@ -13037,7 +13037,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/groups/__stories__/field-row.stories.tsx",
+      "path": "packages/ui/src/components/ui/field-row.stories.tsx",
       "line": 102,
       "column": 1,
       "context": "comment",
@@ -13127,7 +13127,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 144,
       "column": 11,
       "context": "story_fixture",
@@ -13136,7 +13136,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 145,
       "column": 11,
       "context": "story_fixture",
@@ -13145,7 +13145,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 153,
       "column": 11,
       "context": "story_fixture",
@@ -13154,7 +13154,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 154,
       "column": 11,
       "context": "story_fixture",
@@ -13163,7 +13163,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 174,
       "column": 11,
       "context": "story_fixture",
@@ -13172,7 +13172,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 175,
       "column": 11,
       "context": "story_fixture",
@@ -13181,7 +13181,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 183,
       "column": 11,
       "context": "story_fixture",
@@ -13190,7 +13190,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/radio-card.stories.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.stories.tsx",
       "line": 184,
       "column": 11,
       "context": "story_fixture",
@@ -13199,7 +13199,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__tests__/radio-card.test.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.test.tsx",
       "line": 95,
       "column": 15,
       "context": "test_expectation",
@@ -13208,7 +13208,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__tests__/radio-card.test.tsx",
+      "path": "packages/ui/src/components/ui/radio-card.test.tsx",
       "line": 103,
       "column": 29,
       "context": "test_expectation",
@@ -13217,7 +13217,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-content.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-content.test.tsx",
       "line": 62,
       "column": 11,
       "context": "test_expectation",
@@ -13226,7 +13226,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-content.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-content.test.tsx",
       "line": 69,
       "column": 42,
       "context": "test_expectation",
@@ -13235,7 +13235,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-content.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-content.test.tsx",
       "line": 70,
       "column": 55,
       "context": "test_expectation",
@@ -13244,7 +13244,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 20,
       "column": 17,
       "context": "test_expectation",
@@ -13253,7 +13253,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 22,
       "column": 47,
       "context": "test_expectation",
@@ -13262,7 +13262,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 30,
       "column": 13,
       "context": "test_expectation",
@@ -13271,7 +13271,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 34,
       "column": 22,
       "context": "test_expectation",
@@ -13280,7 +13280,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 51,
       "column": 24,
       "context": "test_expectation",
@@ -13289,7 +13289,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 61,
       "column": 43,
       "context": "test_expectation",
@@ -13298,7 +13298,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 86,
       "column": 17,
       "context": "test_expectation",
@@ -13307,7 +13307,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 90,
       "column": 26,
       "context": "test_expectation",
@@ -13316,7 +13316,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 104,
       "column": 13,
       "context": "test_expectation",
@@ -13325,7 +13325,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 107,
       "column": 22,
       "context": "test_expectation",
@@ -13334,7 +13334,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 137,
       "column": 33,
       "context": "test_expectation",
@@ -13343,7 +13343,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 139,
       "column": 59,
       "context": "test_expectation",
@@ -13352,7 +13352,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 145,
       "column": 13,
       "context": "test_expectation",
@@ -13361,7 +13361,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor-link.lib.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor-link.lib.test.tsx",
       "line": 148,
       "column": 22,
       "context": "test_expectation",
@@ -13370,7 +13370,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 10,
       "column": 9,
       "context": "story_fixture",
@@ -13379,7 +13379,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 11,
       "column": 12,
       "context": "story_fixture",
@@ -13388,7 +13388,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 12,
       "column": 11,
       "context": "story_fixture",
@@ -13397,7 +13397,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 13,
       "column": 18,
       "context": "story_fixture",
@@ -13406,7 +13406,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 19,
       "column": 11,
       "context": "story_fixture",
@@ -13415,7 +13415,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 20,
       "column": 18,
       "context": "story_fixture",
@@ -13424,7 +13424,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 54,
       "column": 1,
       "context": "comment",
@@ -13433,7 +13433,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-editor.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.stories.tsx",
       "line": 60,
       "column": 7,
       "context": "story_fixture",
@@ -13442,7 +13442,7 @@
       "variantForms": ["plural", "singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.test.tsx",
       "line": 14,
       "column": 11,
       "context": "test_expectation",
@@ -13451,7 +13451,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.test.tsx",
       "line": 15,
       "column": 18,
       "context": "test_expectation",
@@ -13460,7 +13460,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.test.tsx",
       "line": 131,
       "column": 63,
       "context": "test_expectation",
@@ -13469,7 +13469,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-editor.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-editor.test.tsx",
       "line": 135,
       "column": 28,
       "context": "test_expectation",
@@ -13478,7 +13478,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 10,
       "column": 11,
       "context": "story_fixture",
@@ -13487,7 +13487,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 11,
       "column": 18,
       "context": "story_fixture",
@@ -13496,7 +13496,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 15,
       "column": 9,
       "context": "story_fixture",
@@ -13505,7 +13505,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 16,
       "column": 12,
       "context": "story_fixture",
@@ -13514,7 +13514,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 17,
       "column": 11,
       "context": "story_fixture",
@@ -13523,7 +13523,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 18,
       "column": 18,
       "context": "story_fixture",
@@ -13532,7 +13532,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/field/rich-text-field/__stories__/rich-text-field.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-field.stories.tsx",
       "line": 46,
       "column": 11,
       "context": "story_fixture",
@@ -13541,7 +13541,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-bubble-menu.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-bubble-menu.test.tsx",
       "line": 10,
       "column": 17,
       "context": "test_expectation",
@@ -13550,7 +13550,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
       "line": 37,
       "column": 12,
       "context": "unknown",
@@ -13559,7 +13559,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/rich-text-link-picker.client.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.client.tsx",
       "line": 37,
       "column": 28,
       "context": "label",
@@ -13569,7 +13569,7 @@
       "suggestion": "getContentTypeItemLabel('spells')"
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 16,
       "column": 9,
       "context": "test_expectation",
@@ -13578,7 +13578,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 17,
       "column": 12,
       "context": "test_expectation",
@@ -13587,7 +13587,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 18,
       "column": 11,
       "context": "test_expectation",
@@ -13596,7 +13596,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 19,
       "column": 18,
       "context": "test_expectation",
@@ -13605,7 +13605,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 25,
       "column": 11,
       "context": "test_expectation",
@@ -13614,7 +13614,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 26,
       "column": 18,
       "context": "test_expectation",
@@ -13623,7 +13623,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 45,
       "column": 17,
       "context": "test_expectation",
@@ -13632,7 +13632,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 46,
       "column": 24,
       "context": "test_expectation",
@@ -13641,7 +13641,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 49,
       "column": 26,
       "context": "test_expectation",
@@ -13650,7 +13650,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 60,
       "column": 20,
       "context": "test_expectation",
@@ -13659,7 +13659,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 62,
       "column": 28,
       "context": "test_expectation",
@@ -13668,7 +13668,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 104,
       "column": 55,
       "context": "test_expectation",
@@ -13677,7 +13677,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 113,
       "column": 59,
       "context": "test_expectation",
@@ -13686,7 +13686,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 115,
       "column": 9,
       "context": "test_expectation",
@@ -13695,7 +13695,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 127,
       "column": 13,
       "context": "test_expectation",
@@ -13704,7 +13704,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.lib.test.ts",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.lib.test.ts",
       "line": 131,
       "column": 22,
       "context": "test_expectation",
@@ -13713,7 +13713,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 10,
       "column": 9,
       "context": "story_fixture",
@@ -13722,7 +13722,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 11,
       "column": 12,
       "context": "story_fixture",
@@ -13731,7 +13731,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 12,
       "column": 11,
       "context": "story_fixture",
@@ -13740,7 +13740,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 13,
       "column": 18,
       "context": "story_fixture",
@@ -13749,7 +13749,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 19,
       "column": 11,
       "context": "story_fixture",
@@ -13758,7 +13758,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 20,
       "column": 18,
       "context": "story_fixture",
@@ -13767,7 +13767,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 101,
       "column": 13,
       "context": "story_fixture",
@@ -13776,7 +13776,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 102,
       "column": 20,
       "context": "story_fixture",
@@ -13785,7 +13785,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__stories__/rich-text-link-picker.stories.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.stories.tsx",
       "line": 105,
       "column": 22,
       "context": "story_fixture",
@@ -13794,7 +13794,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 13,
       "column": 9,
       "context": "test_expectation",
@@ -13803,7 +13803,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 14,
       "column": 12,
       "context": "test_expectation",
@@ -13812,7 +13812,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 15,
       "column": 11,
       "context": "test_expectation",
@@ -13821,7 +13821,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 16,
       "column": 18,
       "context": "test_expectation",
@@ -13830,7 +13830,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 22,
       "column": 11,
       "context": "test_expectation",
@@ -13839,7 +13839,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 23,
       "column": 18,
       "context": "test_expectation",
@@ -13848,7 +13848,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 90,
       "column": 7,
       "context": "test_expectation",
@@ -13857,7 +13857,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 96,
       "column": 13,
       "context": "test_expectation",
@@ -13866,7 +13866,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 97,
       "column": 20,
       "context": "test_expectation",
@@ -13875,7 +13875,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/rich-text/__tests__/rich-text-link-picker.test.tsx",
+      "path": "packages/ui/src/components/ui/rich-text-link-picker.test.tsx",
       "line": 100,
       "column": 22,
       "context": "test_expectation",
@@ -13974,7 +13974,7 @@
       "variantForms": ["singular"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/segmented-control.stories.tsx",
+      "path": "packages/ui/src/components/ui/segmented-control.stories.tsx",
       "line": 17,
       "column": 19,
       "context": "story_fixture",
@@ -13983,7 +13983,7 @@
       "variantForms": ["label"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/segmented-control.stories.tsx",
+      "path": "packages/ui/src/components/ui/segmented-control.stories.tsx",
       "line": 22,
       "column": 16,
       "context": "story_fixture",
@@ -13992,7 +13992,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/segmented-control.stories.tsx",
+      "path": "packages/ui/src/components/ui/segmented-control.stories.tsx",
       "line": 22,
       "column": 42,
       "context": "story_fixture",
@@ -14001,7 +14001,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/segmented-control.stories.tsx",
+      "path": "packages/ui/src/components/ui/segmented-control.stories.tsx",
       "line": 27,
       "column": 53,
       "context": "story_fixture",
@@ -14010,7 +14010,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/choice/__stories__/segmented-control.stories.tsx",
+      "path": "packages/ui/src/components/ui/segmented-control.stories.tsx",
       "line": 32,
       "column": 64,
       "context": "story_fixture",

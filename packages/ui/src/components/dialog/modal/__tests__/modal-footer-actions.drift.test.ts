@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 import { describe, expect, it } from 'vitest'
 
-const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../..')
+const repoRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../../../../../..')
 
 const SCAN_ROOTS = [
   join(repoRoot, 'apps/dashboard/src'),
@@ -77,6 +77,14 @@ function usesModalFooterElement(source: string): boolean {
 describe('modal footer action layout drift', () => {
   it('requires Modal.FooterActions or DialogPanelActionRow for modal footer buttons', () => {
     const violations: string[] = []
+
+    for (const root of SCAN_ROOTS) {
+      expect(existsSync(root), `scan root must exist: ${root}`).toBe(true)
+      expect(
+        collectSourceFiles(root).length,
+        `scan root must yield files: ${root}`,
+      ).toBeGreaterThan(0)
+    }
 
     for (const root of SCAN_ROOTS) {
       for (const file of collectSourceFiles(root)) {

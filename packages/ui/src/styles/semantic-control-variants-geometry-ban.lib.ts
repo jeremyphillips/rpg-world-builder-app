@@ -15,7 +15,7 @@ export const MIGRATED_SEMANTIC_CONTROL_VARIANT_FILES = [
   'packages/ui/src/components/field/anatomy/field-control.variants.ts',
   'packages/ui/src/components/field/anatomy/field-input-chrome.variants.ts',
   'packages/ui/src/components/field/anatomy/floating-label-field.variants.ts',
-  'packages/ui/src/components/list/grouped-segment.variants.ts',
+  'packages/ui/src/components/field/groups/grouped-segment.variants.ts',
   'packages/ui/src/components/icon-ghost-control/icon-ghost-control.variants.ts',
   'packages/ui/src/components/field/primitives/input/input-action-group.variants.ts',
   'packages/ui/src/components/panel/inset-panel.variants.ts',

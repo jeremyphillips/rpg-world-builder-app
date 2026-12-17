@@ -19,7 +19,7 @@ import {
   type GroupedSurfaceRole,
   type GroupedValueSlotPosition,
   type GroupedValueSlotTrailing,
-} from '../../../list/grouped-segment.variants'
+} from '../../groups/grouped-segment.variants'
 
 export const selectDigitValueMinWidthVariants = {
   1: 'min-w-[calc(1*1ch)]',

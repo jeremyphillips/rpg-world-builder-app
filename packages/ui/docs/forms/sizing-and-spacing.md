@@ -182,7 +182,7 @@ digit-width only.
 
 ### Grouped segment anatomy
 
-Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/list/grouped-segment.variants.ts):
+Positional SSOT lives in [`grouped-segment.variants.ts`](../../src/components/field/groups/grouped-segment.variants.ts):
 
 | Primitive             | Variants                                                             | Role                                                                                  |
 | --------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -312,7 +312,7 @@ Reserve row `className` for one-offs; prefer `width` tokens when a layout recurs
 [`AnatomyFieldRowCluster`](../presentation/anatomy-field-row-cluster.client.tsx) lays out
 fields inside a parent anatomy row slot (often `width: '2/3'`). Child fields use the same
 `width` tokens as [`AnatomyFieldRow`](../presentation/anatomy-field-row.client.tsx); column
-tracks come from [`resolveFieldRowColumnTracks`](../../components/field/groups/field-row-column-tracks.lib.ts)
+tracks come from [`resolveFieldRowColumnTracks`](../../src/components/field/groups/field-row-column-tracks.lib.ts)
 (`--row-cols`). The parent slot caps total width; cluster children only partition that space
 (e.g. `auto` + `auto` → intrinsic `max-content` tracks with trailing free space inside the slot).
 

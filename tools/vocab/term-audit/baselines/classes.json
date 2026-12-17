@@ -41809,7 +41809,7 @@
       "variantForms": ["plural"]
     },
     {
-      "path": "packages/ui/src/components/list/__tests__/grouped-segment.variants.test.ts",
+      "path": "packages/ui/src/components/field/groups/__tests__/grouped-segment.variants.test.ts",
       "line": 11,
       "column": 6,
       "context": "test_expectation",

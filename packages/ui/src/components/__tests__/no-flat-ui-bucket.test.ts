@@ -5,9 +5,12 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 const forbiddenPathSegment = ['components', 'ui'].join('/')
+const relativeUiBucketPattern = /['"]\.\.?\/(?:\.\.\/)*ui\//
 
 const packageRoot = join(fileURLToPath(new URL('.', import.meta.url)), '../../..')
 const flatUiBucketPath = join(packageRoot, 'src', ...['components', 'ui'])
+const componentsSrcRoot = join(packageRoot, 'src', 'components')
+const selfTestBasename = 'no-flat-ui-bucket.test.ts'
 
 const SCAN_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs', '.css'])
 const SCAN_SKIP_DIRS = new Set([
@@ -74,6 +77,19 @@ function findForbiddenPathReferences(): string[] {
   return [...new Set(hits)].sort()
 }
 
+function findRelativeUiBucketReferences(): string[] {
+  const hits: string[] = []
+
+  for (const file of collectScannableFiles(componentsSrcRoot)) {
+    if (file.endsWith(selfTestBasename)) continue
+    const source = readFileSync(file, 'utf8')
+    if (!relativeUiBucketPattern.test(source)) continue
+    hits.push(relative(packageRoot, file))
+  }
+
+  return [...new Set(hits)].sort()
+}
+
 describe('no flat ui component bucket', () => {
   it('does not keep a legacy flat bucket directory under src/components', () => {
     expect(existsSync(flatUiBucketPath)).toBe(false)
@@ -81,5 +97,9 @@ describe('no flat ui component bucket', () => {
 
   it('does not reference the forbidden components path segment in source', () => {
     expect(findForbiddenPathReferences()).toEqual([])
+  })
+
+  it('does not use legacy relative ui/ imports under components', () => {
+    expect(findRelativeUiBucketReferences()).toEqual([])
   })
 })
