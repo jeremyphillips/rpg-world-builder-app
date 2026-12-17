@@ -10,6 +10,7 @@ import { useFieldErrorPresentation } from '../../../context/array-item-presentat
 import { resolveRowAwareFieldHintPresentation } from '../../../config/resolve-row-field-hint.lib'
 import { resolveFieldLabelVisibility } from '../../../form-heading.lib'
 import { normalizeFieldHint, type JoinedPairFieldConfig } from '../../../field-config'
+import { useLateBaselineRegistration } from '../../../session/form-session-baseline.client'
 import {
   amountAfterJoinedPairUnitChange,
   buildJoinedPairControls,
@@ -50,6 +51,7 @@ export function useJoinedPairFieldRendererState(
   const startController = useController({ name: startPath })
   const endDefaultValue =
     endPath !== undefined && config.end.kind === 'select' ? config.end.defaultValue : undefined
+  useLateBaselineRegistration(endPath ?? '__joinedPairUnusedEnd', endDefaultValue)
   const endController = useController({
     name: endPath ?? '__joinedPairUnusedEnd',
     disabled: endPath === undefined,

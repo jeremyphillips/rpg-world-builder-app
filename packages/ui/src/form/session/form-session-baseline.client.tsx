@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 import {
+  useFormContext,
   useFormState,
   useWatch,
   type Control,
@@ -12,7 +13,12 @@ import {
 
 import type { FormItem } from '../field-config'
 import { cloneFormBaselineValue } from './form-baseline-clone.lib'
-import { isFormDocumentDiverged } from './form-document-divergence.lib'
+import {
+  isFormDocumentDiverged,
+  readFormValuePath,
+  writeFormValuePath,
+} from './form-document-divergence.lib'
+import { areFormValuesEqual } from './form-values-equal.lib'
 
 const RESET_WRAPPED = Symbol('rpgFormSessionBaselineResetWrapped')
 
@@ -20,6 +26,9 @@ type FormSessionBaselineRecord = {
   baseline: unknown
   generation: number
   items?: FormItem[]
+  listeners: Set<() => void>
+  absorbedLatePaths: Set<string>
+  form?: UseFormReturn<FieldValues>
 }
 
 const formSessionBaselineRegistry = new WeakMap<Control<FieldValues>, FormSessionBaselineRecord>()
@@ -29,13 +38,75 @@ export type FormSessionBaselineContextValue = {
   baseline: unknown
   generation: number
   items?: FormItem[]
+  establishLateBaseline: (path: string, defaultValue: unknown) => boolean
 }
 
 export const FormSessionBaselineContext =
   React.createContext<FormSessionBaselineContextValue | null>(null)
 
-function bumpGeneration(record: FormSessionBaselineRecord): FormSessionBaselineRecord {
-  return { ...record, generation: record.generation + 1 }
+function notifyBaselineListeners(record: FormSessionBaselineRecord): void {
+  for (const listener of record.listeners) {
+    listener()
+  }
+}
+
+function nextBaselineGeneration(record: FormSessionBaselineRecord): void {
+  record.generation += 1
+  record.absorbedLatePaths.clear()
+}
+
+function subscribeFormSessionBaseline(
+  control: Control<FieldValues>,
+  listener: () => void,
+): () => void {
+  const record = formSessionBaselineRegistry.get(control)
+  if (!record) return () => undefined
+  record.listeners.add(listener)
+  return () => {
+    record.listeners.delete(listener)
+  }
+}
+
+function getFormSessionBaselineGeneration(control: Control<FieldValues>): number {
+  return formSessionBaselineRegistry.get(control)?.generation ?? 0
+}
+
+function resolveResetValues<TFieldValues extends FieldValues>(
+  form: UseFormReturn<TFieldValues>,
+  values: Parameters<UseFormReturn<TFieldValues>['reset']>[0],
+): TFieldValues | undefined {
+  if (typeof values === 'function') {
+    return values(form.getValues()) as TFieldValues
+  }
+  return values as TFieldValues | undefined
+}
+
+function createEstablishLateBaseline(
+  control: Control<FieldValues>,
+): (path: string, defaultValue: unknown) => boolean {
+  return (path, defaultValue) => {
+    if (defaultValue === undefined) return false
+    const record = formSessionBaselineRegistry.get(control)
+    const form = record?.form
+    if (!record || !form) return false
+    if (record.absorbedLatePaths.has(path)) return false
+    if (readFormValuePath(record.baseline, path) !== undefined) return false
+    if (form.getFieldState(path).isTouched) return false
+    const liveValue = form.getValues(path)
+    if (liveValue !== undefined && !areFormValuesEqual(liveValue, defaultValue)) {
+      return false
+    }
+
+    record.absorbedLatePaths.add(path)
+    record.baseline = writeFormValuePath(
+      record.baseline,
+      path,
+      cloneFormBaselineValue(defaultValue),
+    )
+    form.resetField(path, { defaultValue: cloneFormBaselineValue(defaultValue) as never })
+    notifyBaselineListeners(record)
+    return true
+  }
 }
 
 export function getFormSessionBaseline<TFieldValues extends FieldValues>(
@@ -56,15 +127,12 @@ function installFormSessionResetWrapper<TFieldValues extends FieldValues>(
   form.reset = ((values, options) => {
     const record = formSessionBaselineRegistry.get(control)
     if (record) {
-      if (values !== undefined) {
-        formSessionBaselineRegistry.set(control, {
-          ...record,
-          baseline: cloneFormBaselineValue(values),
-          generation: record.generation + 1,
-        })
-      } else {
-        formSessionBaselineRegistry.set(control, bumpGeneration(record))
+      const resolvedValues = resolveResetValues(form, values)
+      if (resolvedValues !== undefined && !options?.keepDefaultValues) {
+        record.baseline = cloneFormBaselineValue(resolvedValues)
       }
+      nextBaselineGeneration(record)
+      notifyBaselineListeners(record)
     }
     originalReset(values, options)
   }) as typeof form.reset
@@ -78,14 +146,30 @@ export function registerFormSessionBaseline<TFieldValues extends FieldValues>(
   items?: FormItem[],
 ): FormSessionBaselineRecord {
   const control = form.control as Control<FieldValues>
-  const record: FormSessionBaselineRecord = {
+  const existing = formSessionBaselineRegistry.get(control)
+  const record: FormSessionBaselineRecord = existing ?? {
     baseline: cloneFormBaselineValue(initialBaseline),
     generation: 0,
     items,
+    listeners: new Set(),
+    absorbedLatePaths: new Set(),
   }
+  if (!existing) {
+    record.baseline = cloneFormBaselineValue(initialBaseline)
+    record.items = items
+  }
+  record.form = form as UseFormReturn<FieldValues>
   formSessionBaselineRegistry.set(control, record)
   installFormSessionResetWrapper(form)
   return record
+}
+
+function useFormSessionBaselineGeneration(control: Control<FieldValues>): number {
+  return React.useSyncExternalStore(
+    (listener) => subscribeFormSessionBaseline(control, listener),
+    () => getFormSessionBaselineGeneration(control),
+    () => 0,
+  )
 }
 
 export function useSchemaFormBaseline<TFieldValues extends FieldValues>(
@@ -102,27 +186,36 @@ export function useSchemaFormBaseline<TFieldValues extends FieldValues>(
   React.useEffect(() => {
     const control = form.control as Control<FieldValues>
     const record = formSessionBaselineRegistry.get(control)
-    if (record && record.items !== items) {
-      formSessionBaselineRegistry.set(control, { ...record, items })
+    if (record) {
+      record.form = form as UseFormReturn<FieldValues>
+      if (record.items !== items) {
+        record.items = items
+      }
     }
-  }, [form.control, items])
+  }, [form, items])
+
+  const control = form.control as Control<FieldValues>
+  const generation = useFormSessionBaselineGeneration(control)
+  const baseline = getFormSessionBaseline(control)?.baseline
+
+  const establishLateBaseline = React.useCallback(
+    (path: string, defaultValue: unknown) =>
+      createEstablishLateBaseline(control)(path, defaultValue),
+    [control],
+  )
 
   const { submitCount } = useFormState({ control: form.control })
   void submitCount
 
-  const record = getFormSessionBaseline(form.control as Control<FieldValues>)
-  if (!record) {
-    throw new Error('Form session baseline was not registered for this control.')
-  }
-
   return React.useMemo(
     () => ({
-      control: form.control as Control<FieldValues>,
-      baseline: record.baseline,
-      generation: record.generation,
+      control,
+      baseline,
+      generation,
       items,
+      establishLateBaseline,
     }),
-    [form.control, items, record.baseline, record.generation],
+    [baseline, control, establishLateBaseline, generation, items],
   )
 }
 
@@ -147,6 +240,7 @@ export function useOptionalFormSessionBaseline(
     baseline: record.baseline,
     generation: record.generation,
     items: record.items,
+    establishLateBaseline: createEstablishLateBaseline(control),
   }
 }
 
@@ -158,13 +252,25 @@ export function useFormSessionBaseline(): FormSessionBaselineContextValue {
   return session
 }
 
+export function useLateBaselineRegistration(path: string, defaultValue: unknown): void {
+  const session = React.useContext(FormSessionBaselineContext)
+  const establishLateBaseline = session?.establishLateBaseline
+  const generation = session?.generation
+  React.useEffect(() => {
+    if (!establishLateBaseline || defaultValue === undefined) return
+    establishLateBaseline(path, defaultValue)
+  }, [defaultValue, establishLateBaseline, generation, path])
+}
+
 function resolveFormBodyUnsavedBaseline(input: {
-  session: FormSessionBaselineContextValue | null
-  baseline?: unknown
+  explicitBaseline?: unknown
+  sessionBaseline?: unknown
+  registryBaseline?: unknown
   formDefaultValues?: unknown
 }): unknown {
-  if (input.baseline !== undefined) return input.baseline
-  if (input.session) return input.session.baseline
+  if (input.explicitBaseline !== undefined) return input.explicitBaseline
+  if (input.registryBaseline !== undefined) return input.registryBaseline
+  if (input.sessionBaseline !== undefined) return input.sessionBaseline
   return input.formDefaultValues
 }
 
@@ -174,28 +280,35 @@ export function useFormBodyUnsaved<TFieldValues extends FieldValues = FieldValue
   items?: FormItem[]
 }): boolean {
   const contextSession = React.useContext(FormSessionBaselineContext)
-  const control = (options?.control ?? contextSession?.control) as Control<FieldValues> | undefined
-  const watchOptions = control ? { control } : { disabled: true as const }
-  const watchedValues = useWatch(watchOptions)
+  const formMethods = useFormContext<TFieldValues>()
+  const control = (options?.control ?? contextSession?.control ?? formMethods?.control) as
+    | Control<FieldValues>
+    | undefined
+  const watchedValues = useWatch(control ? { control } : ({ disabled: true as const } as const))
   const session = useOptionalFormSessionBaseline(control)
   const items = options?.items ?? session?.items
-  const generation = session?.generation
-  void useFormState(control ? { control } : { disabled: true })
+  const baselineGeneration = React.useSyncExternalStore(
+    (onStoreChange) =>
+      control ? subscribeFormSessionBaseline(control, onStoreChange) : () => undefined,
+    () => (control ? getFormSessionBaselineGeneration(control) : 0),
+    () => 0,
+  )
+  void baselineGeneration
+  const formState = useFormState(control ? { control } : { disabled: true })
 
-  const baseline = resolveFormBodyUnsavedBaseline({
-    session,
-    baseline: options?.baseline,
-    formDefaultValues: undefined,
+  if (!control) return false
+
+  const registryBaseline = getFormSessionBaseline(control)?.baseline
+  const effectiveBaseline = resolveFormBodyUnsavedBaseline({
+    explicitBaseline: options?.baseline,
+    registryBaseline,
+    sessionBaseline: session?.baseline,
+    formDefaultValues: formState.defaultValues,
   })
 
-  return React.useMemo(() => {
-    if (!control) return false
-    const registryBaseline = getFormSessionBaseline(control)?.baseline
-    const effectiveBaseline = registryBaseline ?? baseline
-    if (effectiveBaseline === undefined) return false
-    const current = watchedValues ?? {}
-    return isFormDocumentDiverged(effectiveBaseline, current, items)
-  }, [baseline, control, generation, items, watchedValues])
+  if (effectiveBaseline === undefined) return false
+  const current = watchedValues ?? {}
+  return isFormDocumentDiverged(effectiveBaseline, current, items)
 }
 
 export function isFormInstanceDiverged<TFieldValues extends FieldValues>(
@@ -203,7 +316,10 @@ export function isFormInstanceDiverged<TFieldValues extends FieldValues>(
   options?: { baseline?: unknown; items?: FormItem[] },
 ): boolean {
   const session = getFormSessionBaseline(form.control as Control<FieldValues>)
-  const baseline = options?.baseline ?? session?.baseline ?? form.formState.defaultValues
+  const baseline =
+    options?.baseline !== undefined
+      ? options.baseline
+      : (session?.baseline ?? form.formState.defaultValues)
   const items = options?.items ?? session?.items
   return isFormDocumentDiverged(baseline, form.getValues(), items)
 }

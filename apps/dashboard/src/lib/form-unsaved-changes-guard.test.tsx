@@ -341,8 +341,7 @@ describe('FormUnsavedChangesGuard', () => {
     await leaveAndExpectAwayWithoutPrompt(user)
   })
 
-  // Rich-text mount republish vs omitted baseline — baseline-lifecycle slice.
-  it.skip('allows navigation when an empty rich text description initializes without user edits', async () => {
+  it('allows navigation when an empty rich text description initializes without user edits', async () => {
     const user = userEvent.setup()
     const schema = z.object({
       name: z.string().min(1),

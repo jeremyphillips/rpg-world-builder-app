@@ -165,7 +165,7 @@ export function FormUnsavedChangesGuard({
   renderDialog = true,
   pending,
 }: {
-  /** Additive extras beyond body dirtyFields and subclass edits — never suppresses body dirtiness. */
+  /** Additive extras beyond body baseline divergence and subclass edits — never suppresses body unsaved state. */
   extraUnsavedEdits?: boolean
   discardGuard?: UnsavedChangesConfirmController
   enabled?: boolean

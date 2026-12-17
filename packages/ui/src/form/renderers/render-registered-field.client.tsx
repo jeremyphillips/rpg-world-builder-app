@@ -21,6 +21,7 @@ import {
   readOptionalDisclosure,
   resolveLeafPresenceFrame,
 } from './presence/resolve-leaf-presence-frame'
+import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
 import { useValueCommands } from './presence/use-value-commands.client'
 
 const bothSizes = { sizes: 'both', label: 'visible' } as const
@@ -46,6 +47,7 @@ export function renderRegisteredField<TControl>(
   const renderConfig = resolved.config
   const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
+  useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
     renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
   const { field } = useController({

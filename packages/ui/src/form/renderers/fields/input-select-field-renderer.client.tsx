@@ -9,6 +9,7 @@ import { resolveValueDigitsFromConfig } from '../../config/input-field-value-dig
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import { fieldDefaultValue, type InputSelectFieldConfig } from '../../field-config'
 import { useSchemaFieldSizing } from '../../context/form-section.context'
+import { useLateBaselineRegistration } from '../../session/form-session-baseline.client'
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value != null && typeof value === 'object' && !Array.isArray(value)
@@ -72,15 +73,19 @@ export function InputSelectFieldRenderer({
   const valuePath = `${fullName}.${valueKey}`
   const unitPath = `${fullName}.${unitKey}`
   const configDefault = asRecord(fieldDefaultValue(config))
+  const valueDefault = configDefault[valueKey]
+  const unitDefault = config.unitValue ?? configDefault[unitKey]
   const isFixedUnit = Boolean(config.fixedUnit)
+  useLateBaselineRegistration(valuePath, valueDefault)
+  useLateBaselineRegistration(unitPath, unitDefault)
 
   const { field: valueField, fieldState: valueFieldState } = useController({
     name: valuePath,
-    defaultValue: configDefault[valueKey],
+    defaultValue: valueDefault,
   })
   const { field: unitField, fieldState: unitFieldState } = useController({
     name: unitPath,
-    defaultValue: config.unitValue ?? configDefault[unitKey],
+    defaultValue: unitDefault,
   })
 
   const prefixedDependsOn = resolvePrefixedDependsOn(namePrefix, config.valueDigitsDependsOn)

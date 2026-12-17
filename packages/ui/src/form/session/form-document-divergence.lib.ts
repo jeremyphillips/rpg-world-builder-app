@@ -1,4 +1,5 @@
 import type { FormItem } from '../field-config'
+import { cloneFormBaselineValue } from './form-baseline-clone.lib'
 import { areFormValuesEqual } from './form-values-equal.lib'
 import { omitHiddenFormPathsForItems } from './omit-hidden-form-values.lib'
 
@@ -20,6 +21,47 @@ export function readFormValuePath(document: unknown, path: string): unknown {
     cursor = (cursor as Record<string, unknown>)[segment]
   }
   return cursor
+}
+
+function ensureMutableFormObjectNode(current: unknown): Record<string, unknown> {
+  if (typeof current === 'object' && current !== null && !Array.isArray(current)) {
+    return current as Record<string, unknown>
+  }
+  return {}
+}
+
+/** Immutable clone of a baseline document with one dot-path value replaced. */
+export function writeFormValuePath(document: unknown, path: string, value: unknown): unknown {
+  const clone = cloneFormBaselineValue(asFormRecord(document)) as Record<string, unknown>
+  const segments = path.split('.').filter(Boolean)
+  if (segments.length === 0) return clone
+
+  let cursor: Record<string, unknown> | unknown[] = clone
+  for (let index = 0; index < segments.length - 1; index++) {
+    const segment = segments[index]!
+    if (Array.isArray(cursor)) {
+      const rowIndex = Number(segment)
+      const existing: unknown = cursor[rowIndex]
+      const nextObject = ensureMutableFormObjectNode(existing)
+      if (existing !== nextObject) cursor[rowIndex] = nextObject
+      cursor = nextObject
+      continue
+    }
+    const next: unknown = cursor[segment]
+    if (typeof next !== 'object' || next === null || Array.isArray(next)) {
+      cursor[segment] = {}
+    }
+    const child: unknown = cursor[segment]
+    cursor = Array.isArray(child) ? child : (child as Record<string, unknown>)
+  }
+
+  const leaf = segments[segments.length - 1]!
+  if (Array.isArray(cursor)) {
+    cursor[Number(leaf)] = value
+  } else {
+    cursor[leaf] = value
+  }
+  return clone
 }
 
 /** True when participating current values differ from the session baseline document. */

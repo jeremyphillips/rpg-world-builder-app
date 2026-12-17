@@ -12,7 +12,7 @@ export interface ContentFormActionState {
   hasUnsavedEdits: boolean
 }
 
-/** Catalog create/edit footer enablement — create pending-only; edit dirtyFields only. */
+/** Catalog create/edit footer enablement — create pending-only; edit uses session baseline divergence. */
 export function useContentFormActionState({
   mode,
   pending,

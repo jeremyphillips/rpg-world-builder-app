@@ -618,6 +618,7 @@ export {
   isFormDocumentDiverged,
   isFormSubtreeDiverged,
   readFormValuePath,
+  writeFormValuePath,
 } from './session/form-document-divergence.lib'
 export {
   FormSessionBaselineContext,
@@ -627,6 +628,7 @@ export {
   registerFormSessionBaseline,
   useFormBodyUnsaved,
   useFormSessionBaseline,
+  useLateBaselineRegistration,
   useOptionalFormSessionBaseline,
   useSchemaFormBaseline,
   useStandaloneFormBaseline,
