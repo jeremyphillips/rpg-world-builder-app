@@ -6,7 +6,12 @@ import {
 } from '../../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormInputCtx } from '../../../lib/forms/registry/content-form-registry'
 import { featureToFormRow, subclassFeaturesFromFormValues } from '../class-feature-form-fields'
-import { createSubclassFormSchema, type SubclassFormValues } from './subclass-form-fields'
+import {
+  createSubclassFormSchema,
+  type SubclassFormParsedValues,
+  type SubclassFormRawValues,
+  type SubclassFormValues,
+} from './subclass-form-fields'
 
 let cachedSubclassFormSchema: ReturnType<typeof createSubclassFormSchema> | undefined
 
@@ -15,7 +20,7 @@ function subclassFormSchema() {
   return cachedSubclassFormSchema
 }
 
-export function subclassCreateDefaultValues(defaultFeatureLevel?: number): SubclassFormValues {
+export function subclassCreateDefaultValues(defaultFeatureLevel?: number): SubclassFormRawValues {
   return {
     name: '',
     tagline: '',
@@ -39,7 +44,7 @@ export const subclassFormDef = {
   }),
 
   toInput: (
-    values: SubclassFormValues,
+    values: SubclassFormParsedValues,
     classId: string,
     ctx?: ContentFormInputCtx<Subclass>,
   ): CreateSubclassInput =>
@@ -58,7 +63,7 @@ export const subclassFormDef = {
   overlayParticipantId: 'subclasses' as const,
 
   normalizeOverlayBody: (
-    values: SubclassFormValues,
+    values: SubclassFormParsedValues,
     classId: string,
     ctx?: ContentFormInputCtx<Subclass>,
   ) => {

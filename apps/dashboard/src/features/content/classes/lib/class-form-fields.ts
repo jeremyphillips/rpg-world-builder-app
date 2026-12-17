@@ -31,6 +31,7 @@ import { coreAttributesFields } from './class-basics-form-fields'
 import {
   createFeatureRowDraftFormSchema,
   createFeatureRowFormSchema,
+  type FeatureRowRawForm,
 } from './class-feature-row-form-schema'
 import {
   buildClassFeatureRowVariantTopology,
@@ -196,7 +197,13 @@ export function createClassDraftFormSchema(
 export const classFormSchema = createClassFormSchema()
 export const classDraftFormSchema = createClassDraftFormSchema()
 
-export type ClassFormValues = z.infer<typeof classFormSchema>
+export type ClassFormParsedValues = z.output<typeof classFormSchema>
+/** Raw React Hook Form document — feature row levels are select strings. */
+export type ClassFormRawValues = Omit<ClassFormParsedValues, 'features' | 'hitDie'> & {
+  features: FeatureRowRawForm[]
+  hitDie: ClassFormParsedValues['hitDie'] | ''
+}
+export type ClassFormValues = ClassFormRawValues
 
 export function buildClassTabs(ctx: ContentFormCtx): TabbedFormTab[] {
   return [

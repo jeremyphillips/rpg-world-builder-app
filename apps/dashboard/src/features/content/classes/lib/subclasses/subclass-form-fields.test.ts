@@ -7,6 +7,7 @@ import { createSubclassInputSchema, type CreateSubclassInput } from '@rpg/contra
 
 import { CHAMPION } from '../../fixtures'
 import type { SubclassFormValues } from './subclass-form-fields'
+import { evaluateSubclassFormDocument } from './subclass-form-document-evaluate.lib'
 import { subclassFormDef } from './subclass-form-values'
 
 const SRD_SUBCLASSES = loadSeedSubclasses('srd-cc-5.2.1')
@@ -19,13 +20,19 @@ describe('subclassFormDef round-trips', () => {
   for (const subclass of SRD_SUBCLASSES) {
     it(`${subclass.slug}: toFormValues → toInput → schema.parse`, () => {
       const formValues = subclassFormDef.toFormValues(subclass) as SubclassFormValues
-      const input = subclassFormDef.toInput(formValues, subclass.classId)
+      const input = subclassFormDef.toInput(
+        evaluateSubclassFormDocument(formValues, {}),
+        subclass.classId,
+      )
       expect(() => createSubclassInputSchema.parse(input)).not.toThrow()
     })
 
     it(`${subclass.slug}: name is preserved`, () => {
       const formValues = subclassFormDef.toFormValues(subclass) as SubclassFormValues
-      const input = subclassFormDef.toInput(formValues, subclass.classId)
+      const input = subclassFormDef.toInput(
+        evaluateSubclassFormDocument(formValues, {}),
+        subclass.classId,
+      )
       expect(input.name).toBe(subclass.name)
     })
   }
@@ -37,7 +44,7 @@ describe('subclassFormDef round-trips', () => {
       name: `${feature.name} (edited)`,
     }))
     const input = subclassFormDef.toInput(
-      { ...formValues, features: renamedFeatures },
+      evaluateSubclassFormDocument({ ...formValues, features: renamedFeatures }, {}),
       CHAMPION.classId,
       { entity: CHAMPION },
     )

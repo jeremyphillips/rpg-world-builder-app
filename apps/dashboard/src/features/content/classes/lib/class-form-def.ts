@@ -20,6 +20,7 @@ import {
   createClassDraftFormSchema,
   createClassFormSchema,
   maxLevelFromCtx,
+  type ClassFormParsedValues,
   type ClassFormValues,
 } from './class-form-fields'
 import { buildClassSpellSelectionValueSyncs } from './class-spell-selection-form.lib'
@@ -137,15 +138,16 @@ const classFormDef: ContentFormDef<
 
   toInput: (values, ctx, validationIntent = 'publish') =>
     finalizeContentInput(
-      buildClassCreateInput(values, ctx, validationIntent),
+      buildClassCreateInput(values as ClassFormParsedValues, ctx, validationIntent),
       ctx,
     ) as CreateClassInput,
   overlayParticipantId: 'classes',
   normalizeOverlayBody: (values, ctx, validationIntent = 'publish') => {
-    const { slug: _slug, ...body } = buildClassCreateInput(values, ctx, validationIntent) as Record<
-      string,
-      unknown
-    >
+    const { slug: _slug, ...body } = buildClassCreateInput(
+      values as ClassFormParsedValues,
+      ctx,
+      validationIntent,
+    ) as Record<string, unknown>
     return body
   },
 

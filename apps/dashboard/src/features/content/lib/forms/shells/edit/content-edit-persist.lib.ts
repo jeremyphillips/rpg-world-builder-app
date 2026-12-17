@@ -11,6 +11,7 @@ import {
   extractStaleMediaFromError,
 } from './content-edit-stale-media.lib'
 import { replaceCachedContentListEntity } from './content-edit-load'
+import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
 
 export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: string }> = {
   def: AnyContentFormDef
@@ -69,16 +70,18 @@ export async function persistContentEditUpdate<
   form.reset(baseline)
 
   if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
+    const overlayCtx = {
+      ...layoutCtx,
+      entity: savedRecord,
+    }
+    const parsed = evaluateContentFormDocumentForWire(
+      def,
+      baseline,
+      overlayCtx,
+      input.validationIntent,
+    )
     input.setOverlayBaseline(
-      def.normalizeOverlayBody(
-        baseline as never,
-        {
-          entity: savedRecord,
-          armorClassRules: layoutCtx.armorClassRules,
-          equipmentKind: layoutCtx.equipmentKind,
-        },
-        input.validationIntent,
-      ),
+      def.normalizeOverlayBody(parsed as never, overlayCtx, input.validationIntent),
     )
   }
 

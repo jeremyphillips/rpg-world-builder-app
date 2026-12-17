@@ -6,6 +6,7 @@ import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-re
 import { formatFeatureRowSummary, subclassFeatureItemFields } from '../class-feature-form-fields'
 import {
   createSubclassFeatureRowFormSchema,
+  type SubclassFeatureRowRawForm,
   type SubclassFeatureRowForm,
 } from '../class-feature-row-form-schema'
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../class-feature-form-labels'
@@ -21,7 +22,11 @@ export function createSubclassFormSchema() {
   })
 }
 
-export type SubclassFormValues = z.infer<ReturnType<typeof createSubclassFormSchema>>
+export type SubclassFormParsedValues = z.output<ReturnType<typeof createSubclassFormSchema>>
+export type SubclassFormRawValues = Omit<SubclassFormParsedValues, 'features'> & {
+  features: SubclassFeatureRowRawForm[]
+}
+export type SubclassFormValues = SubclassFormRawValues
 
 export function buildSubclassFields(
   ctx: ContentFormCtx,

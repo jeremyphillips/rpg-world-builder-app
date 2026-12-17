@@ -27,7 +27,12 @@ export {
   type FeatureRowForm,
   type SubclassFeatureRowForm,
 } from './class-feature-row-form-schema'
-import type { FeatureRowForm, SubclassFeatureRowForm } from './class-feature-row-form-schema'
+import type {
+  FeatureRowForm,
+  FeatureRowParsedForm,
+  SubclassFeatureRowForm,
+  SubclassFeatureRowParsedForm,
+} from './class-feature-row-form-schema'
 import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
@@ -318,7 +323,7 @@ export function featureToFormRow(feature: ClassFeature | ClassBodyFeature): Feat
     intro: feature.kind === 'spellcasting' ? feature.intro : undefined,
     description:
       feature.kind === 'custom' || feature.kind === 'asi' ? feature.description : undefined,
-    level: String(feature.level) as FeatureRowForm['level'],
+    level: String(feature.level),
     grantGroups,
     tables,
     available,
@@ -326,7 +331,7 @@ export function featureToFormRow(feature: ClassFeature | ClassBodyFeature): Feat
 }
 
 function subclassChoiceFeatureFromFormRow(
-  row: FeatureRowForm & { id: string },
+  row: FeatureRowParsedForm & { id: string },
   options?: { className?: string },
 ): ClassBodyFeature {
   const trimmedName = row.name?.trim()
@@ -344,7 +349,7 @@ function subclassChoiceFeatureFromFormRow(
   }
 }
 
-function asiFeatureFromFormRow(row: FeatureRowForm & { id: string }): ClassBodyFeature {
+function asiFeatureFromFormRow(row: FeatureRowParsedForm & { id: string }): ClassBodyFeature {
   return {
     kind: 'asi',
     id: row.id,
@@ -355,7 +360,9 @@ function asiFeatureFromFormRow(row: FeatureRowForm & { id: string }): ClassBodyF
   }
 }
 
-function spellcastingFeatureFromFormRow(row: FeatureRowForm & { id: string }): ClassBodyFeature {
+function spellcastingFeatureFromFormRow(
+  row: FeatureRowParsedForm & { id: string },
+): ClassBodyFeature {
   return {
     kind: 'spellcasting',
     id: row.id,
@@ -367,8 +374,8 @@ function spellcastingFeatureFromFormRow(row: FeatureRowForm & { id: string }): C
 }
 
 function customFeatureFromFormRow(
-  row: FeatureRowForm & { id: string },
-  grantGroups: FeatureRowForm['grantGroups'],
+  row: FeatureRowParsedForm & { id: string },
+  grantGroups: FeatureRowParsedForm['grantGroups'],
 ): ClassBodyFeature {
   const tables = row.tables?.length ? row.tables : undefined
 
@@ -385,7 +392,7 @@ function customFeatureFromFormRow(
 }
 
 export function featureFromFormRow(
-  row: FeatureRowForm & { id: string },
+  row: FeatureRowParsedForm & { id: string },
   options?: { className?: string },
 ): ClassBodyFeature {
   const grantGroups = row.grantGroups
@@ -409,7 +416,7 @@ export function featureFromFormRow(
 
 /** Subclass feature rows omit campaign availability — use for subclass form save. */
 export function subclassFeatureFromFormRow(
-  row: SubclassFeatureRowForm & { id: string },
+  row: SubclassFeatureRowParsedForm & { id: string },
 ): ClassFeature {
   const grantGroups = row.grantGroups
   return {
@@ -423,14 +430,14 @@ export function subclassFeatureFromFormRow(
 }
 
 export function subclassFeaturesFromFormValues(
-  rows: SubclassFeatureRowForm[],
+  rows: SubclassFeatureRowParsedForm[],
   existing?: readonly ClassFeature[],
 ): ClassFeature[] {
   return applyStableIdsForUpdate(rows, existing).map(subclassFeatureFromFormRow)
 }
 
 export function featuresFromFormValues(
-  rows: FeatureRowForm[],
+  rows: FeatureRowParsedForm[],
   existing?: readonly ClassBodyFeature[],
   options?: { className?: string },
 ): ClassBodyFeature[] {

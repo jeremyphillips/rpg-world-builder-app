@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useMemo, useState } from 'react'
 import { isFormInstanceDiverged } from '@rpg/ui/form'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
+import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
 import type { ZodType } from 'zod'
 
 import { ContentFormPageShell } from '../layout/content-form-page-shell'
@@ -434,8 +435,14 @@ function ContentEditFormBody({
   )
   const [overlayBaseline, setOverlayBaseline] = useState<Record<string, unknown> | null>(() => {
     if (entity.catalogLayer !== 'system' || !def.normalizeOverlayBody) return null
+    const parsed = evaluateContentFormDocumentForWire(
+      def,
+      loaded.defaultValues as FieldValues,
+      layoutCtx,
+      loaded.validationIntent,
+    )
     return def.normalizeOverlayBody(
-      loaded.defaultValues as never,
+      parsed as never,
       {
         entity,
         armorClassRules: layoutCtx.armorClassRules,

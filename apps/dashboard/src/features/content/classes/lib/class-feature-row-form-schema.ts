@@ -3,7 +3,7 @@ import {
   MAX_CHARACTER_LEVEL,
   type GrantGroups,
   addCustomRefinementIssue,
-  campaignLevelSchema,
+  campaignLevelSelectSchema,
   classFeatureKindSchema,
   classValidationMessages,
   contentTableSchema,
@@ -31,7 +31,7 @@ function refineFeatureRowGrantUnlockLevels(
 }
 
 function createFeatureRowBaseFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
-  const levelField = z.coerce.number().pipe(campaignLevelSchema(maxLevel))
+  const levelField = campaignLevelSelectSchema(maxLevel)
   return z
     .object({
       id: z.string().min(1).optional(),
@@ -60,7 +60,7 @@ export function createSubclassFeatureRowFormSchema(maxLevel: number = MAX_CHARAC
 
 /** Draft feature row — name may be empty while authoring. */
 export function createFeatureRowDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
-  const levelField = z.coerce.number().pipe(campaignLevelSchema(maxLevel))
+  const levelField = campaignLevelSelectSchema(maxLevel)
   return z.object({
     id: z.string().min(1).optional(),
     kind: classFeatureKindSchema.optional(),
@@ -73,5 +73,15 @@ export function createFeatureRowDraftFormSchema(maxLevel: number = MAX_CHARACTER
   })
 }
 
-export type FeatureRowForm = z.infer<ReturnType<typeof createFeatureRowFormSchema>>
-export type SubclassFeatureRowForm = z.infer<ReturnType<typeof createSubclassFeatureRowFormSchema>>
+export type FeatureRowParsedForm = z.output<ReturnType<typeof createFeatureRowFormSchema>>
+export type FeatureRowRawForm = Omit<FeatureRowParsedForm, 'level'> & { level: string }
+/** Raw store shape — select `level` values are strings. */
+export type FeatureRowForm = FeatureRowRawForm
+
+export type SubclassFeatureRowParsedForm = z.output<
+  ReturnType<typeof createSubclassFeatureRowFormSchema>
+>
+export type SubclassFeatureRowRawForm = Omit<SubclassFeatureRowParsedForm, 'level'> & {
+  level: string
+}
+export type SubclassFeatureRowForm = SubclassFeatureRowRawForm

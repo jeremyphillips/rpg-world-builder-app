@@ -1,3 +1,4 @@
+import { parseSelectNumberInput } from '@rpg/contracts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { ConfirmDialog } from '@rpg/ui'
@@ -28,10 +29,10 @@ import { useClassFeatureFacingHost } from '../../facing/use-class-feature-facing
 
 const FEATURES_FIELD_NAME = 'features'
 
-function compareFeaturesByLevel(left: unknown, right: unknown): number {
+export function compareFeaturesByLevel(left: unknown, right: unknown): number {
   const readLevel = (row: unknown) => {
-    const level = (row as FeatureRowForm | undefined)?.level
-    return typeof level === 'number' && Number.isFinite(level) ? level : Number.POSITIVE_INFINITY
+    const level = parseSelectNumberInput((row as FeatureRowForm | undefined)?.level)
+    return level ?? Number.POSITIVE_INFINITY
   }
 
   return readLevel(left) - readLevel(right)
