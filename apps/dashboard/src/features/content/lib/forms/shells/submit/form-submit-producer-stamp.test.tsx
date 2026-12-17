@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 
 import {
+  consumeContentFormPersistBaselineReset,
   hasContentFormPersistBaselineResetPending,
   markContentFormPersistBaselineReset,
 } from './content-form-persist-baseline-reset.lib'
@@ -51,6 +52,7 @@ function HarnessControls({
         markContentFormPersistBaselineReset(form)
         expect(hasContentFormPersistBaselineResetPending(form)).toBe(true)
         form.reset({ name: 'Saved', level: 9 })
+        consumeContentFormPersistBaselineReset(form)
         refs.persistingRef.current -= 1
       }}
     >
@@ -73,6 +75,8 @@ describe('form submit producer stamp watch', () => {
         persistingRef,
         persistValuesSnapshotRef,
         persistSupersededRef,
+        commitPipelineActiveRef: { current: false },
+        commitPipelineValuesSnapshotRef: { current: null as Record<string, unknown> | null },
         uiRef: { current: null },
         setSnapshotStamp: () => undefined,
       },
@@ -94,6 +98,75 @@ describe('form submit producer stamp watch', () => {
 
     act(() => {
       getByRole('button', { name: 'Simulate persist reset' }).click()
+    })
+
+    expect(stampRef.current).toBe(0)
+    expect(persistSupersededRef.current).toBe(false)
+  })
+
+  it('ignores per-field watches during a marked post-persist baseline reset', () => {
+    const stampRef = { current: 0 }
+    const persistingRef = { current: 0 }
+    const persistSupersededRef = { current: false }
+    const persistValuesSnapshotRef = { current: null as string | null }
+    const stampWatchRefsRef: React.RefObject<FormSubmitStampWatchRefs> = {
+      current: {
+        stampRef,
+        stampWatchLeasesRef: { current: 0 },
+        stampWatchCleanupRef: { current: null },
+        persistingRef,
+        persistValuesSnapshotRef,
+        persistSupersededRef,
+        commitPipelineActiveRef: { current: false },
+        commitPipelineValuesSnapshotRef: { current: null as Record<string, unknown> | null },
+        uiRef: { current: null },
+        setSnapshotStamp: () => undefined,
+      },
+    }
+
+    function Controls() {
+      const form = useFormContext<{ name: string; level: number }>()
+
+      return (
+        <button
+          type="button"
+          onClick={() => {
+            const refs = stampWatchRefsRef.current
+            if (!refs) return
+            refs.persistingRef.current += 1
+            markContentFormPersistBaselineReset(form)
+            form.reset({ name: 'Saved', level: 9 }, { keepDefaultValues: false })
+            consumeContentFormPersistBaselineReset(form)
+            refs.persistingRef.current -= 1
+          }}
+        >
+          Reset with field watches
+        </button>
+      )
+    }
+
+    function Harness() {
+      const form = useForm({ defaultValues: { name: 'A', level: 2 } })
+      return (
+        <FormProvider {...form}>
+          <FormSubmitProducerBoundary
+            mountProducerChrome
+            producerSession={createEmptyFormValidationProducerSession()}
+            snapshotStamp={0}
+            replaceSlot={() => undefined}
+            interactiveResolverFields={[]}
+            stampWatchRefsRef={stampWatchRefsRef}
+          >
+            <Controls />
+          </FormSubmitProducerBoundary>
+        </FormProvider>
+      )
+    }
+
+    const { getByRole } = render(<Harness />)
+
+    act(() => {
+      getByRole('button', { name: 'Reset with field watches' }).click()
     })
 
     expect(stampRef.current).toBe(0)

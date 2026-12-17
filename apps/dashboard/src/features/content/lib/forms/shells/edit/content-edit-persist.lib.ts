@@ -3,7 +3,10 @@ import { emptyContentMediaSchema } from '@rpg/contracts'
 import type { QueryClient } from '@tanstack/react-query'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
-import { markContentFormPersistBaselineReset } from '../submit/content-form-persist-baseline-reset.lib'
+import {
+  consumeContentFormPersistBaselineReset,
+  markContentFormPersistBaselineReset,
+} from '../submit/content-form-persist-baseline-reset.lib'
 import { stripEditEnvelopeFromFormDefaults } from '../../registry/content-form-key-helpers'
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
 import {
@@ -12,6 +15,12 @@ import {
 } from './content-edit-stale-media.lib'
 import { replaceCachedContentListEntity } from './content-edit-load'
 import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
+import type { FormItem } from '@rpg/ui/form'
+import {
+  probeFormSaveLifecyclePersistSkipped,
+  probeFormSaveLifecyclePersistSuccess,
+  probeFormSaveLifecycleStage,
+} from '../../investigation/form-save-lifecycle-probe.lib'
 
 export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: string }> = {
   def: AnyContentFormDef
@@ -25,6 +34,8 @@ export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: 
   setOverlayBaseline: (baseline: Record<string, unknown> | null) => void
   validationIntent: ContentValidationIntent
   isAttemptCurrent?: () => boolean
+  /** Participating fields for investigation path-divergence reports. */
+  resolverFields?: readonly FormItem[]
 }
 
 export async function persistContentEditUpdate<
@@ -63,11 +74,17 @@ export async function persistContentEditUpdate<
   ) as FieldValues
 
   if (input.isAttemptCurrent?.() === false) {
+    probeFormSaveLifecycleStage('superseded-context', {
+      phase: 'persist-skip',
+      isAttemptCurrent: false,
+    })
+    probeFormSaveLifecyclePersistSkipped({ reason: 'superseded' })
     return baseline
   }
 
   markContentFormPersistBaselineReset(form)
   form.reset(baseline)
+  consumeContentFormPersistBaselineReset(form)
 
   if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
     const overlayCtx = {
@@ -84,6 +101,13 @@ export async function persistContentEditUpdate<
       def.normalizeOverlayBody(parsed as never, overlayCtx, input.validationIntent),
     )
   }
+
+  probeFormSaveLifecyclePersistSuccess({
+    form,
+    resolverFields: input.resolverFields,
+    reconstructedDefaults: baseline,
+    serverEntity: savedRecord,
+  })
 
   return baseline
 }

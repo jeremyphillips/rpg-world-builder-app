@@ -7,6 +7,7 @@ import {
   createSpellDraftInputSchema,
   createSpellInputSchema,
   spellDeliveryMethodSchema,
+  spellFormLevelSchema,
   updateSpellDraftInputSchema,
   updateSpellInputSchema,
   type ContentValidationIntent,
@@ -25,6 +26,10 @@ import {
   finalizeContentInput,
   slugForInputParse,
 } from '../../lib/forms/registry/content-form-key-helpers'
+import {
+  draftOptionalSelect,
+  formSelectNumberToFormValue,
+} from '../../lib/forms/validation/draft-form-schema-helpers'
 import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
 import type { ContentPreparedWrite } from '../../lib/forms/shells/submit/pipeline/content-prepared-write.types'
 import {
@@ -395,6 +400,15 @@ export function resolutionToPatchInput(
   return resolutionToStored(values.resolution as ResolutionFormValues | undefined, provenance)
 }
 
+function spellLevelFromFormValue(
+  level: unknown,
+  validationIntent: ContentValidationIntent,
+): number | undefined {
+  const schema =
+    validationIntent === 'draft' ? draftOptionalSelect(spellFormLevelSchema) : spellFormLevelSchema
+  return schema.parse(level)
+}
+
 export function spellToFormValues(entity: Spell): SpellFormValues {
   return {
     name: entity.name,
@@ -405,7 +419,7 @@ export function spellToFormValues(entity: Spell): SpellFormValues {
     cantripScaling: entity.cantripScaling,
     higherLevelSlotEffect: entity.higherLevelSlotEffect,
     school: entity.school,
-    ...(entity.level !== undefined ? { level: entity.level } : {}),
+    ...(entity.level !== undefined ? { level: formSelectNumberToFormValue(entity.level) } : {}),
     classIds: entity.classIds ?? [],
     ...(entity.castingTime
       ? { castingTime: spellCastingTimeToFormValues(entity.castingTime) }
@@ -489,8 +503,10 @@ function spellDraftOptionalCastingBlock(persistedValues: Omit<SpellFormValues, '
       )
     : undefined
 
+  const level = spellLevelFromFormValue(persistedValues.level, 'draft')
+
   return {
-    ...(persistedValues.level !== undefined ? { level: persistedValues.level } : {}),
+    ...(level !== undefined ? { level } : {}),
     ...(persistedValues.classIds.length ? { classIds: persistedValues.classIds } : {}),
     ...(persistedValues.castingTime
       ? {
@@ -520,7 +536,7 @@ function spellPublishWirePayload(
 
   return {
     ...spellIdentityWireFields(persistedValues, ctx, 'publish', provenance),
-    level: persistedValues.level,
+    level: spellLevelFromFormValue(persistedValues.level, 'publish'),
     classIds: persistedValues.classIds,
     castingTime: spellCastingTimeFromFormValues(
       persistedValues.castingTime as SpellFormCastingTime,

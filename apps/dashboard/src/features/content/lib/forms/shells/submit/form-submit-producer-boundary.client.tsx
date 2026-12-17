@@ -18,6 +18,19 @@ import {
   hasContentFormPersistBaselineResetPending,
 } from './content-form-persist-baseline-reset.lib'
 
+function areAuthoringSnapshotsEqual(
+  left: Record<string, unknown>,
+  right: Record<string, unknown>,
+): boolean {
+  const keys = new Set([...Object.keys(left), ...Object.keys(right)])
+  for (const key of keys) {
+    if (JSON.stringify(left[key]) !== JSON.stringify(right[key])) {
+      return false
+    }
+  }
+  return true
+}
+
 export type FormSubmitStampWatchRefs = {
   stampRef: React.RefObject<number>
   stampWatchLeasesRef: React.RefObject<number>
@@ -25,6 +38,9 @@ export type FormSubmitStampWatchRefs = {
   persistingRef: React.RefObject<number>
   persistValuesSnapshotRef: React.RefObject<string | null>
   persistSupersededRef: React.RefObject<boolean>
+  /** True while commit pipeline runs before persist; suppresses no-op stamp bumps. */
+  commitPipelineActiveRef: React.RefObject<boolean>
+  commitPipelineValuesSnapshotRef: React.RefObject<Record<string, unknown> | null>
   uiRef: React.RefObject<Pick<
     FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
@@ -59,6 +75,16 @@ function useFormSubmitProducerStampWatch(
     refs.stampWatchLeasesRef.current += 1
     if (refs.stampWatchLeasesRef.current === 1) {
       const subscription = rhf.watch((_values, info) => {
+        if (refs.commitPipelineActiveRef.current) {
+          const pipelineSnapshot = refs.commitPipelineValuesSnapshotRef.current
+          const liveValues = rhf.getValues() as Record<string, unknown>
+          if (
+            pipelineSnapshot !== null &&
+            areAuthoringSnapshotsEqual(liveValues, pipelineSnapshot)
+          ) {
+            return
+          }
+        }
         if (hasContentFormPersistBaselineResetPending(rhf)) {
           if (info.name === undefined && refs.persistingRef.current === 0) {
             consumeContentFormPersistBaselineReset(rhf)
@@ -66,7 +92,6 @@ function useFormSubmitProducerStampWatch(
           return
         }
         if (refs.persistingRef.current > 0) {
-          if (info.name === undefined && consumeContentFormPersistBaselineReset(rhf)) return
           const snapshot = refs.persistValuesSnapshotRef.current
           const shouldBumpForWholeForm =
             info.name === undefined &&

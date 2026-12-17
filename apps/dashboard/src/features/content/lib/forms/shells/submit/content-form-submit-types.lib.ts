@@ -32,6 +32,11 @@ export type ContentFormInvalidPresentation = {
 
 /** Passed to content persist handlers so baseline sync can refuse stale attempts. */
 export type ContentFormPersistMeta = {
+  /**
+   * Whether this persist completion may repaint session baseline. Matches the commit runner:
+   * newest `attemptId` wins; user edits mid-persist (`persistSupersededRef`) block; stamp drift
+   * after a marked baseline reset does not block.
+   */
   isAttemptCurrent: () => boolean
 }
 
@@ -59,4 +64,6 @@ export type UseContentFormSubmitOptions<TValues extends FieldValues> = {
    * {@link UseContentFormSubmitResult.ProducerBoundary}).
    */
   mountProducerChrome?: boolean
+  /** Stable scope for attempt ids across hook remounts (e.g. `${campaignId}:${entityId}`). */
+  attemptScopeKey?: string
 }

@@ -47,6 +47,10 @@ import {
 } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { resolveContentFormCreateDefaultValues } from '../../registry/content-form-registry'
+import {
+  probeFormSaveLifecycleCreatePersistSuccess,
+  probeFormSaveLifecyclePersistSkipped,
+} from '../../investigation/form-save-lifecycle-probe.lib'
 
 export interface ContentCreateShellProps {
   def: AnyContentFormDef
@@ -133,6 +137,7 @@ function ContentCreateFormBody({
         live: authoring.live,
       })
     ) {
+      probeFormSaveLifecyclePersistSkipped({ reason: 'write-gate' })
       return
     }
 
@@ -151,6 +156,18 @@ function ContentCreateFormBody({
     if (deferredAccessFailed) {
       setCampaignAccessDeferredError(CAMPAIGN_ACCESS_CREATE_DEFERRED_ERROR)
     }
+
+    const reconstructedDefaults =
+      typeof def.toFormValues === 'function'
+        ? def.toFormValues(created, { armorClassRules: authoringCtx.armorClassRules })
+        : undefined
+    probeFormSaveLifecycleCreatePersistSuccess({
+      serverEntity: created,
+      reconstructedDefaults,
+      form,
+      resolverFields: resolveContentFormNavigationFields(def, ctx),
+      navigatesAway: true,
+    })
 
     const editHref = resolveContentPostCreateEditHref(def, campaignId, created, formCtx)
     leaveGuardRef.current?.runTrusted(() => navigate(editHref))

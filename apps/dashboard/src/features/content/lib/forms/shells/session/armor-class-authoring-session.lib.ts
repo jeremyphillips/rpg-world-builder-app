@@ -1,6 +1,6 @@
 import { useCallback, useContext, useState, createContext } from 'react'
-import { useFormBodyUnsaved } from '@rpg/ui/form'
-import type { FieldValues } from 'react-hook-form'
+import { isFormInstanceDiverged, useFormBodyUnsaved, type FormItem } from '@rpg/ui/form'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ArmorClassRules } from '@rpg/contracts'
 
 export function armorClassRulesSignature(rules: ArmorClassRules | undefined): string {
@@ -69,6 +69,25 @@ export function armorClassAuthoringIsStale(input: {
 }): boolean {
   if (!input.sensitive || !input.isDirty) return false
   return armorClassRulesSignature(input.snapshot) !== armorClassRulesSignature(input.live)
+}
+
+/**
+ * Blocks body persist when live armor-class rules diverged from the snapshotted rules **and**
+ * armor-class form paths are dirty. Overlay-only dirty (for example sizes) must not be gated.
+ */
+export function armorClassAuthoringBlocksBodyPersist(input: {
+  sensitive: boolean
+  isDirty: boolean
+  snapshot: ArmorClassRules | undefined
+  live: ArmorClassRules | undefined
+  saveWithoutDirty: boolean
+  form: UseFormReturn<FieldValues>
+  armorClassItems: readonly FormItem[]
+}): boolean {
+  if (!input.sensitive || input.saveWithoutDirty || !input.isDirty) return false
+  if (!armorClassAuthoringIsStale(input)) return false
+  if (input.armorClassItems.length === 0) return false
+  return isFormInstanceDiverged(input.form, { items: [...input.armorClassItems] })
 }
 
 export function useArmorClassRulesStale(): boolean {

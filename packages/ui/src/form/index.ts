@@ -618,6 +618,7 @@ export {
   readFormValuePath,
   writeFormValuePath,
 } from './session/form-document-divergence.lib'
+export { omitHiddenFormPathsForItems } from './session/omit-hidden-form-values.lib'
 export {
   FormSessionBaselineContext,
   FormSessionBaselineProvider,

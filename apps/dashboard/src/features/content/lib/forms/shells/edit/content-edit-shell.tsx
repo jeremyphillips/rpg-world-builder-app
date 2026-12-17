@@ -23,6 +23,11 @@ import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-se
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { persistContentEditUpdate } from './content-edit-persist.lib'
+import { FormSaveLifecycleOverlayDriftProbe } from '../../investigation/form-save-lifecycle-overlay-drift-probe'
+import {
+  probeFormSaveLifecyclePersistSkipped,
+  probeFormSaveLifecycleStage,
+} from '../../investigation/form-save-lifecycle-probe.lib'
 import { resolveCatalogSeedBody } from '../../registry/resolve-catalog-seed-body.lib'
 import { findContentOverlayListFailure } from '../../../list/create-content-list'
 import { useContentWriteMutation } from '../../../list/use-content-mutations'
@@ -33,7 +38,7 @@ import {
   ArmorClassAuthoringProvider,
 } from '../session/armor-class-authoring-session'
 import {
-  armorClassAuthoringIsStale,
+  armorClassAuthoringBlocksBodyPersist,
   armorClassRulesSignature,
   useArmorClassAuthoringSession,
 } from '../session/armor-class-authoring-session.lib'
@@ -142,6 +147,7 @@ interface ContentEditEntityFormProps<
   formKey?: string
   formHeaderNotice?: ReactNode
   submitProducerBoundary?: React.ComponentType<{ children: React.ReactNode }>
+  overlayLifecycleProbe?: ReactNode
 }
 
 function ContentEditEntityForm<
@@ -186,6 +192,7 @@ function ContentEditEntityFormBody<
   formKey,
   formHeaderNotice,
   submitProducerBoundary,
+  overlayLifecycleProbe,
 }: ContentEditEntityFormProps<TEntity>) {
   useSetBreadcrumbLabel(entity.name)
   const layout = resolveContentFormLayout(def)
@@ -257,6 +264,7 @@ function ContentEditEntityFormBody<
       formHeaderPrefix={
         <>
           {layout.previewEnabled ? heading : null}
+          {overlayLifecycleProbe}
           {formHeaderNotice}
         </>
       }
@@ -465,6 +473,7 @@ function ContentEditFormBody({
   const { onSubmit, formError, ProducerBoundary } = useContentFormSubmit<Record<string, unknown>>({
     def,
     ctx: layoutCtx,
+    attemptScopeKey: `${campaignId}:${entityId}`,
     commitValidationIntent: validationIntent,
     fallbackMessage: formatContentUpdateErrorMessage(def.routeKey),
     invalidPresentation: {
@@ -490,14 +499,21 @@ function ContentEditFormBody({
         },
       }),
     persist: async (wireInput, form, meta) => {
+      const navigationFields = resolveContentFormNavigationFields(def, layoutCtx)
+      const armorClassItems = navigationFields.filter((item) => item.name?.startsWith('armorClass'))
       if (
-        armorClassAuthoringIsStale({
+        armorClassAuthoringBlocksBodyPersist({
           sensitive: authoring.sensitive,
           isDirty: isFormInstanceDiverged(form),
           snapshot: authoring.snapshot,
           live: authoring.live,
+          saveWithoutDirty: authoring.saveWithoutDirty,
+          form,
+          armorClassItems,
         })
       ) {
+        probeFormSaveLifecycleStage('superseded-context', { phase: 'armor-class-write-gate' })
+        probeFormSaveLifecyclePersistSkipped({ reason: 'write-gate' })
         return
       }
 
@@ -517,6 +533,7 @@ function ContentEditFormBody({
         setOverlayBaseline,
         validationIntent,
         isAttemptCurrent: meta?.isAttemptCurrent,
+        resolverFields: navigationFields,
       })
       if (validationIntent === 'draft') {
         draftPublishValidationSurface.current?.(baseline)
@@ -553,6 +570,16 @@ function ContentEditFormBody({
               </Alert>
             ) : null}
           </>
+        }
+        overlayLifecycleProbe={
+          <FormSaveLifecycleOverlayDriftProbe
+            def={def}
+            catalogLayer={entity.catalogLayer}
+            layoutCtx={layoutCtx}
+            validationIntent={validationIntent}
+            overlayBaseline={overlayBaseline}
+            catalogSeed={catalogSeed}
+          />
         }
         submitProducerBoundary={ProducerBoundary}
         defaultValues={formDefaults}
