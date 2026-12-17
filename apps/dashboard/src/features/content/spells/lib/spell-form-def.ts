@@ -1,4 +1,5 @@
 import { type CreateSpellInput, type Spell } from '@rpg/contracts'
+import { getFormSessionBaseline, readFormValuePath } from '@rpg/ui/form'
 
 import {
   contentFormFields,
@@ -51,8 +52,14 @@ const spellFormDef: ContentFormDef<Spell, SpellFormValues, CreateSpellInput> & {
           input.validationIntent,
           {
             operation: input.operation,
-            dirtyFields: input.form.formState.dirtyFields as Record<string, unknown> | undefined,
             rulesetId: input.rulesetId,
+            baselineMedia:
+              input.serializeOptions?.baselineMedia ??
+              readFormValuePath(
+                getFormSessionBaseline(input.form.control)?.baseline ??
+                  input.form.formState.defaultValues,
+                'media',
+              ),
             ...input.serializeOptions,
           },
         ),

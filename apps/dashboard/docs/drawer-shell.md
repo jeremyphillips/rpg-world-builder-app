@@ -211,7 +211,7 @@ When a parent already owns the dialog, pass `discardGuard` into
 Leave dirtiness is composed via `composeFormLeaveDirty` in
 [`src/lib/form-leave-dirty.ts`](../src/lib/form-leave-dirty.ts):
 
-- body `dirtyFields` (via `hasDirtyFields`)
+- body baseline divergence (`useFormBodyUnsaved` / `areFormValuesEqual`)
 - subclass unsaved edits (edit flows)
 - `extraUnsavedEdits` — **additive only**; never suppresses body dirtiness
 - campaign access draft state (drawer flows)

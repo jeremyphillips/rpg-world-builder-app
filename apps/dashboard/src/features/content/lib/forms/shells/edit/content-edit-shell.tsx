@@ -9,6 +9,7 @@ import { emptyContentMediaSchema, type ContentMedia } from '@rpg/contracts'
 import { Alert, Heading, Spinner, Text } from '@rpg/ui'
 import { useQueryClient } from '@tanstack/react-query'
 import { type ReactNode, useMemo, useState } from 'react'
+import { isFormInstanceDiverged } from '@rpg/ui/form'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
@@ -485,7 +486,7 @@ function ContentEditFormBody({
       if (
         armorClassAuthoringIsStale({
           sensitive: authoring.sensitive,
-          isDirty: form.formState.isDirty,
+          isDirty: isFormInstanceDiverged(form),
           snapshot: authoring.snapshot,
           live: authoring.live,
         })

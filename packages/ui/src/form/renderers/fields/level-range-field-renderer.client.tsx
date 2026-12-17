@@ -22,6 +22,7 @@ import { useSchemaFieldSizing } from '../../context/form-section.context'
 import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
 import type { LevelRangeFieldConfig } from '../../field-config'
+import { useLateBaselineRegistration } from '../../session/form-session-baseline.client'
 export interface LevelRangeFieldRendererProps {
   config: LevelRangeFieldConfig
   id: string
@@ -89,6 +90,10 @@ export function LevelRangeFieldRenderer({
   const { minName, maxName } = resolveLevelRangeNames(config)
   const minFullName = namePrefix ? `${namePrefix}.${minName}` : minName
   const maxFullName = namePrefix ? `${namePrefix}.${maxName}` : maxName
+  const minAuthoredDefault = config.defaultMinValue
+  const maxAuthoredDefault = config.defaultMaxValue
+  useLateBaselineRegistration(minFullName, minAuthoredDefault)
+  useLateBaselineRegistration(maxFullName, maxAuthoredDefault)
   const minId = `${id}-min`
   const maxId = `${id}-max`
 

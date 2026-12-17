@@ -288,7 +288,7 @@ describe('monster edit failed persist producer projection', () => {
       prepareSerializedContentFormWrite({
         def: monsterFormDef,
         values,
-        form: { formState: { dirtyFields: { name: true } } } as never,
+        form: { control: {}, formState: { defaultValues: values } } as never,
         inputCtx: { entity: loaded.entity, armorClassRules: loaded.layoutCtx.armorClassRules },
         validationIntent: loaded.validationIntent,
         operation: 'update',
@@ -361,7 +361,7 @@ describe('monster edit failed persist producer projection', () => {
     const expectedPrepared = prepareSerializedContentFormWrite({
       def: monsterFormDef,
       values,
-      form: { formState: { dirtyFields: { name: true } } } as never,
+      form: { control: {}, formState: { defaultValues: values } } as never,
       inputCtx: { entity: loaded.entity, armorClassRules: loaded.layoutCtx.armorClassRules },
       validationIntent: loaded.validationIntent,
       operation: 'update',

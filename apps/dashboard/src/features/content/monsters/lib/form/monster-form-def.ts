@@ -1,5 +1,5 @@
 import type { CreateMonsterInput, Monster } from '@rpg/contracts'
-import type { FormValueSync } from '@rpg/ui/form'
+import { getFormSessionBaseline, readFormValuePath, type FormValueSync } from '@rpg/ui/form'
 
 import {
   contentFormFields,
@@ -117,8 +117,14 @@ export const monsterFormDef: ContentFormDef<Monster, MonsterFormValues, CreateMo
           input.validationIntent,
           {
             operation: input.operation,
-            dirtyFields: input.form.formState.dirtyFields as Record<string, unknown> | undefined,
             rulesetId: input.rulesetId,
+            baselineMedia:
+              input.serializeOptions?.baselineMedia ??
+              readFormValuePath(
+                getFormSessionBaseline(input.form.control)?.baseline ??
+                  input.form.formState.defaultValues,
+                'media',
+              ),
             ...input.serializeOptions,
           },
         ),

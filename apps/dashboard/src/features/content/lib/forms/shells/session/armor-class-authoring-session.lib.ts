@@ -1,5 +1,6 @@
 import { useCallback, useContext, useState, createContext } from 'react'
-import { useFormState, type FieldValues } from 'react-hook-form'
+import { useFormBodyUnsaved } from '@rpg/ui/form'
+import type { FieldValues } from 'react-hook-form'
 import type { ArmorClassRules } from '@rpg/contracts'
 
 export function armorClassRulesSignature(rules: ArmorClassRules | undefined): string {
@@ -72,7 +73,7 @@ export function armorClassAuthoringIsStale(input: {
 
 export function useArmorClassRulesStale(): boolean {
   const session = useContext(ArmorClassAuthoringContext)
-  const { isDirty } = useFormState()
+  const isDirty = useFormBodyUnsaved()
   return armorClassAuthoringIsStale({
     sensitive: session?.sensitive ?? false,
     isDirty,

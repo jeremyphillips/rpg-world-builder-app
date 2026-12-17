@@ -77,8 +77,8 @@ export function finalizeContentInput<T extends { slug?: string }>(
 /**
  * Removes envelope-only keys from edit form defaults. These values are not
  * rendered (slug is derived; kind is route-scoped on family equipment routes)
- * and with `shouldUnregister` they spuriously appear in `dirtyFields` when
- * any registered field updates.
+ * and with `shouldUnregister` they are omitted from edit baselines so session
+ * equality stays aligned with visible submit shape.
  */
 export function stripEditEnvelopeFromFormDefaults<T extends Record<string, unknown>>(
   values: Partial<T>,

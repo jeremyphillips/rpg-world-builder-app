@@ -13,6 +13,7 @@ import {
 } from '../field-config'
 import { collectDependentClearingFields } from '../config/confirm-before-clear.lib'
 import { useConfirmBeforeClear } from '../config/use-confirm-before-clear.client'
+import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
 import { buildFieldControlId } from './form-conditional.client'
 
 interface DependentSwitchControllerProps {
@@ -30,12 +31,14 @@ export function DependentSwitchController({
   namePrefix,
 }: DependentSwitchControllerProps) {
   const fullName = namePrefix ? `${namePrefix}.${controller.name}` : controller.name
+  const switchDefault = controller.defaultValue ?? false
+  useLateBaselineRegistration(fullName, switchDefault)
   const id = buildFieldControlId(idPrefix, namePrefix, controller.name)
   const { presentationSize, controlSize } = useSchemaFieldSizing(controller.controlSizeOverride)
   const hintPresentation = resolveFieldHintPresentation(controller, {})
   const { field, fieldState } = useController({
     name: fullName,
-    defaultValue: controller.defaultValue ?? false,
+    defaultValue: switchDefault,
   })
   const { errors } = useFormState()
   const errorMessage = fieldState.error?.message ?? resolveNestedFieldErrorMessage(errors, fullName)

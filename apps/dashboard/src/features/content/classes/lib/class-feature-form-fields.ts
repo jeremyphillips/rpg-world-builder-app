@@ -318,7 +318,7 @@ export function featureToFormRow(feature: ClassFeature | ClassBodyFeature): Feat
     intro: feature.kind === 'spellcasting' ? feature.intro : undefined,
     description:
       feature.kind === 'custom' || feature.kind === 'asi' ? feature.description : undefined,
-    level: feature.level,
+    level: String(feature.level) as FeatureRowForm['level'],
     grantGroups,
     tables,
     available,

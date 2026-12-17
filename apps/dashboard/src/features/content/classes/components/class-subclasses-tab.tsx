@@ -15,7 +15,6 @@ import {
 import { masterDetailItemNounLabel } from '../../lib/master-detail/master-detail-constants'
 import { useMasterDetailCollectionAvailability } from '../../lib/master-detail/collection-availability/use-master-detail-collection-availability'
 import { useClassSubclassesTabState, useSubclassTabSave } from '../hooks/use-class-subclasses-tab'
-import { useReportSubclassUnsavedEdits } from '../hooks/use-subclass-unsaved-edits'
 import { useSubclassDeleteFlow } from '../hooks/use-subclass-delete-flow'
 import type { SubclassEditorState } from '../hooks/use-subclass-editor-state'
 import { buildSubclassMasterDetailListItem } from '../lib/subclasses/build-subclass-master-detail-list-item'
@@ -171,7 +170,14 @@ function ClassSubclassesTabBody({
     setAccessOverrides((current) => ({ ...current, [subclassId]: isAvailable }))
   }, [])
 
-  useReportSubclassUnsavedEdits(editor.hasUnsavedEdits)
+  const otherSubclassEdits = useMemo(() => {
+    for (const id of editor.modifiedIds) {
+      if (id !== editor.selectedId) return true
+    }
+    return editor.listItems.some(
+      (item) => item.catalogLayer === 'unsaved' && item.id !== editor.selectedId,
+    )
+  }, [editor.listItems, editor.modifiedIds, editor.selectedId])
 
   const deleteFlow = useSubclassDeleteFlow({
     campaignId,
@@ -266,6 +272,7 @@ function ClassSubclassesTabBody({
                 onValuesChange={editor.handleValuesChange}
                 onAvailabilityChange={handleAvailabilityChange}
                 onSave={handleSave}
+                otherSubclassEdits={otherSubclassEdits}
               />
             ) : null
           }}

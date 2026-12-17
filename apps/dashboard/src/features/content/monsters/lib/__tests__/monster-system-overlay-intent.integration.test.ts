@@ -71,7 +71,6 @@ function serializeMonsterUpdate(
       overlayBaseline,
       expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
       seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
-      dirtyFields: { name: true },
     },
   ) as Record<string, unknown>
 }
@@ -129,7 +128,6 @@ describe('monster system overlay intent integration', () => {
         overlayBaseline,
         expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
         seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
-        dirtyFields: { traits: true },
       },
     ) as Record<string, unknown>
 

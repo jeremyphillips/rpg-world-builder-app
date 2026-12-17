@@ -579,10 +579,10 @@ Optional. When present, create/edit shells switch to `PageShell width="wide"` an
 Top-level content shells share `ContentFormFooter` (`content-form-footer.tsx`) wired through
 `ContentFormLayout` and `useContentFormActionState`:
 
-| Mode       | Footer                               | Submit enabled when                                                                                       | Success                                                                                                                                                                                                                                                  |
-| ---------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Create** | `[Cancel]` `[Create {type}]`         | Always (click validates) — disabled only while `pending` or read-only                                     | Navigate to `…/:id/edit` after POST; toast via `notifyContentCreated`                                                                                                                                                                                    |
-| **Edit**   | `[Discard changes]` `[Save changes]` | `hasDirtyFields(dirtyFields)` — disabled when clean, `pending`, read-only, or Armor Class rules are stale | Stay on edit route; reset baseline from `def.toFormValues(saved, { armorClassRules })` using the authoring snapshot; one toast from coordinated save session (`onSaved`) — access-only uses availability copy, body or combined uses `notifySaveSuccess` |
+| Mode       | Footer                               | Submit enabled when                                                                                                                                                                                                                                                 | Success                                                                                                                                                                                                                                                  |
+| ---------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Create** | `[Cancel]` `[Create {type}]`         | Always (click validates) — disabled only while `pending` or read-only                                                                                                                                                                                               | Navigate to `…/:id/edit` after POST; toast via `notifyContentCreated`                                                                                                                                                                                    |
+| **Edit**   | `[Discard changes]` `[Save changes]` | Session baseline divergence (`useFormBodyUnsaved`) composed with `campaignAccess.isDirty`, subclass edits, and `saveWithoutDirty` via `useContentSaveSession` / `composeFormLeaveDirty` — disabled when clean, `pending`, read-only, or Armor Class rules are stale | Stay on edit route; reset baseline from `def.toFormValues(saved, { armorClassRules })` using the authoring snapshot; one toast from coordinated save session (`onSaved`) — access-only uses availability copy, body or combined uses `notifySaveSuccess` |
 
 Create handoff URL: `resolveContentPostCreateEditHref` in `content-form-navigation.ts`.
 Submit/error wiring: **`useContentFormSubmit`** for ContentFormDef create/edit page shells
@@ -637,12 +637,14 @@ second submit hook shares the same form without mounting its own boundary).
 Feature-owned tab mapping uses `invalidPresentation.resolveViewForPath` / `activateView` — shared code
 never hard-codes tab ids.
 
-**Why not `formState.isDirty`?** RHF `isDirty` compares current values to `defaultValues` and
-can read `true` after hydration when value-sync, rich-text init, or conditional `shouldUnregister`
-paths mutate values without user intent. `dirtyFields` records which registered fields the user
-actually touched — the same signal as `FormUnsavedChangesGuard`. After a successful edit save,
-always `form.reset(def.toFormValues(saved, ctx))` (not the pre-save client payload) so server
-normalization does not immediately re-dirty the form.
+**Unsaved authority.** RHF `isDirty` / `dirtyFields` are not the edit footer or leave-guard
+signal. `useFormBodyUnsaved` compares the participating document to the session baseline
+(`areFormValuesEqual`). `useContentSaveSession` and `FormUnsavedChangesGuard` compose that with
+campaign access (`campaignAccess.isDirty`), subclass draft edits, and armor-class `saveWithoutDirty`.
+Hydration republish, structural repair, and idempotent value sync must not flip unsaved when values
+still match baseline. After a successful edit save, always
+`form.reset(def.toFormValues(saved, ctx))` (not the pre-save client payload) so the session baseline
+matches server normalization.
 
 Validation **display** stays progressive (`mode` default `onSubmit`): standard fields show error
 text after touch/blur/change (per-field `trigger`) or after a failed Save/Publish expands the

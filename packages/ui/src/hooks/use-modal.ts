@@ -7,7 +7,7 @@ export interface UseModalOptions {
    * When `true`, attempts to close the modal (Esc, overlay, the built-in X
    * button, or `requestClose()`) are intercepted: the modal stays open and
    * `confirmingClose` flips to `true` so a `ConfirmDialog` can ask the user.
-   * Wire this to dirty state (e.g. `form.formState.isDirty`).
+   * Wire this to unsaved state (e.g. `useFormBodyUnsaved()` when a form session exists).
    */
   shouldConfirmClose?: boolean
 }

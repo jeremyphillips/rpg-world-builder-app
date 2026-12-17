@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useForm } from 'react-hook-form'
-import { makeResolver } from '@rpg/ui/form'
+import {
+  makeResolver,
+  useMountCapturedSchemaFormDefaults,
+  useSchemaFormBaseline,
+} from '@rpg/ui/form'
 import { useRunnerFormSubmit } from '@/lib/runner-form-submit.lib'
 import {
   ContentFormSubmitSuperseded,
@@ -101,11 +105,15 @@ export function useSubclassDetailEditor({
     setCampaignAccess(entity?.campaignAccess ?? DEFAULT_CONTENT_CAMPAIGN_ACCESS)
   }, [entity?.campaignAccess, subclassId])
 
+  const formDefaults = useMountCapturedSchemaFormDefaults(fields, defaultValues)
+
   const form = useForm<SubclassFormValues>({
     resolver: makeResolver<SubclassFormValues>(subclassFormDef.schema, fields),
-    defaultValues,
+    defaultValues: formDefaults,
     mode: 'onSubmit',
   })
+
+  const sessionBaseline = useSchemaFormBaseline(form, formDefaults, fields)
 
   useEffect(() => {
     const subscription = form.watch((values) => {
@@ -175,6 +183,7 @@ export function useSubclassDetailEditor({
 
   return {
     form,
+    sessionBaseline,
     fields,
     campaignAccess,
     handleCampaignAccessDraft,

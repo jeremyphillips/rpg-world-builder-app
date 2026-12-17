@@ -1,6 +1,4 @@
-import { useFormState } from 'react-hook-form'
-
-import { hasDirtyFields } from '@/lib/form-dirty-state'
+import { useFormBodyUnsaved } from '@rpg/ui/form'
 
 export interface UseContentFormActionStateOptions {
   mode: 'create' | 'edit'
@@ -14,14 +12,13 @@ export interface ContentFormActionState {
   hasUnsavedEdits: boolean
 }
 
-/** Catalog create/edit footer enablement — create pending-only; edit dirtyFields only. */
+/** Catalog create/edit footer enablement — create pending-only; edit uses session baseline divergence. */
 export function useContentFormActionState({
   mode,
   pending,
   readOnly = false,
 }: UseContentFormActionStateOptions): ContentFormActionState {
-  const { dirtyFields } = useFormState()
-  const hasUnsavedEdits = hasDirtyFields(dirtyFields)
+  const hasUnsavedEdits = useFormBodyUnsaved()
 
   if (mode === 'create') {
     return {

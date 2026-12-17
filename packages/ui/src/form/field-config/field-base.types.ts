@@ -144,6 +144,13 @@ export interface FormValueSync {
     values: Record<string, unknown>,
     changedKeys: string[],
   ) => FormValueSyncApplyResult | undefined
+  /**
+   * Form paths this sync may write when a listed driver changes. When omitted,
+   * top-level keys returned from `apply` are owned for that run.
+   */
+  ownedPaths?: readonly string[]
+  /** Touched paths that must never be overwritten by this sync. */
+  preserveTouchedPaths?: readonly string[]
 }
 
 /** Properties shared by every leaf field config. */

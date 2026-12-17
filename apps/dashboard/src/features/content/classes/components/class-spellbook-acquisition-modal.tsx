@@ -1,6 +1,6 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FormProvider, useForm, useFormState, useWatch, type Resolver } from 'react-hook-form'
+import { FormProvider, useForm, useWatch, type Resolver } from 'react-hook-form'
 import type { FieldPath } from 'react-hook-form'
 import { z } from 'zod'
 import { campaignLevelSchema } from '@rpg/contracts'
@@ -20,6 +20,8 @@ import {
   FormSectionHeader,
   FormSectionProvider,
   isFieldOptionGroup,
+  useFormBodyUnsaved,
+  useStandaloneFormBaseline,
   type FormItem,
   type SelectFieldOptionListItem,
 } from '@rpg/ui/form'
@@ -195,8 +197,14 @@ function ClassSpellbookAcquisitionModalContent({
     mode: 'onSubmit',
   })
 
-  const { isDirty: regularDirty } = useFormState({ control: regularForm.control })
-  const { isDirty: tableDirty } = useFormState({ control: tableForm.control })
+  useStandaloneFormBaseline(regularForm, {
+    starting: initialStarting ?? 0,
+    perLevel: initialPerLevel ?? 0,
+    throughLevel: initialThroughLevel ?? maxLevel,
+  })
+  useStandaloneFormBaseline(tableForm, initialTableDraft)
+  const regularDirty = useFormBodyUnsaved({ control: regularForm.control })
+  const tableDirty = useFormBodyUnsaved({ control: tableForm.control })
 
   const starting = useWatch({ control: regularForm.control, name: 'starting' })
   const perLevel = useWatch({ control: regularForm.control, name: 'perLevel' })

@@ -1,8 +1,13 @@
 import * as React from 'react'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
-import { useFormState } from 'react-hook-form'
 import type { ZodType } from 'zod'
-import { Form, type FormDensity, type FormItem, type FormValueSync } from '@rpg/ui/form'
+import {
+  Form,
+  useFormBodyUnsaved,
+  type FormDensity,
+  type FormItem,
+  type FormValueSync,
+} from '@rpg/ui/form'
 
 import { useCreateFlowFormDensity } from '@/lib/create-flow'
 import { FormUnsavedChangesGuard } from '@/lib/form-unsaved-changes-guard'
@@ -65,10 +70,10 @@ function ContentFormHostLeaveGuard({
   leaveGuardEnabled: boolean
   extraUnsavedEdits?: boolean
 }) {
-  const { dirtyFields } = useFormState()
+  const bodyDirty = useFormBodyUnsaved()
   const campaignAccess = useCampaignAccessForm()
   const isDirty = composeFormLeaveDirty({
-    dirtyFields,
+    bodyDirty,
     extraUnsavedEdits,
     campaignAccessDirty: campaignAccess.isDirty,
   })

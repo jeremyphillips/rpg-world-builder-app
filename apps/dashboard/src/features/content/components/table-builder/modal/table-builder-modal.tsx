@@ -4,7 +4,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 import type { FieldPath } from 'react-hook-form'
 import type { GeneralTable, ProgressionTable } from '@rpg/contracts'
 import { ActionButton, Button, ConfirmDialog, DialogPanelScrollRegion, Modal } from '@rpg/ui'
-import { FormSectionProvider } from '@rpg/ui/form'
+import { FormSectionProvider, useFormBodyUnsaved, useStandaloneFormBaseline } from '@rpg/ui/form'
 
 import { useUnsavedChangesConfirm } from '@/lib/use-unsaved-changes-confirm'
 
@@ -110,13 +110,16 @@ function TableBuilderModalContent({
   const formId = useId()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
 
+  const defaultValues = initialDraft ?? tableToDraftValues(config, value)
   const form = useForm<TableBuilderFormValues>({
     resolver: zodResolver(resolveTableBuilderFormSchema(config)),
-    defaultValues: initialDraft ?? tableToDraftValues(config, value),
+    defaultValues,
     mode: 'onSubmit',
   })
 
-  const unsavedChanges = useUnsavedChangesConfirm({ isDirty: form.formState.isDirty })
+  useStandaloneFormBaseline(form, defaultValues)
+  const isDirty = useFormBodyUnsaved({ control: form.control })
+  const unsavedChanges = useUnsavedChangesConfirm({ isDirty })
 
   const handleRequestClose = () => {
     unsavedChanges.request(() => onOpenChange(false))

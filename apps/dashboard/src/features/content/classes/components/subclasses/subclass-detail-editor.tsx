@@ -1,7 +1,12 @@
 import type { RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Button } from '@rpg/ui'
-import { FormItems, FormUiProvider } from '@rpg/ui/form'
+import {
+  FormItems,
+  FormSessionBaselineProvider,
+  FormUiProvider,
+  useFormBodyUnsaved,
+} from '@rpg/ui/form'
 import type { ContentCampaignAccessPatch, ResolvedSubclass } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -11,6 +16,13 @@ import type { SubclassFormValues } from '../../lib/subclasses/subclass-form-fiel
 import { isDraftSubclassId } from '../../lib/subclasses/subclass-editor-constants'
 import { SubclassEditorCampaignAccessField } from './subclass-editor-campaign-access-field'
 import { SubclassUsageReferencesSection } from './subclass-usage-references-section'
+import { useReportSubclassUnsavedEdits } from '../../hooks/use-subclass-unsaved-edits'
+
+function SubclassLeaveDirtyReporter({ otherSubclassEdits }: { otherSubclassEdits: boolean }) {
+  const bodyUnsaved = useFormBodyUnsaved()
+  useReportSubclassUnsavedEdits(otherSubclassEdits || bodyUnsaved)
+  return null
+}
 
 export interface SubclassDetailEditorProps {
   subclassId: string
@@ -30,6 +42,7 @@ export interface SubclassDetailEditorProps {
     values: SubclassFormValues,
     options?: { campaignAccessDraft?: ContentCampaignAccessPatch | null; accessOnly?: boolean },
   ) => Promise<void>
+  otherSubclassEdits?: boolean
 }
 
 export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
@@ -38,39 +51,44 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
 
   const { ProducerBoundary } = panel
 
+  const otherSubclassEdits = props.otherSubclassEdits ?? false
+
   return (
     <FormProvider {...panel.form}>
-      <FormUiProvider fields={panel.fields} uiStateKey={`subclass-editor-${subclassId}`}>
-        <ProducerBoundary>
-          <SubclassEditorCampaignAccessField
-            dialogRef={campaignAccessDialogRef}
-            campaignId={campaignId}
-            classId={classId}
-            subclassId={subclassId}
-            isDraft={isDraftSubclassId(subclassId)}
-            campaignAccess={panel.campaignAccess}
-            onDraftChange={panel.handleCampaignAccessDraft}
-            onPersistedChange={panel.handleCampaignAccessPersisted}
-          />
+      <FormSessionBaselineProvider value={panel.sessionBaseline}>
+        <FormUiProvider fields={panel.fields} uiStateKey={`subclass-editor-${subclassId}`}>
+          <ProducerBoundary>
+            <SubclassEditorCampaignAccessField
+              dialogRef={campaignAccessDialogRef}
+              campaignId={campaignId}
+              classId={classId}
+              subclassId={subclassId}
+              isDraft={isDraftSubclassId(subclassId)}
+              campaignAccess={panel.campaignAccess}
+              onDraftChange={panel.handleCampaignAccessDraft}
+              onPersistedChange={panel.handleCampaignAccessPersisted}
+            />
 
-          <FormItems
-            items={wrapMasterDetailDetailFields(panel.fields)}
-            idPrefix={`subclass-editor-${subclassId}`}
-          />
+            <FormItems
+              items={wrapMasterDetailDetailFields(panel.fields)}
+              idPrefix={`subclass-editor-${subclassId}`}
+            />
+            <SubclassLeaveDirtyReporter otherSubclassEdits={otherSubclassEdits} />
 
-          <SubclassUsageReferencesSection
-            campaignId={campaignId}
-            classId={classId}
-            subclassId={subclassId}
-          />
+            <SubclassUsageReferencesSection
+              campaignId={campaignId}
+              classId={classId}
+              subclassId={subclassId}
+            />
 
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-            <Button type="button" disabled={savePending} onClick={panel.handleSave}>
-              Save subclass
-            </Button>
-          </div>
-        </ProducerBoundary>
-      </FormUiProvider>
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+              <Button type="button" disabled={savePending} onClick={panel.handleSave}>
+                Save subclass
+              </Button>
+            </div>
+          </ProducerBoundary>
+        </FormUiProvider>
+      </FormSessionBaselineProvider>
     </FormProvider>
   )
 }

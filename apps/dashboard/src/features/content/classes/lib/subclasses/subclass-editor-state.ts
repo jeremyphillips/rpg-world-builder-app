@@ -1,7 +1,8 @@
 import type { CatalogLayer, CatalogOverlayListFailure, Subclass } from '@rpg/contracts'
 
+import { areFormValuesEqual } from '@rpg/ui/form'
+
 import type { SubclassFormValues } from './subclass-form-fields'
-import { serializeSubclassFormValues } from './subclass-form-value-snapshot'
 import { subclassFormDef } from './subclass-form-values'
 import {
   createDraftSubclassId,
@@ -122,7 +123,7 @@ export function isSubclassModified(
 
   const merged = getMergedSubclassFormValues(id, subclasses, drafts, {})
   const current = getMergedSubclassFormValues(id, subclasses, drafts, edits)
-  return serializeSubclassFormValues(merged) !== serializeSubclassFormValues(current)
+  return !areFormValuesEqual(merged, current)
 }
 
 export function selectNextSubclassId(

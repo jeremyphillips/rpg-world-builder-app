@@ -52,5 +52,5 @@ export function useTabbedFormSetup<TFieldValues extends FieldValues>({
 
   const validateSilently = useSchemaFormValidateSilently(schema, resolverItems)
 
-  return { form, validateSilently: validateSilently as ValidateSilently }
+  return { form, formDefaults, validateSilently: validateSilently as ValidateSilently }
 }

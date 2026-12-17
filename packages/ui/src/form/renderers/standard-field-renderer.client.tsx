@@ -25,6 +25,7 @@ import {
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
 import type { FieldRegistration } from './presence/field-presence.types'
+import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
 import { renderRegisteredField } from './render-registered-field.client'
 
 /**
@@ -65,6 +66,7 @@ function FunctionStandardField({
   const renderConfig = resolved.config as StandardRegistryFieldConfig
   const { getFieldState, getValues, setValue, trigger, unregister } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
+  useLateBaselineRegistration(resolved.fullName, authoredDefault)
   const retainedValue =
     renderConfig.shouldUnregister === false ? getValues(resolved.fullName) : undefined
   const { field } = useController({

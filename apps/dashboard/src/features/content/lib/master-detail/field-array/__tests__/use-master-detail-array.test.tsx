@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { useEffect } from 'react'
 import {
@@ -9,6 +9,12 @@ import {
   type UseFormReturn,
 } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
+
+import {
+  FormSessionBaselineProvider,
+  useFormBodyUnsaved,
+  useSchemaFormBaseline,
+} from '@rpg/ui/form'
 
 import { useMasterDetailArray } from '../use-master-detail-array'
 
@@ -407,5 +413,104 @@ describe('useMasterDetailArray', () => {
 
     expect(result.current.hasRowError(0)).toBe(false)
     expect(result.current.hasRowError(1)).toBe(true)
+  })
+
+  it('deep-fills missing row keys once per baseline generation without unsaved divergence', async () => {
+    type Row = { name: string; mode?: string }
+    const baseline: { features: Row[] } = {
+      features: [{ name: 'Strike', mode: 'melee' }],
+    }
+
+    function Wrapper({ children }: { children: ReactNode }) {
+      const form = useForm({ defaultValues: baseline })
+      const session = useSchemaFormBaseline(form, baseline)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>{children}</FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    const { result } = renderHook(
+      () => ({
+        array: useMasterDetailArray('features', makeDefaults),
+        unsaved: useFormBodyUnsaved(),
+      }),
+      { wrapper: Wrapper },
+    )
+
+    await waitFor(() => {
+      expect(result.current.array.fields).toHaveLength(1)
+    })
+    expect(result.current.unsaved).toBe(false)
+  })
+
+  it('does not resurrect an intentional clear after structural repair', async () => {
+    type Row = { name: string; mode?: string }
+    const baseline: { features: Row[] } = {
+      features: [{ name: 'Strike', mode: 'melee' }],
+    }
+
+    const holder: { form?: UseFormReturn<{ features: Row[] }> } = {}
+
+    function Wrapper({ children }: { children: ReactNode }) {
+      const form = useForm({
+        defaultValues: { features: [{ name: 'Strike' }] },
+      })
+      holder.form = form
+      const session = useSchemaFormBaseline(form, baseline)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>{children}</FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    renderHook(() => useMasterDetailArray('features', makeDefaults), { wrapper: Wrapper })
+
+    await waitFor(() => {
+      expect(holder.form?.getValues('features.0.mode')).toBe('melee')
+    })
+
+    act(() => {
+      holder.form?.setValue('features.0.mode', undefined, { shouldDirty: true })
+    })
+
+    await waitFor(() => {
+      expect(holder.form?.getValues('features.0.mode')).toBeUndefined()
+    })
+  })
+
+  it('stays clean after add-then-remove and reorder-then-restore', () => {
+    type Row = { name: string; level?: number }
+    const baseline: { features: Row[] } = {
+      features: [
+        { name: 'A', level: 1 },
+        { name: 'B', level: 2 },
+      ],
+    }
+
+    const { Wrapper, getForm } = createFormWrapper(baseline)
+    const { result } = renderHook(
+      () => ({
+        array: useMasterDetailArray('features', makeDefaults),
+        unsaved: useFormBodyUnsaved(),
+      }),
+      { wrapper: Wrapper },
+    )
+
+    const original = getForm().getValues('features')
+    act(() => result.current.array.handleAdd())
+    act(() => {
+      result.current.array.removeAt(result.current.array.fields.length - 1)
+    })
+    expect(getForm().getValues('features')).toEqual(original)
+    expect(result.current.unsaved).toBe(false)
+
+    const firstId = result.current.array.fields[0]?.id
+    act(() => result.current.array.moveDown(0))
+    act(() => result.current.array.moveUp(1))
+    expect(result.current.array.fields[0]?.id).toBe(firstId)
+    expect(result.current.unsaved).toBe(false)
   })
 })

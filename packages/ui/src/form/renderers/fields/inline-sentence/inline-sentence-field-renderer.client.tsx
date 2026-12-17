@@ -18,6 +18,7 @@ import {
   resolveInlineSentenceSelectChange,
 } from '../../../../components/field/inline-sentence-field/inline-sentence-field.lib'
 import type {
+  InlineSentenceBelowChips,
   InlineSentenceBoundChips,
   InlineSentenceBoundControl,
   InlineSentenceBoundJoinedPair,
@@ -25,8 +26,10 @@ import type {
   InlineSentenceBoundNumber,
   InlineSentenceBoundSelect,
   InlineSentenceJoinedPairSegment,
+  InlineSentenceSegment,
   InlineSentenceSelectSegment,
 } from '../../../../components/field/inline-sentence-field/inline-sentence-field.types'
+import { useLateBaselineRegistrations } from '../../../session/form-session-baseline.client'
 import { useFieldRowParticipation } from '../../../../components/field/anatomy/field-row-anatomy.context'
 import {
   ArrayItemPresentationContext,
@@ -54,6 +57,52 @@ export interface InlineSentenceFieldRendererProps {
 
 function resolveFullName(namePrefix: string | undefined, name: string): string {
   return namePrefix ? `${namePrefix}.${name}` : name
+}
+
+function resolveInlineSentenceBoundAuthoredDefault(
+  boundName: string,
+  segments: readonly InlineSentenceSegment[],
+  below?: InlineSentenceBelowChips,
+): unknown {
+  for (const segment of segments) {
+    if (isInlineSentenceBoundSegment(segment) && segment.name === boundName) {
+      if (segment.kind === 'number') return segment.defaultValue
+      return segment.defaultValue ?? ''
+    }
+    if (isInlineSentenceJoinedPairSegment(segment)) {
+      const { start, end } = segment
+      if (start.name === boundName) {
+        if (start.kind === 'number') return start.defaultValue
+        return start.defaultValue ?? ''
+      }
+      if (end.kind === 'select' && end.name === boundName) {
+        return end.defaultValue ?? ''
+      }
+    }
+  }
+  if (below?.name === boundName) {
+    return below.defaultValue ?? []
+  }
+  return undefined
+}
+
+function useInlineSentenceLateBaselineRegistration(
+  segments: readonly InlineSentenceSegment[],
+  below: InlineSentenceBelowChips | undefined,
+  namePrefix: string | undefined,
+  uniqueBoundNames: readonly string[],
+): void {
+  const entries = useMemo(
+    () =>
+      uniqueBoundNames.flatMap((name) => {
+        const defaultValue = resolveInlineSentenceBoundAuthoredDefault(name, segments, below)
+        if (defaultValue === undefined) return []
+        return [{ path: resolveFullName(namePrefix, name), defaultValue }]
+      }),
+    [below, namePrefix, segments, uniqueBoundNames],
+  )
+
+  useLateBaselineRegistrations(entries)
 }
 
 type InlineSentenceController = UseControllerReturn<Record<string, unknown>>
@@ -328,6 +377,13 @@ export function InlineSentenceFieldRenderer({
   const uniqueBoundNames = useMemo(
     () => inlineSentenceUniqueBoundNames(config.segments, config.below),
     [config.below, config.segments],
+  )
+
+  useInlineSentenceLateBaselineRegistration(
+    config.segments,
+    config.below,
+    namePrefix,
+    uniqueBoundNames,
   )
 
   const controllers = useInlineSentenceControllers(uniqueBoundNames, namePrefix)

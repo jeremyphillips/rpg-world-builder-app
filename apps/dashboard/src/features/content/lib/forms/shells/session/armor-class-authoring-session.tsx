@@ -1,5 +1,6 @@
 import { useContext, useEffect, type ReactNode } from 'react'
-import { useFormContext, useFormState } from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
+import { useFormBodyUnsaved } from '@rpg/ui/form'
 import { Alert, Button } from '@rpg/ui'
 
 import {
@@ -26,7 +27,7 @@ export function ArmorClassAuthoringProvider({
 export function ArmorClassAuthoringNotice() {
   const session = useContext(ArmorClassAuthoringContext)
   const form = useFormContext()
-  const { isDirty } = useFormState()
+  const isDirty = useFormBodyUnsaved()
 
   useEffect(() => {
     if (!session?.sensitive || isDirty) return

@@ -179,6 +179,7 @@ export function Form<TFieldValues extends FieldValues>({
   return (
     <SchemaFormShell
       form={form}
+      initialBaseline={formDefaults}
       formId={formId}
       fields={fields}
       fileFieldProps={fileFieldProps}

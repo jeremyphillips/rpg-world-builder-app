@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import type { Control, FieldValues } from 'react-hook-form'
-import { useFormState } from 'react-hook-form'
+import { useFormBodyUnsaved } from '../../../form/session/form-session-baseline.client'
 
 import {
   readGroupCollapseOpen,
@@ -202,7 +202,7 @@ export function FieldGroupSummaryDisclosure<TFieldValues extends FieldValues = F
     disclosure.summaryDependsOn,
     namePrefix,
   )
-  const { isDirty } = useFormState({ control })
+  const isDirty = useFormBodyUnsaved({ control })
   const [open, onOpenChange] = useSummaryDisclosureOpenState({
     collapseKey,
     defaultOpen: disclosure.defaultOpen ?? false,

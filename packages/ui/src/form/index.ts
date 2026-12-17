@@ -2,6 +2,7 @@
 // form layer — the `<Form>` renderer plus the config types + pure helpers.
 
 export { Form, type FormProps } from './shells/form.client'
+export { useMountCapturedSchemaFormDefaults } from './shells/schema-form-rhf-setup.client'
 export { FormValueSyncEffects } from './chrome/form-value-sync-effects.client'
 export {
   useSchemaFormSubmit,
@@ -613,3 +614,26 @@ export {
   type ActiveFormItemBinding,
   type FormItemBindingConflict,
 } from './config/form-item-visibility.lib'
+export { areFormValuesEqual } from './session/form-values-equal.lib'
+export {
+  isFormDocumentDiverged,
+  isFormSubtreeDiverged,
+  readFormValuePath,
+  writeFormValuePath,
+} from './session/form-document-divergence.lib'
+export {
+  FormSessionBaselineContext,
+  FormSessionBaselineProvider,
+  getFormSessionBaseline,
+  isFormInstanceDiverged,
+  registerFormSessionBaseline,
+  useFormBodyUnsaved,
+  useFormSessionBaseline,
+  useLateBaselineRegistration,
+  useLateBaselineRegistrations,
+  type LateBaselineRegistration,
+  useOptionalFormSessionBaseline,
+  useSchemaFormBaseline,
+  useStandaloneFormBaseline,
+  type FormSessionBaselineContextValue,
+} from './session/form-session-baseline.client'
