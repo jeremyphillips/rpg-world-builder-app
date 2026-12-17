@@ -93,17 +93,70 @@ validation uses identity-agnostic `unresolvedOverlayTargetKeys` on
 `collectCatalogReferenceIssues` / `collectSpellReferenceIssues`. Spell write hooks
 also receive `overlayFailureIds` so unresolved overlay targets are distinct from
 unknown ids.
-See [`packages/contracts/src/rpg/content/lib/system-overlay/README.md`](../../../../packages/contracts/src/rpg/content/lib/system-overlay/README.md).
+See [`packages/contracts/src/rpg/content/lib/system-overlay/README.md`](../../../../packages/contracts/src/rpg/content/lib/system-overlay/README.md) for the change model, version token, filter predicate, and **Plan B consumable contracts**.
+
+## Viewer-scoped read projection
+
+`projectContentReadModel` (`lib/project-content-read-model.ts`) is applied on **list** routes (`listContent`, `listClasses`, `listSubclasses`), `overlayFailures`, system **PATCH**, and overlay **DELETE** responses via `lib/apply-content-list-read-projection.ts`.
+
+| Viewer                            | System rows                                                                     | Homebrew                                            |
+| --------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Manager** (`isCampaignManager`) | `overlayVersion`, `seedRowIdsByPath`, `overlayReadDiagnostics`, `customization` | Effective catalog fields only (no overlay metadata) |
+| **Other campaign roles**          | Overlay metadata and `customization` stripped                                   | Same                                                |
+
+`customization` summaries are built only for managers and only when a patch exists (`lib/build-content-customization-summaries.ts` uses `resolveSystemOverlayChangeSummary` from contracts). Unpatched system rows get a cheap `unmodified` / `storedPatch: 'none'` shape. Failed overlays in `overlayFailures` get `customization.state: 'unresolved'` so managers can still reset.
+
+Records-only resolvers (`resolveCatalogForCampaign`, character build catalog, search, hub) do not compute customization; they use the same stripping path when returning overlay-aware rows.
+
+**Response parity:** system PATCH and overlay DELETE return the same projected **list-row** shape as list handlers (including `campaignAccess`), so dashboard cache replacement stays consistent.
+
+**List filtering (Plan B):** `matchesContentCustomizationFilter` from `@rpg/contracts` — applied in the dashboard on the full list after visibility and other filters, then count → paginate (no list query parameter).
+
+## Customization transparency routes
+
+Mounted under `/api/campaigns/:campaignId/content`. All routes below require auth and **`CAMPAIGN_MANAGE_ROLES`** (`owner`, `co-owner`) — players receive **403**.
+
+| Method | Path                                                                  | Response                                                                                                            |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/:contentType/:entityId/customization`                               | `{ entityId, summary, changes, diagnostics }` or unresolved `{ summary, failure }` (no `changes`)                   |
+| GET    | `/classes/:classId/subclasses/:subclassId/customization`              | Same for nested subclasses                                                                                          |
+| GET    | `/:contentType/:entityId/overlay/reset-availability`                  | `ContentOverlayResetAvailability` (advisory blockers)                                                               |
+| GET    | `/classes/:classId/subclasses/:subclassId/overlay/reset-availability` | Same                                                                                                                |
+| DELETE | `/:contentType/:entityId/overlay`                                     | Body `{ expectedOverlayVersion }` — projected entity under the type's `responseKey`; optional `postResetReferences` |
+| DELETE | `/classes/:classId/subclasses/:subclassId/overlay`                    | Same                                                                                                                |
+
+Homebrew and non-overlay participants → **400**. Missing entity → **404**. Handlers: `content-customization.handlers.ts`; services: `content-customization-change-set.service.ts`, `content-overlay-reset.service.ts`.
+
+### Overlay reset outcomes (DELETE)
+
+| Situation                                             | HTTP / code                                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Success (patch deleted)                               | **200** — seed projected row; `postResetReferences` when post-commit blocker re-scan finds new character references |
+| No patch, `expectedOverlayVersion: null`              | **200** — idempotent seed row                                                                                       |
+| No patch, non-null token                              | **409** `stale_revision`                                                                                            |
+| Predicate mismatch (stale token)                      | **409** `stale_revision`                                                                                            |
+| Character references DM-added rows                    | **409** `reset_blocked` + `blockers`                                                                                |
+| Missing patch `generation` (not backfilled)           | **409** `overlay-generation-missing`                                                                                |
+| Malformed patch                                       | Resettable with unreadable-revision token; blockers + ledger media release same as healthy patches                  |
+| Mongo transactions disabled + ledger media on subject | **503** `transactions_unavailable`                                                                                  |
+| Transaction failure                                   | Rolled back; **500** via existing error path                                                                        |
+
+Reset deletes **only** the patch document. `ContentCampaignAccess` and unrelated patches (sibling entities, class vs subclass) are preserved. Media release uses the **ledger** (`findMediaReferencesForSubject`), not `patch.set.media`.
 
 ## Kernel (`lib/`) — type-agnostic, reused by every content type
 
-| Module                        | Responsibility                                                |
-| ----------------------------- | ------------------------------------------------------------- |
-| `deep-merge.ts`               | Deep-merge objects; arrays/primitives replace                 |
-| `resolve-catalog.ts`          | Apply overlays and homebrew into the effective list           |
-| `assert-slug-available.ts`    | Homebrew slug guard (no campaign dupes; no system shadowing)  |
-| `homebrew-summary.service.ts` | Hub card counts — one round trip over resolved catalogs       |
-| `content-type-config.ts`      | `ContentTypeConfig` — the per-type wiring the kernel consumes |
+| Module                                        | Responsibility                                                |
+| --------------------------------------------- | ------------------------------------------------------------- |
+| `deep-merge.ts`                               | Deep-merge objects; arrays/primitives replace                 |
+| `resolve-catalog.ts`                          | Apply overlays and homebrew into the effective list           |
+| `project-content-read-model.ts`               | Strip or attach manager overlay fields + `customization`      |
+| `apply-content-list-read-projection.ts`       | List/write projection wiring + customization summary map      |
+| `build-content-customization-summaries.ts`    | Contracts change summary for list rows and change-set GET     |
+| `content-customization-change-set.service.ts` | Full change set for customization GET routes                  |
+| `content-overlay-reset.service.ts`            | Reset availability + transactional overlay DELETE             |
+| `assert-slug-available.ts`                    | Homebrew slug guard (no campaign dupes; no system shadowing)  |
+| `homebrew-summary.service.ts`                 | Hub card counts — one round trip over resolved catalogs       |
+| `content-type-config.ts`                      | `ContentTypeConfig` — the per-type wiring the kernel consumes |
 
 Each content type contributes only a body schema (in `@rpg/contracts`) + a
 `*.config.ts` exporting a `*Registration` (`read` + `write`, optional paired

@@ -12,14 +12,14 @@ Test placement →
 
 ### Domain policy map (actions, traits, grants)
 
-| Topic                                           | Authoritative doc                                                                                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Action kinds, sections, presets, save rows      | [action-architecture.md](./action-architecture.md)                                                                                         |
-| Trait templates, preset inventory, acquisition  | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
-| Envelope, save host dispositions, spell adapter | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
-| Runtime sources, cohort, builder reducers       | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
-| Extension walkthroughs (actions, traits, grants) | [mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md)                                                                 |
-| Export surface and dependency edges             | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
+| Topic                                            | Authoritative doc                                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Action kinds, sections, presets, save rows       | [action-architecture.md](./action-architecture.md)                                                                                         |
+| Trait templates, preset inventory, acquisition   | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
+| Envelope, save host dispositions, spell adapter  | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
+| Runtime sources, cohort, builder reducers        | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
+| Extension walkthroughs (actions, traits, grants) | [mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md)                                                               |
+| Export surface and dependency edges              | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
 
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import
 `@rpg/contracts/dev-bench` explicitly. **Name generator** (`name-generator/`) is
@@ -349,20 +349,20 @@ until a dedicated home is admitted). Catalog type terms re-export from
 proficiency compact display lives under `rpg/content/equipment/` and
 `rpg/content/skill-proficiency/`.
 
-| Folder / area      | Owns                                                                                          | Not allowed                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `envelope/`        | Catalog envelope, `content-key`, draft/store input schemas, homebrew summary                  | Domain grants; resolution envelope                                |
-| `capabilities/`    | `content-type-capabilities`, `content-access-capabilities`                                    | Lifecycle deletion; campaign access resolution                    |
-| `provenance/`      | Provenance reconcile + schema parity                                                          | Runtime facing; grants                                            |
-| `validation/`      | Validation intent, issues, catalog reference edges, resolution policy                         | Envelope field definitions                                        |
-| `usage/`           | `content-usage`, character/organization content references                                    | Campaign access bulk APIs                                         |
-| `lifecycle/`       | Deletion, duplication, `catalog-lifecycle`                                                    | Campaign access                                                   |
-| `grants/`          | Grant payloads, pool choices, grant validation messages, trait display helpers                | Equipment/skill compact display; connection eligibility           |
-| `resolution/`      | Content-neutral effect envelope (`effectResolutionSchema`) — see vertical subfolders below    | Spell progression, spell attack types, projectiles, monster kinds |
-| `relationship/`    | Cross-content projection registry, location-connection eligibility, org↔location family rules | Mongo reference-path descriptors; campaign access visibility      |
-| `campaign-access/` | Resolved campaign access fields, bulk access, viewer↔character relationships on content       | Content deletion/usage lifecycle; grant mechanics                 |
-| `saving-throw/`    | Host-neutral save method + `dcSource` schemas                                                 | Spell-only attack assembly                                        |
-| `system-overlay/`  | Catalog overlay reconcile, identity rows, participant policies                                | Raw envelope fields                                               |
+| Folder / area      | Owns                                                                                                                            | Not allowed                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `envelope/`        | Catalog envelope, `content-key`, draft/store input schemas, homebrew summary                                                    | Domain grants; resolution envelope                                |
+| `capabilities/`    | `content-type-capabilities`, `content-access-capabilities`                                                                      | Lifecycle deletion; campaign access resolution                    |
+| `provenance/`      | Provenance reconcile + schema parity                                                                                            | Runtime facing; grants                                            |
+| `validation/`      | Validation intent, issues, catalog reference edges, resolution policy                                                           | Envelope field definitions                                        |
+| `usage/`           | `content-usage`, character/organization content references                                                                      | Campaign access bulk APIs                                         |
+| `lifecycle/`       | Deletion, duplication, `catalog-lifecycle`                                                                                      | Campaign access                                                   |
+| `grants/`          | Grant payloads, pool choices, grant validation messages, trait display helpers                                                  | Equipment/skill compact display; connection eligibility           |
+| `resolution/`      | Content-neutral effect envelope (`effectResolutionSchema`) — see vertical subfolders below                                      | Spell progression, spell attack types, projectiles, monster kinds |
+| `relationship/`    | Cross-content projection registry, location-connection eligibility, org↔location family rules                                   | Mongo reference-path descriptors; campaign access visibility      |
+| `campaign-access/` | Resolved campaign access fields, bulk access, viewer↔character relationships on content                                         | Content deletion/usage lifecycle; grant mechanics                 |
+| `saving-throw/`    | Host-neutral save method + `dcSource` schemas                                                                                   | Spell-only attack assembly                                        |
+| `system-overlay/`  | Overlay reconcile, change model (`changes/`), `overlayVersion` token, customization summary + list filter, reset request shapes | Raw envelope fields; HTTP routes (`@rpg/api` content feature)     |
 
 **`resolution/` vertical folders:** `envelope/` (schema, effect context, id alloc),
 `outcomes/`, `selection/`, `requirements/`, `envelope-save/`, `facing/` (neutral
