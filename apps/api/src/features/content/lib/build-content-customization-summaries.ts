@@ -6,10 +6,12 @@ import {
   parseStoredOverlayInput,
   patchDocumentMissingGeneration,
   resolveSystemOverlayChangeSummary,
+  resolveSystemOverlayChanges,
   storedOverlayHasPatch,
   unpatchedContentCustomizationSummary,
   type CatalogOverlayListFailure,
   type ContentCustomizationSummary,
+  type OverlayChangeEntry,
   type OverlayReadDiagnostics,
   type SystemOverlayParticipantId,
   type SystemRulesetId,
@@ -50,7 +52,7 @@ function persistedNoOpCustomizationSummary(
   }
 }
 
-function unresolvedCustomizationSummary(
+export function customizationSummaryForOverlayFailure(
   patch: OverlayPatch | undefined,
 ): ContentCustomizationSummary {
   return buildCustomizationSummary({
@@ -60,6 +62,70 @@ function unresolvedCustomizationSummary(
     unresolved: true,
     overlayVersion: readOverlayVersionFromPatch(patch),
   })
+}
+
+export type ResolvedContentCustomizationChangeSet = {
+  summary: ContentCustomizationSummary
+  changes: OverlayChangeEntry[]
+  diagnostics: OverlayReadDiagnostics
+}
+
+export function contentCustomizationChangeSetForResolvedSystemRow(input: {
+  participantId: SystemOverlayParticipantId
+  seedRecord: Record<string, unknown>
+  row: Record<string, unknown>
+  patch: OverlayPatch | undefined
+}): ResolvedContentCustomizationChangeSet {
+  if (!input.patch) {
+    return {
+      summary: unpatchedContentCustomizationSummary(),
+      changes: [],
+      diagnostics: EMPTY_OVERLAY_DIAGNOSTICS,
+    }
+  }
+
+  const overlayVersion = readOverlayVersionFromPatch(input.patch)
+  const parsed = parseStoredOverlayInput(input.patch.patch)
+  if (!parsed.ok) {
+    return {
+      summary: customizationSummaryForOverlayFailure(input.patch),
+      changes: [],
+      diagnostics: EMPTY_OVERLAY_DIAGNOSTICS,
+    }
+  }
+
+  const stored = parsed.overlay
+  if (!storedOverlayHasPatch(stored)) {
+    return {
+      summary: persistedNoOpCustomizationSummary(overlayVersion, false),
+      changes: [],
+      diagnostics: EMPTY_OVERLAY_DIAGNOSTICS,
+    }
+  }
+
+  const policy = overlayPolicyForValidationIntent(input.participantId, 'publish')
+  const seedBody = contentEntityBody(input.seedRecord)
+  const effectiveBody = contentEntityBody(input.row)
+  const applied = applyStoredOverlay(seedBody, stored, policy)
+  const diagnostics = applied.ok ? applied.result.diagnostics : EMPTY_OVERLAY_DIAGNOSTICS
+
+  const resolved = resolveSystemOverlayChanges({
+    participantId: input.participantId,
+    seed: seedBody,
+    effective: effectiveBody,
+    stored,
+    diagnostics,
+    touched: stored ?? undefined,
+  })
+
+  return {
+    summary: {
+      ...resolved.summary,
+      overlayVersion,
+    },
+    changes: resolved.ok ? resolved.changeSet.entries : [],
+    diagnostics: resolved.ok ? resolved.changeSet.diagnostics : diagnostics,
+  }
 }
 
 export function customizationSummaryForResolvedSystemRow(input: {
@@ -75,7 +141,7 @@ export function customizationSummaryForResolvedSystemRow(input: {
   const overlayVersion = readOverlayVersionFromPatch(input.patch)
   const parsed = parseStoredOverlayInput(input.patch.patch)
   if (!parsed.ok) {
-    return unresolvedCustomizationSummary(input.patch)
+    return customizationSummaryForOverlayFailure(input.patch)
   }
 
   const stored = parsed.overlay
@@ -158,7 +224,7 @@ export async function buildContentCustomizationSummaryMap<T extends { id: string
   for (const failure of input.overlayFailures) {
     summaries.set(
       failure.targetId,
-      unresolvedCustomizationSummary(patchByTarget.get(failure.targetId)),
+      customizationSummaryForOverlayFailure(patchByTarget.get(failure.targetId)),
     )
   }
 
