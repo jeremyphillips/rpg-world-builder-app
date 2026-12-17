@@ -2,6 +2,7 @@
 // form layer — the `<Form>` renderer plus the config types + pure helpers.
 
 export { Form, type FormProps } from './shells/form.client'
+export { useMountCapturedSchemaFormDefaults } from './shells/schema-form-rhf-setup.client'
 export { FormValueSyncEffects } from './chrome/form-value-sync-effects.client'
 export {
   useSchemaFormSubmit,
@@ -629,6 +630,8 @@ export {
   useFormBodyUnsaved,
   useFormSessionBaseline,
   useLateBaselineRegistration,
+  useLateBaselineRegistrations,
+  type LateBaselineRegistration,
   useOptionalFormSessionBaseline,
   useSchemaFormBaseline,
   useStandaloneFormBaseline,

@@ -73,13 +73,21 @@ function applyTransition(
 
   const { effects } = result
 
+  const cancel = effects.invokeOnCancel ? pendingCancelRef.current : null
+  const blockerReset = effects.invokeBlockerReset ? blockerResetRef.current : null
+
   if (effects.invokeOnCancel) {
-    pendingCancelRef.current?.()
     pendingCancelRef.current = null
   }
 
-  if (effects.invokeBlockerReset) {
-    blockerResetRef.current?.()
+  if (cancel && blockerReset && cancel === blockerReset) {
+    cancel()
+    blockerResetRef.current = null
+  } else {
+    cancel?.()
+    if (blockerReset) {
+      blockerReset()
+    }
   }
 
   if (effects.invokeContinuation) {

@@ -8,6 +8,7 @@ import { addCustomRefinementIssue } from '@rpg/contracts'
 import { InlineSentenceField } from '../../../../components/field/inline-sentence-field/inline-sentence-field.client'
 import { Form } from '../../../shells/form.client'
 import type { FormItem } from '../../../field-config'
+import { useFormBodyUnsaved } from '../../../session/form-session-baseline.client'
 
 function RaiseFeatureLevelButton() {
   const form = useFormContext()
@@ -38,6 +39,53 @@ const countAndChipsSchema = z.object({
 })
 
 describe('InlineSentenceField form integration', () => {
+  it('late-registers an authored bound default without marking the body unsaved', async () => {
+    const user = userEvent.setup()
+    const schema = z.object({
+      bonus: z.number().optional(),
+    })
+
+    const fields: FormItem[] = [
+      {
+        type: 'inlineSentence',
+        name: 'bonusSentence',
+        label: 'Bonus',
+        labelVisibility: 'srOnly',
+        segments: [
+          { kind: 'text', value: 'Gain', tone: 'label' },
+          { kind: 'number', name: 'bonus', min: 0, defaultValue: 2 },
+        ],
+      },
+    ]
+
+    function Probe() {
+      return <output data-dirty={String(useFormBodyUnsaved())} />
+    }
+
+    render(
+      <Form
+        schema={schema}
+        fields={fields}
+        defaultValues={{}}
+        onSubmit={vi.fn()}
+        footer={<Probe />}
+      />,
+    )
+
+    const bonus = await screen.findByRole('spinbutton', { name: /bonus/i })
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-dirty]')?.getAttribute('data-dirty')).toBe('false')
+    })
+
+    await user.clear(bonus)
+    await user.type(bonus, '3')
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-dirty]')?.getAttribute('data-dirty')).toBe('true')
+    })
+  })
+
   it('submits a select-only inline sentence', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn()

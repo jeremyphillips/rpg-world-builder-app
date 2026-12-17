@@ -1,6 +1,8 @@
-import { render, renderHook, fireEvent, act } from '@testing-library/react'
+import { useEffect } from 'react'
+import { render, renderHook, fireEvent, act, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm, type Control, type FieldValues } from 'react-hook-form'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
 import type { FormItem } from '../field-config'
@@ -39,6 +41,13 @@ describe('useFormBodyUnsaved', () => {
   it('becomes true after a user edit', async () => {
     function Probe() {
       const dirty = useFormBodyUnsaved()
+      useEffect(() => {
+        const onBeforeUnload = (event: BeforeUnloadEvent) => {
+          if (dirty) event.preventDefault()
+        }
+        window.addEventListener('beforeunload', onBeforeUnload)
+        return () => window.removeEventListener('beforeunload', onBeforeUnload)
+      }, [dirty])
       return <output data-dirty={String(dirty)} />
     }
 
@@ -280,6 +289,102 @@ describe('form.reset baseline semantics', () => {
     fireEvent.click(view.getByRole('button', { name: 'Touch reset' }))
     expect(captured?.baseline).toEqual({ name: 'baseline' })
     expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('true')
+  })
+})
+
+function dispatchWindowBeforeUnload() {
+  const event = new Event('beforeunload', { cancelable: true }) as BeforeUnloadEvent
+  const preventDefault = vi.spyOn(event, 'preventDefault')
+  window.dispatchEvent(event)
+  return { preventDefault }
+}
+
+describe('late baseline with feature rows', () => {
+  const featureRowFields: FormItem[] = [
+    {
+      kind: 'array',
+      name: 'features',
+      heading: { label: 'Features' },
+      item: { variant: 'compact', headerVisibility: 'hidden' },
+      fields: [
+        { type: 'text', name: 'name', label: 'Feature name' },
+        { type: 'text', name: 'description', label: 'Feature description' },
+      ],
+    },
+  ]
+
+  const featureRowSchema = z.object({
+    features: z.array(
+      z.object({
+        name: z.string(),
+        description: z.string().optional(),
+      }),
+    ),
+  })
+
+  it('keeps feature arrays clean through mount, edit, and discard reset', async () => {
+    const user = userEvent.setup()
+    let session: ReturnType<typeof getFormSessionBaseline> | undefined
+
+    function Probe() {
+      const dirty = useFormBodyUnsaved()
+      useEffect(() => {
+        const onBeforeUnload = (event: BeforeUnloadEvent) => {
+          if (dirty) event.preventDefault()
+        }
+        window.addEventListener('beforeunload', onBeforeUnload)
+        return () => window.removeEventListener('beforeunload', onBeforeUnload)
+      }, [dirty])
+      return <output data-dirty={String(dirty)} />
+    }
+
+    render(
+      <Form
+        schema={featureRowSchema}
+        fields={featureRowFields}
+        defaultValues={{
+          features: [{ name: 'Improved Critical', description: undefined }],
+        }}
+        onSubmit={() => undefined}
+        footer={(form) => {
+          session = getFormSessionBaseline(form.control as unknown as Control<FieldValues>)
+          return (
+            <>
+              <Probe />
+              <button type="button" onClick={() => form.reset()}>
+                Discard
+              </button>
+            </>
+          )
+        }}
+      />,
+    )
+
+    const dirtyProbe = () => document.querySelector('[data-dirty]')
+
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Feature description' })).toBeInTheDocument()
+      expect(Array.isArray(session?.baseline?.features)).toBe(true)
+      expect(session?.baseline?.features).toHaveLength(1)
+      expect(dirtyProbe()?.getAttribute('data-dirty')).toBe('false')
+    })
+
+    const { preventDefault: cleanBeforeUnload } = dispatchWindowBeforeUnload()
+    expect(cleanBeforeUnload).not.toHaveBeenCalled()
+
+    await user.type(screen.getByRole('textbox', { name: 'Feature description' }), 'Edited')
+    await waitFor(() => {
+      expect(dirtyProbe()?.getAttribute('data-dirty')).toBe('true')
+    })
+    const { preventDefault: dirtyBeforeUnload } = dispatchWindowBeforeUnload()
+    expect(dirtyBeforeUnload).toHaveBeenCalled()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
+    await waitFor(() => {
+      expect(dirtyProbe()?.getAttribute('data-dirty')).toBe('false')
+      expect(Array.isArray(session?.baseline?.features)).toBe(true)
+      expect(session?.baseline?.features).toHaveLength(1)
+    })
   })
 })
 

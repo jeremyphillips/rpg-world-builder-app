@@ -252,6 +252,21 @@ export function useFormSessionBaseline(): FormSessionBaselineContextValue {
   return session
 }
 
+export type LateBaselineRegistration = { path: string; defaultValue: unknown }
+
+export function useLateBaselineRegistrations(entries: readonly LateBaselineRegistration[]): void {
+  const session = React.useContext(FormSessionBaselineContext)
+  const establishLateBaseline = session?.establishLateBaseline
+  const generation = session?.generation
+  React.useEffect(() => {
+    if (!establishLateBaseline) return
+    for (const entry of entries) {
+      if (entry.defaultValue === undefined) continue
+      establishLateBaseline(entry.path, entry.defaultValue)
+    }
+  }, [entries, establishLateBaseline, generation])
+}
+
 export function useLateBaselineRegistration(path: string, defaultValue: unknown): void {
   const session = React.useContext(FormSessionBaselineContext)
   const establishLateBaseline = session?.establishLateBaseline

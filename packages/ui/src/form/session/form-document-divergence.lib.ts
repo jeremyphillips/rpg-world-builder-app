@@ -47,12 +47,23 @@ export function writeFormValuePath(document: unknown, path: string, value: unkno
       cursor = nextObject
       continue
     }
-    const next: unknown = cursor[segment]
-    if (typeof next !== 'object' || next === null || Array.isArray(next)) {
-      cursor[segment] = {}
+
+    const record = cursor as Record<string, unknown>
+    const next: unknown = record[segment]
+    if (Array.isArray(next)) {
+      cursor = next
+      continue
     }
-    const child: unknown = cursor[segment]
-    cursor = Array.isArray(child) ? child : (child as Record<string, unknown>)
+    if (typeof next === 'object' && next !== null) {
+      cursor = next as Record<string, unknown>
+      continue
+    }
+
+    const upcoming = segments[index + 1]
+    const child: unknown[] | Record<string, unknown> =
+      upcoming !== undefined && /^\d+$/.test(upcoming) ? [] : {}
+    record[segment] = child
+    cursor = child
   }
 
   const leaf = segments[segments.length - 1]!
