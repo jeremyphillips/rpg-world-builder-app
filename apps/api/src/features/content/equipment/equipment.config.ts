@@ -24,6 +24,7 @@ type HomebrewEquipmentRecord = HomebrewEquipmentSchemaType & { _id: unknown }
 
 interface EquipmentPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -62,7 +63,11 @@ export const equipmentContentConfig: ContentTypeConfig<Equipment> = {
     slugs: seedEquipmentSlugs,
     loadPatches: async (campaignId) => {
       const docs = await EquipmentPatchModel.find({ campaignId }).lean<EquipmentPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

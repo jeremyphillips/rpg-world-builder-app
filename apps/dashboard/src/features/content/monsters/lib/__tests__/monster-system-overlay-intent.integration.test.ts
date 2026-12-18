@@ -18,7 +18,7 @@ function systemKobold() {
     ...catalog,
     catalogLayer: 'system' as const,
     status: 'published' as const,
-    overlayRevision: 0,
+
     seedRowIdsByPath: {
       traits: catalog.traits?.map((trait) => trait.id) ?? [],
     },
@@ -69,7 +69,7 @@ function serializeMonsterUpdate(
       rulesetId: RULESET_ID,
       catalogSeed: loaded.catalogSeed,
       overlayBaseline,
-      expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+      expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
       seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
     },
   ) as Record<string, unknown>
@@ -126,7 +126,7 @@ describe('monster system overlay intent integration', () => {
         rulesetId: RULESET_ID,
         catalogSeed: loaded.catalogSeed,
         overlayBaseline,
-        expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+        expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
         seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
       },
     ) as Record<string, unknown>
@@ -163,7 +163,7 @@ describe('monster system overlay intent integration', () => {
         rulesetId: RULESET_ID,
         catalogSeed: loaded.catalogSeed,
         overlayBaseline,
-        expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+        expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
         seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
       },
     ) as Record<string, unknown>

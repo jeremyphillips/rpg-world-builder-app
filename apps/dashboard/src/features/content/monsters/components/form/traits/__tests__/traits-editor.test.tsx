@@ -137,7 +137,7 @@ describe('MonsterTraitsEditor', () => {
       ...seed,
       catalogLayer: 'system' as const,
       status: 'published' as const,
-      overlayRevision: 7,
+      overlayVersion: 'traits-overlay-token-7',
       seedRowIdsByPath: { traits: seedTraitIds },
       overlayReadDiagnostics: {
         orphanedSeedOverrides: ['removed-seed-trait'],
@@ -190,7 +190,7 @@ describe('MonsterTraitsEditor', () => {
                 rulesetId: 'srd-cc-5.2.1',
                 catalogSeed: seed as Record<string, unknown>,
                 overlayBaseline: baseline,
-                expectedOverlayRevision: entity.overlayRevision,
+                expectedOverlayVersion: entity.overlayVersion,
                 seedRowIdsByPath: entity.seedRowIdsByPath,
               },
             ) as Record<string, unknown>,
@@ -214,7 +214,7 @@ describe('MonsterTraitsEditor', () => {
       set: { name: 'Renamed Kobold Warrior' },
     })
     expect(payloads[0]).not.toHaveProperty('overlayReadDiagnostics')
-    expect(payloads[0]?.expectedOverlayRevision).toBe(7)
+    expect(payloads[0]?.expectedOverlayVersion).toBe('traits-overlay-token-7')
 
     await user.click(screen.getByRole('button', { name: /Persisted Homebrew Trait/i }))
     await user.click(screen.getByRole('button', { name: /Actions for Persisted Homebrew Trait/i }))

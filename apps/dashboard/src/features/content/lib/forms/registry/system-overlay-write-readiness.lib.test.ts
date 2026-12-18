@@ -16,7 +16,7 @@ const readyInput = {
   hasNormalizer: true,
   catalogSeed: { name: 'Owlbear' },
   overlayBaseline: { name: 'Owlbear' },
-  expectedOverlayRevision: 0,
+  expectedOverlayVersion: null,
   seedRowIdsByPath: {},
 }
 
@@ -26,16 +26,16 @@ describe('evaluateSystemOverlayWriteReadiness', () => {
     expect(result.ready).toBe(true)
     if (result.ready) {
       expect(result.snapshot.entityId).toBe('srd:owlbear')
-      expect(result.snapshot.expectedOverlayRevision).toBe(0)
+      expect(result.snapshot.expectedOverlayVersion).toBe(null)
     }
   })
 
-  it('treats omitted overlay revision as zero', () => {
-    const { expectedOverlayRevision: _revision, ...rest } = readyInput
+  it('treats omitted overlay version as null', () => {
+    const { expectedOverlayVersion: _revision, ...rest } = readyInput
     const result = evaluateSystemOverlayWriteReadiness(rest)
     expect(result).toMatchObject({
       ready: true,
-      snapshot: { expectedOverlayRevision: 0 },
+      snapshot: { expectedOverlayVersion: null },
     })
   })
 
@@ -83,22 +83,22 @@ describe('assertSystemOverlayWriteReady', () => {
 })
 
 describe('assertSystemOverlayWriteSnapshotMatchesEntity', () => {
-  it('throws when entity id or revision drifted', () => {
+  it('throws when entity id or overlay version drifted', () => {
     expect(() =>
       assertSystemOverlayWriteSnapshotMatchesEntity({
         snapshotEntityId: 'a',
-        snapshotRevision: 1,
+        snapshotOverlayVersion: 'token-a',
         entityId: 'b',
-        entityRevision: 1,
+        entityOverlayVersion: 'token-a',
       }),
     ).toThrow(SystemOverlayWriteNotReadyError)
 
     expect(() =>
       assertSystemOverlayWriteSnapshotMatchesEntity({
         snapshotEntityId: 'a',
-        snapshotRevision: 0,
+        snapshotOverlayVersion: 'token-a',
         entityId: 'a',
-        entityRevision: 2,
+        entityOverlayVersion: 'token-b',
       }),
     ).toThrow(SystemOverlayWriteNotReadyError)
   })

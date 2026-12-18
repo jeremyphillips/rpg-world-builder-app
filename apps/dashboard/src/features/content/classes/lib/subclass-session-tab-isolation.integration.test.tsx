@@ -132,7 +132,6 @@ function systemFighterEntity(): CharacterClass {
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    overlayRevision: 0,
   })
 }
 

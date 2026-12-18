@@ -21,11 +21,16 @@ export type OverlayInvalidOrderFailure = {
   path: string
 }
 
+export type OverlayGenerationMissingFailure = {
+  code: 'overlay-generation-missing'
+}
+
 export type OverlayApplyFailure =
   | OverlayUnsupportedVersionFailure
   | OverlayUnsupportedRetentionFailure
   | OverlayValidationFailure
   | OverlayInvalidOrderFailure
+  | OverlayGenerationMissingFailure
 
 export type OverlayReconcileFailure = OverlayApplyFailure
 

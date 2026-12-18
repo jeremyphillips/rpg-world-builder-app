@@ -27,18 +27,22 @@ import {
   extractSystemOverlayWriteEnvelope,
   overlayPolicyForValidationIntent,
   readOverlayRevision,
+  readOverlayVersionFromPatchDocument,
   reconcileSystemOverlayWrite,
   throwOverlayFailure,
 } from './resolve-system-overlay.lib'
 import type { ContentWriteConfig, ContentWriteContext, HomebrewDoc } from './content-write-config'
 import { resolveStoredSchema, resolveWriteInputSchema } from './content-write-config'
 import {
-  EXPECTED_OVERLAY_REVISION_FIELD,
+  EXPECTED_OVERLAY_VERSION_FIELD,
+  overlayVersionPredicate,
+  overlayVersionsEqual,
   parseStoredOverlayInput,
   SYSTEM_OVERLAY_INTENT_FIELD,
   type ApiContentTypeKey,
   type SystemOverlayParticipantId,
 } from '@rpg/contracts'
+import { randomUUID } from 'node:crypto'
 import type {
   ContentSlugCollisionPolicy,
   ResolvedContentSlug,
@@ -49,6 +53,15 @@ import {
   resolveNextSlugCandidate,
 } from './slug/resolve-unique-content-slug'
 import { areMongoTransactionsEnabled, runInTransaction } from '../../../lib/mongo-transaction'
+
+function isPatchTargetDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: number }).code === 11000
+  )
+}
 import {
   extractCatalogMediaWriteEnvelope,
   isCatalogMediaContentType,
@@ -229,10 +242,15 @@ function applyAtomicMediaToStoredOverlay(
   }
 }
 
+type StoredOverlayPatchDocument = {
+  generation?: string
+  patch: unknown
+}
+
 function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
   config: ContentWriteConfig<T>,
   existing: T,
-  existingPatch: unknown,
+  existingPatchDoc: StoredOverlayPatchDocument | null,
   update: Record<string, unknown>,
   rawNormalized: Record<string, unknown>,
   validationIntent: ContentValidationIntent,
@@ -240,27 +258,29 @@ function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
   mergedBody: Record<string, unknown>
   stored: Record<string, unknown>
   unchanged: boolean
-  expectedRevision: number
+  expectedOverlayVersion: string | null
 } {
+  const existingPatch = existingPatchDoc?.patch
   const participantId = overlayParticipantForConfig(config)
   const policy = overlayPolicyForValidationIntent(participantId, validationIntent)
   const seedRecord = seedRecordForSystemEntity(config, existing)
   const seedBody =
     seedBodyForSystemEntity(config, existing) ??
     contentEntityBody(existing as unknown as Record<string, unknown>)
-  const { intent, expectedRevision } = extractSystemOverlayWriteEnvelope(update)
+  const { intent, expectedOverlayVersion } = extractSystemOverlayWriteEnvelope(update)
 
   const currentRevision = readOverlayRevision(existingPatch ?? null)
-  if (currentRevision !== expectedRevision) {
+  const currentOverlayVersion = readOverlayVersionFromPatchDocument(existingPatchDoc)
+  if (!overlayVersionsEqual(expectedOverlayVersion, currentOverlayVersion)) {
     throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.', {
-      overlayRevision: currentRevision,
+      overlayVersion: currentOverlayVersion,
     })
   }
 
   const legacyBodyKeys = Object.keys(stripUndefined(rawNormalized)).filter(
     (key) =>
       key !== SYSTEM_OVERLAY_INTENT_FIELD &&
-      key !== EXPECTED_OVERLAY_REVISION_FIELD &&
+      key !== EXPECTED_OVERLAY_VERSION_FIELD &&
       key !== 'provenance' &&
       key !== 'media' &&
       key !== 'slug',
@@ -305,7 +325,7 @@ function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
 
   const unchanged = reconciled.unchanged && !mediaChanged
 
-  return { mergedBody, stored, unchanged, expectedRevision }
+  return { mergedBody, stored, unchanged, expectedOverlayVersion }
 }
 
 function parsePersistedWriteInput<T extends StoredEntity>(
@@ -484,8 +504,9 @@ function parseSystemPatchedStoredEntity<T extends StoredEntity>(
     rulesetId: existingRecord.rulesetId,
     createdAt: existingRecord.createdAt,
     updatedAt: existingRecord.updatedAt,
+    // Preserve seed-row identity metadata across the stored-schema round-trip so
+    // write responses stay list-row complete (form dirty QA / cached-row replace).
     seedRowIdsByPath: existingRecord.seedRowIdsByPath,
-    overlayRevision: readOverlayRevision(stored),
   }
 
   try {
@@ -516,10 +537,10 @@ async function updateSystemPatch<T extends StoredEntity>(
 
   const validationIntent = contentStatusToValidationIntent(existing.status)
 
-  const existingPatchDoc = await config.patchModel
-    .findOne({ campaignId, targetId: entityId })
-    .session(session ?? null)
-    .lean<{ patch: Record<string, unknown> }>()
+  let existingPatchDoc = (await config.patchModel.collection.findOne(
+    { campaignId, targetId: entityId },
+    session ? { session } : {},
+  )) as StoredOverlayPatchDocument | null
 
   const existingPatch = existingPatchDoc?.patch
   const parsedExisting = parseStoredOverlayInput(existingPatch ?? null)
@@ -527,10 +548,10 @@ async function updateSystemPatch<T extends StoredEntity>(
     throwOverlayFailure(parsedExisting.failure)
   }
 
-  const { stored, unchanged, expectedRevision } = reconcileSystemWriteFromUpdate(
+  const { stored, unchanged, expectedOverlayVersion } = reconcileSystemWriteFromUpdate(
     config,
     existing,
-    existingPatch,
+    existingPatchDoc,
     update,
     rawNormalized,
     validationIntent,
@@ -538,26 +559,59 @@ async function updateSystemPatch<T extends StoredEntity>(
 
   const parsed = parseSystemPatchedStoredEntity(config, existing, stored, validationIntent)
 
-  if (!unchanged) {
-    const filter =
-      existingPatchDoc === null
-        ? { campaignId, targetId: entityId, patch: { $exists: false } }
-        : { campaignId, targetId: entityId, 'patch.revision': expectedRevision }
+  let patchDocumentForRead: StoredOverlayPatchDocument | null = existingPatchDoc
 
-    const updated = await config.patchModel
-      .findOneAndUpdate(
+  if (!unchanged) {
+    if (existingPatchDoc === null) {
+      if (expectedOverlayVersion !== null) {
+        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      }
+      try {
+        const inserted = await config.patchModel.collection.insertOne(
+          {
+            campaignId,
+            targetId: entityId,
+            generation: randomUUID(),
+            patch: stored,
+          },
+          session ? { session } : {},
+        )
+        patchDocumentForRead = (await config.patchModel.collection.findOne(
+          { _id: inserted.insertedId },
+          session ? { session } : {},
+        )) as StoredOverlayPatchDocument | null
+        if (!patchDocumentForRead) {
+          throw new HttpError(500, 'internal_error', 'Failed to load inserted overlay patch.')
+        }
+      } catch (error) {
+        if (isPatchTargetDuplicateKeyError(error)) {
+          throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+        }
+        throw error
+      }
+    } else {
+      const filter = overlayVersionPredicate(campaignId, entityId, expectedOverlayVersion)
+      const updated = (await config.patchModel.collection.findOneAndUpdate(
         filter,
         { $set: { patch: stored } },
-        { upsert: true, returnDocument: 'after', session },
-      )
-      .lean<{ patch: Record<string, unknown> }>()
+        {
+          returnDocument: 'after',
+          session,
+        },
+      )) as StoredOverlayPatchDocument | null
 
-    if (!updated) {
-      throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      if (!updated) {
+        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      }
+      patchDocumentForRead = updated
     }
   }
 
-  return parsed
+  const overlayVersion = readOverlayVersionFromPatchDocument(patchDocumentForRead)
+  return {
+    ...(parsed as Record<string, unknown>),
+    overlayVersion,
+  } as T
 }
 
 async function saveNewHomebrewRecordWithOptionalMedia<T extends StoredEntity>(
@@ -987,13 +1041,14 @@ async function resolveUpdateEffectiveBody<T extends StoredEntity>(
     return mergeHomebrewEffectiveBody(existingBody, update)
   }
   const validationIntent = contentStatusToValidationIntent(existing.status)
-  const existingPatchDoc = await config.patchModel
-    .findOne({ campaignId, targetId: existing.id })
-    .lean<{ patch: Record<string, unknown> }>()
+  let existingPatchDoc = (await config.patchModel.collection.findOne({
+    campaignId,
+    targetId: existing.id,
+  })) as StoredOverlayPatchDocument | null
   return reconcileSystemWriteFromUpdate(
     config,
     existing,
-    existingPatchDoc?.patch,
+    existingPatchDoc,
     update,
     rawNormalized,
     validationIntent,

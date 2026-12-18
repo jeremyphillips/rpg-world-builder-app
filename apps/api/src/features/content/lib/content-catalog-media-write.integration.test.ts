@@ -110,7 +110,10 @@ describe('catalog content media write integration', () => {
         catalogSeed: seed,
         baseline: baselineWithMedia,
         name: fighter.name,
-        expectedOverlayRevision: patched?.overlayRevision ?? 1,
+        expectedOverlayVersion: (() => {
+          expect(patched?.overlayVersion).toBeTruthy()
+          return patched!.overlayVersion!
+        })(),
       }),
     })
 
@@ -125,7 +128,10 @@ describe('catalog content media write integration', () => {
         catalogSeed: seed,
         baseline: clearedBaseline,
         draft: clearedBaseline,
-        expectedOverlayRevision: reloaded?.overlayRevision ?? 1,
+        expectedOverlayVersion: (() => {
+          expect(reloaded?.overlayVersion).toBeTruthy()
+          return reloaded!.overlayVersion!
+        })(),
       }),
       media: emptyContentMediaSchema,
       [catalogContentMediaExpectedRevisionField]: reloaded?.media?.revision ?? 1,

@@ -181,7 +181,7 @@ describe('serializeContentFormInput', () => {
     const result = serializeContentFormInput(
       def,
       { name: 'Patched' },
-      { entity: { catalogLayer: 'system', id: 'srd:owlbear', overlayRevision: 0 } },
+      { entity: { catalogLayer: 'system', id: 'srd:owlbear' } },
       'publish',
       {
         operation: 'update',
@@ -232,7 +232,7 @@ describe('serializeContentFormInput', () => {
       serializeContentFormInput(
         classFormDef,
         mutated as never,
-        { entity: { ...fighter, catalogLayer: 'system' as const, overlayRevision: 0 } },
+        { entity: { ...fighter, catalogLayer: 'system' as const, overlayVersion: null } },
         'publish',
         overlayOptions,
       )

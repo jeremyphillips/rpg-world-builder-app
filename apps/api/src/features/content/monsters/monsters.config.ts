@@ -22,6 +22,7 @@ type HomebrewMonsterRecord = HomebrewMonsterSchemaType & { _id: unknown }
 
 interface MonsterPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -75,7 +76,11 @@ export const monstersContentConfig: ContentTypeConfig<Monster> = {
     slugs: seedMonsterSlugs,
     loadPatches: async (campaignId) => {
       const docs = await MonsterPatchModel.find({ campaignId }).lean<MonsterPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

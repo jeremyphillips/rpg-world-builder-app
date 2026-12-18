@@ -24,6 +24,7 @@ type HomebrewSpellRecord = HomebrewSpellSchemaType & { _id: unknown }
 
 interface SpellPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -68,7 +69,11 @@ export const spellContentConfig: ContentTypeConfig<Spell> = {
     slugs: seedSpellSlugs,
     loadPatches: async (campaignId) => {
       const docs = await SpellPatchModel.find({ campaignId }).lean<SpellPatchRecord[]>()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

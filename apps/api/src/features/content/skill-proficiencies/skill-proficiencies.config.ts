@@ -27,6 +27,7 @@ type HomebrewSkillProficiencyRecord = HomebrewSkillProficiencySchemaType & { _id
 
 interface SkillProficiencyPatchRecord {
   targetId: string
+  generation: string
   patch: Record<string, unknown>
 }
 
@@ -56,7 +57,11 @@ export const skillProficiencyContentConfig: ContentTypeConfig<SkillProficiency> 
       const docs = await SkillProficiencyPatchModel.find({ campaignId }).lean<
         SkillProficiencyPatchRecord[]
       >()
-      return docs.map<OverlayPatch>((d) => ({ targetId: d.targetId, patch: d.patch }))
+      return docs.map<OverlayPatch>((d) => ({
+        targetId: d.targetId,
+        generation: d.generation,
+        patch: d.patch,
+      }))
     },
   },
   loadHomebrew: async (campaignId, rulesetId) => {

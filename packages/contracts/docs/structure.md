@@ -12,14 +12,14 @@ Test placement →
 
 ### Domain policy map (actions, traits, grants)
 
-| Topic                                           | Authoritative doc                                                                                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Action kinds, sections, presets, save rows      | [action-architecture.md](./action-architecture.md)                                                                                         |
-| Trait templates, preset inventory, acquisition  | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
-| Envelope, save host dispositions, spell adapter | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
-| Runtime sources, cohort, builder reducers       | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
-| Extension walkthroughs (actions, traits, grants) | [mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md)                                                                 |
-| Export surface and dependency edges             | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
+| Topic                                            | Authoritative doc                                                                                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Action kinds, sections, presets, save rows       | [action-architecture.md](./action-architecture.md)                                                                                         |
+| Trait templates, preset inventory, acquisition   | [creature-trait-inventory.md](./creature-trait-inventory.md) (inventory) + action/trait architecture docs (policy)                         |
+| Envelope, save host dispositions, spell adapter  | [effect-resolution/README.md](./effect-resolution/README.md)                                                                               |
+| Runtime sources, cohort, builder reducers        | [runtime-resolution-boundaries.md](./runtime-resolution-boundaries.md), [character-builder-resolvers.md](./character-builder-resolvers.md) |
+| Extension walkthroughs (actions, traits, grants) | [mechanics-extension-walkthroughs.md](./mechanics-extension-walkthroughs.md)                                                               |
+| Export surface and dependency edges              | This file, [architecture-ssot.md](../../../docs/architecture-ssot.md), `src/export-surface.test.ts`                                        |
 
 **Dev Bench** (`dev-bench/`) is isolated for the local workbench product — import
 `@rpg/contracts/dev-bench` explicitly. **Name generator** (`name-generator/`) is
@@ -221,12 +221,12 @@ Runtime scope for reference resolution (e.g. `EquipmentCatalogScope`) comes from
 authoritative host context (campaign record, `CharacterRulesScope`, `ContentFormCtx`).
 Reference resolvers must not infer ruleset or campaign from catalog row order.
 
-| Mechanism                                                                                                                                                                                                       | Where                                                                                                                                                 | Prevents |
-| --------------------------                                                           | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------             | ---------------------------------------                                                                                                               |
-| Campaign lookup                                                                      | [`apps/dashboard/src/lib/campaign-ruleset.lib.ts`](../../../apps/dashboard/src/lib/campaign-ruleset.lib.ts), [`use-campaign-ruleset-lookup.ts`](../../../apps/dashboard/src/lib/use-campaign-ruleset-lookup.ts) | Defaulting while campaigns load or fail                                                                                                               |
-| Content form gate                                                                    | [`useContentFormOptions`](../../../apps/dashboard/src/features/content/lib/form-options/content-form-options.ts)                                                                                                | `classes[0]?.rulesetId` sampling                                                                                                                      |
-| Grant / sheet scope helper                                                           | [`content-form-equipment-reference-scope.lib.ts`](../../../apps/dashboard/src/lib/content-form-equipment-reference-scope.lib.ts)                                                                                | Empty `rulesetId` during unresolved ctx                                                                                                               |
-| ESLint                                                                               | [`dashboardSystemRulesetLiteralGuard`](../../../apps/dashboard/eslint.config.js) (`Literal[value='srd-cc-5.2.1']` in production)                                                                                | Reintroduced inline default literal                                                                                                                   |
+| Mechanism                  | Where                                                                                                                                                                                                           | Prevents                                |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Campaign lookup            | [`apps/dashboard/src/lib/campaign-ruleset.lib.ts`](../../../apps/dashboard/src/lib/campaign-ruleset.lib.ts), [`use-campaign-ruleset-lookup.ts`](../../../apps/dashboard/src/lib/use-campaign-ruleset-lookup.ts) | Defaulting while campaigns load or fail |
+| Content form gate          | [`useContentFormOptions`](../../../apps/dashboard/src/features/content/lib/form-options/content-form-options.ts)                                                                                                | `classes[0]?.rulesetId` sampling        |
+| Grant / sheet scope helper | [`content-form-equipment-reference-scope.lib.ts`](../../../apps/dashboard/src/lib/content-form-equipment-reference-scope.lib.ts)                                                                                | Empty `rulesetId` during unresolved ctx |
+| ESLint                     | [`dashboardSystemRulesetLiteralGuard`](../../../apps/dashboard/eslint.config.js) (`Literal[value='srd-cc-5.2.1']` in production)                                                                                | Reintroduced inline default literal     |
 
 Explicit **permitted** uses of `DEFAULT_SYSTEM_RULESET_ID`: seed campaign settings UI
 before patch load, disabled builder sentinel, standalone `CharacterRulesScope`, tests and
@@ -361,20 +361,20 @@ until a dedicated home is admitted). Catalog type terms re-export from
 proficiency compact display lives under `rpg/content/equipment/` and
 `rpg/content/skill-proficiency/`.
 
-| Folder / area      | Owns                                                                                          | Not allowed                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `envelope/`        | Catalog envelope, `content-key`, draft/store input schemas, homebrew summary                  | Domain grants; resolution envelope                                |
-| `capabilities/`    | `content-type-capabilities`, `content-access-capabilities`                                    | Lifecycle deletion; campaign access resolution                    |
-| `provenance/`      | Provenance reconcile + schema parity                                                          | Runtime facing; grants                                            |
-| `validation/`      | Validation intent, issues, catalog reference edges, resolution policy                         | Envelope field definitions                                        |
-| `usage/`           | `content-usage`, character/organization content references                                    | Campaign access bulk APIs                                         |
-| `lifecycle/`       | Deletion, duplication, `catalog-lifecycle`                                                    | Campaign access                                                   |
-| `grants/`          | Grant payloads, pool choices, grant validation messages, trait display helpers                | Equipment/skill compact display; connection eligibility           |
-| `resolution/`      | Content-neutral effect envelope (`effectResolutionSchema`) — see vertical subfolders below    | Spell progression, spell attack types, projectiles, monster kinds |
-| `relationship/`    | Cross-content projection registry, location-connection eligibility, org↔location family rules | Mongo reference-path descriptors; campaign access visibility      |
-| `campaign-access/` | Resolved campaign access fields, bulk access, viewer↔character relationships on content       | Content deletion/usage lifecycle; grant mechanics                 |
-| `saving-throw/`    | Host-neutral save method + `dcSource` schemas                                                 | Spell-only attack assembly                                        |
-| `system-overlay/`  | Catalog overlay reconcile, identity rows, participant policies                                | Raw envelope fields                                               |
+| Folder / area      | Owns                                                                                                                            | Not allowed                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `envelope/`        | Catalog envelope, `content-key`, draft/store input schemas, homebrew summary                                                    | Domain grants; resolution envelope                                |
+| `capabilities/`    | `content-type-capabilities`, `content-access-capabilities`                                                                      | Lifecycle deletion; campaign access resolution                    |
+| `provenance/`      | Provenance reconcile + schema parity                                                                                            | Runtime facing; grants                                            |
+| `validation/`      | Validation intent, issues, catalog reference edges, resolution policy                                                           | Envelope field definitions                                        |
+| `usage/`           | `content-usage`, character/organization content references                                                                      | Campaign access bulk APIs                                         |
+| `lifecycle/`       | Deletion, duplication, `catalog-lifecycle`                                                                                      | Campaign access                                                   |
+| `grants/`          | Grant payloads, pool choices, grant validation messages, trait display helpers                                                  | Equipment/skill compact display; connection eligibility           |
+| `resolution/`      | Content-neutral effect envelope (`effectResolutionSchema`) — see vertical subfolders below                                      | Spell progression, spell attack types, projectiles, monster kinds |
+| `relationship/`    | Cross-content projection registry, location-connection eligibility, org↔location family rules                                   | Mongo reference-path descriptors; campaign access visibility      |
+| `campaign-access/` | Resolved campaign access fields, bulk access, viewer↔character relationships on content                                         | Content deletion/usage lifecycle; grant mechanics                 |
+| `saving-throw/`    | Host-neutral save method + `dcSource` schemas                                                                                   | Spell-only attack assembly                                        |
+| `system-overlay/`  | Overlay reconcile, change model (`changes/`), `overlayVersion` token, customization summary + list filter, reset request shapes | Raw envelope fields; HTTP routes (`@rpg/api` content feature)     |
 
 **`resolution/` vertical folders:** `envelope/` (schema, effect context, id alloc),
 `outcomes/`, `selection/`, `requirements/`, `envelope-save/`, `facing/` (neutral

@@ -15,7 +15,7 @@ describe('contentEntityBody', () => {
       createdAt: '2020-01-01',
       updatedAt: '2020-01-02',
       seedRowIdsByPath: { traits: ['a'] },
-      overlayRevision: 3,
+      overlayVersion: 'token-3',
       overlayReadDiagnostics: { orphanedSeedOverrides: ['x'], identityConflicts: [] },
       campaignAccess: {
         available: true,
@@ -38,7 +38,7 @@ describe('mergeExistingContentBody', () => {
       {
         id: 'srd:owlbear',
         slug: 'owlbear',
-        overlayRevision: 4,
+        overlayVersion: 'token-4',
         seedRowIdsByPath: { traits: ['a'] },
         overlayReadDiagnostics: { orphanedSeedOverrides: ['x'], identityConflicts: [] },
         campaignAccess: { available: false },
@@ -50,7 +50,7 @@ describe('mergeExistingContentBody', () => {
 
     expect(merged).toEqual({ name: 'Renamed', traits: [{ id: 'a' }] })
     expect(merged).not.toHaveProperty('overlayReadDiagnostics')
-    expect(merged).not.toHaveProperty('overlayRevision')
+    expect(merged).not.toHaveProperty('overlayVersion')
     expect(merged).not.toHaveProperty('seedRowIdsByPath')
   })
 })

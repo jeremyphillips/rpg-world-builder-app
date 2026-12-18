@@ -41,12 +41,35 @@ export { buildPersistedIdentityRowIdsByPath } from './persisted-identity-row-ids
 export { overlayPathToFormFieldPath } from './overlay-form-path'
 export { overlayPolicyForParticipant } from './participant-policies'
 export {
-  EXPECTED_OVERLAY_REVISION_FIELD,
+  EXPECTED_OVERLAY_VERSION_FIELD,
   SYSTEM_OVERLAY_INTENT_FIELD,
   mergeSystemOverlayUpdateEnvelope,
   systemOverlayUpdateEnvelopeSchema,
   type SystemOverlayUpdateEnvelope,
 } from './system-overlay-update'
+export {
+  contentOverlayResetAvailabilitySchema,
+  contentOverlayResetRequestSchema,
+  contentOverlayResetResultSchema,
+  type ContentOverlayResetAvailability,
+  type ContentOverlayResetRequest,
+  type ContentOverlayResetResult,
+} from './overlay-reset-contracts'
+export { resolveOverlayResetCandidateIds } from './overlay-reset-candidates'
+export {
+  decodeOverlayVersion,
+  encodeOverlayVersion,
+  encodeOverlayVersionFromPatchDocument,
+  isReadablePatchRevision,
+  overlayVersionPredicate,
+  overlayVersionsEqual,
+  patchDocumentMissingGeneration,
+  readPatchRevisionVariant,
+  OVERLAY_VERSION_UNREADABLE_REVISION,
+  type DecodedOverlayVersion,
+  type OverlayVersionMongoPredicate,
+  type OverlayVersionUnreadableRevision,
+} from './overlay-version'
 export { type OverlayPolicyNode, type OverlayPresence, type OverlayUnionBranch } from './policy'
 export {
   overlayDeleteEntryIdRows,
@@ -102,6 +125,54 @@ export {
   SUBCLASS_TARGET_OVERLAY_UNRESOLVED_ISSUE_CODE,
 } from './subclass-overlay-parent'
 export {
+  CONTENT_CUSTOMIZATION_FILTER_DEFAULT,
+  CONTENT_CUSTOMIZATION_FILTER_ENTRIES,
+  CONTENT_CUSTOMIZATION_FILTER_OPTIONS,
+  CONTENT_CUSTOMIZATION_FILTER_TERM,
+  CONTENT_CUSTOMIZATION_FILTER_VALUES,
+  isContentCustomizationFilterValue,
+  matchesContentCustomizationFilter,
+  type ContentCustomizationFilterableRow,
+  type ContentCustomizationFilterValue,
+} from './content-customization-filter'
+export {
+  buildCustomizationSummary,
+  contentCustomizationSummarySchema,
+  contentCustomizationStateSchema,
+  createCollectingSink,
+  createCountingSink,
+  emptyOverlayChangeCounts,
+  unpatchedContentCustomizationSummary,
+  entryKeyForPath,
+  hasOverlayReadDiagnostics,
+  overlayChangeCountsSchema,
+  overlayChangeEntrySchema,
+  overlayFieldChangeSchema,
+  resolveSystemOverlayChangeSummary,
+  resolveSystemOverlayChanges,
+  storedOverlayHasPatch,
+  storedPatchPresenceSchema,
+  accumulateOverlayChangeCount,
+  summarizeOverlayChangeEntries,
+  summarizeOverlayChanges,
+  walkOverlayChanges,
+  type ContentCustomizationState,
+  type ContentCustomizationSummary,
+  type OverlayChangeCounts,
+  type OverlayChangeEntry,
+  type OverlayChangeSet,
+  type OverlayChangeSink,
+  type OverlayFieldChange,
+  type OverlayOrderChangeEntry,
+  type OverlayRowChangeEntry,
+  type OverlayValueChangeEntry,
+  type ResolveSystemOverlayChangesInput,
+  type ResolveSystemOverlayChangesResult,
+  type StoredPatchPresence,
+  type WalkTouchedOption,
+} from './changes'
+export { overlayTouchesField } from './resolve-core'
+export {
   overlayReadDiagnosticsSchema,
   type OverlayApplyFailure,
   type OverlayReconcileFailure,
@@ -110,4 +181,5 @@ export {
   type OverlayUnsupportedVersionFailure,
   type OverlayValidationFailure,
   type OverlayInvalidOrderFailure,
+  type OverlayGenerationMissingFailure,
 } from './overlay-failures'

@@ -25,6 +25,7 @@ export type HomebrewAddition = {
   origin: 'homebrew'
   id: string
   row: Record<string, unknown>
+  collections?: Record<string, StoredCollection>
 }
 
 export type StoredIdentityCollection = {
@@ -90,13 +91,16 @@ const legacyHoldSchema = z
   })
   .strict()
 
-const homebrewAdditionSchema = z
-  .object({
-    origin: z.literal('homebrew'),
-    id: overlayIdSchema,
-    row: z.record(z.string(), z.unknown()),
-  })
-  .strict()
+const homebrewAdditionSchema: z.ZodType<HomebrewAddition> = z.lazy(() =>
+  z
+    .object({
+      origin: z.literal('homebrew'),
+      id: overlayIdSchema,
+      row: z.record(z.string(), z.unknown()),
+      collections: z.record(z.string(), storedCollectionSchema).optional(),
+    })
+    .strict(),
+)
 
 const storedCollectionSchema: z.ZodType<StoredCollection> = z.lazy(() =>
   z.discriminatedUnion('kind', [

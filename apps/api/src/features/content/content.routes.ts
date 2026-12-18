@@ -1,6 +1,11 @@
 import { Router } from 'express'
 
-import { CAMPAIGN_ROLES, contentCampaignAccessAvailabilityBatchRequestSchema } from '@rpg/contracts'
+import {
+  CAMPAIGN_MANAGE_ROLES,
+  CAMPAIGN_ROLES,
+  contentCampaignAccessAvailabilityBatchRequestSchema,
+  contentOverlayResetRequestSchema,
+} from '@rpg/contracts'
 
 import { requireAuth } from '../../middleware/require-auth'
 import { requireCampaignRole } from '../../middleware/require-role'
@@ -17,6 +22,7 @@ import { listLocationConnectedParties } from './locations/location-connected-par
 import { listOrganizationMembers } from './organizations/organization-members.controller'
 import { listCampaignOrganizationLocationConnectionEdges } from './organizations/list-campaign-organization-location-connection-edges.controller'
 import { createBuildingCompositionItem } from './locations/building-create-composition.handlers'
+import * as customizationController from './content-customization.handlers'
 
 // `mergeParams` so the `:campaignId` from the mount path reaches the membership
 // guard and handlers. Mounted at `/api/campaigns/:campaignId/content`.
@@ -144,6 +150,28 @@ contentRouter.patch(
 )
 
 contentRouter.get(
+  '/classes/:classId/subclasses/:subclassId/customization',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getSubclassCustomizationChangeSetHandler,
+)
+
+contentRouter.get(
+  '/classes/:classId/subclasses/:subclassId/overlay/reset-availability',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getSubclassOverlayResetAvailabilityHandler,
+)
+
+contentRouter.delete(
+  '/classes/:classId/subclasses/:subclassId/overlay',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  validate(contentOverlayResetRequestSchema),
+  customizationController.deleteSubclassOverlayHandler,
+)
+
+contentRouter.get(
   '/classes/:classId/subclasses/:subclassId/deletion-availability',
   requireAuth,
   requireCampaignRole('owner', 'co-owner'),
@@ -202,6 +230,28 @@ contentRouter.patch(
   requireAuth,
   requireCampaignRole('owner', 'co-owner'),
   controller.updateContentItem,
+)
+
+contentRouter.get(
+  '/:contentType/:entityId/customization',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getContentCustomizationChangeSetHandler,
+)
+
+contentRouter.get(
+  '/:contentType/:entityId/overlay/reset-availability',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  customizationController.getContentOverlayResetAvailabilityHandler,
+)
+
+contentRouter.delete(
+  '/:contentType/:entityId/overlay',
+  requireAuth,
+  requireCampaignRole(...CAMPAIGN_MANAGE_ROLES),
+  validate(contentOverlayResetRequestSchema),
+  customizationController.deleteContentOverlayHandler,
 )
 
 contentRouter.get(

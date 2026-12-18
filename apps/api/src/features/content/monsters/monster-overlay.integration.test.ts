@@ -25,11 +25,12 @@ async function readStoredPatch(campaignId: string, targetId: string) {
   return doc?.patch ?? null
 }
 
-async function overlayRevision(campaignId: string, targetId: string) {
-  const patch = await readStoredPatch(campaignId, targetId)
-  const parsed = parseStoredOverlayInput(patch)
-  if (!parsed.ok || !parsed.overlay) return 0
-  return parsed.overlay.revision
+async function overlayVersionToken(campaignId: string, targetId: string) {
+  const catalog = await resolveCatalogForCampaign(monstersWriteConfig.readConfig, campaignId)
+  const row = catalog.find((entry) => entry.id === targetId) as
+    | { overlayVersion?: string }
+    | undefined
+  return row?.overlayVersion ?? null
 }
 
 describe('monster system overlay', () => {
@@ -98,7 +99,7 @@ describe('monster system overlay', () => {
     )
 
     const movementOnly = { ...withHomebrew, movement: { walk: 25 } }
-    const revision = await overlayRevision(campaign.id, SWARM_ID)
+    const revision = await overlayVersionToken(campaign.id, SWARM_ID)
     await updateContentEntity(
       monstersWriteConfig,
       campaign.id,
@@ -108,7 +109,7 @@ describe('monster system overlay', () => {
         catalogSeed: seed,
         baseline: withHomebrew,
         draft: movementOnly,
-        expectedOverlayRevision: revision,
+        expectedOverlayVersion: revision,
       }),
     )
 
@@ -262,13 +263,13 @@ describe('monster system overlay', () => {
       }),
     )
 
-    const revision = await overlayRevision(campaign.id, kobold.id)
+    const revision = await overlayVersionToken(campaign.id, kobold.id)
     const cleared = await updateContentEntity(monstersWriteConfig, campaign.id, kobold.id, {
       systemOverlayIntent: {
         set: { challengeRating: '1/8' },
         clear: ['experiencePointsOverride'],
       },
-      expectedOverlayRevision: revision,
+      expectedOverlayVersion: revision,
     })
     expect(cleared.experiencePointsOverride).toBeUndefined()
 
@@ -278,7 +279,7 @@ describe('monster system overlay', () => {
     if (!parsed.ok) return
     expect(parsed.overlay?.clear).toContain('experiencePointsOverride')
 
-    const revision2 = await overlayRevision(campaign.id, kobold.id)
+    const revision2 = await overlayVersionToken(campaign.id, kobold.id)
     const afterName = await updateContentEntity(
       monstersWriteConfig,
       campaign.id,
@@ -288,7 +289,7 @@ describe('monster system overlay', () => {
         catalogSeed: seed,
         baseline: cleared,
         draft: { ...cleared, name: kobold.name },
-        expectedOverlayRevision: revision2,
+        expectedOverlayVersion: revision2,
       }),
     )
     expect(afterName.experiencePointsOverride).toBeUndefined()

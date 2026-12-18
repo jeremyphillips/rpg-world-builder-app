@@ -6,6 +6,7 @@ import {
 import { contentProvenanceSchema } from '../../../primitives/provenance'
 import { systemRulesetIdSchema } from '../../../primitives/ruleset'
 import { catalogLayerSchema } from '../../../vocab/catalog-layer'
+import { contentCustomizationSummarySchema } from '../system-overlay/changes/types'
 import { overlayReadDiagnosticsSchema } from '../system-overlay/overlay-failures'
 
 // ---------------------------------------------------------------------------
@@ -63,10 +64,12 @@ export const contentMetaSchema = z.object({
   provenance: contentProvenanceSchema.optional(),
   /** Restore-collection seed ids for system overlay delete locks (read model only). */
   seedRowIdsByPath: z.record(z.string().min(1), z.array(z.string().min(1))).optional(),
-  /** Latest overlay patch revision for optimistic concurrency (read model only). */
-  overlayRevision: z.number().int().min(0).optional(),
+  /** Opaque overlay concurrency token (read model only; omit when no patch). */
+  overlayVersion: z.string().min(1).optional(),
   /** Non-fatal overlay apply diagnostics (read model only; omit when both lists are empty). */
   overlayReadDiagnostics: overlayReadDiagnosticsSchema.optional(),
+  /** Manager-only overlay change summary for system rows (list and write responses). */
+  customization: contentCustomizationSummarySchema.optional(),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 })

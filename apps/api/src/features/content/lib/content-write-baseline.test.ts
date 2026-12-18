@@ -16,7 +16,7 @@ import { subclassWriteConfig } from '../subclasses/subclasses.config'
 import { resolveSubclassesForCampaign } from '../subclasses/list-subclasses'
 import { minimalHomebrewMonsterInput } from '../../../test/fixtures/monsters'
 import { expectHttpErrorAsync } from '../../../test/expect-http-error'
-import { overlayNameOnlyUpdate } from '../../../test/helpers/system-overlay-write'
+import { overlayNameOnlyUpdate, overlayVersionOf } from '../../../test/helpers/system-overlay-write'
 import { contentEntityBody } from './resolve-system-overlay.lib'
 import { createHomebrewContent, updateContentEntity } from './content-write.service'
 import { FeatPatchModel } from '../feats/feat-patch.model'
@@ -369,11 +369,12 @@ describe('content write baseline — overlay revision', () => {
         catalogSeed,
         baseline: catalogSeed,
         name: 'Revision One',
-        expectedOverlayRevision: 0,
+        expectedOverlayVersion: null,
       }),
     )
 
-    expect(first.overlayRevision).toBe(1)
+    const versionAfterFirst = overlayVersionOf(first as unknown as Record<string, unknown>)
+    expect(versionAfterFirst).toBeTruthy()
     expect(first.seedRowIdsByPath).toEqual(systemRecord.seedRowIdsByPath)
     const patchAfterFirst = await FeatPatchModel.findOne({
       campaignId: campaign.id,
@@ -390,11 +391,14 @@ describe('content write baseline — overlay revision', () => {
         catalogSeed: { ...catalogSeed, name: 'Revision One' },
         baseline: { ...catalogSeed, name: 'Revision One' },
         name: 'Revision Two',
-        expectedOverlayRevision: first.overlayRevision!,
+        expectedOverlayVersion: versionAfterFirst,
       }),
     )
 
-    expect(second.overlayRevision).toBe(2)
+    const versionAfterSecond = overlayVersionOf(second as unknown as Record<string, unknown>)
+    expect(versionAfterSecond).toBeTruthy()
+    expect(versionAfterSecond).not.toBe(versionAfterFirst)
+    expect(second.seedRowIdsByPath).toEqual(systemRecord.seedRowIdsByPath)
     const patchAfterSecond = await FeatPatchModel.findOne({
       campaignId: campaign.id,
       targetId: systemRecord.id,
@@ -412,11 +416,72 @@ describe('content write baseline — overlay revision', () => {
             catalogSeed: { ...catalogSeed, name: 'Revision Two' },
             baseline: { ...catalogSeed, name: 'Revision Two' },
             name: 'Stale Revision',
-            expectedOverlayRevision: 1,
+            expectedOverlayVersion: versionAfterFirst,
           }),
         ),
       { status: 409, code: 'stale_revision' },
     )
+  })
+})
+
+describe('content write baseline — overlay generation', () => {
+  it('rejects system overlay writes when patch document generation is missing', async () => {
+    const campaign = await makeTestCampaign()
+    const catalog = await resolveCatalogForCampaign(featWriteConfig.readConfig, campaign.id)
+    const systemRecord = catalog.find(
+      (record) => record.slug === 'alert' && record.catalogLayer === 'system',
+    )
+    expect(systemRecord).toBeDefined()
+    if (!systemRecord) throw new Error('expected alert feat')
+
+    const catalogSeed = contentEntityBody(systemRecord as unknown as Record<string, unknown>)
+    await updateContentEntity(
+      featWriteConfig,
+      campaign.id,
+      systemRecord.id,
+      overlayNameOnlyUpdate({
+        participantId: 'feats',
+        catalogSeed,
+        baseline: catalogSeed,
+        name: 'Generation Present',
+        expectedOverlayVersion: null,
+      }),
+    )
+
+    const patchBefore = await FeatPatchModel.findOne({
+      campaignId: campaign.id,
+      targetId: systemRecord.id,
+    }).lean<{ generation?: string; patch: unknown }>()
+    expect(patchBefore?.generation).toBeDefined()
+
+    await FeatPatchModel.updateOne(
+      { campaignId: campaign.id, targetId: systemRecord.id },
+      { $unset: { generation: '' } },
+    )
+
+    await expectHttpErrorAsync(
+      () =>
+        updateContentEntity(
+          featWriteConfig,
+          campaign.id,
+          systemRecord.id,
+          overlayNameOnlyUpdate({
+            participantId: 'feats',
+            catalogSeed: { ...catalogSeed, name: 'Generation Present' },
+            baseline: { ...catalogSeed, name: 'Generation Present' },
+            name: 'Should Not Apply',
+            expectedOverlayVersion: null,
+          }),
+        ),
+      { status: 409, code: 'overlay_generation_missing' },
+    )
+
+    const patchAfter = await FeatPatchModel.findOne({
+      campaignId: campaign.id,
+      targetId: systemRecord.id,
+    }).lean<{ generation?: string; patch: unknown }>()
+    expect(patchAfter?.generation).toBeUndefined()
+    expect(patchAfter?.patch).toEqual(patchBefore?.patch)
   })
 })
 

@@ -51,7 +51,7 @@ export type SubclassExistingSaveInput = {
   onBodySaved: (subclassId: string) => void
   overlayBaseline?: Record<string, unknown>
   catalogSeed?: Record<string, unknown>
-  expectedOverlayRevision?: number
+  expectedOverlayVersion?: string | null
   rulesetId?: string
   seedRowIdsByPath?: Readonly<Record<string, readonly string[]>>
 }
@@ -118,14 +118,15 @@ export async function saveExistingSubclass(
             hasNormalizer: Boolean(subclassFormDef.normalizeOverlayBody),
             catalogSeed: input.catalogSeed,
             overlayBaseline: input.overlayBaseline,
-            expectedOverlayRevision: input.expectedOverlayRevision,
+            expectedOverlayVersion: input.expectedOverlayVersion,
             seedRowIdsByPath: input.seedRowIdsByPath,
           })
           assertSystemOverlayWriteSnapshotMatchesEntity({
             snapshotEntityId: snapshot.entityId,
-            snapshotRevision: snapshot.expectedOverlayRevision,
+            snapshotOverlayVersion: snapshot.expectedOverlayVersion,
             entityId: input.existingEntity.id,
-            entityRevision: (input.existingEntity as { overlayRevision?: number }).overlayRevision,
+            entityOverlayVersion:
+              (input.existingEntity as { overlayVersion?: string | null }).overlayVersion ?? null,
           })
           const parsed = evaluateSubclassFormDocument(input.values, {})
           entityInput = buildSystemOverlayUpdatePayload({
@@ -134,7 +135,7 @@ export async function saveExistingSubclass(
             baseline: snapshot.overlayBaseline,
             draft: subclassFormDef.normalizeOverlayBody!(parsed, input.classId, entityCtx),
             validationIntent: 'publish',
-            expectedOverlayRevision: snapshot.expectedOverlayRevision,
+            expectedOverlayVersion: snapshot.expectedOverlayVersion,
           }) as UpdateSubclassInput
         } else {
           const parsed = evaluateSubclassFormDocument(input.values, {})

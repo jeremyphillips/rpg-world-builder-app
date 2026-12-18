@@ -65,7 +65,6 @@ function systemClassEntity(slug: 'fighter' | 'rogue'): CharacterClass {
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    overlayRevision: 0,
   })
 }
 

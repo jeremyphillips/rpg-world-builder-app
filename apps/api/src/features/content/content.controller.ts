@@ -4,6 +4,11 @@ import { contentStatusSchema } from '@rpg/contracts'
 
 import { HttpError } from '../../lib/http-error'
 import {
+  contentReadProjectionViewer,
+  projectContentEntityWriteResponse,
+  projectContentListRows,
+} from './lib/apply-content-list-read-projection'
+import {
   getContentWriteConfig,
   isContentTypeName,
   isContentWriteType,
@@ -79,7 +84,9 @@ export async function updateContentItem(req: Request, res: Response): Promise<vo
   }
   const writeConfig = getContentWriteConfig(contentType)!
   const entity = await updateContentEntity(writeConfig, campaignId, entityId, req.body)
-  res.status(200).json({ [writeConfig.responseKey]: entity })
+  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
+  const projected = await projectContentEntityWriteResponse(writeConfig, campaignId, entity, viewer)
+  res.status(200).json({ [writeConfig.responseKey]: projected })
 }
 
 export async function getContentDeletionAvailabilityHandler(
@@ -204,14 +211,22 @@ export async function listContent(req: Request, res: Response): Promise<void> {
     overlayFailures,
     catalogFilter,
   )
+  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
+  const projected = await projectContentListRows({
+    readConfig: writeConfig.readConfig,
+    campaignId,
+    rows: visible,
+    overlayFailures: visibleOverlayFailures,
+    viewer,
+  })
   const usageEnvelope = await buildContentListUsageEnvelope(
     contentUsageContextFromRequest(req, campaignId),
     contentType as ContentUsageSurfaceKey,
-    visible,
+    projected.rows,
   )
   res.status(200).json({
     [writeConfig.responseKey]: usageEnvelope.items,
-    ...(visibleOverlayFailures.length > 0 ? { overlayFailures: visibleOverlayFailures } : {}),
+    ...(projected.overlayFailures.length > 0 ? { overlayFailures: projected.overlayFailures } : {}),
     ...(usageEnvelope.usageSummaryLabels
       ? { usageSummaryLabels: usageEnvelope.usageSummaryLabels }
       : {}),

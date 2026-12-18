@@ -31,6 +31,7 @@ import { speciesContentConfig } from '../../content/species/species.config'
 import { spellContentConfig } from '../../content/spells/spells.config'
 import { subclassContentConfig } from '../../content/subclasses/subclasses.config'
 import { listRulesetLanguageOptions } from '../../ruleset'
+import { projectContentReadModel } from '../../content/lib/project-content-read-model'
 
 type CampaignCatalogContentType =
   | 'species'
@@ -40,6 +41,12 @@ type CampaignCatalogContentType =
   | 'organizations'
   | 'feats'
 
+const recordsOnlyViewer = { viewerIsManager: false } as const
+
+function stripRecordsOnlyProjection<T extends Record<string, unknown>>(row: T): T {
+  return projectContentReadModel(row, { viewer: recordsOnlyViewer })
+}
+
 async function listFilteredCampaignCatalogItems<T extends { id: string }>(
   campaignId: string,
   contentType: CampaignCatalogContentType,
@@ -48,7 +55,8 @@ async function listFilteredCampaignCatalogItems<T extends { id: string }>(
 ): Promise<T[]> {
   const items = await resolveCatalogForCampaign(config, campaignId)
   const withCampaignAccess = await attachCampaignAccessForTargetType(campaignId, contentType, items)
-  return applyCatalogListFilter(withCampaignAccess, filter) as T[]
+  const visible = applyCatalogListFilter(withCampaignAccess, filter) as T[]
+  return visible.map((row) => stripRecordsOnlyProjection(row as Record<string, unknown>)) as T[]
 }
 
 async function loadCampaignClasses(
@@ -65,10 +73,12 @@ async function loadCampaignClasses(
     subclassCatalog,
   )
 
-  return (visibleClasses as CharacterClass[]).map((characterClass) => ({
-    ...characterClass,
-    subclasses: summariesByClassId.get(characterClass.id) ?? [],
-  }))
+  return (visibleClasses as CharacterClass[]).map((characterClass) =>
+    stripRecordsOnlyProjection({
+      ...characterClass,
+      subclasses: summariesByClassId.get(characterClass.id) ?? [],
+    } as Record<string, unknown>),
+  ) as CharacterClass[]
 }
 
 /** Campaign-scoped playable catalog for server PC finalization during onboarding. */

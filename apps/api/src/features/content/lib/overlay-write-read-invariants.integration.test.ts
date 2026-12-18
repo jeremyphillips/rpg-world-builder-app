@@ -3,13 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { loadSeedMonsters } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
-import { parseStoredOverlayInput } from '@rpg/contracts'
+import { encodeOverlayVersion, parseStoredOverlayInput } from '@rpg/contracts'
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { expectHttpErrorAsync } from '../../../test/expect-http-error'
 import {
   overlayNameOnlyUpdate,
   overlayUpdateFromBodies,
+  overlayPatchGeneration,
+  overlayVersionOf,
 } from '../../../test/helpers/system-overlay-write'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { resolveCatalogForCampaign } from '../content.service'
@@ -192,9 +194,9 @@ describe('overlay write/read invariants', () => {
     )
 
     const mid = await resolveCatalogForCampaign(monstersWriteConfig.readConfig, campaign.id)
-    const baseline = contentEntityBody(
-      mid.find((row) => row.id === SWARM_ID) as unknown as Record<string, unknown>,
-    )
+    const midRow = mid.find((row) => row.id === SWARM_ID)
+    expect(midRow).toBeDefined()
+    const baseline = contentEntityBody(midRow as unknown as Record<string, unknown>)
     const written = await updateContentEntity(
       monstersWriteConfig,
       campaign.id,
@@ -204,7 +206,7 @@ describe('overlay write/read invariants', () => {
         catalogSeed: seed,
         baseline,
         draft: { ...baseline, movement: { walk: 25 } },
-        expectedOverlayRevision: 1,
+        expectedOverlayVersion: overlayVersionOf(midRow as unknown as Record<string, unknown>),
       }),
     )
 
@@ -264,7 +266,7 @@ describe('overlay write/read invariants', () => {
         catalogSeed: seed,
         baseline: withTrait,
         draft: seed,
-        expectedOverlayRevision: 1,
+        expectedOverlayVersion: overlayVersionOf(added as unknown as Record<string, unknown>),
       }),
     )
     const removedPatch = parseStoredOverlayInput(await readStoredPatch(campaign.id, SWARM_ID))
@@ -360,7 +362,7 @@ describe('overlay write/read invariants', () => {
         catalogSeed: seed,
         baseline: contentEntityBody(cleared as unknown as Record<string, unknown>),
         name: 'Renamed Mage',
-        expectedOverlayRevision: 1,
+        expectedOverlayVersion: overlayVersionOf(cleared as unknown as Record<string, unknown>),
       }),
     )
     expect(named.classIds).toEqual([])
@@ -378,7 +380,7 @@ describe('overlay write/read invariants', () => {
           ...contentEntityBody(named as unknown as Record<string, unknown>),
           classIds: seedClassIds,
         },
-        expectedOverlayRevision: 2,
+        expectedOverlayVersion: overlayVersionOf(named as unknown as Record<string, unknown>),
       }),
     )
     expect(restored.classIds).toEqual(seedClassIds)
@@ -449,7 +451,13 @@ describe('overlay write/read invariants', () => {
         },
       },
     }
-    await MonsterPatchModel.create({ campaignId: campaign.id, targetId: SWARM_ID, patch: stored })
+    const patchGeneration = overlayPatchGeneration()
+    await MonsterPatchModel.create({
+      campaignId: campaign.id,
+      targetId: SWARM_ID,
+      generation: patchGeneration,
+      patch: stored,
+    })
 
     const catalog = await resolveCatalogForCampaign(monstersWriteConfig.readConfig, campaign.id)
     const swarm = catalog.find((row) => row.id === SWARM_ID)
@@ -468,7 +476,10 @@ describe('overlay write/read invariants', () => {
             catalogSeed: seed,
             baseline: seed,
             name: 'Should Not Apply',
-            expectedOverlayRevision: 1,
+            expectedOverlayVersion: encodeOverlayVersion({
+              generation: patchGeneration,
+              revision: 1,
+            }),
           }),
         ),
       { status: 409, code: 'stale_revision' },

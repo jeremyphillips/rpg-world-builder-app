@@ -312,7 +312,10 @@ function resolveCollection(
 }
 
 // fallow-ignore-next-line complexity — slices dotted collection paths for nested deep overlays
-function childOverlaySlice(parent: ObjectOverlaySlice, fieldKey: string): ObjectOverlaySlice {
+export function childOverlaySlice(
+  parent: ObjectOverlaySlice,
+  fieldKey: string,
+): ObjectOverlaySlice {
   const childPrefix = fieldKey ? `${fieldKey}.` : ''
   const childCollections: Record<string, StoredCollection> = {}
   for (const [path, value] of Object.entries(parent.collections ?? {})) {
@@ -337,7 +340,7 @@ function childOverlaySlice(parent: ObjectOverlaySlice, fieldKey: string): Object
   }
 }
 
-function storedCollectionAt(
+export function storedCollectionAt(
   collections: Record<string, StoredCollection> | undefined,
   fieldPath: string,
   fieldKey: string,
@@ -345,7 +348,7 @@ function storedCollectionAt(
   return collections?.[fieldPath] ?? collections?.[fieldKey]
 }
 
-function overlayTouchesField(
+export function overlayTouchesField(
   slice: ObjectOverlaySlice,
   fieldKey: string,
   fieldPath: string,

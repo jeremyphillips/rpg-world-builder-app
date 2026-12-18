@@ -16,6 +16,10 @@ import {
   updateContentCampaignAccess,
 } from '../lib/content-campaign-access.service'
 import { assertSubclassBatchTargetsBelongToClass } from './assert-subclass-batch-targets'
+import {
+  contentReadProjectionViewer,
+  projectContentEntityWriteResponse,
+} from '../lib/apply-content-list-read-projection'
 
 function routeParams(req: Request): { campaignId: string; classId: string } {
   return req.params as { campaignId: string; classId: string }
@@ -29,7 +33,7 @@ function subclassRouteParams(req: Request): {
   return req.params as { campaignId: string; classId: string; subclassId: string }
 }
 
-async function assertResolvedSubclassBelongsToClass(
+export async function assertResolvedSubclassBelongsToClass(
   campaignId: string,
   classId: string,
   subclassId: string,
@@ -68,7 +72,14 @@ export async function updateSubclassItem(req: Request, res: Response): Promise<v
     subclassId,
     normalizedBody,
   )
-  res.status(200).json({ subclasses: entity })
+  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
+  const projected = await projectContentEntityWriteResponse(
+    subclassWriteConfig,
+    campaignId,
+    entity,
+    viewer,
+  )
+  res.status(200).json({ subclasses: projected })
 }
 
 export async function getSubclassCampaignAccessAvailabilityHandler(

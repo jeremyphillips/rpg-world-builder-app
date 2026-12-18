@@ -122,8 +122,7 @@ describe('subclass write routes', () => {
           catalogSeed: champion,
           baseline: champion,
           draft: { ...champion, tagline: 'Patched Champion Tagline' },
-          expectedOverlayRevision:
-            typeof champion.overlayRevision === 'number' ? champion.overlayRevision : 0,
+          expectedOverlayVersion: champion.overlayVersion ?? null,
         }),
       )
       .expect(200)
