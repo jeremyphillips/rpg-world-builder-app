@@ -92,7 +92,10 @@ export function defaultCreatureTraitPresetConfig(
       return {
         resolution: {
           selectionMode: 'self',
-          areaOfEffect: { shape: 'emanation' },
+          areaOfEffect: {
+            shape: 'emanation',
+            radius: { value: 10, unit: 'ft' },
+          },
           method: {
             kind: 'saving-throw',
             ability: 'dex',

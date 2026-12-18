@@ -219,6 +219,7 @@ describe('serializeContentFormInput', () => {
       operation: 'update' as const,
       entityId: fighter.id,
       rulesetId: 'srd-cc-5.2.1',
+      formCtx: layoutCtx,
       catalogSeed: { name: fighter.name },
       overlayBaseline: classFormDef.normalizeOverlayBody!(evaluatedBaseline, layoutCtx, 'publish'),
       seedRowIdsByPath: {},

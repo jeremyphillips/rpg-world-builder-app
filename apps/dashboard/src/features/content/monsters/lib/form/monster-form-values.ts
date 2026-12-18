@@ -7,9 +7,12 @@ import {
   type ContentMedia,
   type ContentValidationIntent,
   type CreateMonsterInput,
+  creatureSizeSchema,
   type CreatureFormsDraft,
   type FormDifferencesPresentation,
+  type CreatureSize,
   type CreatureWeaponProficiencies,
+  sortCreatureSizes,
   type Monster,
   type MonsterActionDraft,
   type MonsterBonusActionDraft,
@@ -82,6 +85,20 @@ export type MonsterFormProficiencies = Omit<Monster['proficiencies'], 'weapons'>
 }
 
 export type MonsterEquipmentFormEntry = Monster['equipment'][number]
+
+/** Matches size chip option order (`buildActiveSizeFieldOptions` uses descending rank). */
+export function canonicalizeMonsterFormSizes(
+  sizes: Monster['sizes'] | undefined,
+): Monster['sizes'] | undefined {
+  if (!sizes?.length) return sizes
+  const parsed: CreatureSize[] = []
+  for (const size of sizes) {
+    const result = creatureSizeSchema.safeParse(size)
+    if (!result.success) return sizes
+    parsed.push(result.data)
+  }
+  return sortCreatureSizes(parsed)
+}
 
 export type MonsterFormValues = FieldValues & {
   name: string
@@ -195,11 +212,12 @@ function hitPointsAuthoringFromEntity(
 }
 
 function armorClassFormValue(entity: Monster, rules?: ArmorClassRules) {
+  const armorClass = entity.armorClass ?? {}
   return {
-    naturalArmorBonus: entity.armorClass.naturalArmorBonus ?? 0,
-    useFixedAc: entity.armorClass.fixedAcOffset !== undefined,
-    ...(entity.armorClass.fixedAcOffset !== undefined && rules
-      ? { fixedValue: armorClassFromProtection(rules, entity.armorClass.fixedAcOffset) }
+    naturalArmorBonus: armorClass.naturalArmorBonus ?? 0,
+    useFixedAc: armorClass.fixedAcOffset !== undefined,
+    ...(armorClass.fixedAcOffset !== undefined && rules
+      ? { fixedValue: armorClassFromProtection(rules, armorClass.fixedAcOffset) }
       : {}),
   }
 }
@@ -248,8 +266,8 @@ export function monsterToFormValues(
 
   const values: MonsterFormValues = {
     name: entity.name,
-    description: entity.description,
-    sizes: entity.sizes,
+    description: entity.description ?? '',
+    sizes: canonicalizeMonsterFormSizes(entity.sizes),
     creatureType: entity.creatureType,
     creatureFamilyIds: entity.creatureFamilyIds,
     classIds: entity.classIds,

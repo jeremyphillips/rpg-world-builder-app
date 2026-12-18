@@ -1,4 +1,8 @@
-import { DEFAULT_RESOLUTION_TARGET, defaultCreatureTraitTemplateConfig } from '@rpg/contracts'
+import {
+  DEFAULT_FIXED_SAVE_DC,
+  DEFAULT_RESOLUTION_TARGET,
+  defaultCreatureTraitTemplateConfig,
+} from '@rpg/contracts'
 
 export function creatureTraitTemplateRow(templateId: string, id: string): Record<string, unknown> {
   const config = defaultCreatureTraitTemplateConfig(templateId)
@@ -21,7 +25,11 @@ export function createSaveTraitRow(id: string): Record<string, unknown> {
     resolution: {
       selectionMode: 'targets',
       target: { ...DEFAULT_RESOLUTION_TARGET },
-      method: { kind: 'saving-throw' },
+      method: {
+        kind: 'saving-throw',
+        ability: 'con',
+        dcSource: { kind: 'fixed', dc: DEFAULT_FIXED_SAVE_DC },
+      },
       effects: [],
       outcomes: [
         { result: 'failed-save', effects: [] },

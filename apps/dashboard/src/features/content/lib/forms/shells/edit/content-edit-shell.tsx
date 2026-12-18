@@ -486,6 +486,7 @@ function ContentEditFormBody({
         values,
         form,
         inputCtx: serializeInputCtx,
+        formCtx: layoutCtx,
         validationIntent,
         operation: 'update',
         rulesetId: layoutCtx.rulesetId,

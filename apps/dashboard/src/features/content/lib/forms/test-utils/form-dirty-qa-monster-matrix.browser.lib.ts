@@ -356,11 +356,13 @@ export async function toggleSizeChip(page: Page, label: string): Promise<void> {
   await page.waitForTimeout(200)
 }
 
+const SIZE_CHIP_NAME = /^(Tiny|Small|Medium|Large|Huge|Gargantuan)$/i
+
 export async function toggleFirstAlternateSize(
   page: Page,
 ): Promise<{ label: string; checkedAfter: boolean }> {
   await clickTab(page, 'Identity')
-  const chips = formSurface(page).getByRole('checkbox')
+  const chips = formSurface(page).getByRole('checkbox', { name: SIZE_CHIP_NAME })
   const count = await chips.count()
   for (let i = 0; i < count; i += 1) {
     const chip = chips.nth(i)
@@ -375,7 +377,7 @@ export async function toggleFirstAlternateSize(
       return { label: name.trim(), checkedAfter }
     }
   }
-  throw new Error('No size chip toggled')
+  throw new Error('No size chip toggled on Identity tab')
 }
 
 function traitsTabSurface(page: Page) {
@@ -586,6 +588,7 @@ export async function addSavingThrowTrait(page: Page): Promise<void> {
     await page
       .getByRole('group', { name: /Saving throw/i })
       .waitFor({ state: 'visible', timeout: 15_000 })
+    const dcSource = page.getByRole('combobox', { name: /^DC source$/i })
     if (
       acquired === 'save' &&
       (await targetAbility.isVisible({ timeout: 2_000 }).catch(() => false))
@@ -599,6 +602,20 @@ export async function addSavingThrowTrait(page: Page): Promise<void> {
         await page.keyboard.press('Enter')
       }
       await page.waitForTimeout(200)
+    }
+    if (acquired === 'save' && (await dcSource.isVisible({ timeout: 2_000 }).catch(() => false))) {
+      const fixedOption = page.getByRole('option', { name: /^Fixed DC$/i })
+      const currentDcKind = await dcSource.innerText().catch(() => '')
+      if (!/fixed/i.test(currentDcKind)) {
+        await dcSource.click()
+        if (await fixedOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
+          await fixedOption.click()
+        } else {
+          await page.keyboard.press('ArrowDown')
+          await page.keyboard.press('Enter')
+        }
+        await page.waitForTimeout(200)
+      }
     }
   }
   await stampHarnessTraitRowLabel(page)
@@ -786,6 +803,44 @@ export async function deleteFirstAuthoredTrait(page: Page, recoverEditUrl?: stri
     await hardReloadEdit(page, recoverEditUrl)
     await clickTraitRowOverflowDelete(page)
   }
+}
+
+/** Surfaces validation chrome when save never entered the instrumented lifecycle path. */
+export async function readSaveValidationDiagnostics(page: Page): Promise<string> {
+  const alerts = await page
+    .locator('[role=alert]')
+    .allInnerTexts()
+    .catch(() => [] as string[])
+  const invalidCount = await page
+    .locator('[aria-invalid="true"]')
+    .count()
+    .catch(() => 0)
+  const invalidFields = await page
+    .locator('[aria-invalid="true"]')
+    .evaluateAll((nodes) =>
+      nodes.slice(0, 12).map((node) => {
+        const id = node.getAttribute('id')
+        let labelText = ''
+        if (id) {
+          const label = document.querySelector(`label[for="${CSS.escape(id)}"]`)
+          if (label?.textContent) labelText = label.textContent.trim()
+        }
+        const labelledBy = node.getAttribute('aria-labelledby')
+        if (!labelText && labelledBy) {
+          const label = document.getElementById(labelledBy)
+          if (label?.textContent) labelText = label.textContent.trim()
+        }
+        return {
+          tag: node.tagName,
+          name: node.getAttribute('name'),
+          id,
+          ariaLabel: node.getAttribute('aria-label'),
+          labelText: labelText || undefined,
+        }
+      }),
+    )
+    .catch(() => [] as Array<Record<string, string | undefined>>)
+  return JSON.stringify({ alerts: alerts.slice(0, 8), invalidCount, invalidFields })
 }
 
 export async function saveWithLifecycleCapture(page: Page): Promise<{

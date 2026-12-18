@@ -30,6 +30,8 @@ export type ContentFormSerializeOperation = 'create' | 'update'
 
 export type SerializeContentFormInputOptions = {
   operation: ContentFormSerializeOperation
+  /** Full authoring layout context for overlay wire evaluation (fields, catalogs). */
+  formCtx?: ContentFormCtx
   rulesetId?: string
   /** Normalized overlay baseline captured at edit load / post-save reset. */
   overlayBaseline?: Record<string, unknown>
@@ -177,19 +179,16 @@ export function serializeContentFormInput<
       entityRevision: entityRecord?.overlayRevision,
     })
 
-    const overlayFormCtx = (ctx ?? {}) as ContentFormCtx
-    const parsedOverlayDocument = evaluateContentFormDocumentForWire(
-      def,
-      values,
-      overlayFormCtx,
-      validationIntent,
-    )
+    const overlayFormCtx = options.formCtx ?? ((ctx ?? {}) as ContentFormCtx)
+    const overlayDraftSource = options.formCtx
+      ? evaluateContentFormDocumentForWire(def, values, overlayFormCtx, validationIntent)
+      : values
     payload = {
       ...buildSystemOverlayUpdatePayload({
         participantId: snapshot.participantId,
         catalogSeed: snapshot.catalogSeed,
         baseline: snapshot.overlayBaseline,
-        draft: def.normalizeOverlayBody!(parsedOverlayDocument as never, ctx, validationIntent),
+        draft: def.normalizeOverlayBody!(overlayDraftSource as never, ctx, validationIntent),
         validationIntent,
         expectedOverlayRevision: snapshot.expectedOverlayRevision,
       }),

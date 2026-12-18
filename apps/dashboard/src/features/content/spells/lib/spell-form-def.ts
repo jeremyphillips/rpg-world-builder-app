@@ -53,6 +53,7 @@ const spellFormDef: ContentFormDef<Spell, SpellFormValues, CreateSpellInput> & {
           {
             operation: input.operation,
             rulesetId: input.rulesetId,
+            formCtx: input.formCtx,
             baselineMedia:
               input.serializeOptions?.baselineMedia ??
               readFormValuePath(

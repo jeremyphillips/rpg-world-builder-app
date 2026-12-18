@@ -9,6 +9,7 @@ import {
 } from '../../../registry/content-form-serialize-input.lib'
 import type {
   AnyContentFormDef,
+  ContentFormCtx,
   ContentFormInputCtx,
 } from '../../../registry/content-form-registry'
 import {
@@ -30,6 +31,8 @@ export type PrepareSerializedContentFormWriteInput<TValues extends FieldValues> 
   values: TValues
   form: UseFormReturn<TValues>
   inputCtx: ContentFormInputCtx<unknown> | undefined
+  /** Layout context for overlay serialize evaluation; required for system overlay saves. */
+  formCtx?: ContentFormCtx
   validationIntent: ContentValidationIntent
   operation: ContentFormSerializeOperation
   rulesetId?: string
@@ -63,6 +66,7 @@ export function prepareSerializedContentFormWrite<TValues extends FieldValues>(
       operation: input.operation,
       rulesetId: input.rulesetId,
       baselineMedia,
+      formCtx: input.formCtx,
       ...input.serializeOptions,
     },
   )
