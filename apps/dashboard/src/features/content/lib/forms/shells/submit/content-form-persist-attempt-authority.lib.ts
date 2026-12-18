@@ -16,10 +16,3 @@ export function createContentFormPersistAttemptAuthority(
     return readCurrent().attemptId === attempt.attemptId
   }
 }
-
-/** Whether post-mutation baseline sync may run; mid-persist user edits only. */
-export function createContentFormPersistBaselineAuthority(
-  persistSupersededRef: React.RefObject<boolean>,
-): () => boolean {
-  return () => !persistSupersededRef.current
-}

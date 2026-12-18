@@ -6,6 +6,7 @@ import {
   getAbilityCompactLabel,
   getArmorCategoryPreviewLabel,
   getWeaponCategoryPreviewLabel,
+  hitDieSchema,
 } from '@rpg/contracts'
 import { equipmentReferenceScopeFromContentFormCtx } from '@/lib/content-form-equipment-reference-scope.lib'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
@@ -409,7 +410,7 @@ export function classDetailSourceFromFormValues(
 ): ClassDetailViewModelSource {
   return {
     name: classPreviewName(values),
-    hitDie: values.hitDie ?? 8,
+    hitDie: hitDieSchema.safeParse(Number(values.hitDie)).data ?? 8,
     primaryAbilities: values.primaryAbilities ?? [],
     description: values.description,
     proficiencies: proficienciesFromFormValues(

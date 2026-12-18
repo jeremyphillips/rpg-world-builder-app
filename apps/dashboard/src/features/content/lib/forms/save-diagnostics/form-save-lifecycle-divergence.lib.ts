@@ -6,10 +6,12 @@ import {
   type FormItem,
 } from '@rpg/ui/form'
 
-import type {
-  FormSaveLifecycleEqualityLayer,
-  FormSaveLifecyclePathDivergence,
-} from './form-save-lifecycle.types'
+type FormSaveLifecyclePathDivergence = {
+  path: string
+  baseline: unknown
+  current: unknown
+  equalityLayer: 'raw-form'
+}
 
 function asFormRecord(value: unknown): Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -60,9 +62,7 @@ export function buildFormSaveLifecyclePathDivergenceReport(input: {
   baseline: unknown
   settledLive: unknown
   items?: readonly FormItem[]
-  equalityLayer?: FormSaveLifecycleEqualityLayer
 }): FormSaveLifecyclePathDivergence[] {
-  const layer = input.equalityLayer ?? 'raw-form'
   const baselineRecord = asFormRecord(input.baseline)
   const currentRecord = asFormRecord(input.settledLive)
   const participatingBaseline = omitHiddenFormPathsForItems(
@@ -94,6 +94,6 @@ export function buildFormSaveLifecyclePathDivergenceReport(input: {
       path,
       baseline: readFormValuePath(participatingBaseline, path),
       current: readFormValuePath(participatingCurrent, path),
-      equalityLayer: layer,
+      equalityLayer: 'raw-form',
     }))
 }

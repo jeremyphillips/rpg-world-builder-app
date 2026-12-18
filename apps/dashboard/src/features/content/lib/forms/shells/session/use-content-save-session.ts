@@ -1,16 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import {
-  scheduleFormSessionBaselineResyncAfterSettle,
-  useFormBodyUnsaved,
-  useFormUiContext,
-  useSchemaFormSubmit,
-} from '@rpg/ui/form'
+import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
 
-import {
-  isFormSaveLifecycleProbeEnabled,
-  probeFormSaveLifecycleDiscardSettle,
-} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
@@ -98,11 +89,6 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   const discard = useCallback(() => {
     if (bodyDirty || saveWithoutDirty) {
       form.reset()
-      if (isFormSaveLifecycleProbeEnabled()) {
-        scheduleFormSessionBaselineResyncAfterSettle(form, () => {
-          probeFormSaveLifecycleDiscardSettle({ form: form as UseFormReturn<FieldValues> })
-        })
-      }
     }
     discardArmorClassAuthoring()
     if (campaignAccess.isDirty) {

@@ -629,8 +629,6 @@ export {
   getFormSessionBaseline,
   isFormInstanceDiverged,
   registerFormSessionBaseline,
-  resyncFormSessionBaselineFromLive,
-  scheduleFormSessionBaselineResyncAfterSettle,
   useFormBodyUnsaved,
   useFormSessionBaseline,
   useLateBaselineRegistration,

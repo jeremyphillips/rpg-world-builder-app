@@ -103,6 +103,23 @@ describe('useFormBodyUnsaved', () => {
     expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
   })
 
+  it('keeps an edit made after reset dirty when the reset settles', async () => {
+    const { result } = renderHook(() => useForm({ defaultValues: { name: 'original' } }))
+    const form = result.current
+    registerFormSessionBaseline(form, { name: 'original' })
+
+    await act(async () => {
+      form.reset({ name: 'saved' })
+      form.setValue('name', 'new edit', { shouldDirty: true })
+      await Promise.resolve()
+      await Promise.resolve()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    })
+
+    expect(getFormSessionBaseline(form.control)?.baseline).toEqual({ name: 'saved' })
+    expect(form.getValues()).toEqual({ name: 'new edit' })
+  })
+
   it('stays unsaved after a failed save that does not reset', () => {
     function Probe() {
       return <output data-dirty={String(useFormBodyUnsaved())} />

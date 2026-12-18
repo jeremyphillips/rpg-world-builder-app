@@ -201,7 +201,7 @@ export type ClassFormParsedValues = z.output<typeof classFormSchema>
 /** Raw React Hook Form document — feature row levels are select strings. */
 export type ClassFormRawValues = Omit<ClassFormParsedValues, 'features' | 'hitDie'> & {
   features: FeatureRowRawForm[]
-  hitDie: ClassFormParsedValues['hitDie'] | ''
+  hitDie: ClassFormParsedValues['hitDie'] | `${ClassFormParsedValues['hitDie']}` | ''
 }
 export type ClassFormValues = ClassFormRawValues
 

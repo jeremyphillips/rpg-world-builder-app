@@ -15,12 +15,6 @@ import {
 } from './content-edit-stale-media.lib'
 import { replaceCachedContentListEntity } from './content-edit-load'
 import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
-import type { FormItem } from '@rpg/ui/form'
-import {
-  probeFormSaveLifecyclePersistSkipped,
-  probeFormSaveLifecyclePersistSuccess,
-  probeFormSaveLifecycleStage,
-} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 
 export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: string }> = {
   def: AnyContentFormDef
@@ -34,8 +28,6 @@ export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: 
   setOverlayBaseline: (baseline: Record<string, unknown> | null) => void
   validationIntent: ContentValidationIntent
   isAttemptCurrent?: () => boolean
-  /** Participating fields for investigation path-divergence reports. */
-  resolverFields?: readonly FormItem[]
 }
 
 export async function persistContentEditUpdate<
@@ -74,27 +66,12 @@ export async function persistContentEditUpdate<
   ) as FieldValues
 
   if (input.isAttemptCurrent?.() === false) {
-    probeFormSaveLifecycleStage('superseded-context', {
-      phase: 'persist-skip',
-      isAttemptCurrent: false,
-    })
-    probeFormSaveLifecyclePersistSkipped({ reason: 'superseded' })
     return baseline
   }
 
   markContentFormPersistBaselineReset(form, baseline as Record<string, unknown>)
-  probeFormSaveLifecycleStage('persist-window-transition', {
-    phase: 'persist-baseline-reset',
-    step: 'pre-reset',
-    baselineResetPending: true,
-  })
   form.reset(baseline)
   consumeContentFormPersistBaselineReset(form)
-  probeFormSaveLifecycleStage('persist-window-transition', {
-    phase: 'persist-baseline-reset',
-    step: 'post-reset-consume',
-    baselineResetPending: false,
-  })
 
   if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
     const overlayCtx = {
@@ -111,13 +88,6 @@ export async function persistContentEditUpdate<
       def.normalizeOverlayBody(parsed as never, overlayCtx, input.validationIntent),
     )
   }
-
-  probeFormSaveLifecyclePersistSuccess({
-    form,
-    resolverFields: input.resolverFields,
-    reconstructedDefaults: baseline,
-    serverEntity: savedRecord,
-  })
 
   return baseline
 }

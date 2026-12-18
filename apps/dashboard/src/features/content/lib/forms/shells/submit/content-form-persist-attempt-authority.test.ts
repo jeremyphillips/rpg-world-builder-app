@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import {
-  createContentFormPersistAttemptAuthority,
-  createContentFormPersistBaselineAuthority,
-} from './content-form-persist-attempt-authority.lib'
+import { createContentFormPersistAttemptAuthority } from './content-form-persist-attempt-authority.lib'
 
 describe('createContentFormPersistAttemptAuthority', () => {
   const attempt = { stamp: 0, attemptId: 2 }
@@ -28,13 +25,6 @@ describe('createContentFormPersistAttemptAuthority', () => {
       persistSupersededRef,
     )
     expect(isAuthoritative()).toBe(false)
-  })
-
-  it('blocks baseline repaint when persistSupersededRef is set', () => {
-    const persistSupersededRef = { current: true }
-    expect(createContentFormPersistBaselineAuthority(persistSupersededRef)()).toBe(false)
-    persistSupersededRef.current = false
-    expect(createContentFormPersistBaselineAuthority(persistSupersededRef)()).toBe(true)
   })
 
   it('blocks baseline when the user superseded mid-persist', () => {

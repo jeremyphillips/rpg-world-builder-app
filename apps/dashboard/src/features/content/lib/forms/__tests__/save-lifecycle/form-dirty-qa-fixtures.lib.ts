@@ -1,32 +1,9 @@
-/**
- * Deterministic homebrew fixtures for Form dirty validation QA (API create + cleanup).
- */
 import type { APIRequestContext } from 'playwright'
 
-import { ELDRITCH_BLAST_RESOLUTION } from '@rpg/contracts'
-
-import {
-  fetchProxyCsrfToken,
-  FORM_VALIDATION_PROXY_ORIGIN,
-} from '../form-validation-proxy.harness.lib'
-
-export type FormDirtyQaFamily = 'monster' | 'class' | 'spell'
-
-export type FormDirtyQaCreatedFixtures = {
-  runId: string
-  campaignId: string
-  monsterId?: string
-  classId?: string
-  spellId?: string
-  orphanIds: Partial<Record<FormDirtyQaFamily, string>>
-}
+import { fetchProxyCsrfToken } from '../form-validation-proxy.harness.lib'
 
 export function formDirtyQaRunId(date = new Date()): string {
   return date.toISOString().replace(/[:.]/g, '-')
-}
-
-export function formDirtyQaDisplayName(family: FormDirtyQaFamily, runId: string): string {
-  return `QA-FormDirty-${family}-${runId}`
 }
 
 function slugFromQaName(name: string): string {
@@ -78,172 +55,43 @@ function minimalMonsterBody(name: string) {
   }
 }
 
-function minimalClassBody(name: string) {
-  return {
-    slug: slugFromQaName(name),
-    name,
-    primaryAbilities: ['str'],
-    hitDie: 12,
-    proficiencies: {
-      savingThrows: ['str', 'con'],
-      armor: { categories: [], items: [] },
-      weapons: { categories: ['simple'], items: [] },
-      skills: { categories: [], items: [] },
-    },
-    features: [{ name: 'QA Feature', level: 1 }],
-  }
-}
-
-function minimalSpellBody(name: string) {
-  return {
-    slug: slugFromQaName(name),
-    name,
-    school: 'evocation',
-    level: 0,
-    classIds: ['wizard'],
-    castingTime: { normal: { value: 1, unit: 'action' }, canBeCastAsRitual: false },
-    range: { kind: 'distance', value: { value: 60, unit: 'ft' } },
-    duration: { kind: 'instantaneous' },
-    components: { verbal: true, somatic: true },
-    resolution: ELDRITCH_BLAST_RESOLUTION,
-  }
-}
-
-async function postContentCreate(input: {
-  request: APIRequestContext
-  origin: string
-  campaignId: string
-  contentType: 'monsters' | 'classes' | 'spells'
-  body: Record<string, unknown>
-}): Promise<string> {
-  const csrfToken = await fetchProxyCsrfToken({ request: input.request, origin: input.origin })
-  const response = await input.request.post(
-    `${input.origin}/api/campaigns/${input.campaignId}/content/${input.contentType}`,
-    {
-      headers: {
-        'content-type': 'application/json',
-        'x-csrf-token': csrfToken,
-      },
-      data: input.body,
-    },
-  )
-  if (!response.ok()) {
-    const text = await response.text()
-    throw new Error(
-      `Create ${input.contentType} failed (${response.status()}): ${text.slice(0, 400)}`,
-    )
-  }
-  const json = (await response.json()) as Record<string, { id: string }>
-  const entity = json[input.contentType]
-  if (!entity?.id) {
-    throw new Error(`Create ${input.contentType} response missing id`)
-  }
-  return entity.id
-}
-
 export async function createFormDirtyQaHomebrewFixtures(input: {
   request: APIRequestContext
   campaignId: string
-  origin?: string
-  runId?: string
-  families?: FormDirtyQaFamily[]
-}): Promise<FormDirtyQaCreatedFixtures> {
-  const origin = input.origin ?? FORM_VALIDATION_PROXY_ORIGIN
-  const runId = input.runId ?? formDirtyQaRunId()
-  const families = input.families ?? ['monster', 'class', 'spell']
-  const result: FormDirtyQaCreatedFixtures = {
-    runId,
-    campaignId: input.campaignId,
-    orphanIds: {},
-  }
-
-  if (families.includes('monster')) {
-    const name = formDirtyQaDisplayName('monster', runId)
-    result.monsterId = await postContentCreate({
-      request: input.request,
-      origin,
-      campaignId: input.campaignId,
-      contentType: 'monsters',
-      body: minimalMonsterBody(name),
-    })
-  }
-
-  if (families.includes('class')) {
-    const name = formDirtyQaDisplayName('class', runId)
-    result.classId = await postContentCreate({
-      request: input.request,
-      origin,
-      campaignId: input.campaignId,
-      contentType: 'classes',
-      body: minimalClassBody(name),
-    })
-  }
-
-  if (families.includes('spell')) {
-    const name = formDirtyQaDisplayName('spell', runId)
-    result.spellId = await postContentCreate({
-      request: input.request,
-      origin,
-      campaignId: input.campaignId,
-      contentType: 'spells',
-      body: minimalSpellBody(name),
-    })
-  }
-
-  return result
-}
-
-export async function deleteFormDirtyQaHomebrewEntity(input: {
-  request: APIRequestContext
   origin: string
-  campaignId: string
-  contentType: 'monsters' | 'classes' | 'spells'
-  entityId: string
-}): Promise<'deleted' | 'blocked' | 'unavailable'> {
-  const csrfToken = await fetchProxyCsrfToken({ request: input.request, origin: input.origin })
-  const response = await input.request.delete(
-    `${input.origin}/api/campaigns/${input.campaignId}/content/${input.contentType}/${encodeURIComponent(input.entityId)}`,
+  runId: string
+}) {
+  const csrfToken = await fetchProxyCsrfToken(input)
+  const response = await input.request.post(
+    `${input.origin}/api/campaigns/${input.campaignId}/content/monsters`,
     {
       headers: { 'x-csrf-token': csrfToken },
+      data: minimalMonsterBody(`QA-FormDirty-monster-${input.runId}`),
     },
   )
-  if (response.ok()) return 'deleted'
-  if (response.status() === 409) return 'blocked'
-  if (response.status() === 404 || response.status() === 405) return 'unavailable'
-  return 'unavailable'
+  if (!response.ok()) {
+    throw new Error(
+      `Create monster failed (HTTP ${response.status()}): ${(await response.text()).slice(0, 400)}`,
+    )
+  }
+  const data = (await response.json()) as { monsters?: { id: string } }
+  const monsterId = data.monsters?.id
+  if (!monsterId) throw new Error('Create monster response missing id')
+  return { monsterId, campaignId: input.campaignId }
 }
 
 export async function cleanupFormDirtyQaHomebrewFixtures(input: {
   request: APIRequestContext
-  origin?: string
-  fixtures: FormDirtyQaCreatedFixtures
-}): Promise<FormDirtyQaCreatedFixtures['orphanIds']> {
-  const origin = input.origin ?? FORM_VALIDATION_PROXY_ORIGIN
-  const orphans: FormDirtyQaCreatedFixtures['orphanIds'] = {}
-
-  const entries: Array<{
-    family: FormDirtyQaFamily
-    id?: string
-    contentType: 'monsters' | 'classes' | 'spells'
-  }> = [
-    { family: 'monster', id: input.fixtures.monsterId, contentType: 'monsters' },
-    { family: 'class', id: input.fixtures.classId, contentType: 'classes' },
-    { family: 'spell', id: input.fixtures.spellId, contentType: 'spells' },
-  ]
-
-  for (const entry of entries) {
-    if (!entry.id) continue
-    const outcome = await deleteFormDirtyQaHomebrewEntity({
-      request: input.request,
-      origin,
-      campaignId: input.fixtures.campaignId,
-      contentType: entry.contentType,
-      entityId: entry.id,
-    })
-    if (outcome !== 'deleted') {
-      orphans[entry.family] = entry.id
-    }
+  origin: string
+  fixtures: { campaignId: string; monsterId: string }
+}): Promise<void> {
+  const csrfToken = await fetchProxyCsrfToken(input)
+  const { campaignId, monsterId } = input.fixtures
+  const response = await input.request.delete(
+    `${input.origin}/api/campaigns/${campaignId}/content/monsters/${encodeURIComponent(monsterId)}`,
+    { headers: { 'x-csrf-token': csrfToken } },
+  )
+  if (!response.ok()) {
+    throw new Error(`Could not remove test monster ${monsterId} (HTTP ${response.status()})`)
   }
-
-  return orphans
 }

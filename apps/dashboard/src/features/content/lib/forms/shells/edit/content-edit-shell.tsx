@@ -23,11 +23,7 @@ import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-se
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { persistContentEditUpdate } from './content-edit-persist.lib'
-import { FormSaveLifecycleOverlayDriftProbe } from '../../save-diagnostics/form-save-lifecycle-overlay-drift-probe'
-import {
-  probeFormSaveLifecyclePersistSkipped,
-  probeFormSaveLifecycleStage,
-} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
+
 import { resolveCatalogSeedBody } from '../../registry/resolve-catalog-seed-body.lib'
 import { findContentOverlayListFailure } from '../../../list/create-content-list'
 import { useContentWriteMutation } from '../../../list/use-content-mutations'
@@ -147,7 +143,6 @@ interface ContentEditEntityFormProps<
   formKey?: string
   formHeaderNotice?: ReactNode
   submitProducerBoundary?: React.ComponentType<{ children: React.ReactNode }>
-  overlayLifecycleProbe?: ReactNode
 }
 
 function ContentEditEntityForm<
@@ -192,7 +187,6 @@ function ContentEditEntityFormBody<
   formKey,
   formHeaderNotice,
   submitProducerBoundary,
-  overlayLifecycleProbe,
 }: ContentEditEntityFormProps<TEntity>) {
   useSetBreadcrumbLabel(entity.name)
   const layout = resolveContentFormLayout(def)
@@ -264,7 +258,7 @@ function ContentEditEntityFormBody<
       formHeaderPrefix={
         <>
           {layout.previewEnabled ? heading : null}
-          {overlayLifecycleProbe}
+
           {formHeaderNotice}
         </>
       }
@@ -513,8 +507,6 @@ function ContentEditFormBody({
           armorClassItems,
         })
       ) {
-        probeFormSaveLifecycleStage('superseded-context', { phase: 'armor-class-write-gate' })
-        probeFormSaveLifecyclePersistSkipped({ reason: 'write-gate' })
         return
       }
 
@@ -534,7 +526,6 @@ function ContentEditFormBody({
         setOverlayBaseline,
         validationIntent,
         isAttemptCurrent: meta?.isAttemptCurrent,
-        resolverFields: navigationFields,
       })
       if (validationIntent === 'draft') {
         draftPublishValidationSurface.current?.(baseline)
@@ -571,16 +562,6 @@ function ContentEditFormBody({
               </Alert>
             ) : null}
           </>
-        }
-        overlayLifecycleProbe={
-          <FormSaveLifecycleOverlayDriftProbe
-            def={def}
-            catalogLayer={entity.catalogLayer}
-            layoutCtx={layoutCtx}
-            validationIntent={validationIntent}
-            overlayBaseline={overlayBaseline}
-            catalogSeed={catalogSeed}
-          />
         }
         submitProducerBoundary={ProducerBoundary}
         defaultValues={formDefaults}

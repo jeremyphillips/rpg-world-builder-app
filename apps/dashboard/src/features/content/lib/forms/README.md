@@ -24,7 +24,7 @@ root is the exception surface (not a prohibition on implementation files).
 | [`mechanics/`](./mechanics/)                               | [`effects/`](./mechanics/effects/) roll/damage/duration; [`save-authoring/`](./mechanics/save-authoring/) envelope saves |
 | [`grants/`](./grants/)                                     | Grant union schema, templates, add-menu, display; typed splits in `equipment/` and `proficiency/`                        |
 | [`shells/`](./shells/)                                     | Create/edit shells, layout, session; commit pipeline in [`shells/submit/pipeline/`](./shells/submit/pipeline/)           |
-| [`save-diagnostics/`](./save-diagnostics/)                 | Save lifecycle instrumentation and divergence reporting                                                                  |
+| [`save-diagnostics/`](./save-diagnostics/)                 | Field divergence reporting for focused regressions                                                                       |
 | [`__tests__/save-lifecycle/`](./__tests__/save-lifecycle/) | Browser save regressions and their [QA guide](../../../../../docs/forms/form-dirty-qa.md)                                |
 | [`preview/`](./preview/)                                   | Content preview rail glue (`ContentFormDef.preview`, readiness, sheet/player hosts)                                      |
 

@@ -7,6 +7,7 @@
  */
 import { afterAll, expect, it } from 'vitest'
 import type { Page } from 'playwright'
+import { TABBED_FORM_SECTIONS_ARIA_LABEL } from '@rpg/ui/form'
 
 import {
   buildCampaignContentAppUrl,
@@ -19,18 +20,6 @@ import {
   createFormDirtyQaHomebrewFixtures,
   formDirtyQaRunId,
 } from './form-dirty-qa-fixtures.lib'
-import {
-  clickTab,
-  enableLifecycleProbe,
-  fillHarnessTraitInlineTitle,
-  installLifecycleProbeInitScript,
-  openTraitsTab,
-  readFooterState,
-  readLifecycleRecords,
-  readSaveValidationDiagnostics,
-  traitsMasterDetailNav,
-  waitForMonsterEditChrome,
-} from './form-dirty-qa-monster-matrix.browser.lib'
 
 const traitName = 'QA plain text trait'
 const traitText = 'The monster leaves small footprints.'
@@ -53,13 +42,9 @@ async function assertCleanFooter(page: Page, label: string) {
     )
   } catch (error) {
     const footer = await readFooterState(page)
-    const attempt = (await readLifecycleRecords(page)).at(-1)
-    throw new Error(
-      `${label}: footer ${JSON.stringify(footer)}; save trace ${JSON.stringify(attempt)}`,
-      {
-        cause: error,
-      },
-    )
+    throw new Error(`${label}: footer ${JSON.stringify(footer)}`, {
+      cause: error,
+    })
   }
 }
 
@@ -97,7 +82,6 @@ it('saves Sizes and a plain text trait, then removes the trait and saves cleanly
   afterAllBrowser = browser
   page.setDefaultTimeout(7_000)
   page.setDefaultNavigationTimeout(25_000)
-  await installLifecycleProbeInitScript(page)
   await seedFormValidationProxySession({ request: page.request, origin, creds })
   const campaignId = await resolveAgentLastSelectedCampaignId({ request: page.request, origin })
   const fixtures = await createFormDirtyQaHomebrewFixtures({
@@ -105,7 +89,6 @@ it('saves Sizes and a plain text trait, then removes the trait and saves cleanly
     origin,
     campaignId,
     runId: formDirtyQaRunId(),
-    families: ['monster'],
   })
 
   try {
@@ -119,7 +102,6 @@ it('saves Sizes and a plain text trait, then removes the trait and saves cleanly
     const entityPath = `/api/campaigns/${campaignId}/content/monsters/${monsterId}`
     await page.goto(editUrl, { waitUntil: 'domcontentloaded' })
     await waitForMonsterEditChrome(page)
-    await enableLifecycleProbe(page)
     await assertCleanFooter(page, 'Untouched editor')
 
     await clickTab(page, 'Identity')
@@ -130,7 +112,7 @@ it('saves Sizes and a plain text trait, then removes the trait and saves cleanly
     const traitsPanel = page.locator('[data-tab-panel="traits"]')
     await traitsPanel.getByRole('button', { name: 'Add', exact: true }).click()
     await page.getByRole('menuitem', { name: /custom trait/i }).click()
-    await fillHarnessTraitInlineTitle(page, traitName).catch(async (error) => {
+    await fillTraitInlineTitle(page, traitName).catch(async (error) => {
       throw new Error(`Cannot name the new trait:\n${await traitsPanel.ariaSnapshot()}`, {
         cause: error,
       })
@@ -186,3 +168,131 @@ let afterAllBrowser: Awaited<ReturnType<typeof resolveFormValidationProxyHarness
 afterAll(async () => {
   await afterAllBrowser?.close()
 })
+
+async function clickTab(page: Page, name: 'Identity' | 'Traits') {
+  await page
+    .getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL })
+    .getByRole('button', { name, exact: true })
+    .click()
+  await page.locator(`[data-tab-panel="${name.toLowerCase()}"]`).waitFor({ state: 'visible' })
+}
+
+async function readFooterState(page: Page): Promise<{
+  saveDisabled: boolean
+  discardDisabled: boolean
+  saveLabel: string
+}> {
+  const save = page
+    .getByRole('button', { name: /^Save changes$|^Publish$|^Create monster$/i })
+    .first()
+  const discard = page.getByRole('button', { name: /^Discard changes$/i })
+  await save.waitFor({ state: 'visible', timeout: 30_000 }).catch(() => undefined)
+  const saveDisabled = await save.isDisabled().catch(() => true)
+  const discardVisible = await discard.isVisible().catch(() => false)
+  const discardDisabled = discardVisible ? await discard.isDisabled() : true
+  const saveLabel = (await save.innerText().catch(() => '')) || ''
+  return { saveDisabled, discardDisabled, saveLabel }
+}
+
+function traitsTabSurface(page: Page) {
+  return page.locator('[data-tab-panel="traits"]')
+}
+
+async function traitsMasterDetailNav(page: Page) {
+  const nav = page.getByRole('navigation', { name: /^Traits$/i })
+  if (await nav.isVisible({ timeout: 2_000 }).catch(() => false)) {
+    return nav
+  }
+  return traitsTabSurface(page)
+}
+
+async function openTraitsTab(page: Page): Promise<void> {
+  await clickTab(page, 'Traits')
+  await traitsTabSurface(page)
+    .getByRole('button', { name: /^Add$/i })
+    .first()
+    .waitFor({ state: 'visible', timeout: 30_000 })
+}
+
+async function fillTraitInlineTitle(page: Page, label: string): Promise<void> {
+  const traits = traitsTabSurface(page)
+  const titleRow = traits.locator('[data-master-detail-title-row]').first()
+  const openEditors = [
+    titleRow.getByRole('textbox', { name: /^Name$/i }),
+    titleRow.getByRole('textbox', { name: /^Custom name$/i }),
+    traits.getByRole('textbox', { name: /^Name$/i }).last(),
+    traits.getByRole('textbox', { name: /^Custom name$/i }).last(),
+  ]
+  for (const field of openEditors) {
+    if (await field.isVisible({ timeout: 400 }).catch(() => false)) {
+      await field.fill(label)
+      await field.press('Enter')
+      return
+    }
+  }
+  const editTriggers = [
+    titleRow.getByRole('button', { name: /^Edit name$/i }),
+    titleRow.getByRole('button', { name: /^Edit custom name$/i }),
+    page.getByRole('button', { name: /^Edit name$/i }),
+    page.getByRole('button', { name: /^Edit custom name$/i }),
+  ]
+  for (const trigger of editTriggers) {
+    if (await trigger.isVisible({ timeout: 800 }).catch(() => false)) {
+      await trigger.click()
+      break
+    }
+  }
+  for (const field of openEditors) {
+    if (await field.isVisible({ timeout: 3_000 }).catch(() => false)) {
+      await field.fill(label)
+      await field.press('Enter')
+      return
+    }
+  }
+  throw new Error(`harness trait stamp: no Name/Custom name field visible for "${label}"`)
+}
+
+async function readSaveValidationDiagnostics(page: Page): Promise<string> {
+  const alerts = await page
+    .locator('[role=alert]')
+    .allInnerTexts()
+    .catch(() => [] as string[])
+  const invalidCount = await page
+    .locator('[aria-invalid="true"]')
+    .count()
+    .catch(() => 0)
+  const invalidFields = await page
+    .locator('[aria-invalid="true"]')
+    .evaluateAll((nodes) =>
+      nodes.slice(0, 12).map((node) => {
+        const id = node.getAttribute('id')
+        let labelText = ''
+        if (id) {
+          const label = document.querySelector(`label[for="${CSS.escape(id)}"]`)
+          if (label?.textContent) labelText = label.textContent.trim()
+        }
+        const labelledBy = node.getAttribute('aria-labelledby')
+        if (!labelText && labelledBy) {
+          const label = document.getElementById(labelledBy)
+          if (label?.textContent) labelText = label.textContent.trim()
+        }
+        return {
+          tag: node.tagName,
+          name: node.getAttribute('name'),
+          id,
+          ariaLabel: node.getAttribute('aria-label'),
+          labelText: labelText || undefined,
+        }
+      }),
+    )
+    .catch(() => [] as Array<Record<string, string | undefined>>)
+  return JSON.stringify({ alerts: alerts.slice(0, 8), invalidCount, invalidFields })
+}
+
+async function waitForMonsterEditChrome(page: Page): Promise<void> {
+  await page.getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL }).waitFor({
+    state: 'visible',
+    timeout: 60_000,
+  })
+  await page.getByRole('textbox', { name: 'Name' }).waitFor({ state: 'visible', timeout: 60_000 })
+}

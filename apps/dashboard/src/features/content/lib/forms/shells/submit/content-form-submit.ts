@@ -37,10 +37,6 @@ import {
   ContentFormSubmitValidationFailed,
   type UseContentFormSubmitOptions,
 } from './content-form-submit-types.lib'
-import {
-  probeFormSaveLifecyclePersistSupersededMutation,
-  probeFormSaveLifecyclePersistWindowTransition,
-} from '../../save-diagnostics/form-save-lifecycle-persist-window-probe.lib'
 
 const EMPTY_RESOLVER_FIELDS: FormItem[] = []
 
@@ -168,13 +164,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
       }
       commitPipelineActiveRef.current = true
       commitPipelineValuesSnapshotRef.current = authoringSnapshot as Record<string, unknown>
-      probeFormSaveLifecyclePersistWindowTransition({
-        transition: 'commit-pipeline-enter',
-        provenance: 'useContentFormSubmit:submit',
-        persistingRef: persistingRef.current,
-        persistSuperseded: persistSupersededRef.current,
-        stamp: stampRef.current,
-      })
+
       let result: Awaited<ReturnType<typeof runContentFormCommitAttempt<TValues>>>
       try {
         result = await runContentFormCommitAttempt({
@@ -196,36 +186,12 @@ export function useContentFormSubmit<TValues extends FieldValues>(
           persist: async (wireValues, persistForm) => {
             commitPipelineActiveRef.current = false
             commitPipelineValuesSnapshotRef.current = null
-            probeFormSaveLifecyclePersistWindowTransition({
-              transition: 'commit-pipeline-exit',
-              provenance: 'useContentFormSubmit:persist-callback-entry',
-              persistingRef: persistingRef.current,
-              persistSuperseded: persistSupersededRef.current,
-              stamp: stampRef.current,
-            })
+
             if (persistingRef.current === 0) {
-              const before = persistSupersededRef.current
               persistSupersededRef.current = false
-              probeFormSaveLifecyclePersistSupersededMutation({
-                mutation: 'set-false',
-                provenance: 'useContentFormSubmit:persist-entry-clear-superseded',
-                lifecycleStage: 'persist',
-                stamp: stampRef.current,
-                persistingRef: persistingRef.current,
-                commitPipelineActive: false,
-                persistSupersededBefore: before,
-                attempt,
-                form: persistForm,
-              })
             }
             persistingRef.current += 1
-            probeFormSaveLifecyclePersistWindowTransition({
-              transition: 'persisting-enter',
-              provenance: 'useContentFormSubmit:persist-callback',
-              persistingRef: persistingRef.current,
-              persistSuperseded: persistSupersededRef.current,
-              stamp: stampRef.current,
-            })
+
             persistValuesSnapshotRef.current = JSON.stringify(persistForm.getValues())
             const persistMeta = { isAttemptCurrent: isPersistBaselineAuthoritative }
             try {
@@ -236,26 +202,12 @@ export function useContentFormSubmit<TValues extends FieldValues>(
               if (persistingRef.current === 0) {
                 endContentFormPersistAcknowledgedResetEpoch(persistForm)
               }
-              probeFormSaveLifecyclePersistWindowTransition({
-                transition: 'persisting-exit',
-                provenance: 'useContentFormSubmit:persist-callback-finally',
-                persistingRef: persistingRef.current,
-                persistSuperseded: persistSupersededRef.current,
-                stamp: stampRef.current,
-              })
             }
           },
         })
       } finally {
         commitPipelineActiveRef.current = false
         commitPipelineValuesSnapshotRef.current = null
-        probeFormSaveLifecyclePersistWindowTransition({
-          transition: 'commit-pipeline-exit',
-          provenance: 'useContentFormSubmit:submit-finally',
-          persistingRef: persistingRef.current,
-          persistSuperseded: persistSupersededRef.current,
-          stamp: stampRef.current,
-        })
       }
 
       if (result.kind === 'superseded') throw new ContentFormSubmitSuperseded()

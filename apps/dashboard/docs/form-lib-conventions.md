@@ -602,8 +602,7 @@ discard dialog — `leaveLifecycleOnRouterBlocked` clears the blocker instead
 (`form-leave-lifecycle.lib.ts`). Authors wait for Save to settle before discarding or confirming
 leave.
 
-**Verification:** `use-content-save-session.ts`; browser coordination matrix X11 in
-`form-dirty-qa-coordination-matrix.browser.test.ts` (`FORM_DIRTY_QA_IDS=X11`). See the [browser QA guide](forms/form-dirty-qa.md) for setup.
+**Verification.** The focused [form QA guide](forms/form-dirty-qa.md) lists the mounted discard and in-flight checks.
 
 Create handoff URL: `resolveContentPostCreateEditHref` in `content-form-navigation.ts`.
 Submit/error wiring: **`useContentFormSubmit`** for ContentFormDef create/edit page shells

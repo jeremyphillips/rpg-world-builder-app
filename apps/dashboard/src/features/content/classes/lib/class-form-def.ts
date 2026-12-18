@@ -96,7 +96,7 @@ const classFormDef: ContentFormDef<
     slug: entity.slug,
     description: entity.description,
     primaryAbilities: entity.primaryAbilities ?? [],
-    hitDie: (entity.hitDie ?? '') as ClassFormValues['hitDie'],
+    hitDie: entity.hitDie === undefined ? '' : `${entity.hitDie}`,
     hasSpellcasting: entity.spellcasting !== undefined,
     grantsCantrips: entity.spellcasting?.progression?.cantrips !== undefined,
     spellSelectionModel: spellSelectionModelToFormValues(entity.spellcasting),

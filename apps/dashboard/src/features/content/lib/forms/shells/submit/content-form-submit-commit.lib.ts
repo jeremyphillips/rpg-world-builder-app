@@ -28,15 +28,6 @@ import {
   presentContentFormInvalidSubmit,
   presentPersistValidationFailure,
 } from './content-form-submit-presentation.lib'
-import {
-  probeFormSaveLifecycleBegin,
-  probeFormSaveLifecycleOutcome,
-  probeFormSaveLifecyclePersistFailure,
-  probeFormSaveLifecyclePinAttempt,
-  probeFormSaveLifecycleStage,
-  probeFormSaveLifecycleUnpinAttempt,
-} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
-import { probeFormSaveLifecyclePersistSupersededMutation } from '../../save-diagnostics/form-save-lifecycle-persist-window-probe.lib'
 
 export type ContentFormCommitRunInput<TValues extends FieldValues> = {
   values: TValues
@@ -81,11 +72,6 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     ...input.form.getValues(),
   } as TValues
 
-  const lifecycleAttemptId = probeFormSaveLifecycleBegin({
-    validationIntent: input.commitValidationIntent,
-    submittedDocument: authoringSnapshot,
-  })
-
   const pipeline = await runContentFormCommitPipeline(
     { values: authoringSnapshot, form: input.form },
     {
@@ -102,64 +88,23 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
 
   if (pipeline.kind === 'blocked') {
     if (pipeline.stageId === FORM_ACTION_SUPERSEDED_STAGE_ID) {
-      probeFormSaveLifecycleStage('superseded-context', {
-        attempt,
-        current: readCurrent(),
-        persistSuperseded: input.persistSupersededRef?.current ?? false,
-      })
-      probeFormSaveLifecycleOutcome('no-op-superseded')
       return { kind: 'superseded', session: input.producerSession }
     }
-    probeFormSaveLifecycleOutcome('validation-rejection')
+
     const session = applyCommitValidationBlocked(input, pipeline, stamp, readCurrent)
     return { kind: 'validation-blocked', session }
   }
 
-  probeFormSaveLifecycleStage('evaluated-wire-input', {
-    payload: pipeline.prepared.payload,
-    provenance: pipeline.prepared.provenance ?? {},
-  })
-
   const commitValues = pipeline.prepared.payload as TValues
 
   try {
-    probeFormSaveLifecyclePinAttempt(lifecycleAttemptId)
-    try {
-      await input.persist(commitValues, input.form)
-    } finally {
-      probeFormSaveLifecycleUnpinAttempt()
-    }
+    await input.persist(commitValues, input.form)
     if (readCurrent().attemptId !== attempt.attemptId) {
-      probeFormSaveLifecycleStage('superseded-context', {
-        phase: 'post-persist-commit',
-        reason: 'attempt-id',
-        attempt,
-        current: readCurrent(),
-      })
-      probeFormSaveLifecycleOutcome('no-op-superseded')
       return { kind: 'superseded', session: input.producerSession }
     }
     if (input.persistSupersededRef?.current) {
-      const before = input.persistSupersededRef.current
       input.persistSupersededRef.current = false
-      probeFormSaveLifecyclePersistSupersededMutation({
-        mutation: 'set-false',
-        provenance: 'runContentFormCommitAttempt:post-persist-mid-persist-edit',
-        lifecycleStage: 'commit',
-        stamp: readCurrent().stamp,
-        persistingRef: -1,
-        commitPipelineActive: false,
-        persistSupersededBefore: before,
-        attempt,
-        form: input.form,
-      })
-      probeFormSaveLifecycleStage('superseded-context', {
-        phase: 'post-persist-commit',
-        reason: 'mid-persist-edit',
-        attempt,
-        current: readCurrent(),
-      })
-      probeFormSaveLifecycleOutcome('no-op-superseded')
+
       return { kind: 'superseded', session: input.producerSession }
     }
     const session = ingestContentFormValidationIssues(
@@ -172,32 +117,18 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
   } catch (error) {
     if (!isCurrent()) {
       if (readCurrent().attemptId !== attempt.attemptId) {
-        probeFormSaveLifecycleOutcome('no-op-superseded')
         return { kind: 'superseded', session: input.producerSession }
       }
       if (input.persistSupersededRef?.current) {
-        const before = input.persistSupersededRef.current
         input.persistSupersededRef.current = false
-        probeFormSaveLifecyclePersistSupersededMutation({
-          mutation: 'set-false',
-          provenance: 'runContentFormCommitAttempt:catch-mid-persist-edit',
-          lifecycleStage: 'commit',
-          stamp: readCurrent().stamp,
-          persistingRef: -1,
-          commitPipelineActive: false,
-          persistSupersededBefore: before,
-          attempt,
-          form: input.form,
-        })
-        probeFormSaveLifecycleOutcome('no-op-superseded')
+
         return { kind: 'superseded', session: input.producerSession }
       }
       if (!getApiValidationIssues(error)?.length) {
-        probeFormSaveLifecycleOutcome('no-op-superseded')
         return { kind: 'superseded', session: input.producerSession }
       }
     }
-    probeFormSaveLifecyclePersistFailure(error)
+
     const session = presentPersistValidationFailure(
       input.form,
       error,

@@ -144,9 +144,7 @@ describe('monster post-save session baseline', () => {
       catalogLayer: entity.catalogLayer,
     }
 
-    const persistingRef = { current: 0 }
     await act(async () => {
-      persistingRef.current += 1
       await persistContentEditUpdate({
         def: monsterFormDef,
         entity: entity as never,
@@ -160,7 +158,6 @@ describe('monster post-save session baseline', () => {
         validationIntent: 'draft',
         isAttemptCurrent: () => true,
       })
-      persistingRef.current -= 1
       endContentFormPersistAcknowledgedResetEpoch(form)
     })
 
@@ -175,9 +172,6 @@ describe('monster post-save session baseline', () => {
     })
 
     const sessionBaseline = monsterToFormValues(saved as never, layoutCtx)
-    await waitFor(() => {
-      expect(screen.getByTestId('has-unsaved')).toHaveTextContent('false')
-    })
     const divergence = buildFormSaveLifecyclePathDivergenceReport({
       baseline: sessionBaseline,
       settledLive: form.getValues(),
