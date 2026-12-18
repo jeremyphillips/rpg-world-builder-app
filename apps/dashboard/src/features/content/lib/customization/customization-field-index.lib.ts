@@ -45,18 +45,35 @@ function registerRowFields(
 
     if (item.kind === 'array') {
       const nested = prefix ? `${prefix}.${item.name}` : item.name
+      if (!Array.isArray(item.fields)) continue
       registerRowFields(meta, item.fields, nested)
       continue
     }
 
     if (item.kind === 'dependent') {
       registerRowFields(meta, [item.controller], prefix)
+      if (!Array.isArray(item.dependents.fields)) continue
       registerRowFields(meta, item.dependents.fields, prefix)
       continue
     }
 
-    if (item.kind === 'display') continue
+    if (item.kind === 'display' || item.kind === 'slot') continue
 
+    if (item.kind === 'columns') {
+      for (const column of item.columns) {
+        if (!Array.isArray(column.fields)) continue
+        registerRowFields(meta, column.fields, prefix)
+      }
+      continue
+    }
+
+    if (item.kind === 'group' || item.kind === 'row') {
+      if (!Array.isArray(item.fields)) continue
+      registerRowFields(meta, item.fields, prefix)
+      continue
+    }
+
+    if (!Array.isArray(item.fields)) continue
     registerRowFields(meta, item.fields, prefix)
   }
 }
@@ -96,6 +113,21 @@ function walkItems(
       continue
     }
 
+    if (item.kind === 'columns') {
+      for (const column of item.columns) {
+        if (!Array.isArray(column.fields)) continue
+        walkItems(column.fields, pathPrefix, index)
+      }
+      continue
+    }
+
+    if (item.kind === 'group' || item.kind === 'row') {
+      if (!Array.isArray(item.fields)) continue
+      walkItems(item.fields, pathPrefix, index)
+      continue
+    }
+
+    if (!Array.isArray(item.fields)) continue
     walkItems(item.fields, pathPrefix, index)
   }
 }

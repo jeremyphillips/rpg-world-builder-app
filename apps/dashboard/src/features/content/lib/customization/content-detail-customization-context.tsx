@@ -4,6 +4,8 @@ import type { ContentTypeKey } from '@rpg/contracts'
 
 import { ContentFormOptionsGate } from '../forms/shells/layout/content-form-shell-layout'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import { useCanManageCampaign } from '@/features/campaign'
+
 import { ViewChangesAction } from './components/view-changes-action'
 import {
   readContentCustomizationSummary,
@@ -12,7 +14,6 @@ import {
 } from './content-customization-entity.lib'
 import { ContentCustomizationDrawerHost } from './content-customization-drawer-host'
 import { resolveOverlayContentFormDef } from './resolve-overlay-content-form-def.lib'
-import { useContentCustomizationSurface } from './use-content-customization-surface'
 
 type ContentDetailCustomizationContextValue = {
   leadingActions: ReactNode
@@ -48,33 +49,20 @@ function ContentDetailCustomizationInner({
   ctx: ContentFormCtx
   children: ReactNode
 }) {
+  const canManage = useCanManageCampaign(campaignId)
+  const showSurface = canManage && summary.state === 'modified'
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const closeDrawer = useCallback(() => setDrawerOpen(false), [])
 
-  const surface = useContentCustomizationSurface({
-    def,
-    campaignId,
-    entity,
-    summary,
-    overlayVersion: readContentOverlayVersion(entity) ?? null,
-    ctx,
-    drawerOpen,
-    onDrawerClose: closeDrawer,
-  })
-
-  const openDrawer = useCallback(() => {
-    surface.prepareDrawerOpen()
-    setDrawerOpen(true)
-  }, [surface.prepareDrawerOpen])
+  const openDrawer = useCallback(() => setDrawerOpen(true), [])
 
   const value = useMemo((): ContentDetailCustomizationContextValue => {
-    if (!surface.showSurface) {
+    if (!showSurface) {
       return { leadingActions: null }
     }
     return {
       leadingActions: <ViewChangesAction onClick={openDrawer} />,
     }
-  }, [openDrawer, surface.showSurface])
+  }, [openDrawer, showSurface])
 
   return (
     <ContentDetailCustomizationContext.Provider value={value}>

@@ -11,11 +11,7 @@ import {
 } from '../../monsters/lib/form/monster-form-view'
 import { resolveCustomizationOwningSectionId } from './resolve-customization-sections'
 
-/** Planned monster customization ownership — not wired on monsterFormDef until B5. */
-const MONSTER_CUSTOMIZATION_PATH_OWNERS: Readonly<Record<string, string>> = {
-  name: MONSTER_FORM_TAB.identity,
-  media: MONSTER_FORM_TAB.identity,
-}
+const MONSTER_CUSTOMIZATION_PATH_OWNERS = monsterFormDef.customization?.pathOwners
 
 /** Top-level overlay keys mirrored from monster form view prefix routing (body fields only). */
 const MONSTER_BODY_OVERLAY_ROOTS = new Set([
@@ -57,7 +53,7 @@ const MONSTER_VIEW_EXPLICIT_PATHS = [
 ] as const
 
 function isMonsterBodyOverlayPath(path: string): boolean {
-  if (path in MONSTER_CUSTOMIZATION_PATH_OWNERS) return true
+  if (MONSTER_CUSTOMIZATION_PATH_OWNERS && path in MONSTER_CUSTOMIZATION_PATH_OWNERS) return true
   if ((MONSTER_VIEW_EXPLICIT_PATHS as readonly string[]).includes(path)) return true
   if (path.startsWith('proficiencies.savingThrows')) return true
 
@@ -77,7 +73,7 @@ function collectMonsterOverlayPaths(tabs: ReturnType<typeof augmentTabsWithHoist
     }
   }
 
-  for (const path of Object.keys(MONSTER_CUSTOMIZATION_PATH_OWNERS)) {
+  for (const path of Object.keys(MONSTER_CUSTOMIZATION_PATH_OWNERS ?? {})) {
     paths.add(path)
   }
 
@@ -89,6 +85,13 @@ function collectMonsterOverlayPaths(tabs: ReturnType<typeof augmentTabsWithHoist
 }
 
 describe('monster customization path agreement', () => {
+  it('wires explicit header pathOwners on monsterFormDef', () => {
+    expect(MONSTER_CUSTOMIZATION_PATH_OWNERS).toEqual({
+      name: MONSTER_FORM_TAB.identity,
+      media: MONSTER_FORM_TAB.identity,
+    })
+  })
+
   it('matches resolveMonsterFormViewForPath for every monster-owned overlay path', () => {
     const ctx = makeContentFormCtx({
       equipmentCatalogStatus: 'ready',
@@ -105,7 +108,7 @@ describe('monster customization path agreement', () => {
       const customizationSection = resolveCustomizationOwningSectionId(
         path,
         tabs,
-        MONSTER_CUSTOMIZATION_PATH_OWNERS,
+        monsterFormDef.customization?.pathOwners,
       )
       const monsterView = resolveMonsterFormViewForPath(path)
 

@@ -13,6 +13,7 @@ import { managedMediaFormDefFields } from '../../../lib/forms/registry/managed-m
 import { nameField } from '../../../lib/forms/fields/content-identity-form-fields'
 import { monstersQueryKey, useMonsters, useMonstersListResult } from '../../hooks/use-monsters'
 import { buildMonsterTabs } from './monster-form-fields'
+import { MONSTER_FORM_TAB } from './monster-form-view'
 import { buildMonsterPreviewIdentity, buildMonsterPreviewSections } from './monster-form-preview'
 import { buildMonsterActionRequirementValueSyncs } from '../actions/requirements/monster-action-resolution-requirement-form-sync'
 import { buildMonsterSaveDcSourceValueSyncs } from '../actions/save/monster-save-dc-source-form-sync'
@@ -98,6 +99,12 @@ export const monsterFormDef: ContentFormDef<Monster, MonsterFormValues, CreateMo
   buildFields: (ctx) => contentFormFields(monsterFormDef, ctx),
   valueSyncs: buildMonsterFormValueSyncs,
   overlayParticipantId: 'monsters',
+  customization: {
+    pathOwners: {
+      name: MONSTER_FORM_TAB.identity,
+      media: MONSTER_FORM_TAB.identity,
+    },
+  },
   toFormValues: monsterToFormValues,
   enrichEditLayoutCtx: (ctx, entity) => ({
     ...ctx,

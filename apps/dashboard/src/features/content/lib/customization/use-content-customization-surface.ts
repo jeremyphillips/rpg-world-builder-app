@@ -82,13 +82,22 @@ export function useContentCustomizationSurface({
     })
   }, [entity.id, entity.name, overlayVersion, resetMutation])
 
+  const wasDrawerOpenRef = useRef(false)
+
   useEffect(() => {
+    if (drawerOpen && !wasDrawerOpenRef.current) {
+      setPostResetBlockers(undefined)
+      setResetBlocked(false)
+      setResetBlockers([])
+      setResetDialogOpen(false)
+    }
     if (!drawerOpen) {
       setPostResetBlockers(undefined)
       setResetBlocked(false)
       setResetBlockers([])
       setResetDialogOpen(false)
     }
+    wasDrawerOpenRef.current = drawerOpen
   }, [drawerOpen])
 
   useEffect(() => {
