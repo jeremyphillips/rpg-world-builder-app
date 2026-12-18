@@ -16,6 +16,7 @@ Field-level routing (`prepareFormIssues`, claims, tab badges) remains documented
 - `evaluateRoutedFormSchema` — evaluation plus `routeFormIssues` (`valid` | `invalid` | `operation-failure`).
 - `makeResolver` — passive projection of the memoized evaluator; invalid results project to RHF via `projectIssuesToFieldErrors`. Parsed values are returned as `values`. `formState.errors` is compatibility chrome.
 - `createValidateSilently` — calls the evaluator directly (no resolver), so quiet checks do not populate `formState.errors`.
+- Progressive field commits publish through the scheduler with scoped `setError` / `clearErrors` after a pure `evaluateFormSchema` result — not `form.trigger`.
 - `runFormAction` — ordered typed stages; content commit maps stages in the dashboard submit pipeline.
 
 | Module                         | Package          |

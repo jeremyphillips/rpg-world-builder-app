@@ -23,6 +23,7 @@ import type { FormIssue } from '../errors/form-issue.types'
 import type { FileFieldPropsMap, FormItem } from '../field-config'
 import { RelationshipArrayControllerProvider } from '../context/relationship-array-controller.context'
 import { RelationshipArrayPickerHost } from './relationship-array-picker-host.client'
+import { FieldCommitSchedulerProvider } from '../session/field-commit-scheduler.context'
 import { navigateInvalidSubmit } from '../config/navigate-invalid-submit.client'
 import {
   FormShellFooterPublisher,
@@ -76,6 +77,7 @@ interface SchemaFormShellProps<TFieldValues extends FieldValues> {
   publishPresentationIssues?: FormIssue[]
   publishPresentationEnabled?: boolean
   validateSilently?: ValidateSilently
+  evaluateFormProgressive?: FormUiContextValue['evaluateFormProgressive']
   onResetValidationPresentation?: () => void
   onSubmit: (values: TFieldValues, form: UseFormReturn<TFieldValues>) => void
   /** Overrides default failed-submit navigation (expand keys + focus). */
@@ -162,6 +164,7 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
   const requestSubmit = React.useCallback<SchemaFormRequestSubmit<TFieldValues>>(
     (handler, onInvalid) => {
       const resolvedHandler = handler ?? onSubmit
+      ui.notifySubmitValidationStarted()
       void form.handleSubmit(
         (values) => runSubmitHandler(values, resolvedHandler),
         (errors) => {
@@ -183,16 +186,19 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
     <form
       id={formId}
       noValidate
-      onSubmit={form.handleSubmit(
-        (values) => runSubmitHandler(values, onSubmit),
-        (errors) => {
-          if (onInvalidSubmit) {
-            onInvalidSubmit(form, fields, formId, ui, errors)
-            return
-          }
-          navigateInvalidSubmit(form, fields, formId, ui, errors)
-        },
-      )}
+      onSubmit={(event) => {
+        ui.notifySubmitValidationStarted()
+        void form.handleSubmit(
+          (values) => runSubmitHandler(values, onSubmit),
+          (errors) => {
+            if (onInvalidSubmit) {
+              onInvalidSubmit(form, fields, formId, ui, errors)
+              return
+            }
+            navigateInvalidSubmit(form, fields, formId, ui, errors)
+          },
+        )(event)
+      }}
       className={className}
     >
       {children}
@@ -256,6 +262,7 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
   publishPresentationIssues,
   publishPresentationEnabled,
   validateSilently,
+  evaluateFormProgressive,
   onResetValidationPresentation,
   onSubmit,
   onInvalidSubmit,
@@ -288,26 +295,29 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
           publishPresentationIssues={publishPresentationIssues}
           publishPresentationEnabled={publishPresentationEnabled}
           validateSilently={validateSilently}
+          evaluateFormProgressive={evaluateFormProgressive}
           onResetValidationPresentation={onResetValidationPresentation}
         >
-          <SchemaFormShellBaselineBridge
-            form={form}
-            initialBaseline={initialBaseline}
-            fields={fields}
-          >
-            <SchemaFormElement
+          <FieldCommitSchedulerProvider>
+            <SchemaFormShellBaselineBridge
               form={form}
-              formId={formId}
+              initialBaseline={initialBaseline}
               fields={fields}
-              onSubmit={onSubmit}
-              onInvalidSubmit={onInvalidSubmit}
-              className={className}
-              externalFooter={externalFooter}
-              externalFooterContent={externalFooterContent}
             >
-              {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
-            </SchemaFormElement>
-          </SchemaFormShellBaselineBridge>
+              <SchemaFormElement
+                form={form}
+                formId={formId}
+                fields={fields}
+                onSubmit={onSubmit}
+                onInvalidSubmit={onInvalidSubmit}
+                className={className}
+                externalFooter={externalFooter}
+                externalFooterContent={externalFooterContent}
+              >
+                {ProducerBoundary ? <ProducerBoundary>{fieldTree}</ProducerBoundary> : fieldTree}
+              </SchemaFormElement>
+            </SchemaFormShellBaselineBridge>
+          </FieldCommitSchedulerProvider>
         </FormUiProvider>
       </FileFieldPropsProvider>
     </FormProvider>

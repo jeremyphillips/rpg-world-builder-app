@@ -4,6 +4,7 @@ import * as React from 'react'
 
 import { FormSectionProvider, FormRhythmStack } from '../context/form-section.context'
 import { FormUiProvider } from '../context/form-ui.context'
+import { FieldCommitSchedulerProvider } from '../session/field-commit-scheduler.context'
 import type { FormDensity } from '../form-density'
 import type { FormItem } from '../field-config'
 import { FormItems } from './form-items.client'
@@ -30,12 +31,14 @@ export function FormFieldStack({
 }: FormFieldStackProps) {
   return (
     <FormUiProvider fields={fields}>
-      <FormSectionProvider density={density}>
-        <FormRhythmStack className={className}>
-          <FormItems items={fields} idPrefix={idPrefix} />
-        </FormRhythmStack>
-      </FormSectionProvider>
-      {children}
+      <FieldCommitSchedulerProvider>
+        <FormSectionProvider density={density}>
+          <FormRhythmStack className={className}>
+            <FormItems items={fields} idPrefix={idPrefix} />
+          </FormRhythmStack>
+        </FormSectionProvider>
+        {children}
+      </FieldCommitSchedulerProvider>
     </FormUiProvider>
   )
 }

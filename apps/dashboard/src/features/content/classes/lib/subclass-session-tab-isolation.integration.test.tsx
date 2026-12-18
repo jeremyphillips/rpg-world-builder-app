@@ -35,6 +35,8 @@ import type * as UseSubclassesModule from '../hooks/use-subclasses'
 import type * as CampaignAccessFormStateModule from '../../lib/campaign-access/campaign-access-form-state'
 
 import { SubclassDetailEditor } from '../components/subclasses/subclass-detail-editor'
+import type { SubclassFormValues } from './subclasses/subclass-form-fields'
+import { evaluateSubclassFormDocument } from './subclasses/subclass-form-document-evaluate.lib'
 import { subclassFormDef } from './subclasses/subclass-form-values'
 
 const RULESET_ID = 'srd-cc-5.2.1'
@@ -244,8 +246,8 @@ describe('subclass session tab isolation (mounted)', () => {
         ],
       },
     ]
-    const onSave = vi.fn(async (values: Parameters<typeof subclassFormDef.toInput>[0]) => {
-      return subclassFormDef.toInput(values, classId)
+    const onSave = vi.fn(async (values: SubclassFormValues) => {
+      return subclassFormDef.toInput(evaluateSubclassFormDocument(values, {}), classId)
     })
     render(
       <MemoryRouter>

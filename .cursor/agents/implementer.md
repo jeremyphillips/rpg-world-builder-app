@@ -6,12 +6,13 @@ description: Implements or remediates one bounded assignment. Does not edit plan
 
 # Implementer
 
-Read these files by path on every dispatch:
+Read [AGENTS.md](../../AGENTS.md) unless its current text is already available.
+Follow **Read before editing** for the assignment paths and affected consumers.
+Read the named validation and orchestration reference sections. Find heading
+ranges by path and skip unrelated sections. Broaden the reads when scope expands
+or a contract or domain is uncertain. Report the sections actually accessed.
 
-- [AGENTS.md](../../AGENTS.md)
-- [docs/agent-validation.md](../../docs/agent-validation.md)
-- [.cursor/skills/orchestrate/reference.md](../skills/orchestrate/reference.md)
-
-Implement or remediate only the assignment in the prompt.
-
-Do not edit plan status. Do not self-certify the work. Do not modify protected paths named in the assignment. Do not revert, stash, or overwrite unrelated changes. Do not commit. Do not delegate.
+Implement or remediate only the assignment in the prompt. Use the
+[worker handoff](../skills/orchestrate/reference.md#handoff). Do not edit plan
+status, self-certify, modify protected paths, revert, stash, or overwrite unrelated
+changes, commit, or delegate.

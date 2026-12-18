@@ -6,8 +6,8 @@ import { InputSelectField } from '../../../components/field/input-select-field/i
 import { buildFieldShellProps } from '../field-shell-props.lib'
 import type { FieldHintPosition } from '../../../components/field/anatomy/field.variants'
 import { resolveValueDigitsFromConfig } from '../../config/input-field-value-digits.lib'
-import { resolveFirstFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import { fieldDefaultValue, type InputSelectFieldConfig } from '../../field-config'
+import { useFieldErrorPresentation } from '../../context/array-item-presentation.context'
 import { useSchemaFieldSizing } from '../../context/form-section.context'
 import { useLateBaselineRegistration } from '../../session/form-session-baseline.client'
 
@@ -52,13 +52,6 @@ function coerceInputSelectValue(
   return rawValue != null ? String(rawValue) : undefined
 }
 
-function inputSelectFieldError(
-  valueError: string | undefined,
-  unitError: string | undefined,
-): string | undefined {
-  return resolveFirstFieldErrorMessage(valueError, unitError)
-}
-
 export function InputSelectFieldRenderer({
   config,
   fullName,
@@ -87,14 +80,19 @@ export function InputSelectFieldRenderer({
     name: unitPath,
     defaultValue: unitDefault,
   })
+  const valuePresentation = useFieldErrorPresentation(valueFieldState.error?.message, valuePath)
+  const unitPresentation = useFieldErrorPresentation(unitFieldState.error?.message, unitPath)
+  const validation = {
+    error: valuePresentation.error ?? unitPresentation.error,
+    invalid: valuePresentation.invalid || unitPresentation.invalid ? true : undefined,
+    describedBy: valuePresentation.describedBy ?? unitPresentation.describedBy,
+  }
 
   const prefixedDependsOn = resolvePrefixedDependsOn(namePrefix, config.valueDigitsDependsOn)
   const watchedKind = useWatch({ name: prefixedDependsOn ?? '', disabled: !prefixedDependsOn })
   const valueDigits = resolveValueDigitsFromConfig(config, watchedKind)
   const value = coerceInputSelectValue(config.inputType, valueField.value)
   const unit = unitField.value != null ? String(unitField.value) : ''
-  const error = inputSelectFieldError(valueFieldState.error?.message, unitFieldState.error?.message)
-
   function handleBlur() {
     valueField.onBlur()
     unitField.onBlur()
@@ -111,7 +109,7 @@ export function InputSelectFieldRenderer({
           presentationSize,
           controlSize,
         },
-        { error },
+        validation,
         { sizes: 'none', label: 'visible' },
       )}
       inputType={config.inputType}

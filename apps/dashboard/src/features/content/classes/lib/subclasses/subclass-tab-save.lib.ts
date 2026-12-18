@@ -21,6 +21,7 @@ import {
   assertSystemOverlayWriteSnapshotMatchesEntity,
 } from '../../../lib/forms/registry/system-overlay-write-readiness.lib'
 import type { SubclassFormValues } from './subclass-form-fields'
+import { evaluateSubclassFormDocument } from './subclass-form-document-evaluate.lib'
 import { subclassFormDef } from './subclass-form-values'
 
 export type SubclassDraftSaveInput = {
@@ -75,8 +76,9 @@ export async function persistSubclassCampaignAccess(args: {
 }
 
 export async function saveDraftSubclass(input: SubclassDraftSaveInput): Promise<void> {
+  const parsed = evaluateSubclassFormDocument(input.values, {})
   const entityInput = subclassFormDef.toInput(
-    input.values,
+    parsed,
     input.classId,
     input.existingEntity ? { entity: input.existingEntity } : undefined,
   )
@@ -126,17 +128,19 @@ export async function saveExistingSubclass(
             entityOverlayVersion:
               (input.existingEntity as { overlayVersion?: string | null }).overlayVersion ?? null,
           })
+          const parsed = evaluateSubclassFormDocument(input.values, {})
           entityInput = buildSystemOverlayUpdatePayload({
             participantId: snapshot.participantId,
             catalogSeed: snapshot.catalogSeed,
             baseline: snapshot.overlayBaseline,
-            draft: subclassFormDef.normalizeOverlayBody!(input.values, input.classId, entityCtx),
+            draft: subclassFormDef.normalizeOverlayBody!(parsed, input.classId, entityCtx),
             validationIntent: 'publish',
             expectedOverlayVersion: snapshot.expectedOverlayVersion,
           }) as UpdateSubclassInput
         } else {
+          const parsed = evaluateSubclassFormDocument(input.values, {})
           entityInput = subclassFormDef.toInput(
-            input.values,
+            parsed,
             input.classId,
             entityCtx,
           ) as UpdateSubclassInput

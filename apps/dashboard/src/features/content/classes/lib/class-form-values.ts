@@ -17,7 +17,11 @@ import {
   slugForInputParse,
 } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormInputCtx } from '../../lib/forms/registry/content-form-registry'
-import type { ClassFormValues } from './class-form-fields'
+import type {
+  ClassFormParsedValues,
+  ClassFormRawValues,
+  ClassFormValues,
+} from './class-form-fields'
 import {
   alignProgressionToModel,
   detectRegularGain,
@@ -112,7 +116,7 @@ function proficienciesForInput(
 }
 
 function classCharacterCreationInputFromForm(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   entity?: CharacterClass,
 ): CreateClassInput['characterCreation'] | undefined {
   const startingEquipment = startingEquipmentFromFormValues(
@@ -138,7 +142,7 @@ function classCharacterCreationInputFromForm(
 }
 
 function featuresForInput(
-  rows: ClassFormValues['features'],
+  rows: ClassFormParsedValues['features'],
   existing: readonly ClassFeature[] | undefined,
   validationIntent: ContentValidationIntent,
   className: string,
@@ -155,7 +159,7 @@ type ClassWirePayloadParts = {
 }
 
 function classWirePayloadBase(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
@@ -170,7 +174,7 @@ function classWirePayloadBase(
 }
 
 function classDraftWirePayload(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
@@ -183,7 +187,7 @@ function classDraftWirePayload(
 }
 
 function classPublishWirePayload(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
@@ -196,7 +200,7 @@ function classPublishWirePayload(
 }
 
 function classWirePayloadParts(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent,
 ): ClassWirePayloadParts {
@@ -218,7 +222,7 @@ function classWirePayloadParts(
 }
 
 function classWirePayload(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent,
 ) {
@@ -229,7 +233,7 @@ function classWirePayload(
 }
 
 export function buildClassCreateInput(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent = 'publish',
 ) {
@@ -305,7 +309,7 @@ export function spellbookAcquisitionToFormValues(spellcasting: Spellcasting | un
 }
 
 function resolveSpellbookAcquisitionFromFormValues(
-  values: ClassFormValues,
+  values: ClassFormParsedValues,
 ): ClassGainProgression | undefined {
   if (values.spellSelectionModel !== 'prepareFromLearnedCollection') return undefined
 
@@ -333,7 +337,7 @@ function resolveSpellbookAcquisitionFromFormValues(
   })
 }
 
-function hasCompleteSpellcastingCore(values: ClassFormValues): boolean {
+function hasCompleteSpellcastingCore(values: ClassFormParsedValues): boolean {
   return Boolean(
     values.hasSpellcasting &&
     values.spellcasting?.slotProgressionId &&
@@ -452,7 +456,9 @@ export function classSpellcastingPreviewParentDependsOn(
   return CLASS_SPELLCASTING_PREVIEW_PARENT_FIELD_KEYS.map((key) => `${parentPrefix}${key}`)
 }
 
-export function spellcastingFromFormValues(values: ClassFormValues): Spellcasting | undefined {
+export function spellcastingFromFormValues(
+  values: ClassFormParsedValues,
+): Spellcasting | undefined {
   const { grantsCantrips, spellcasting, spellSelectionChangePackage, cantripChangePackage } = values
   if (!hasCompleteSpellcastingCore(values) || !spellcasting) {
     return undefined
@@ -483,7 +489,7 @@ export function spellcastingFromFormValues(values: ClassFormValues): Spellcastin
   return result
 }
 
-export const classCreateDefaultValues: Partial<ClassFormValues> = {
+export const classCreateDefaultValues: Partial<ClassFormRawValues> = {
   hasSpellcasting: false,
   grantsCantrips: false,
   cantripChangePackage: 'none',

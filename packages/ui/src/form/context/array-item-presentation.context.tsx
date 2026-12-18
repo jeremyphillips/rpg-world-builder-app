@@ -2,6 +2,7 @@
 
 import * as React from 'react'
 
+import { resolvePresentedIssueInlineMessage } from '../errors/field-presentation-error.lib'
 import { resolveFieldErrorMessage } from '../errors/resolve-field-error-message'
 import {
   findRoutedIssueForFieldPath,
@@ -52,7 +53,7 @@ export type FieldValidationPresentationState = Pick<
   | 'publishPresentationEnabled'
   | 'validationPresentation'
   | 'inactivePaths'
-  | 'touchedPaths'
+  | 'revealedPaths'
 >
 
 export function resolvePresentedFieldError(
@@ -60,10 +61,12 @@ export function resolvePresentedFieldError(
   fieldPath: string | undefined,
   presentation: FieldValidationPresentationState,
 ): Pick<FieldErrorPresentation, 'error' | 'invalid'> & { hasError: boolean } {
-  const underlyingMessage =
+  const issueMessage =
     fieldPath !== undefined
       ? resolveFieldIssueDisplayMessage(fieldPath, presentation.issues)
-      : resolveFieldErrorMessage(typeof message === 'string' ? message : undefined)
+      : undefined
+  const rhfMessage = resolveFieldErrorMessage(typeof message === 'string' ? message : undefined)
+  const underlyingMessage = fieldPath !== undefined ? (issueMessage ?? rhfMessage) : rhfMessage
   const session = {
     validationPresentation: presentation.validationPresentation,
     hasAttemptedSubmit: presentation.hasAttemptedSubmit,
@@ -78,20 +81,27 @@ export function resolvePresentedFieldError(
     (fieldPath !== undefined &&
       findRoutedIssueForFieldPath(presentation.issues, fieldPath) !== undefined)
   const hasError = hasUnderlyingIssue && eligible
-  const showMessage =
+  const showPresentation =
     fieldPath !== undefined
       ? shouldShowFieldErrorPresentation(
           fieldPath,
           session,
           presentation.inactivePaths,
-          presentation.touchedPaths,
+          presentation.revealedPaths,
         )
       : Boolean(underlyingMessage)
-  const visibleError = showMessage ? underlyingMessage : undefined
+  const routedIssue =
+    fieldPath !== undefined
+      ? findRoutedIssueForFieldPath(presentation.issues, fieldPath)
+      : undefined
+  const visibleError =
+    showPresentation && hasError
+      ? (underlyingMessage ?? resolvePresentedIssueInlineMessage(routedIssue, message))
+      : undefined
 
   return {
     error: visibleError,
-    invalid: hasError ? true : undefined,
+    invalid: showPresentation && hasError ? true : undefined,
     hasError,
   }
 }

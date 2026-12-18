@@ -1,4 +1,4 @@
-import type { FieldError, UseControllerReturn } from 'react-hook-form'
+import type { UseControllerReturn } from 'react-hook-form'
 
 import type { JoinedPairFieldConfig } from '../../../field-config'
 import type {
@@ -37,7 +37,7 @@ function buildStartControl(
 ) {
   const shared = {
     id: startId,
-    hasError: hasOccupantError || Boolean(validation.error),
+    hasError: hasOccupantError,
     describedBy: validation.describedBy,
     onChange: field.onChange,
     onBlur: field.onBlur,
@@ -103,7 +103,7 @@ function buildEndControl(
       config.placeholder,
     ),
     ariaLabel: config.ariaLabel,
-    hasError: hasOccupantError || Boolean(validation.error),
+    hasError: hasOccupantError,
     describedBy: validation.describedBy,
     onChange: field.onChange,
     onBlur: field.onBlur,
@@ -185,9 +185,7 @@ export function buildJoinedPairControls(
   ids: { startId: string; endId: string },
   startField: JoinedPairOccupantField,
   endField: JoinedPairOccupantField,
-  startError: FieldError | undefined,
-  endError: FieldError | undefined,
-  endPath: string | undefined,
+  occupantInvalid: { start: boolean; end: boolean },
   validation: FieldErrorPresentation,
 ) {
   return {
@@ -195,15 +193,9 @@ export function buildJoinedPairControls(
       config.start,
       ids.startId,
       startField,
-      Boolean(startError?.message),
+      occupantInvalid.start,
       validation,
     ),
-    end: buildEndControl(
-      config.end,
-      ids.endId,
-      endField,
-      endPath ? Boolean(endError?.message) : false,
-      validation,
-    ),
+    end: buildEndControl(config.end, ids.endId, endField, occupantInvalid.end, validation),
   }
 }

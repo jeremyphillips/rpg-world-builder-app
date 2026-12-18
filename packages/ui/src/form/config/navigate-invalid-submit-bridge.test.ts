@@ -19,6 +19,7 @@ describe('navigateInvalidSubmit bridge mismatch', () => {
       message: FORM_BRIDGE_MISMATCH_MESSAGE,
     })
     expect(diagnostic).toHaveBeenCalled()
+    expect(ui.addValidationSessionExpandKeys).not.toHaveBeenCalled()
     diagnostic.mockRestore()
   })
 })

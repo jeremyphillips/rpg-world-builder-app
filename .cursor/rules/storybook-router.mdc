@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Dashboard Storybook routing
 
+Dashboard Storybook uses port **6007**. Use `@rpg/ui` Storybook on **6006** for shared primitives.
+
 `apps/dashboard/.storybook/preview.tsx` wraps **every** story in `MemoryRouter`.
 
 - **Do not** import or render `MemoryRouter`, `BrowserRouter`, `RouterProvider`,

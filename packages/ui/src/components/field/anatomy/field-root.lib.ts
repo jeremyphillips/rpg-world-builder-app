@@ -1,4 +1,5 @@
 import type { FieldLabelVisibility } from '../../../form/form-heading.lib'
+import { fieldHasValidationError } from './field-validation-props'
 import type { FieldHintPosition } from './field.variants'
 import { fieldAnatomyStackVariants } from './field.variants'
 import { resolveFieldWidthClassName, type FieldWidth } from './field-control.variants'
@@ -32,11 +33,12 @@ export function buildFieldRootContextValue(input: FieldRootContextInput) {
   const hintId = `${input.controlId}-hint`
   const errorId = `${input.controlId}-error`
   const derivedMetaId = `${input.controlId}-derived-meta`
-  const hasError = input.invalid ?? Boolean(input.error)
+  const hasError = fieldHasValidationError(input.error, input.invalid)
+  const hasErrorMessage = Boolean(input.error)
   const hasHint = Boolean(input.hint)
   const describedByParts = [
     hasHint && (!hasError || input.hintPosition === 'below-label') && hintId,
-    hasError && errorId,
+    hasErrorMessage && errorId,
     input.hasDerivedMeta && derivedMetaId,
   ].filter(Boolean)
   const autoDescribedBy = describedByParts.length > 0 ? describedByParts.join(' ') : undefined
@@ -48,6 +50,7 @@ export function buildFieldRootContextValue(input: FieldRootContextInput) {
     errorId,
     derivedMetaId,
     hasError,
+    hasErrorMessage,
     hasHint,
     hasDerivedMeta: input.hasDerivedMeta,
     reserveDerivedMetaSpace: Boolean(input.reserveDerivedMetaSpace),

@@ -1,4 +1,5 @@
 import {
+  parseSelectNumberInput,
   spellcastingGrantingFeatureDisplayName,
   usesPactMagicSlotProgression,
   type Ability,
@@ -127,8 +128,8 @@ export function spellcastingFeatureSummaryFromRows(
   const index = findSpellcastingFeatureIndex(list)
   if (index === -1) return undefined
   const row = list[index]!
-  const level = typeof row.level === 'number' ? row.level : Number(row.level)
-  if (!Number.isFinite(level)) return undefined
+  const level = parseSelectNumberInput(row.level)
+  if (level === undefined) return undefined
   return {
     name: spellcastingGrantingFeatureDisplayName({
       name: row.name,
