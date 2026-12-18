@@ -221,6 +221,18 @@ Runtime scope for reference resolution (e.g. `EquipmentCatalogScope`) comes from
 authoritative host context (campaign record, `CharacterRulesScope`, `ContentFormCtx`).
 Reference resolvers must not infer ruleset or campaign from catalog row order.
 
+| Mechanism                                                                                                                                                                                                       | Where                                                                                                                                                 | Prevents |
+| --------------------------                                                           | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------             | ---------------------------------------                                                                                                               |
+| Campaign lookup                                                                      | [`apps/dashboard/src/lib/campaign-ruleset.lib.ts`](../../../apps/dashboard/src/lib/campaign-ruleset.lib.ts), [`use-campaign-ruleset-lookup.ts`](../../../apps/dashboard/src/lib/use-campaign-ruleset-lookup.ts) | Defaulting while campaigns load or fail                                                                                                               |
+| Content form gate                                                                    | [`useContentFormOptions`](../../../apps/dashboard/src/features/content/lib/form-options/content-form-options.ts)                                                                                                | `classes[0]?.rulesetId` sampling                                                                                                                      |
+| Grant / sheet scope helper                                                           | [`content-form-equipment-reference-scope.lib.ts`](../../../apps/dashboard/src/lib/content-form-equipment-reference-scope.lib.ts)                                                                                | Empty `rulesetId` during unresolved ctx                                                                                                               |
+| ESLint                                                                               | [`dashboardSystemRulesetLiteralGuard`](../../../apps/dashboard/eslint.config.js) (`Literal[value='srd-cc-5.2.1']` in production)                                                                                | Reintroduced inline default literal                                                                                                                   |
+
+Explicit **permitted** uses of `DEFAULT_SYSTEM_RULESET_ID`: seed campaign settings UI
+before patch load, disabled builder sentinel, standalone `CharacterRulesScope`, tests and
+fixtures, and content ids of the form `srd-cc-5.2.1:slug` (identity in the id string, not
+scope policy).
+
 Weapon mode form hints live in `rpg/content/equipment/weapon-mode-compatibility-messages.ts`
 (equipment authoring presentation — re-exported from `rpg/content/equipment/index.ts`).
 
