@@ -47,18 +47,23 @@ outcome using [Decision authority](../../../docs/agent-validation.md#decision-au
    and record actual behavioral evidence. At a meaningful assignment checkpoint,
    dispatch independent verifier `review` in assignment mode. Gate dependent work
    under [Independent acceptance](../../../docs/agent-validation.md#independent-acceptance).
-4. Group findings by root cause and shared guarantee. Remediate confirmed in-scope
-   findings under existing counters. Verify the changed behavior and independently
-   re-review the guarantee and adjacent consumers. Group local fixes for re-review
-   where scopes are reliable. Use cumulative review for cross-phase or shared-contract
-   findings.
+4. Group findings by root cause and shared guarantee. Apply
+   [Review finding closeout](../../../docs/agent-validation.md#review-finding-closeout)
+   after every review, including `accept with notes`. Keep the verifier read-only.
+   Add or reopen todos and automatically dispatch an implementer for confirmed
+   in-scope defects under existing limits. Run focused verification and independently
+   re-review the changed guarantee and adjacent consumers. Group local fixes for
+   re-review where scopes are reliable. Use cumulative review for cross-phase or
+   shared-contract findings.
 5. At candidate closeout, run required suite-level `final` checks. For Architectural
    and multi-slice Standard plans dispatch fresh `review` in initiative mode over
    the full range. For one-slice Standard, schedule a whole-plan assignment review
    after its required behavioral checks and use it for initiative acceptance.
 6. Record the review verdict and the identity it covers. Recheck the tree, requirements,
-   standards and behavioral evidence before closing the active gate. If remediation
-   changes the reviewed final tree, repeat initiative acceptance on the new candidate.
+   standards and behavioral evidence before closing the active gate. Record a
+   disposition for every confirmed finding in the existing plan and reconcile stale
+   plan evidence with the current command, outcome, and tree. If remediation changes
+   the reviewed final tree, repeat initiative acceptance on the new candidate.
    Update the plan todos from evidence.
 7. After a slice is verified and recorded, return to step 2 for the next eligible
    approved slice in the same run. A local decision or exhausted deficiency pauses

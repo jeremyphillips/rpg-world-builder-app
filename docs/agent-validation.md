@@ -151,6 +151,30 @@ Direct work uses its applicable behavioral boundary without independent dispatch
   Keep review identity and verdict in Workflow state and use the criterion outcomes for behavior.
   A stale, missing, or aborted review cannot close the gate.
 
+### Review finding closeout
+
+The verifier is read-only. It records findings, evidence, and the verification
+needed to resolve them. The orchestrator owns disposition and assigns code changes
+to an implementer.
+
+Before closing a reviewed boundary, record a disposition for every confirmed
+finding in the existing plan, including findings from an `accept with notes`
+verdict.
+
+- **Fix and reverify.** Automatically assign confirmed defects within approved scope
+  to an implementer under the existing remediation and dispatch limits. Add or reopen
+  the relevant todo, run focused verification, and obtain the applicable independent
+  review of the changed evidence before calling the finding resolved.
+- **Reconcile.** Correct stale plan evidence at closeout and record the current command,
+  outcome, and tree. For a superseded finding, record the evidence that supersedes it.
+- **Accept or defer.** Record the reason for accepting the risk or the concrete follow-up
+  for a finding outside approved scope. Obtain recorded owner approval for any disposition
+  that would exclude a mandatory criterion or waive an architectural constraint.
+
+Severity informs priority. Approved scope and impact determine the disposition.
+A verdict alone does not supply a disposition. If authorized remediation is exhausted,
+apply the stopping rules and record the open finding and its effect on acceptance.
+
 ### Production boundary and equivalence
 
 Satisfy verification at the boundary named in the approved scope. A helper or unit test
