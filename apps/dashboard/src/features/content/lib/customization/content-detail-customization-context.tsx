@@ -3,7 +3,6 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import type { ContentTypeKey } from '@rpg/contracts'
 
 import { ContentFormOptionsGate } from '../forms/shells/layout/content-form-shell-layout'
-import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { useCanManageCampaign } from '@/features/campaign'
 
 import { ViewChangesAction } from './components/view-changes-action'
@@ -34,19 +33,17 @@ type ContentDetailCustomizationProviderProps = {
   children: ReactNode
 }
 
-function ContentDetailCustomizationInner({
+function ContentDetailCustomizationModified({
   campaignId,
   entity,
   def,
   summary,
-  ctx,
   children,
 }: {
   campaignId: string
   entity: ContentCustomizationEntityFields
   def: NonNullable<ReturnType<typeof resolveOverlayContentFormDef>>
   summary: NonNullable<ReturnType<typeof readContentCustomizationSummary>>
-  ctx: ContentFormCtx
   children: ReactNode
 }) {
   const canManage = useCanManageCampaign(campaignId)
@@ -67,16 +64,22 @@ function ContentDetailCustomizationInner({
   return (
     <ContentDetailCustomizationContext.Provider value={value}>
       {children}
-      <ContentCustomizationDrawerHost
-        def={def}
-        campaignId={campaignId}
-        entity={entity}
-        summary={summary}
-        overlayVersion={readContentOverlayVersion(entity) ?? null}
-        ctx={ctx}
-        open={drawerOpen}
-        onOpenChange={setDrawerOpen}
-      />
+      {showSurface ? (
+        <ContentFormOptionsGate campaignId={campaignId}>
+          {(ctx) => (
+            <ContentCustomizationDrawerHost
+              def={def}
+              campaignId={campaignId}
+              entity={entity}
+              summary={summary}
+              overlayVersion={readContentOverlayVersion(entity) ?? null}
+              ctx={ctx}
+              open={drawerOpen}
+              onOpenChange={setDrawerOpen}
+            />
+          )}
+        </ContentFormOptionsGate>
+      ) : null}
     </ContentDetailCustomizationContext.Provider>
   )
 }
@@ -99,18 +102,13 @@ export function ContentDetailCustomizationProvider({
   }
 
   return (
-    <ContentFormOptionsGate campaignId={campaignId}>
-      {(ctx) => (
-        <ContentDetailCustomizationInner
-          campaignId={campaignId}
-          entity={entity}
-          def={def}
-          summary={summary}
-          ctx={ctx}
-        >
-          {children}
-        </ContentDetailCustomizationInner>
-      )}
-    </ContentFormOptionsGate>
+    <ContentDetailCustomizationModified
+      campaignId={campaignId}
+      entity={entity}
+      def={def}
+      summary={summary}
+    >
+      {children}
+    </ContentDetailCustomizationModified>
   )
 }

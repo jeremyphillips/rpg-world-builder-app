@@ -187,6 +187,24 @@ Domain adapters (`resolveSubclassSummaryItems`, `resolveSpeciesTraitSummaryItems
 etc.) live beside feature column defs. Promote to a popover when entries need
 links, grouping, scrolling, or rich `secondary` metadata.
 
+## Customization filter (content overviews)
+
+`ContentOverviewTable` adds a **Customization** advanced filter for **overlay-participant**
+content types (classes, monsters, spells, species, feats, equipment hub and per-family lists,
+skill proficiencies). Organizations and locations are excluded (homebrew-only).
+
+| Piece                  | Owner                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Filter field + default | Feature `*FilterSchema` via `content-overview-filter-schema.ts` — option vocabulary from contracts `CONTENT_CUSTOMIZATION_FILTER`       |
+| Row predicate          | `matchesContentCustomizationFilter` (`@rpg/contracts`) on enriched list rows                                                            |
+| UI placement           | **Additional filters** disclosure (with Catalog layer, Status, Campaign availability) — filter runs before pagination and result counts |
+
+Options: **All**, **Modified**, **Unmodified**. Rows in customization state `unresolved` match **All** only (no **Modified** / **Unmodified** match).
+
+List **Catalog layer** column uses `ContentCatalogLayerBadge` so system rows show **System · Modified** when `customization.state === 'modified'`. Managers only; see [entity-surfaces.md § Campaign customization surfaces](./entity-surfaces.md#campaign-customization-surfaces-managers).
+
+Tests: `content-overview-customization-filter-order.test.tsx`, `customization-acceptance-matrix.test.tsx`, `customization-pilot-proxy.browser.test.ts` (dev proxy spot-check).
+
 ## Related
 
 - Content overview tables: [content-overviews.md](./content-overviews.md)

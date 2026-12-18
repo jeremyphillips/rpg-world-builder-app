@@ -55,11 +55,37 @@ lib/
   demotion/         # Demotion blocked dialog
   duplication/      # Duplicate-content dialog
   usage/            # Entry usage references section
+  customization/    # Campaign overlay transparency UI — queries, sections, drawer (see below)
   utils/            # title-case, sortable-array-move, other small helpers
 ```
 
 Root-level files are limited to cross-type vocabulary (`content-type-labels.ts`,
 `labels.ts`). Public entity surfaces export from [`index.ts`](./index.ts) by semantic owner module.
+
+### Campaign customization (`lib/customization/`)
+
+Managers reviewing persisted **system overlay** edits consume Plan A list-row
+`customization` summaries and `OverlayChangeSet` entries only through this module —
+no consumer recounts or compares raw values.
+
+| Concern      | Entry                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Data         | `useContentCustomization`, `useContentResetAvailability`, `useResetContentCustomization`                                                   |
+| Presentation | `describeCustomizationEntry`, `formatCustomizationSummary`, `resolveCustomizationSections` (`pathOwners` on each adopted `ContentFormDef`) |
+| Components   | `ContentCatalogLayerBadge`, `CampaignChangesCard`, `CampaignChangesDrawer`, `ViewChangesAction`, `ResetToSystemDefaultsDialog`             |
+| Wiring       | `content-edit-customization-surface.tsx`, `content-customization-drawer-host.tsx`, overview column/filter via `content-table-config.tsx`   |
+
+**Adopted types (initial release):** pilots — classes, monsters, spells; rollout —
+species, feats, equipment (hub + families), skill-proficiencies. **Excluded:**
+organizations, locations.
+
+**Documented limitations:** subclass customization UI deferred (class surfaces show
+class-owned changes only); no UI for `unresolved` customization state (list filter
+**All** only); rich-text drawer values are four-line plain-text excerpts without expand.
+
+Docs: [card-guide § Campaign changes card](../../../docs/card-guide.md#campaign-changes-card-system-content-overlays), [entity-surfaces § Campaign customization](../../../docs/entity-surfaces.md#campaign-customization-surfaces-managers), [drawer-shell § Campaign changes drawer](../../../docs/drawer-shell.md#campaign-changes-drawer), [catalog-overview-tables § Customization filter](../../../docs/catalog-overview-tables.md#customization-filter-content-overviews).
+
+Verification: `customization-acceptance-matrix.test.tsx`, `pilot-customization-surface-parity.test.tsx`, `rollout-customization-*`, `customization-compositions.test.tsx`; dev proxy `customization-pilot-proxy.browser.test.ts` when `pnpm dev` is up ([agent-browser.md](../../../docs/agent-browser.md)).
 
 Catalog list
 fetching for top-level content types (classes, species, weapons, etc.) is wired

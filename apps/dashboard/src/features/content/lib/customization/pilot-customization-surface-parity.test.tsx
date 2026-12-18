@@ -19,6 +19,9 @@ import { monsterFormDef } from '../../monsters/lib/form/monster-form-def'
 import { buildMonsterTabs } from '../../monsters/lib/form/monster-form-fields'
 import { spellFormDef } from '../../spells/lib/spell-form-def'
 import { buildSpellTabs } from '../../spells/lib/spell-form-fields'
+import { speciesFormDef } from '../../species/lib/species-form-def'
+import { pickSpecies } from '../fixtures/pick'
+import { makeContentFormCtx } from '../fixtures/content-form-ctx'
 import type { AnyContentFormDef } from '../forms/registry/content-form-registry'
 import {
   catalogOverlaySeed,
@@ -292,6 +295,33 @@ describe('pilot customization surface parity', () => {
         'unmodified',
       ),
     ).toBe(true)
+  })
+
+  it('species: agrees across surfaces for a renamed system species (rollout parity)', () => {
+    const elf = pickSpecies('elf')
+    const seed = catalogOverlaySeed(elf as Record<string, unknown>)
+    const formValues = speciesFormDef.toFormValues(elf)
+    const overlayBody = speciesFormDef.normalizeOverlayBody!(
+      { ...formValues, name: `${elf.name} (campaign)` },
+      { entity: elf },
+      'publish',
+    )
+    const ctx = makeContentFormCtx({
+      entityId: elf.id,
+      rulesetId: elf.rulesetId,
+    })
+    const resolved = resolvePilotOverlayChanges({
+      participantId: 'species',
+      catalogSeed: seed,
+      draft: overlayBody,
+    })
+
+    assertManagedSurfaceParity({
+      def: speciesFormDef,
+      ctx,
+      summary: resolved.summary,
+      changeSet: resolved.changeSet,
+    })
   })
 
   it('unresolved overlays match only the customization All filter', () => {

@@ -11,7 +11,7 @@ import {
   type CampaignListItem,
   type CreateCampaignResult,
 } from '@rpg/contracts'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { buildSystemOverlayUpdatePayload } from '../../forms/registry/build-system-overlay-intent'
 import {
@@ -57,14 +57,16 @@ describe.runIf(proxyHarness.page != null)('customization pilot proxy browser', (
     browser: Browser
   }
 
-  afterAll(async () => {
-    await browser.close()
-  }, 120_000)
-
   const { origin } = proxyHarness as { origin: string }
 
-  page.setDefaultTimeout(15_000)
-  page.setDefaultNavigationTimeout(90_000)
+  beforeAll(() => {
+    page.setDefaultTimeout(15_000)
+    page.setDefaultNavigationTimeout(90_000)
+  })
+
+  afterAll(async () => {
+    await browser?.close()
+  }, 120_000)
 
   async function openOverview(suffix: string): Promise<void> {
     await seedFormValidationProxySession({ request: page.request, origin, creds })
@@ -75,6 +77,40 @@ describe.runIf(proxyHarness.page != null)('customization pilot proxy browser', (
     const url = buildCampaignContentAppUrl(origin, campaignId, suffix)
     await page.goto(url, { waitUntil: 'networkidle', timeout: 90_000 })
     await waitForOverviewReady()
+  }
+
+  async function openPilotCampaignSurfaceWithFreshClassesList(
+    campaignId: string,
+    pathSuffix: string,
+    classId: string,
+  ): Promise<void> {
+    await seedFormValidationProxySession({ request: page.request, origin, creds })
+    const classesPath = campaignClassesListApiPath(campaignId)
+    const url = buildCampaignContentAppUrl(origin, campaignId, pathSuffix)
+
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+
+    const listFetch = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'GET' &&
+        new URL(response.url()).pathname === classesPath &&
+        response.ok(),
+      { timeout: 90_000 },
+    )
+    await page.reload({ waitUntil: 'networkidle', timeout: 90_000 })
+    const listResponse = await listFetch
+    const listBody = (await listResponse.json()) as {
+      classes?: { id: string; customization?: { state?: string } }[]
+    }
+    const classRow = listBody.classes?.find((row) => row.id === classId)
+    expect(classRow?.customization?.state).toBe('modified')
+  }
+
+  async function waitForClassDetailReady(): Promise<void> {
+    await page.getByRole('heading', { name: 'Fighter', exact: true }).waitFor({
+      state: 'visible',
+      timeout: 60_000,
+    })
   }
 
   async function waitForOverviewReady(): Promise<void> {
@@ -171,7 +207,130 @@ describe.runIf(proxyHarness.page != null)('customization pilot proxy browser', (
       )
     }
   })
+
+  it('modified system class list column shows Modified badge (M3 / B5-MOCK-02)', async () => {
+    const campaignId = await resolveCustomizationPilotQaCampaign(page.request, origin)
+    const classId = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.class
+    await resetClassOverlayIfPresent(page.request, origin, campaignId, classId)
+
+    const patched = await patchClassHitDieOverlay(page.request, origin, campaignId, classId)
+    await waitForClassCustomizationState(page.request, origin, campaignId, classId, 'modified')
+
+    try {
+      await openPilotCampaignSurfaceWithFreshClassesList(campaignId, 'classes', classId)
+      await waitForOverviewReady()
+      const row = page.getByRole('row').filter({ hasText: /Fighter/i })
+      await row.first().waitFor({ state: 'visible', timeout: 30_000 })
+      await row.getByText('Modified', { exact: true }).first().waitFor({
+        state: 'visible',
+        timeout: 30_000,
+      })
+    } finally {
+      await resetClassOverlayIfPresent(
+        page.request,
+        origin,
+        campaignId,
+        classId,
+        patched.overlayVersion,
+      )
+    }
+  })
+
+  it('modified system class detail exposes View Changes before Edit (M4)', async () => {
+    await seedFormValidationProxySession({ request: page.request, origin, creds })
+    const campaignId = await resolveCustomizationPilotQaCampaign(page.request, origin)
+    const classId = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.class
+    await resetClassOverlayIfPresent(page.request, origin, campaignId, classId)
+
+    const patched = await patchClassHitDieOverlay(page.request, origin, campaignId, classId)
+    await waitForClassCustomizationState(page.request, origin, campaignId, classId, 'modified')
+
+    try {
+      await openPilotCampaignSurfaceWithFreshClassesList(campaignId, 'classes', classId)
+      await page.getByRole('link', { name: 'Fighter', exact: true }).click()
+      await waitForClassDetailReady()
+      const viewChanges = page.getByRole('button', { name: 'View Changes' })
+      await viewChanges.waitFor({ state: 'visible', timeout: 60_000 })
+      const edit = page
+        .getByRole('link', { name: /^Edit$/i })
+        .or(page.getByRole('button', { name: /^Edit$/i }))
+      expect(await edit.count()).toBeGreaterThan(0)
+      const viewBox = await viewChanges.boundingBox()
+      const editBox = (await await edit.first().boundingBox()) ?? viewBox
+      if (viewBox && editBox) {
+        expect(viewBox.x).toBeLessThan(editBox.x)
+      }
+    } finally {
+      await resetClassOverlayIfPresent(
+        page.request,
+        origin,
+        campaignId,
+        classId,
+        patched.overlayVersion,
+      )
+    }
+  })
+
+  it('Review changes opens Campaign changes drawer with comparison columns (M6 / B5-MOCK-03)', async () => {
+    const campaignId = await resolveCustomizationPilotQaCampaign(page.request, origin)
+    const classId = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.class
+    await resetClassOverlayIfPresent(page.request, origin, campaignId, classId)
+
+    await seedFormValidationProxySession({ request: page.request, origin, creds })
+    await patchClassHitDieOverlay(page.request, origin, campaignId, classId)
+
+    const editUrl = buildCampaignContentAppUrl(
+      origin,
+      campaignId,
+      `classes/${encodeURIComponent(classId)}/edit`,
+    )
+
+    try {
+      await page.goto(editUrl, { waitUntil: 'networkidle', timeout: 90_000 })
+      await waitForClassEditChrome(page)
+      await page.getByRole('button', { name: /Review changes/i }).click()
+      const dialog = page.getByRole('dialog', { name: /Campaign changes/i })
+      await dialog.waitFor({ state: 'visible', timeout: 30_000 })
+      expect(await dialog.getByText('System default').count()).toBeGreaterThan(0)
+      expect(await dialog.getByText('Campaign version').count()).toBeGreaterThan(0)
+      expect(await dialog.getByText('Reset to system defaults').count()).toBeGreaterThan(0)
+      expect(await dialog.getByRole('button', { name: 'Close' }).count()).toBeGreaterThan(0)
+    } finally {
+      await resetClassOverlayIfPresent(page.request, origin, campaignId, classId)
+    }
+  })
 })
+
+function campaignClassesListApiPath(campaignId: string): string {
+  return `/api/campaigns/${campaignId}/content/classes`
+}
+
+async function waitForClassCustomizationState(
+  request: APIRequestContext,
+  origin: string,
+  campaignId: string,
+  classId: string,
+  state: string,
+): Promise<void> {
+  const timeoutMs = 30_000
+  const started = Date.now()
+  while (Date.now() - started < timeoutMs) {
+    const res = await request.get(`${origin}${campaignClassesListApiPath(campaignId)}`)
+    if (res.ok()) {
+      const body = (await res.json()) as {
+        classes?: { id: string; customization?: { state?: string } }[]
+      }
+      const row = body.classes?.find((entry) => entry.id === classId)
+      if (row?.customization?.state === state) {
+        return
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 200))
+  }
+  throw new Error(
+    `Timed out waiting for ${classId} customization.state === "${state}" on campaign ${campaignId}`,
+  )
+}
 
 async function resolveCustomizationPilotQaCampaign(
   request: APIRequestContext,
