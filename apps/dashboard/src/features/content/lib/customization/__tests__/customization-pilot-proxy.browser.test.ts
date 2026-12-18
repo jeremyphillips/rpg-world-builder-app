@@ -34,6 +34,18 @@ const PILOT_OVERVIEW_PATHS = [
   { label: 'spells', suffix: 'spells' },
 ] as const
 
+const ROLLOUT_OVERVIEW_PATHS = [
+  { label: 'species', suffix: 'species' },
+  { label: 'feats', suffix: 'feats' },
+  { label: 'equipment weapons', suffix: 'equipment/weapons' },
+  { label: 'skill-proficiencies', suffix: 'skill-proficiencies' },
+] as const
+
+const CUSTOMIZATION_FILTER_OVERVIEW_PATHS = [
+  ...PILOT_OVERVIEW_PATHS,
+  ...ROLLOUT_OVERVIEW_PATHS,
+] as const
+
 const customizationPilotCampaignName = 'QA customization pilot proxy'
 const customizationPilotCampaignDescription =
   'Dedicated dev fixture for customization pilot mock-conformance browser checks.'
@@ -84,7 +96,7 @@ describe.runIf(proxyHarness.page != null)('customization pilot proxy browser', (
     await customizationFilter.waitFor({ state: 'visible', timeout: 30_000 })
   }
 
-  it.each(PILOT_OVERVIEW_PATHS)(
+  it.each(CUSTOMIZATION_FILTER_OVERVIEW_PATHS)(
     '$label overview exposes the Customization filter for managers (M3)',
     async ({ suffix }) => {
       await openOverview(suffix)

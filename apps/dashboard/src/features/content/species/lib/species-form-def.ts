@@ -86,6 +86,12 @@ const speciesFormDef: ContentFormDef<Species, SpeciesFormValues, CreateSpeciesIn
       ctx,
     ) as CreateSpeciesInput,
   overlayParticipantId: 'species',
+  customization: {
+    pathOwners: {
+      name: 'basics',
+      media: 'basics',
+    },
+  },
   normalizeOverlayBody: (values, ctx, validationIntent = 'publish') => {
     const { slug: _slug, ...body } = buildSpeciesCreateInput(
       values,
