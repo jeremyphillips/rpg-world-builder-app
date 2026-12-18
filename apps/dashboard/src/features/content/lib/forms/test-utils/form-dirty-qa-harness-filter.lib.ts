@@ -96,3 +96,32 @@ export function formDirtyQaMonsterScenarioEnabled(
   }
   return true
 }
+
+/** Class + spell matrix scenarios that require a pre-seeded homebrew class fixture. */
+const CLASS_SPELL_HOMEBREW_CLASS_SCENARIO_IDS = new Set(['C4', 'C6'])
+
+export function formDirtyQaClassSpellNeedsHomebrewFixture(
+  isScenarioEnabled: (id: string) => boolean,
+): boolean {
+  if (!isFormDirtyQaIdFilterActive() && !isFormDirtyQaGroupFilterActive()) {
+    return true
+  }
+  for (const id of CLASS_SPELL_HOMEBREW_CLASS_SCENARIO_IDS) {
+    if (isScenarioEnabled(id)) return true
+  }
+  return false
+}
+
+export function formDirtyQaClassSpellScenarioEnabled(
+  scenarioId: string,
+  criticalRerunOnly: boolean,
+): boolean {
+  if (isFormDirtyQaIdFilterActive() || isFormDirtyQaGroupFilterActive()) {
+    return formDirtyQaScenarioEnabled(scenarioId, 'class-spell-dirty')
+  }
+  if (criticalRerunOnly) {
+    const critical = new Set(['C0', 'S0', 'C1', 'S1', 'C5', 'X2'])
+    return critical.has(normalizeFormDirtyQaScenarioId(scenarioId))
+  }
+  return true
+}

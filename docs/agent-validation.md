@@ -270,6 +270,18 @@ can continue.
 **Recommended authorization** Approve one further attempt to restore a clean Class
 and Monster form on discard without changing successful-save behavior.”
 
+Unverified dispatch example: “Changing only Swarm’s size now saves successfully
+in the browser. The save-in-progress checks are still open. In Swarm, Save stayed
+disabled before the check could exercise the behavior. In Sacred Flame, the form
+still showed unsaved changes. I’ve paused further worker launches because one
+earlier launch could not be matched to its model-check record. I’ll reconcile that
+launch before dispatching another worker.”
+
+A progress update does not end the run. When an approved task is still eligible
+and no stopping rule applies, give any update as commentary and continue. If the
+run must stop, state the exact reason, its practical effect, what remains, and
+whether the owner needs to act. Keep dispatch IDs and raw logs in the evidence.
+
 ## One plan per initiative
 
 An initiative has **one** authoritative execution plan from scoping through

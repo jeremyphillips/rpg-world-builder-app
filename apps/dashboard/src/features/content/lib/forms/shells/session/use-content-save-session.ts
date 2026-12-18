@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
+import {
+  scheduleFormSessionBaselineResyncAfterSettle,
+  useFormBodyUnsaved,
+  useFormUiContext,
+  useSchemaFormSubmit,
+} from '@rpg/ui/form'
 
 import {
   isFormSaveLifecycleProbeEnabled,
@@ -94,7 +99,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
     if (bodyDirty || saveWithoutDirty) {
       form.reset()
       if (isFormSaveLifecycleProbeEnabled()) {
-        queueMicrotask(() => {
+        scheduleFormSessionBaselineResyncAfterSettle(form, () => {
           probeFormSaveLifecycleDiscardSettle({ form: form as UseFormReturn<FieldValues> })
         })
       }

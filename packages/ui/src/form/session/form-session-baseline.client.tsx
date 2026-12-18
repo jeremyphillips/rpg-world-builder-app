@@ -30,6 +30,8 @@ type FormSessionBaselineRecord = {
   listeners: Set<() => void>
   absorbedLatePaths: Set<string>
   form?: UseFormReturn<FieldValues>
+  resyncAfterSettleCallbacks?: Set<() => void>
+  resyncAfterSettleScheduled?: boolean
 }
 
 const formSessionBaselineRegistry = new WeakMap<Control<FieldValues>, FormSessionBaselineRecord>()
@@ -142,6 +144,7 @@ function installFormSessionResetWrapper<TFieldValues extends FieldValues>(
       record.baseline = nextBaseline
       nextBaselineGeneration(record)
       notifyBaselineListeners(record)
+      scheduleFormSessionBaselineResyncAfterSettle(form)
     }
   }) as typeof form.reset
 
@@ -355,6 +358,51 @@ export function resyncFormSessionBaselineFromLive<TFieldValues extends FieldValu
   )
   nextBaselineGeneration(record)
   notifyBaselineListeners(record)
+}
+
+/**
+ * Defers baseline resync until after value-sync generation settle and paint (TabbedForm discard).
+ * Coalesces multiple callers per control into one settle pass.
+ */
+export function scheduleFormSessionBaselineResyncAfterSettle<TFieldValues extends FieldValues>(
+  form: UseFormReturn<TFieldValues>,
+  afterSettle?: () => void,
+): void {
+  const record = getFormSessionBaseline(form.control as Control<FieldValues>)
+  if (!record) {
+    afterSettle?.()
+    return
+  }
+  if (afterSettle) {
+    record.resyncAfterSettleCallbacks ??= new Set()
+    record.resyncAfterSettleCallbacks.add(afterSettle)
+  }
+  if (record.resyncAfterSettleScheduled) {
+    return
+  }
+  record.resyncAfterSettleScheduled = true
+
+  const finish = () => {
+    record.resyncAfterSettleScheduled = false
+    resyncFormSessionBaselineFromLive(form)
+    const callbacks = record.resyncAfterSettleCallbacks
+    if (callbacks && callbacks.size > 0) {
+      record.resyncAfterSettleCallbacks = new Set()
+      for (const callback of callbacks) {
+        callback()
+      }
+    }
+  }
+
+  queueMicrotask(() => {
+    queueMicrotask(() => {
+      if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(finish)
+      } else {
+        finish()
+      }
+    })
+  })
 }
 
 export function isFormInstanceDiverged<TFieldValues extends FieldValues>(

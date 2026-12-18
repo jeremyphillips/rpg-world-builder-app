@@ -1,16 +1,25 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, expect, it } from 'vitest'
+import { type CharacterClass } from '@rpg/contracts'
+import { getClassBySlug } from '@rpg/catalog/classes'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 import type { FormItem, FormValueSync } from '@rpg/ui/form'
 import { buildClassSpellcastingValueSyncs } from '../../../../classes/lib/class-spellcasting-value-syncs'
-import { Form } from '@rpg/ui/form'
+import { Form, TabbedForm, collectTabbedFormResolverItems, FormUiProvider } from '@rpg/ui/form'
 import type { UseFormReturn } from 'react-hook-form'
 
+import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
+
+import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../../fixtures/content-form-ctx'
+import { augmentTabsWithHoistedName } from '../layout/content-schema-form-tabs.lib'
+import { loadContentEditFormState, resolveContentFormSchema } from '../edit/content-edit-load'
 import { CampaignAccessFormProvider } from '../../../campaign-access/campaign-access-form-context'
+import { buildClassTabs, type ClassFormValues } from '../../../../classes/lib/class-form-fields'
+import { classFormDef } from '../../../../classes/lib/class-form-def'
 import { useContentSaveSession } from './use-content-save-session'
 import { ArmorClassAuthoringProvider } from './armor-class-authoring-session'
 import { useArmorClassAuthoringSession } from './armor-class-authoring-session.lib'
@@ -124,6 +133,93 @@ const featureRowFields: FormItem[] = [
   },
 ]
 
+const FIGHTER_RULESET_ID = 'srd-cc-5.2.1'
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
+})
+
+function loadFighterTabbedClassEdit() {
+  const catalog = getClassBySlug(FIGHTER_RULESET_ID, 'fighter')
+  expect(catalog).toBeDefined()
+  const entity: CharacterClass = makeCharacterClass({
+    ...catalog!,
+    catalogLayer: 'system',
+    status: 'published',
+    overlayRevision: 0,
+  })
+  const optionsCtx = makeContentFormCtx({
+    rulesetId: FIGHTER_RULESET_ID,
+    spellCatalogStatus: 'ready',
+    classCatalogStatus: 'ready',
+    entityId: entity.id,
+    mode: 'edit',
+  })
+  const loaded = loadContentEditFormState({
+    def: classFormDef,
+    entity,
+    optionsCtx,
+    campaignId: TEST_CAMPAIGN_ID,
+    entityId: entity.id,
+  })
+  const layoutCtx = loaded.layoutCtx
+  const schema =
+    resolveContentFormSchema(classFormDef, layoutCtx, loaded.validationIntent) ??
+    classFormDef.schema
+  const allTabs = augmentTabsWithHoistedName(
+    buildClassTabs(layoutCtx),
+    classFormDef.nameField(layoutCtx),
+  )
+  const pickedTabs = ['basics', 'spellcasting', 'features']
+    .map((id) => allTabs.find((tab) => tab.id === id))
+    .filter((tab): tab is NonNullable<typeof tab> => tab != null)
+  const tabs = pickedTabs.map((tab) =>
+    tab.id === 'basics'
+      ? { ...tab, fields: [classFormDef.nameField(layoutCtx), ...tab.fields] }
+      : tab,
+  )
+  const valueSyncs =
+    typeof classFormDef.valueSyncs === 'function'
+      ? classFormDef.valueSyncs(layoutCtx)
+      : (classFormDef.valueSyncs ?? [])
+  const resolverFields = collectTabbedFormResolverItems(tabs)
+
+  return {
+    defaultValues: loaded.defaultValues as ClassFormValues,
+    schema,
+    tabs,
+    valueSyncs,
+    resolverFields,
+  }
+}
+
+function ClassTabbedDiscardHarness() {
+  const loaded = loadFighterTabbedClassEdit()
+
+  return (
+    <CampaignAccessFormProvider>
+      <FormUiProvider fields={loaded.resolverFields}>
+        <TabbedForm<ClassFormValues>
+          id="class-edit:fighter-discard-test"
+          schema={loaded.schema as never}
+          tabs={loaded.tabs}
+          defaultValues={loaded.defaultValues}
+          valueSyncs={loaded.valueSyncs}
+          onSubmit={() => undefined}
+          footer={(form) => <DiscardFooter form={form} />}
+        />
+      </FormUiProvider>
+    </CampaignAccessFormProvider>
+  )
+}
+
 function FeatureRowDiscardHarness() {
   return (
     <CampaignAccessFormProvider>
@@ -215,6 +311,26 @@ describe('useContentSaveSession discard', () => {
     })
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), ' QA')
+    expect(screen.getByTestId('has-unsaved')).toHaveTextContent('true')
+
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('has-unsaved')).toHaveTextContent('false')
+    })
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Fighter')
+  })
+
+  it('clears body dirty after name-only edit on mounted class TabbedForm', async () => {
+    const user = userEvent.setup()
+    render(<ClassTabbedDiscardHarness />)
+
+    const nameInput = await screen.findByRole('textbox', { name: 'Name' })
+    await waitFor(() => {
+      expect(nameInput).toHaveValue('Fighter')
+    })
+
+    await user.type(nameInput, ' QA')
     expect(screen.getByTestId('has-unsaved')).toHaveTextContent('true')
 
     await user.click(screen.getByRole('button', { name: 'Discard changes' }))

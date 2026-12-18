@@ -60,9 +60,9 @@ outcome using [Decision authority](../../../docs/agent-validation.md#decision-au
    standards and behavioral evidence before closing the active gate. If remediation
    changes the reviewed final tree, repeat initiative acceptance on the new candidate.
    Update the plan todos from evidence.
-7. Continue eligible work inside the authorized boundary. Stop for the authorized
-   boundary, the run limit, or when no eligible work remains. A local decision or
-   exhausted deficiency pauses that work, with independent authorized work continuing.
+7. After a slice is verified and recorded, return to step 2 for the next eligible
+   approved slice in the same run. A local decision or exhausted deficiency pauses
+   only the affected work. Continue independent authorized work.
 
 Choose the action from evidence already in the plan. There is no investigate step before every slice.
 
@@ -76,7 +76,24 @@ The orchestrator runs commands the read-only verifier names and returns the raw 
 
 At the dispatch limit, or when the next honest action does not fit in the remaining dispatches, persist the recoverable minimal checkpoint, report the next action, and stop. Do not dispatch final verification without budget. Do not skip verification, shrink a criterion, or start work that cannot be verified inside the budget.
 
-Do not pause between approved slices unless a stopping rule applies.
+Keep one active stopping boundary in Workflow state. Update it in place and move
+superseded boundaries to the slice log. Recover the boundary from current user
+authorization and the approved plan if historical entries conflict. If the conflict
+cannot be resolved, pause the affected scope and continue independent authorized work.
+
+A completed slice or uncommitted checkpoint is progress. Continue eligible approved
+work without asking whether to commit or start the next slice. Stop the run only
+when the authorized boundary is reached, a run-wide safety or execution limit applies,
+or no eligible approved work remains.
+
+Before ending the turn, identify the specific rule that requires the run to stop.
+If no rule applies and approved work is eligible, send any progress update as
+commentary and take the next action in the same turn.
+
+If work remains when you stop, say why in plain language. Name the specific limit,
+scope boundary, blocker, or owner decision and explain why it prevents continuation.
+Say what is still open and what would allow work to resume. State whether the owner
+needs to act. A dispatch count or a list of next steps alone does not explain a stop.
 
 ## Dispatch accounting
 
@@ -151,7 +168,13 @@ Recovery of an open assignment:
 
 Composer everywhere. Subagents are pinned to `composer-2.5`. Premium use needs an explicit user authorization, recorded per dispatch in Workflow state and passed as the Task `model`. This file is the only place that authorization policy is stated.
 
-Dispatch ID format and the post-return model check are in [reference.md](reference.md). Zero lines, multiple lines, or an unauthorized model: checkpoint and suspend all further delegation.
+Validate the full dispatch ID before launch. Run the
+[model check](reference.md#model-check) immediately after every return, before
+using the worker's result or launching another worker. If the ID is malformed,
+the check fails, or the observation is missing or ambiguous, persist the
+checkpoint and suspend all further delegation immediately. Reconcile that exact
+dispatch under the model policy before resuming. A passing check for a different
+dispatch does not clear the suspension.
 
 The `subagentStart` hook (`.cursor/hooks.json` → `tools/hooks/cursor-subagent-start-log.mjs`) only observes. It always allows the launch.
 

@@ -83,6 +83,8 @@ FORM_DIRTY_QA_IDS=X8 pnpm --filter @rpg/dashboard exec vitest run --config vites
   --testTimeout=300000 --hookTimeout=120000
 ```
 
+Coordination **X11** expects **Discard changes** to stay disabled while Save is in-flight (intentional policy — see [form-lib-conventions.md § Discard while save is in-flight](../../../../../../docs/form-lib-conventions.md#discard-while-save-is-in-flight)).
+
 Homebrew monster fixtures are skipped when the selected ids do not need them (e.g. `M1` or `X8` only).
 
 Instrumentation appends to `.tmp/agent-workflow/form-dirty-qa-harness-perf-20261217.md` at the end of each matrix run.

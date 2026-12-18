@@ -43,13 +43,22 @@ export function isManagedContentMediaDirty(baselineMedia: unknown, valuesMedia: 
   return !areFormValuesEqual(baselineMedia, valuesMedia)
 }
 
+function resolveLiveMediaForDirtyCheck(values: FieldValues, baselineMedia: unknown): unknown {
+  if (values.media !== undefined) return values.media
+  // Identity-tab media may be unregistered (`shouldUnregister`) while session baseline still holds seeded media.
+  return baselineMedia
+}
+
 function resolveMediaDirty(
   values: FieldValues,
   options: SerializeContentFormInputOptions,
 ): boolean {
   if (options.mediaDirty !== undefined) return options.mediaDirty
   if (options.baselineMedia !== undefined) {
-    return isManagedContentMediaDirty(options.baselineMedia, values.media)
+    return isManagedContentMediaDirty(
+      options.baselineMedia,
+      resolveLiveMediaForDirtyCheck(values, options.baselineMedia),
+    )
   }
   return false
 }

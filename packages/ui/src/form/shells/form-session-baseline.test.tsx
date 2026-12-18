@@ -288,7 +288,9 @@ describe('form.reset baseline semantics', () => {
     fireEvent.click(view.getByRole('button', { name: 'Edit' }))
     fireEvent.click(view.getByRole('button', { name: 'Discard' }))
     expect(captured?.baseline).toEqual({ name: 'baseline', notes: '' })
-    expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+    return waitFor(() => {
+      expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+    })
   })
 
   it('does not replace baseline when reset uses keepDefaultValues', () => {

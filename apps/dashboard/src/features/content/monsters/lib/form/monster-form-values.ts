@@ -3,6 +3,8 @@ import {
   creatureFormsDraftSchema,
   neutralAbilityScores,
   type ArmorClassRules,
+  emptyContentMediaSchema,
+  type ContentMedia,
   type ContentValidationIntent,
   type CreateMonsterInput,
   type CreatureFormsDraft,
@@ -123,6 +125,7 @@ export type MonsterFormValues = FieldValues & {
   [MONSTER_HIT_POINTS_FIXED_AVERAGE_FIELD]?: number
   weaponProficiencyMode?: WeaponProficiencyMode
   weaponProficiencyReconciliationPending?: boolean
+  media?: ContentMedia
 }
 
 export function resolveMonsterCreateDefaultValues(): MonsterFormValues {
@@ -302,6 +305,7 @@ export function monsterToFormValues(
         weaponProficiencyReconciliationPending: hydration.reconciliationPending,
       }
     })(),
+    media: entity.media ?? emptyContentMediaSchema,
   }
   primeMultiattackReplacementActionsSnapshot(values.actions as MonsterActionDraftRow[])
   return values

@@ -60,6 +60,19 @@ describe('serializeContentFormInput', () => {
     expect(result.media).toBeUndefined()
   })
 
+  it('update: omits media when an unregistered media path dropped live values', () => {
+    const result = serializeContentFormInput(
+      mediaEnabledDef,
+      { name: 'Test' },
+      undefined,
+      'publish',
+      { operation: 'update', baselineMedia: authoredMedia },
+    ) as Record<string, unknown>
+
+    expect(result.media).toBeUndefined()
+    expect(result.expectedMediaRevision).toBeUndefined()
+  })
+
   it('update: persists populated media when diverged from baseline', () => {
     const result = serializeContentFormInput(
       mediaEnabledDef,
