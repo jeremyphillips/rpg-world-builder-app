@@ -118,7 +118,6 @@ export const monsterFormDef: ContentFormDef<Monster, MonsterFormValues, CreateMo
           {
             operation: input.operation,
             rulesetId: input.rulesetId,
-            formCtx: input.formCtx,
             baselineMedia:
               input.serializeOptions?.baselineMedia ??
               readFormValuePath(

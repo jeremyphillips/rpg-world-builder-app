@@ -1,16 +1,23 @@
 /**
- * Focused homebrew monster save regression.
+ * Focused homebrew and system-overlay monster save regressions.
  *
  * Run from apps/dashboard:
  * pnpm exec vitest run --config vitest.node.config.ts \
  *   src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-monster-dirty-after-save.browser.test.ts
  */
 import { afterAll, expect, it } from 'vitest'
-import type { Page } from 'playwright'
+import type { APIRequestContext, Page } from 'playwright'
+import {
+  SYSTEM_OVERLAY_INTENT_FIELD,
+  type CampaignListItem,
+  type CreateCampaignResult,
+} from '@rpg/contracts'
 import { TABBED_FORM_SECTIONS_ARIA_LABEL } from '@rpg/ui/form'
 
 import {
   buildCampaignContentAppUrl,
+  fetchProxyCsrfToken,
+  FORM_DIRTY_QA_SYSTEM_RECORD_IDS,
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
@@ -67,10 +74,18 @@ async function saveMonster(page: Page, entityPath: string, label: string) {
   )
   expect(response.ok(), `${label}: HTTP ${response.status()} ${await response.text()}`).toBe(true)
   const { monsters } = (await response.json()) as {
-    monsters: { sizes: string[]; traits: { name: string; description?: string }[] }
+    monsters: {
+      sizes: string[]
+      traits: { name: string; description?: string }[]
+      catalogLayer: string
+      overlayRevision?: number
+    }
   }
   await assertCleanFooter(page, label)
-  return monsters
+  return {
+    ...monsters,
+    requestBody: response.request().postDataJSON() as Record<string, unknown>,
+  }
 }
 
 it('saves Sizes and a plain text trait, then removes the trait and saves cleanly', async () => {
@@ -161,6 +176,100 @@ it('saves Sizes and a plain text trait, then removes the trait and saves cleanly
     expect(await traitRow.count()).toBe(0)
   } finally {
     await cleanupFormDirtyQaHomebrewFixtures({ request: page.request, origin, fixtures })
+  }
+}, 90_000)
+
+const overlayCampaignName = 'QA system monster overlay save'
+const overlayCampaignDescription = 'Dedicated dev fixture for the monster overlay save regression.'
+
+async function resolveOverlayQaCampaign(request: APIRequestContext, origin: string) {
+  const url = `${origin}/api/campaigns`
+  const list = await request.get(url)
+  expect(list.ok(), `List campaigns: HTTP ${list.status()}`).toBe(true)
+  const { campaigns } = (await list.json()) as { campaigns: CampaignListItem[] }
+  const existing = campaigns.find(
+    (campaign) =>
+      campaign.campaignRole === 'owner' &&
+      campaign.rulesetId === 'srd-cc-5.2.1' &&
+      campaign.identity.name === overlayCampaignName &&
+      campaign.identity.description === overlayCampaignDescription,
+  )
+  if (existing) return existing.id
+
+  // Campaign deletion is unavailable through the app. Reuse only this dedicated fixture.
+  const csrfToken = await fetchProxyCsrfToken({ request, origin })
+  const created = await request.post(url, {
+    headers: { 'x-csrf-token': csrfToken },
+    data: {
+      name: overlayCampaignName,
+      description: overlayCampaignDescription,
+      rulesetId: 'srd-cc-5.2.1',
+    },
+  })
+  expect(
+    created.ok(),
+    `Create overlay QA campaign: HTTP ${created.status()} ${await created.text()}`,
+  ).toBe(true)
+  const { campaign } = (await created.json()) as CreateCampaignResult
+  return campaign.id
+}
+
+it('saves two system monster overlay edits and leaves a clean footer', async () => {
+  const { browser, creds, origin, page } = await resolveFormValidationProxyHarness({
+    viewport: { width: 1280, height: 900 },
+  })
+  if (!browser || !page || !creds)
+    throw new Error('The local dev proxy, DEV_AGENT credentials, and headless browser are required')
+
+  try {
+    page.setDefaultTimeout(7_000)
+    page.setDefaultNavigationTimeout(25_000)
+    await seedFormValidationProxySession({ request: page.request, origin, creds })
+    const campaignId = await resolveOverlayQaCampaign(page.request, origin)
+    const monsterId = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.monster
+    const editUrl = buildCampaignContentAppUrl(
+      origin,
+      campaignId,
+      `monsters/${encodeURIComponent(monsterId)}/edit`,
+    )
+    const entityPath = `/api/campaigns/${campaignId}/content/monsters/${monsterId}`
+    await page.goto(editUrl, { waitUntil: 'domcontentloaded' })
+    await waitForMonsterEditChrome(page)
+    await assertCleanFooter(page, 'Untouched system monster')
+
+    await clickTab(page, 'Identity')
+    const sizeChips = page.getByRole('checkbox', {
+      name: /^(Tiny|Small|Medium|Large|Huge|Gargantuan)$/,
+    })
+    const currentSizes = () =>
+      sizeChips.and(page.locator('[aria-checked="true"]')).allTextContents()
+    const originalSizes = await currentSizes()
+    expect(originalSizes.length).toBeGreaterThan(0)
+    const alternateSize = sizeChips.and(page.locator('[aria-checked="false"]')).first()
+    const alternateLabel = (await alternateSize.innerText()).trim()
+    const sizeChip = page.getByRole('checkbox', { name: alternateLabel, exact: true })
+
+    await sizeChip.click()
+    const modified = await saveMonster(page, entityPath, 'Change overlay Sizes')
+    expect(modified.catalogLayer).toBe('system')
+    expect(modified.requestBody).toHaveProperty(SYSTEM_OVERLAY_INTENT_FIELD)
+    expect(modified.sizes).toContain(alternateLabel.toLowerCase())
+    expect(modified.overlayRevision).toBeGreaterThan(0)
+
+    await sizeChip.click()
+    const restored = await saveMonster(page, entityPath, 'Restore overlay Sizes')
+    expect(restored.catalogLayer).toBe('system')
+    expect(restored.requestBody).toHaveProperty(SYSTEM_OVERLAY_INTENT_FIELD)
+    expect(restored.requestBody.expectedOverlayRevision).toBe(modified.overlayRevision)
+    expect(restored.sizes).toEqual(originalSizes.map((label) => label.trim().toLowerCase()))
+
+    await page.reload({ waitUntil: 'domcontentloaded' })
+    await waitForMonsterEditChrome(page)
+    await assertCleanFooter(page, 'Reload after restoring overlay Sizes')
+    await clickTab(page, 'Identity')
+    expect(await currentSizes()).toEqual(originalSizes)
+  } finally {
+    await browser.close()
   }
 }, 90_000)
 

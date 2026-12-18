@@ -484,6 +484,8 @@ function parseSystemPatchedStoredEntity<T extends StoredEntity>(
     rulesetId: existingRecord.rulesetId,
     createdAt: existingRecord.createdAt,
     updatedAt: existingRecord.updatedAt,
+    seedRowIdsByPath: existingRecord.seedRowIdsByPath,
+    overlayRevision: readOverlayRevision(stored),
   }
 
   try {

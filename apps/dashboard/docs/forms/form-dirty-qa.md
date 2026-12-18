@@ -10,8 +10,13 @@ pnpm exec vitest run --config vitest.node.config.ts \
   src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-monster-dirty-after-save.browser.test.ts
 ```
 
-The case creates one homebrew monster and removes it after the run. It verifies two successful
-writes, a clean footer after each write, and the final sizes and trait list after reload.
+The file covers a homebrew monster and a system overlay. The homebrew case creates a monster
+and removes it after the run. The overlay case reuses a dedicated dev campaign named
+`QA system monster overlay save` and restores the starting Sizes. It checks the overlay PATCH
+body and requires the second request to use the revision returned by the first response.
+Both cases require a clean footer after each write and check the final values after reload.
+
+Append `-t 'saves two system monster overlay edits'` to run only the overlay case.
 Use `FORM_VALIDATION_PROXY_ORIGIN` for an alternate local proxy.
 
 ## Fast checks
