@@ -1,12 +1,13 @@
 'use client'
 
 import type { ReactElement } from 'react'
+import { useFormContext } from 'react-hook-form'
 
 import { resolveFieldCopyContext } from '../../../config/field-copy-context.lib'
 import type { SelectFieldConfig } from '../../../field-config'
 import type { SelectControlProjection } from '../../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../../presence/field-presence.types'
-import type { SelectFieldChromeProps } from './select-field-renderer.lib'
+import { type SelectFieldChromeProps, selectFieldEmptySentinel } from './select-field-renderer.lib'
 import {
   SelectFieldCommittedView,
   SelectFieldEditorView,
@@ -35,7 +36,9 @@ export function renderSelectField({
   config,
 }: { control: SelectControlProjection } & RegisteredFieldChrome): ReactElement {
   const renderConfig = config as SelectFieldConfig
+  const form = useFormContext()
   const state = useSelectFieldRendererState({ config: renderConfig, field })
+  const clearedValue = selectFieldEmptySentinel(renderConfig)
   const copyContext = resolveFieldCopyContext(renderConfig)
   const chrome = selectChrome(control, shell)
   const validation = {
@@ -50,6 +53,7 @@ export function renderSelectField({
     fieldId: id,
     flatOptions: state.flatOptions,
     onFieldBlur: field.onBlur,
+    emptySentinel: clearedValue,
   })
 
   if (state.isReadOnly) {
@@ -87,6 +91,13 @@ export function renderSelectField({
       onBlur={changePresentation.exitChangeOnBlur}
       onOpenChange={changePresentation.handleOpenChange}
       onValueChange={changePresentation.handleValueChange}
+      onClear={() => {
+        form.resetField(field.name, {
+          defaultValue: clearedValue as never,
+          keepDirty: true,
+        })
+        form.setValue(field.name, clearedValue as never, { shouldDirty: true, shouldTouch: true })
+      }}
       resolvedOptions={state.resolvedOptions}
       validation={validation}
       value={changePresentation.value}

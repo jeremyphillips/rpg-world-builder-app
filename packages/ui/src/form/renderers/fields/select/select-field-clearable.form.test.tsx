@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
@@ -16,10 +16,22 @@ function SelectHarness({
   const form = useForm({ defaultValues })
   return (
     <FormProvider {...form}>
+      <output data-testid="stored">{JSON.stringify(form.watch('organizationForm'))}</output>
       <FormItems items={items} idPrefix="test" />
     </FormProvider>
   )
 }
+
+beforeAll(() => {
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false
+    HTMLElement.prototype.setPointerCapture = () => {}
+    HTMLElement.prototype.releasePointerCapture = () => {}
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {}
+  }
+})
 
 describe('FormItems select clearable', () => {
   it('clears a populated optional select to undefined', async () => {
@@ -45,7 +57,9 @@ describe('FormItems select clearable', () => {
 
     await user.click(screen.getByRole('button', { name: 'Clear Form' }))
     await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Form' })).not.toHaveTextContent(/Guild/i)
+      expect(screen.getByTestId('stored')).toHaveTextContent('')
+    })
+    await waitFor(() => {
       expect(screen.getByRole('combobox', { name: 'Form' })).toHaveFocus()
     })
   })

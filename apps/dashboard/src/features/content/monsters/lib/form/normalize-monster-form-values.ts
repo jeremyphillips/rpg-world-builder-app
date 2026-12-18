@@ -19,6 +19,7 @@ import {
   type MovementSpeeds,
 } from '@rpg/contracts'
 
+import { canonicalizeMonsterFormSizes } from './monster-form-values'
 import { normalizeLimitedUse } from '../../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
 import {
   monsterActionActiveKeys,
@@ -745,7 +746,7 @@ function normalizedMonsterCore(
   const lair = normalizeLair(values.lair)
   return {
     name: typeof values.name === 'string' ? values.name : '',
-    sizes: values.sizes,
+    sizes: canonicalizeMonsterFormSizes(values.sizes),
     creatureType: values.creatureType,
     ...(values.creatureFamilyIds?.length ? { creatureFamilyIds: values.creatureFamilyIds } : {}),
     ...(values.classIds?.length ? { classIds: values.classIds } : {}),

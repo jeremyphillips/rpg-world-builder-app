@@ -3,7 +3,10 @@ import { emptyContentMediaSchema } from '@rpg/contracts'
 import type { QueryClient } from '@tanstack/react-query'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
-import { markContentFormPersistBaselineReset } from '../submit/content-form-persist-baseline-reset.lib'
+import {
+  consumeContentFormPersistBaselineReset,
+  markContentFormPersistBaselineReset,
+} from '../submit/content-form-persist-baseline-reset.lib'
 import { stripEditEnvelopeFromFormDefaults } from '../../registry/content-form-key-helpers'
 import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-form-registry'
 import {
@@ -66,8 +69,9 @@ export async function persistContentEditUpdate<
     return baseline
   }
 
-  markContentFormPersistBaselineReset(form)
+  markContentFormPersistBaselineReset(form, baseline as Record<string, unknown>)
   form.reset(baseline)
+  consumeContentFormPersistBaselineReset(form)
 
   if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
     const overlayCtx = {

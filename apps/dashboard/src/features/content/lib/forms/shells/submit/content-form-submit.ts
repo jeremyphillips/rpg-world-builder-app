@@ -20,6 +20,12 @@ import {
   ingestContentFormValidationIssues,
   realignFormValidationProducerSessionStamps,
 } from '../../validation/ingest-content-form-validation.lib'
+import {
+  bumpContentFormSubmitAttemptScope,
+  readContentFormSubmitAttemptScope,
+} from './content-form-submit-attempt-scope.lib'
+import { createContentFormPersistAttemptAuthority } from './content-form-persist-attempt-authority.lib'
+import { endContentFormPersistAcknowledgedResetEpoch } from './content-form-persist-baseline-reset.lib'
 import { runContentFormCommitAttempt } from './content-form-submit-commit.lib'
 import {
   FormSubmitProducerBoundary,
@@ -70,6 +76,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     persist,
     producerBinding,
     mountProducerChrome = true,
+    attemptScopeKey,
   } = options
 
   const attemptCounterRef = useRef(0)
@@ -79,6 +86,8 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   const internalPersistingRef = useRef(0)
   const persistValuesSnapshotRef = useRef<string | null>(null)
   const persistSupersededRef = useRef(false)
+  const commitPipelineActiveRef = useRef(false)
+  const commitPipelineValuesSnapshotRef = useRef<Record<string, unknown> | null>(null)
   const internalUiRef = useRef<Pick<
     FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
@@ -131,45 +140,75 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     submit: async (values, form) => {
       cancelPendingInvalidSubmitFocus()
       // Captured synchronously, before the first await.
-      const attemptId = ++attemptCounterRef.current
+      const attemptId = attemptScopeKey
+        ? bumpContentFormSubmitAttemptScope(attemptScopeKey)
+        : ++attemptCounterRef.current
+      attemptCounterRef.current = attemptId
       const attempt = { stamp: stampRef.current, attemptId }
       const readCurrent = () => ({
         stamp: stampRef.current,
-        attemptId: attemptCounterRef.current,
+        attemptId: readContentFormSubmitAttemptScope(attemptScopeKey) ?? attemptCounterRef.current,
       })
       const isCurrent = () => {
         const current = readCurrent()
         return current.stamp === attempt.stamp && current.attemptId === attempt.attemptId
       }
-      const result = await runContentFormCommitAttempt({
-        values,
-        form,
-        publishSchema,
-        writeSchema,
-        resolverFields: invalidPresentation?.resolverFields ?? [],
-        producerSlot,
-        commitValidationIntent,
-        prepareCommitValues,
-        prepareWrite,
+      const isPersistBaselineAuthoritative = createContentFormPersistAttemptAuthority(
         attempt,
         readCurrent,
-        invalidPresentation,
-        ui: uiRef.current,
-        producerSession,
         persistSupersededRef,
-        persist: async (wireValues, persistForm) => {
-          persistingRef.current += 1
-          persistSupersededRef.current = false
-          persistValuesSnapshotRef.current = JSON.stringify(persistForm.getValues())
-          const persistMeta = { isAttemptCurrent: isCurrent }
-          try {
-            await persist(wireValues, persistForm, persistMeta)
-          } finally {
-            persistingRef.current -= 1
-            persistValuesSnapshotRef.current = null
-          }
-        },
-      })
+      )
+      const authoringSnapshot = {
+        ...(typeof values === 'object' && values !== null ? values : {}),
+        ...form.getValues(),
+      }
+      commitPipelineActiveRef.current = true
+      commitPipelineValuesSnapshotRef.current = authoringSnapshot as Record<string, unknown>
+
+      let result: Awaited<ReturnType<typeof runContentFormCommitAttempt<TValues>>>
+      try {
+        result = await runContentFormCommitAttempt({
+          values,
+          form,
+          publishSchema,
+          writeSchema,
+          resolverFields: invalidPresentation?.resolverFields ?? [],
+          producerSlot,
+          commitValidationIntent,
+          prepareCommitValues,
+          prepareWrite,
+          attempt,
+          readCurrent,
+          invalidPresentation,
+          ui: uiRef.current,
+          producerSession,
+          persistSupersededRef,
+          persist: async (wireValues, persistForm) => {
+            commitPipelineActiveRef.current = false
+            commitPipelineValuesSnapshotRef.current = null
+
+            if (persistingRef.current === 0) {
+              persistSupersededRef.current = false
+            }
+            persistingRef.current += 1
+
+            persistValuesSnapshotRef.current = JSON.stringify(persistForm.getValues())
+            const persistMeta = { isAttemptCurrent: isPersistBaselineAuthoritative }
+            try {
+              await persist(wireValues, persistForm, persistMeta)
+            } finally {
+              persistingRef.current -= 1
+              persistValuesSnapshotRef.current = null
+              if (persistingRef.current === 0) {
+                endContentFormPersistAcknowledgedResetEpoch(persistForm)
+              }
+            }
+          },
+        })
+      } finally {
+        commitPipelineActiveRef.current = false
+        commitPipelineValuesSnapshotRef.current = null
+      }
 
       if (result.kind === 'superseded') throw new ContentFormSubmitSuperseded()
       setProducerSession(
@@ -213,6 +252,8 @@ export function useContentFormSubmit<TValues extends FieldValues>(
     persistingRef,
     persistValuesSnapshotRef,
     persistSupersededRef,
+    commitPipelineActiveRef,
+    commitPipelineValuesSnapshotRef,
     uiRef,
     setSnapshotStamp,
   })

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { reincarnateSpeciesTableFixture } from '@rpg/contracts'
 import { RICH_TEXT_TABLE_EMBED_ATTR } from '@rpg/ui'
+import { areFormValuesEqual } from '@rpg/ui/form'
 
 import { makeSpell } from '@/test/fixtures/factories/spell'
 
@@ -118,6 +119,27 @@ describe('spellScalingProseFromForm', () => {
       cantripScaling: undefined,
       higherLevelSlotEffect: '<p>Targets one additional creature for each slot above 1.</p>',
     })
+  })
+})
+
+describe('spellToFormValues level chips', () => {
+  it('round-trips hydrated string level through publish wire input', () => {
+    const formValues = spellToFormValues(makeSpell({ level: 0 }))
+    const input = buildSpellCreateInput({
+      ...publishReadySpellFormValues(),
+      ...formValues,
+    })
+    expect(input.level).toBe(0)
+  })
+
+  it('hydrates level as a string matching single chips storage', () => {
+    const cantrip = spellToFormValues(makeSpell({ level: 0 }))
+    expect(cantrip.level).toBe('0')
+    expect(areFormValuesEqual({ level: cantrip.level }, { level: '0' })).toBe(true)
+    expect(areFormValuesEqual({ level: cantrip.level }, { level: 0 })).toBe(false)
+
+    const leveled = spellToFormValues(makeSpell({ level: 3 }))
+    expect(leveled.level).toBe('3')
   })
 })
 

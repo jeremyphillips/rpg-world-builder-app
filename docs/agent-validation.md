@@ -94,11 +94,11 @@ a `Status` column when the evidence is tabular. Execution result is recorded per
 progress is recorded only in a plan `## Workflow state` section when a multi-agent
 workflow is in use.
 
-| Concept             | Where it lives       | Values                                                                                                                |
-| ------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Concept             | Where it lives        | Values                                                                                                                |
+| ------------------- | --------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | Criterion outcome   | Verification evidence | `unmet`, `partial`, `failed`, `unverified`, `blocked`, `verified`, `deferred`                                         |
-| Execution result    | Per recorded command | `passed`, `failed`, `errored`, `not run` — with the command, counts, and snapshot tree when one exists                |
-| Assignment progress | Workflow state only  | `dispatched`, `returned`, `verifying`, `remediating n/limit`, `exhausted`, `awaiting decision`, `interrupted`, `done` |
+| Execution result    | Per recorded command  | `passed`, `failed`, `errored`, `not run` — with the command, counts, and snapshot tree when one exists                |
+| Assignment progress | Workflow state only   | `dispatched`, `returned`, `verifying`, `remediating n/limit`, `exhausted`, `awaiting decision`, `interrupted`, `done` |
 
 **Criterion outcome** is the current state from the latest applicable evidence:
 
@@ -150,6 +150,30 @@ Direct work uses its applicable behavioral boundary without independent dispatch
   at any severity. Resolve them under the authorized budget. Report merge readiness separately.
   Keep review identity and verdict in Workflow state and use the criterion outcomes for behavior.
   A stale, missing, or aborted review cannot close the gate.
+
+### Review finding closeout
+
+The verifier is read-only. It records findings, evidence, and the verification
+needed to resolve them. The orchestrator owns disposition and assigns code changes
+to an implementer.
+
+Before closing a reviewed boundary, record a disposition for every confirmed
+finding in the existing plan, including findings from an `accept with notes`
+verdict.
+
+- **Fix and reverify.** Automatically assign confirmed defects within approved scope
+  to an implementer under the existing remediation and dispatch limits. Add or reopen
+  the relevant todo, run focused verification, and obtain the applicable independent
+  review of the changed evidence before calling the finding resolved.
+- **Reconcile.** Correct stale plan evidence at closeout and record the current command,
+  outcome, and tree. For a superseded finding, record the evidence that supersedes it.
+- **Accept or defer.** Record the reason for accepting the risk or the concrete follow-up
+  for a finding outside approved scope. Obtain recorded owner approval for any disposition
+  that would exclude a mandatory criterion or waive an architectural constraint.
+
+Severity informs priority. Approved scope and impact determine the disposition.
+A verdict alone does not supply a disposition. If authorized remediation is exhausted,
+apply the stopping rules and record the open finding and its effect on acceptance.
 
 ### Production boundary and equivalence
 
@@ -219,16 +243,23 @@ authorization. Report the best supported remedy without asking the owner to desi
 
 ## Operator communication
 
-Use this policy in direct and orchestrated work. The orchestrator synthesizes the
-objective, current behavior, progress, remaining work, recommendation, and any decision.
-Connect related findings, distinguish independent causes, and explain architectural
-alignment, accumulating complexity, and whether to continue the approach when
-evidence supports that judgment. Describe material
-findings by symptom, cause, significance, remedy, and evidence. Significant findings
-may be isolated defects, ownership violations, inconsistent contracts, missing
-abstractions, or broader drift. Lead with the narrative and follow with technical
-evidence for investigations, escalations, and final reports. Put traceability IDs
-at the end of routine notes when useful. Keep bookkeeping in Workflow state.
+Use this policy in direct and orchestrated work. Open with what someone was trying
+to do, what now works, and what still fails. Name the screen or action in words
+the operator can recognize. For a mixed result, put the remaining failure next to
+the confirmed improvement. Then state the next action and any decision needed.
+
+Include a cause, ownership detail, or test limitation when it changes the reader's
+understanding of the result or next step. Explain a technical term in plain words
+when the term is needed. Keep scenario IDs, symbols, tree hashes, dispatch counts,
+and inconclusive diagnostic logs in the linked evidence or Workflow state unless
+the operator asks for them or they affect a decision. Translate a budget limit into
+its practical consequence. Name unrelated open work only when it affects the
+handoff, and describe it by outcome. A short update can be one paragraph.
+
+For material findings, distinguish confirmed causes from hypotheses and explain
+how the findings relate and whether the current approach is still justified.
+Before sending, check that a reader without the plan can identify the user action,
+the verified result, the remaining problem, and what happens next.
 
 | Update        | What the operator needs                                                                                                                                  |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -247,9 +278,10 @@ confidence, reversibility, and the value of further investigation when material.
 Check previous authorization and say which unrelated work can continue. End with
 **Recommended authorization** describing the outcome and scope the owner can approve.
 
-Routine example: “The false edit during Monster save no longer reproduces in the
-browser. Monster and Swarm size saves still fail on stale media. I’ll investigate
-that save failure separately.”
+Mixed-result example: “Discard now clears the unsaved warning in the Swarm
+monster and Sacred Flame spell forms. In the Fighter class form, it restores the
+original name but still leaves the unsaved warning on. The next run will check
+why that warning stays on after the name is restored. No decision is needed.”
 
 Exhaustion example: “Discard still leaves Class and Monster marked unsaved. The
 authorized attempts are spent. The remaining dirty fields appear to store empty
@@ -261,6 +293,18 @@ would authorize a different comparison of empty and absent values. Stale-media w
 can continue.
 **Recommended authorization** Approve one further attempt to restore a clean Class
 and Monster form on discard without changing successful-save behavior.”
+
+Unverified dispatch example: “Changing only Swarm’s size now saves successfully
+in the browser. The save-in-progress checks are still open. In Swarm, Save stayed
+disabled before the check could exercise the behavior. In Sacred Flame, the form
+still showed unsaved changes. I’ve paused further worker launches because one
+earlier launch could not be matched to its model-check record. I’ll reconcile that
+launch before dispatching another worker.”
+
+A progress update does not end the run. When an approved task is still eligible
+and no stopping rule applies, give any update as commentary and continue. If the
+run must stop, state the exact reason, its practical effect, what remains, and
+whether the owner needs to act. Keep dispatch IDs and raw logs in the evidence.
 
 ## One plan per initiative
 

@@ -23,6 +23,7 @@ import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-se
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { persistContentEditUpdate } from './content-edit-persist.lib'
+
 import { resolveCatalogSeedBody } from '../../registry/resolve-catalog-seed-body.lib'
 import { findContentOverlayListFailure } from '../../../list/create-content-list'
 import { useContentWriteMutation } from '../../../list/use-content-mutations'
@@ -33,7 +34,7 @@ import {
   ArmorClassAuthoringProvider,
 } from '../session/armor-class-authoring-session'
 import {
-  armorClassAuthoringIsStale,
+  armorClassAuthoringBlocksBodyPersist,
   armorClassRulesSignature,
   useArmorClassAuthoringSession,
 } from '../session/armor-class-authoring-session.lib'
@@ -257,6 +258,7 @@ function ContentEditEntityFormBody<
       formHeaderPrefix={
         <>
           {layout.previewEnabled ? heading : null}
+
           {formHeaderNotice}
         </>
       }
@@ -465,6 +467,7 @@ function ContentEditFormBody({
   const { onSubmit, formError, ProducerBoundary } = useContentFormSubmit<Record<string, unknown>>({
     def,
     ctx: layoutCtx,
+    attemptScopeKey: `${campaignId}:${entityId}`,
     commitValidationIntent: validationIntent,
     fallbackMessage: formatContentUpdateErrorMessage(def.routeKey),
     invalidPresentation: {
@@ -490,12 +493,17 @@ function ContentEditFormBody({
         },
       }),
     persist: async (wireInput, form, meta) => {
+      const navigationFields = resolveContentFormNavigationFields(def, layoutCtx)
+      const armorClassItems = navigationFields.filter((item) => item.name?.startsWith('armorClass'))
       if (
-        armorClassAuthoringIsStale({
+        armorClassAuthoringBlocksBodyPersist({
           sensitive: authoring.sensitive,
           isDirty: isFormInstanceDiverged(form),
           snapshot: authoring.snapshot,
           live: authoring.live,
+          saveWithoutDirty: authoring.saveWithoutDirty,
+          form,
+          armorClassItems,
         })
       ) {
         return

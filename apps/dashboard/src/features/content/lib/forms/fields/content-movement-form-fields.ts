@@ -165,6 +165,9 @@ export function refineMovementAlternativeForm(
   if (!alternative) return
   const modes = movementAlternativeSelectedModes(alternative)
   const modesPath = [...pathPrefix, 'modes'] as const
+  const hasFeet = alternative.feet !== undefined && alternative.feet !== ''
+
+  if (modes.length === 0 && !hasFeet) return
 
   if (modes.length < 2) {
     addCustomRefinementIssue(ctx, movementValidationMessages.alternativeMinModes(), [...modesPath])

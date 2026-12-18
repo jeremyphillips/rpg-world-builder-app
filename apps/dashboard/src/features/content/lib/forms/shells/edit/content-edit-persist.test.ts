@@ -63,6 +63,6 @@ describe('persistContentEditUpdate baseline sync guard', () => {
         name: 'Saved',
       }),
     )
-    expect(consumeContentFormPersistBaselineReset(form)).toBe(true)
+    expect(consumeContentFormPersistBaselineReset(form)).toBe(false)
   })
 })

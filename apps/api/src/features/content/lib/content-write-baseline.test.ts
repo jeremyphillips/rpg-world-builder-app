@@ -360,7 +360,7 @@ describe('content write baseline — overlay revision', () => {
     if (!systemRecord) throw new Error('expected alert feat')
 
     const catalogSeed = contentEntityBody(systemRecord as unknown as Record<string, unknown>)
-    await updateContentEntity(
+    const first = await updateContentEntity(
       featWriteConfig,
       campaign.id,
       systemRecord.id,
@@ -373,13 +373,15 @@ describe('content write baseline — overlay revision', () => {
       }),
     )
 
+    expect(first.overlayRevision).toBe(1)
+    expect(first.seedRowIdsByPath).toEqual(systemRecord.seedRowIdsByPath)
     const patchAfterFirst = await FeatPatchModel.findOne({
       campaignId: campaign.id,
       targetId: systemRecord.id,
     }).lean<{ patch: { revision: number } }>()
     expect(patchAfterFirst?.patch.revision).toBe(1)
 
-    await updateContentEntity(
+    const second = await updateContentEntity(
       featWriteConfig,
       campaign.id,
       systemRecord.id,
@@ -388,10 +390,11 @@ describe('content write baseline — overlay revision', () => {
         catalogSeed: { ...catalogSeed, name: 'Revision One' },
         baseline: { ...catalogSeed, name: 'Revision One' },
         name: 'Revision Two',
-        expectedOverlayRevision: 1,
+        expectedOverlayRevision: first.overlayRevision!,
       }),
     )
 
+    expect(second.overlayRevision).toBe(2)
     const patchAfterSecond = await FeatPatchModel.findOne({
       campaignId: campaign.id,
       targetId: systemRecord.id,

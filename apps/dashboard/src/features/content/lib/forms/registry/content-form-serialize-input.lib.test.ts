@@ -1,3 +1,4 @@
+import { loadSeedClasses } from '@rpg/catalog/classes'
 import {
   contentMediaSchema,
   createUploadRoleAssignment,
@@ -5,7 +6,12 @@ import {
   hasAuthoredContentMediaForCatalogWrite,
 } from '@rpg/contracts'
 import { describe, expect, it, vi } from 'vitest'
+import { z } from 'zod'
 
+import { evaluateClassFormDocument } from '../../../classes/lib/class-form-document-evaluate.lib'
+import { classFormDef, type ClassFormValues } from '../../../classes/lib/class-form-def'
+import * as contentFormWireEvaluate from '../validation/content-form-wire-evaluate.lib'
+import { evaluateContentFormDocumentForWire } from '../validation/content-form-wire-evaluate.lib'
 import {
   isManagedContentMediaDirty,
   serializeContentFormInput,
@@ -58,6 +64,19 @@ describe('serializeContentFormInput', () => {
     ) as Record<string, unknown>
 
     expect(result.media).toBeUndefined()
+  })
+
+  it('update: omits media when an unregistered media path dropped live values', () => {
+    const result = serializeContentFormInput(
+      mediaEnabledDef,
+      { name: 'Test' },
+      undefined,
+      'publish',
+      { operation: 'update', baselineMedia: authoredMedia },
+    ) as Record<string, unknown>
+
+    expect(result.media).toBeUndefined()
+    expect(result.expectedMediaRevision).toBeUndefined()
   })
 
   it('update: persists populated media when diverged from baseline', () => {
@@ -147,10 +166,14 @@ describe('serializeContentFormInput', () => {
   })
 
   it('serializes a ready system update without an unresolved-overlay flag', () => {
+    const schema = z.object({ name: z.string() })
     const def = {
       routeKey: 'monsters' as const,
       supportsManagedMedia: false,
       overlayParticipantId: 'monsters' as const,
+      schema,
+      buildFields: () => [],
+      buildTabs: () => [],
       toInput: vi.fn(() => ({ name: 'Patched' })),
       normalizeOverlayBody: vi.fn(() => ({ name: 'Patched' })),
     }
@@ -173,6 +196,54 @@ describe('serializeContentFormInput', () => {
     expect(result.systemOverlayIntent).toBeDefined()
     expect(def.normalizeOverlayBody).toHaveBeenCalled()
     expect(def.toInput).not.toHaveBeenCalled()
+  })
+
+  it('evaluates class system overlay draft before normalizeOverlayBody', () => {
+    const fighter = loadSeedClasses('srd-cc-5.2.1').find(
+      (characterClass) => characterClass.slug === 'fighter',
+    )!
+    const raw = classFormDef.toFormValues(fighter) as ClassFormValues
+    const mutated = {
+      ...raw,
+      features: raw.features.map((row, index) => (index === 0 ? { ...row, level: '2' } : row)),
+    }
+
+    const layoutCtx = { entity: fighter }
+    const evaluatedBaseline = evaluateContentFormDocumentForWire(
+      classFormDef,
+      classFormDef.toFormValues(fighter) as never,
+      layoutCtx,
+      'publish',
+    )
+    const overlayOptions = {
+      operation: 'update' as const,
+      entityId: fighter.id,
+      rulesetId: 'srd-cc-5.2.1',
+      formCtx: layoutCtx,
+      catalogSeed: { name: fighter.name },
+      overlayBaseline: classFormDef.normalizeOverlayBody!(evaluatedBaseline, layoutCtx, 'publish'),
+      seedRowIdsByPath: {},
+    }
+
+    const normalizeSpy = vi.spyOn(classFormDef, 'normalizeOverlayBody')
+    const evaluateSpy = vi.spyOn(contentFormWireEvaluate, 'evaluateContentFormDocumentForWire')
+
+    try {
+      serializeContentFormInput(
+        classFormDef,
+        mutated as never,
+        { entity: { ...fighter, catalogLayer: 'system' as const, overlayRevision: 0 } },
+        'publish',
+        overlayOptions,
+      )
+      expect(evaluateSpy).toHaveBeenCalled()
+      const firstArg = normalizeSpy.mock.calls[0]?.[0] as ClassFormValues
+      const evaluatedMutated = evaluateClassFormDocument(mutated, layoutCtx, 'publish')
+      expect(firstArg.features[0]?.level).toEqual(evaluatedMutated.features[0]?.level)
+    } finally {
+      normalizeSpy.mockRestore()
+      evaluateSpy.mockRestore()
+    }
   })
 
   it('skips media merge when def does not support managed media', () => {

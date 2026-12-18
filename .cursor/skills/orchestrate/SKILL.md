@@ -47,22 +47,27 @@ outcome using [Decision authority](../../../docs/agent-validation.md#decision-au
    and record actual behavioral evidence. At a meaningful assignment checkpoint,
    dispatch independent verifier `review` in assignment mode. Gate dependent work
    under [Independent acceptance](../../../docs/agent-validation.md#independent-acceptance).
-4. Group findings by root cause and shared guarantee. Remediate confirmed in-scope
-   findings under existing counters. Verify the changed behavior and independently
-   re-review the guarantee and adjacent consumers. Group local fixes for re-review
-   where scopes are reliable. Use cumulative review for cross-phase or shared-contract
-   findings.
+4. Group findings by root cause and shared guarantee. Apply
+   [Review finding closeout](../../../docs/agent-validation.md#review-finding-closeout)
+   after every review, including `accept with notes`. Keep the verifier read-only.
+   Add or reopen todos and automatically dispatch an implementer for confirmed
+   in-scope defects under existing limits. Run focused verification and independently
+   re-review the changed guarantee and adjacent consumers. Group local fixes for
+   re-review where scopes are reliable. Use cumulative review for cross-phase or
+   shared-contract findings.
 5. At candidate closeout, run required suite-level `final` checks. For Architectural
    and multi-slice Standard plans dispatch fresh `review` in initiative mode over
    the full range. For one-slice Standard, schedule a whole-plan assignment review
    after its required behavioral checks and use it for initiative acceptance.
 6. Record the review verdict and the identity it covers. Recheck the tree, requirements,
-   standards and behavioral evidence before closing the active gate. If remediation
-   changes the reviewed final tree, repeat initiative acceptance on the new candidate.
+   standards and behavioral evidence before closing the active gate. Record a
+   disposition for every confirmed finding in the existing plan and reconcile stale
+   plan evidence with the current command, outcome, and tree. If remediation changes
+   the reviewed final tree, repeat initiative acceptance on the new candidate.
    Update the plan todos from evidence.
-7. Continue eligible work inside the authorized boundary. Stop for the authorized
-   boundary, the run limit, or when no eligible work remains. A local decision or
-   exhausted deficiency pauses that work, with independent authorized work continuing.
+7. After a slice is verified and recorded, return to step 2 for the next eligible
+   approved slice in the same run. A local decision or exhausted deficiency pauses
+   only the affected work. Continue independent authorized work.
 
 Choose the action from evidence already in the plan. There is no investigate step before every slice.
 
@@ -76,7 +81,24 @@ The orchestrator runs commands the read-only verifier names and returns the raw 
 
 At the dispatch limit, or when the next honest action does not fit in the remaining dispatches, persist the recoverable minimal checkpoint, report the next action, and stop. Do not dispatch final verification without budget. Do not skip verification, shrink a criterion, or start work that cannot be verified inside the budget.
 
-Do not pause between approved slices unless a stopping rule applies.
+Keep one active stopping boundary in Workflow state. Update it in place and move
+superseded boundaries to the slice log. Recover the boundary from current user
+authorization and the approved plan if historical entries conflict. If the conflict
+cannot be resolved, pause the affected scope and continue independent authorized work.
+
+A completed slice or uncommitted checkpoint is progress. Continue eligible approved
+work without asking whether to commit or start the next slice. Stop the run only
+when the authorized boundary is reached, a run-wide safety or execution limit applies,
+or no eligible approved work remains.
+
+Before ending the turn, identify the specific rule that requires the run to stop.
+If no rule applies and approved work is eligible, send any progress update as
+commentary and take the next action in the same turn.
+
+If work remains when you stop, say why in plain language. Name the specific limit,
+scope boundary, blocker, or owner decision and explain why it prevents continuation.
+Say what is still open and what would allow work to resume. State whether the owner
+needs to act. A dispatch count or a list of next steps alone does not explain a stop.
 
 ## Dispatch accounting
 
@@ -151,7 +173,13 @@ Recovery of an open assignment:
 
 Composer everywhere. Subagents are pinned to `composer-2.5`. Premium use needs an explicit user authorization, recorded per dispatch in Workflow state and passed as the Task `model`. This file is the only place that authorization policy is stated.
 
-Dispatch ID format and the post-return model check are in [reference.md](reference.md). Zero lines, multiple lines, or an unauthorized model: checkpoint and suspend all further delegation.
+Validate the full dispatch ID before launch. Run the
+[model check](reference.md#model-check) immediately after every return, before
+using the worker's result or launching another worker. If the ID is malformed,
+the check fails, or the observation is missing or ambiguous, persist the
+checkpoint and suspend all further delegation immediately. Reconcile that exact
+dispatch under the model policy before resuming. A passing check for a different
+dispatch does not clear the suspension.
 
 The `subagentStart` hook (`.cursor/hooks.json` → `tools/hooks/cursor-subagent-start-log.mjs`) only observes. It always allows the launch.
 

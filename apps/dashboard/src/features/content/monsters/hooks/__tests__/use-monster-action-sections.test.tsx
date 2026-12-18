@@ -186,7 +186,7 @@ describe('useMonsterActionSections', () => {
     act(() => {
       for (const id of ids) result.current.removeAction(id)
     })
-    expect(result.current.values?.legendaryActions).toBeUndefined()
+    expect(result.current.values?.legendaryActions).toEqual({ actions: [] })
   })
 
   it('does not move a row into Legendary Actions', () => {

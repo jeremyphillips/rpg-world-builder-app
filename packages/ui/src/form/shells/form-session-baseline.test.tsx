@@ -103,6 +103,23 @@ describe('useFormBodyUnsaved', () => {
     expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
   })
 
+  it('keeps an edit made after reset dirty when the reset settles', async () => {
+    const { result } = renderHook(() => useForm({ defaultValues: { name: 'original' } }))
+    const form = result.current
+    registerFormSessionBaseline(form, { name: 'original' })
+
+    await act(async () => {
+      form.reset({ name: 'saved' })
+      form.setValue('name', 'new edit', { shouldDirty: true })
+      await Promise.resolve()
+      await Promise.resolve()
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    })
+
+    expect(getFormSessionBaseline(form.control)?.baseline).toEqual({ name: 'saved' })
+    expect(form.getValues()).toEqual({ name: 'new edit' })
+  })
+
   it('stays unsaved after a failed save that does not reset', () => {
     function Probe() {
       return <output data-dirty={String(useFormBodyUnsaved())} />
@@ -254,6 +271,43 @@ describe('form.reset baseline semantics', () => {
     fireEvent.click(view.getByRole('button', { name: 'Save' }))
     expect(captured?.baseline).toEqual({ name: 'saved', note: 'a' })
     expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+  })
+
+  it('advances baseline after pathless reset()', () => {
+    let captured: ReturnType<typeof getFormSessionBaseline> | undefined
+
+    function Probe() {
+      return <output data-dirty={String(useFormBodyUnsaved())} />
+    }
+
+    function Harness() {
+      const form = useForm<{ name: string; notes?: string }>({
+        defaultValues: { name: 'baseline', notes: '' },
+      })
+      const session = useSchemaFormBaseline(form, { name: 'baseline' }, fields)
+      captured = getFormSessionBaseline(form.control as unknown as Control<FieldValues>)
+      return (
+        <FormProvider {...form}>
+          <FormSessionBaselineProvider value={session}>
+            <Probe />
+            <button type="button" onClick={() => form.setValue('name', 'edited')}>
+              Edit
+            </button>
+            <button type="button" onClick={() => form.reset()}>
+              Discard
+            </button>
+          </FormSessionBaselineProvider>
+        </FormProvider>
+      )
+    }
+
+    const view = render(<Harness />)
+    fireEvent.click(view.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(view.getByRole('button', { name: 'Discard' }))
+    expect(captured?.baseline).toEqual({ name: 'baseline', notes: '' })
+    return waitFor(() => {
+      expect(view.container.querySelector('output')?.getAttribute('data-dirty')).toBe('false')
+    })
   })
 
   it('does not replace baseline when reset uses keepDefaultValues', () => {

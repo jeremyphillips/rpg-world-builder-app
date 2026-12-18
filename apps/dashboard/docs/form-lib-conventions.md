@@ -584,6 +584,26 @@ Top-level content shells share `ContentFormFooter` (`content-form-footer.tsx`) w
 | **Create** | `[Cancel]` `[Create {type}]`         | Always (click validates) — disabled only while `pending` or read-only                                                                                                                                                                                               | Navigate to `…/:id/edit` after POST; toast via `notifyContentCreated`                                                                                                                                                                                    |
 | **Edit**   | `[Discard changes]` `[Save changes]` | Session baseline divergence (`useFormBodyUnsaved`) composed with `campaignAccess.isDirty`, subclass edits, and `saveWithoutDirty` via `useContentSaveSession` / `composeFormLeaveDirty` — disabled when clean, `pending`, read-only, or Armor Class rules are stale | Stay on edit route; reset baseline from `def.toFormValues(saved, { armorClassRules })` using the authoring snapshot; one toast from coordinated save session (`onSaved`) — access-only uses availability copy, body or combined uses `notifySaveSuccess` |
 
+### Discard while save is in-flight
+
+**Invariant:** While body or campaign-access persistence is pending, **Discard changes** stays
+disabled. This is intentional product policy — coordination QA **X11** asserts it; do not file
+it as a defect.
+
+On edit shells that pass `useContentSaveSession` into `ContentFormFooter` as `actionState`,
+`discardDisabled` is true whenever `anyPending` is true (`shell pending`, `campaignAccess.isPending`,
+or RHF `isSubmitting`). `ContentEditDiscardButton` wires that flag directly. Coordinated `save()`
+also returns immediately when `anyPending` or an in-flight save is already running, so discard
+cannot race an outstanding persist through the footer.
+
+**Leave guard:** `FormUnsavedChangesGuard` in `content-form-footer.tsx` shares the shell
+`pending` signal. While `pending`, blocked in-app navigation does not open the unsaved-changes
+discard dialog — `leaveLifecycleOnRouterBlocked` clears the blocker instead
+(`form-leave-lifecycle.lib.ts`). Authors wait for Save to settle before discarding or confirming
+leave.
+
+**Verification.** The focused [form QA guide](forms/form-dirty-qa.md) lists the mounted discard and in-flight checks.
+
 Create handoff URL: `resolveContentPostCreateEditHref` in `content-form-navigation.ts`.
 Submit/error wiring: **`useContentFormSubmit`** for ContentFormDef create/edit page shells
 (`ContentCreateShell`, `ContentEditShell`), create modals, and `ContentFormHost` adapters.

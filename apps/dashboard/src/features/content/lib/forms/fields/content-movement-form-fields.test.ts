@@ -7,6 +7,7 @@ import { isContainer, type ArrayConfig, type ChipsFieldConfig } from '@rpg/ui/fo
 import {
   movementAlternativeAvailableModesHint,
   movementAlternativeChipOptions,
+  movementAlternativeFormSchema,
   movementAlternativeFormToSchema,
   movementAlternativeGroupField,
   movementAlternativeRecordToForm,
@@ -131,6 +132,17 @@ describe('content movement form fields', () => {
     const form = movementAlternativeRecordToForm(published)
     expect(form).toEqual({ modes: ['fly', 'climb'], feet: 20 })
     expect(movementAlternativeFormToSchema(form)).toEqual(published)
+  })
+
+  it('skips refine when optional alternative movement is not yet configured', () => {
+    const schema = z
+      .object({ movementAlternative: movementAlternativeFormSchema })
+      .superRefine((values, ctx) => {
+        refineMovementAlternativeForm(values.movementAlternative, [{ mode: 'walk', feet: 20 }], ctx)
+      })
+
+    const result = schema.safeParse({ movementAlternative: { modes: [], feet: undefined } })
+    expect(result.success).toBe(true)
   })
 
   it('rejects an empty modes list when alternative movement is present', () => {
