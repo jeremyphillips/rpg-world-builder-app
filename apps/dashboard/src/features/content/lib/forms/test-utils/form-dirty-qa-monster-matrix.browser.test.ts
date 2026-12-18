@@ -176,7 +176,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA monster matrix', () => 
             p0Body = s.bodyDirtyAndComposed
             p0Div = s.divergencePaths
           }
-          const affordance = await probeTraitDeleteAffordance(page)
+          const affordance = await probeTraitDeleteAffordance(page, editUrl)
           if (affordance.kind !== 'delete-available') {
             throw new Error(
               `${label}: ${affordance.kind === 'product-no-delete' ? `product overlay — no Delete trait on "${affordance.rowLabel}" (menu: ${affordance.overflowLabels.join(', ') || 'none'})` : `no overflow for "${affordance.rowLabel}"`}`,
@@ -209,36 +209,56 @@ describe.runIf(proxyHarness.page != null)('form dirty QA monster matrix', () => 
           p0Actual = `${label}: trait+size cycle completed; footer clean after triple save`
         }
 
+        const appendHomebrewSupplement = async (prefix: string): Promise<string> => {
+          if (!homebrewId) return prefix
+          try {
+            const preservedSaves = [...p0Saves]
+            const preservedFail = p0Fail
+            const preservedReload = p0Reload
+            const preservedActual = p0Actual
+            const preservedChannel = p0Channel
+            const preservedBody = p0Body
+            const preservedDiv = p0Div
+            await openHomebrewEdit()
+            p0Saves.length = 0
+            p0Fail = false
+            p0Reload = 'not run'
+            p0Actual = ''
+            await runP0TraitAndSaveCycle(homebrewEditUrl, 'HOMEBREW supplement')
+            const supplementSummary = p0Fail
+              ? `homebrew supplement failed: ${p0Actual}`
+              : `homebrew supplement passed: ${p0Actual}`
+            const supplementSaves = [...p0Saves]
+            p0Saves.length = 0
+            p0Saves.push(...preservedSaves, ...supplementSaves)
+            p0Fail = preservedFail
+            p0Reload = preservedReload
+            p0Actual = preservedActual
+            p0Channel = preservedChannel
+            p0Body = preservedBody
+            p0Div = preservedDiv
+            await openSwarm()
+            return `${prefix}; ${supplementSummary}`
+          } catch (hbError) {
+            await openSwarm().catch(() => undefined)
+            const hbMessage = hbError instanceof Error ? hbError.message : String(hbError)
+            return `${prefix}; homebrew supplement error: ${hbMessage}`
+          }
+        }
+
         try {
           await runP0TraitAndSaveCycle(swarmEditUrl, 'SYSTEM swarm')
+          if (!p0Fail) {
+            p0Actual = await appendHomebrewSupplement(p0Actual)
+          }
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error)
-          const systemTraitPathBlocked =
+          const productNoDelete =
             message.includes('product overlay — no Delete trait') ||
-            message.includes('product-no-delete') ||
-            /Traits/i.test(message)
-          if (systemTraitPathBlocked) {
-            p0Actual = `SYSTEM: ${message}; P0-equivalent on homebrew monster`
-            try {
-              await openHomebrewEdit()
-              p0Saves.length = 0
-              p0Fail = false
-              p0Reload = 'not run'
-              await runP0TraitAndSaveCycle(homebrewEditUrl, 'HOMEBREW P0-equivalent')
-              if (!p0Fail) {
-                p0Blocked = true
-                p0Actual = `SYSTEM blocked (${message}); homebrew equivalent: ${p0Actual}`
-              }
-            } catch (hbError) {
-              p0Blocked = true
-              p0Fail = true
-              p0Actual = `SYSTEM: ${message}; homebrew fallback failed: ${hbError instanceof Error ? hbError.message : String(hbError)}`
-            }
-          } else {
-            p0Blocked = true
-            p0Fail = true
-            p0Actual = `blocked: ${message}`
-          }
+            message.includes('product-no-delete')
+          p0Fail = true
+          p0Blocked = productNoDelete
+          p0Actual = await appendHomebrewSupplement(`SYSTEM failed: ${message}`)
         }
         p0Snapshots = p0Saves.join('\n---\n')
         const p0Row: QaScenarioRow = {
@@ -928,6 +948,10 @@ describe.runIf(proxyHarness.page != null)('form dirty QA monster matrix', () => 
 
     const minRows = isFormDirtyQaIdFilterActive() ? 0 : CRITICAL_RERUN_ONLY ? 6 : 15
     expect(rows.length).toBeGreaterThan(minRows)
+    if (isFormDirtyQaIdFilterActive()) {
+      const failed = rows.filter((row) => row.status === 'fail')
+      expect(failed, `scenario failures: ${JSON.stringify(failed)}`).toHaveLength(0)
+    }
     if (runError) {
       throw runError
     }

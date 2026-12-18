@@ -30,7 +30,8 @@ import {
   addClassFeatureRow,
   addSpellResolutionEffect,
   changeSavingThrowAbility,
-  changeVisibleFeatureLevel,
+  changeFeatureLevelForRow,
+  pinFirstVisibleClassFeatureRow,
   clickContentTab,
   clickDiscardChanges,
   clickSaveChanges,
@@ -50,6 +51,7 @@ import {
   toggleHasSpellcasting,
   togglePrimaryAbilityChip,
   toggleSpellComponent,
+  waitForClassEditChrome,
   waitForContentCreateChrome,
   waitForContentEditChrome,
   waitForContentPostCreateEditChrome,
@@ -139,7 +141,12 @@ describe.runIf(proxyHarness.page != null)('form dirty QA class + spell matrix', 
 
     async function openFighter(): Promise<void> {
       await page.goto(fighterEditUrl, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-      await waitForContentEditChrome(page)
+      try {
+        await waitForClassEditChrome(page)
+      } catch {
+        await page.waitForLoadState('domcontentloaded').catch(() => undefined)
+        await waitForClassEditChrome(page)
+      }
       await enableLifecycleProbe(page)
     }
 
@@ -230,9 +237,16 @@ describe.runIf(proxyHarness.page != null)('form dirty QA class + spell matrix', 
         let c1Snap = ''
         let c1Reload = ''
         try {
-          await changeVisibleFeatureLevel(page, '2')
+          const c1FeaturePin = await pinFirstVisibleClassFeatureRow(page)
+          await changeFeatureLevelForRow(page, '2', {
+            pin: c1FeaturePin,
+            expectLevelAfter: '2',
+          })
           const s1 = summarizeLifecycle((await saveWithLifecycleCapture(page)).latest)
-          await changeVisibleFeatureLevel(page, '1')
+          await changeFeatureLevelForRow(page, '1', {
+            pin: c1FeaturePin,
+            expectLevelAfter: '1',
+          })
           const s2 = summarizeLifecycle((await saveWithLifecycleCapture(page)).latest)
           c1Snap = `${s1.snapshot}\n---\n${s2.snapshot}`
           c1Channel = `${s1.channel} → ${s2.channel}`

@@ -14,8 +14,13 @@ import {
 import { areFormValuesEqual } from '@rpg/ui/form'
 import type { FieldValues } from 'react-hook-form'
 
+import { evaluateContentFormDocumentForWire } from '../validation/content-form-wire-evaluate.lib'
 import { buildSystemOverlayUpdatePayload } from './build-system-overlay-intent'
-import type { AnyContentFormDef, ContentFormInputCtx } from './content-form-registry'
+import type {
+  AnyContentFormDef,
+  ContentFormCtx,
+  ContentFormInputCtx,
+} from './content-form-registry'
 import {
   assertSystemOverlayWriteReady,
   assertSystemOverlayWriteSnapshotMatchesEntity,
@@ -129,6 +134,10 @@ export function serializeContentFormInput<
     | 'toInput'
     | 'normalizeOverlayBody'
     | 'overlayParticipantId'
+    | 'schema'
+    | 'resolveSchema'
+    | 'buildFields'
+    | 'buildTabs'
   >,
   values: FieldValues,
   ctx: ContentFormInputCtx<unknown> | undefined,
@@ -168,12 +177,19 @@ export function serializeContentFormInput<
       entityRevision: entityRecord?.overlayRevision,
     })
 
+    const overlayFormCtx = (ctx ?? {}) as ContentFormCtx
+    const parsedOverlayDocument = evaluateContentFormDocumentForWire(
+      def,
+      values,
+      overlayFormCtx,
+      validationIntent,
+    )
     payload = {
       ...buildSystemOverlayUpdatePayload({
         participantId: snapshot.participantId,
         catalogSeed: snapshot.catalogSeed,
         baseline: snapshot.overlayBaseline,
-        draft: def.normalizeOverlayBody!(values, ctx, validationIntent),
+        draft: def.normalizeOverlayBody!(parsedOverlayDocument as never, ctx, validationIntent),
         validationIntent,
         expectedOverlayRevision: snapshot.expectedOverlayRevision,
       }),

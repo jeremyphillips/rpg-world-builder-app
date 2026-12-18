@@ -22,6 +22,7 @@ import {
 } from './form-dirty-qa-monster-matrix.browser.lib'
 import {
   gotoContentEditFresh,
+  tabPanelIdFromLabel,
   waitForContentFormCreateChrome,
   waitForFormTabPanelActive,
   waitForPostCreateEditChrome,
@@ -153,11 +154,21 @@ export function contentFormSurface(page: Page) {
   return page.locator('main [data-tab-panel][data-state="active"]').first()
 }
 
+function escapeRegExpLiteral(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
 export async function clickContentTab(page: Page, name: string): Promise<void> {
   await waitForContentEditChrome(page).catch(() => undefined)
   const sections = page.getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL })
   await sections.waitFor({ state: 'visible', timeout: 60_000 })
-  const tab = sections.getByRole('button', { name: new RegExp(`^${name}$`, 'i') })
+  const tabId = tabPanelIdFromLabel(name)
+  const byDataTrigger = sections.locator(`[data-tab-trigger="${tabId}"]`)
+  const byRoleName = sections.getByRole('button', {
+    name: new RegExp(`^${escapeRegExpLiteral(name)}`, 'i'),
+  })
+  const tab = (await byDataTrigger.count()) > 0 ? byDataTrigger.first() : byRoleName.first()
+  await tab.waitFor({ state: 'visible', timeout: 30_000 })
   await tab.scrollIntoViewIfNeeded({ timeout: 15_000 }).catch(() => undefined)
   await tab.click({ timeout: 30_000 })
   await waitForFormTabPanelActive(page, name).catch(() => undefined)
@@ -165,6 +176,19 @@ export async function clickContentTab(page: Page, name: string): Promise<void> {
 
 export async function waitForContentEditChrome(page: Page): Promise<void> {
   await waitForTabbedFormSections(page)
+}
+
+/** Class edit shell — Features tab strip present (not generic tabbed-form only). */
+export async function waitForClassEditChrome(page: Page): Promise<void> {
+  await waitForTabbedFormSections(page)
+  await page
+    .getByRole('button', { name: /^Save changes$/i })
+    .waitFor({ state: 'visible', timeout: 60_000 })
+  const sections = page.getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL })
+  await sections.locator('[data-tab-trigger="features"]').waitFor({
+    state: 'visible',
+    timeout: 60_000,
+  })
 }
 
 export async function waitForContentCreateChrome(page: Page): Promise<void> {
@@ -228,21 +252,60 @@ function featuresTabScope(page: Page) {
   return page.locator('[data-tab-panel="features"]')
 }
 
-export async function selectFirstClassFeatureRow(page: Page): Promise<void> {
+/** Stable identity for a class feature nav row across level-driven list reorder. */
+export type ClassFeatureRowPin = {
+  /** Display name from the editor Name field (unchanged when only level changes). */
+  featureName: string
+}
+
+async function classFeaturesNavScope(page: Page) {
   await clickContentTab(page, 'Features')
   const panel = featuresTabScope(page)
   await panel.waitFor({ state: 'visible', timeout: 30_000 })
   const nav = panel.getByRole('navigation', { name: /^Features$/i })
   if (await nav.isVisible({ timeout: 5_000 }).catch(() => false)) {
-    await nav.getByRole('button').first().click({ timeout: 15_000 })
-  } else {
-    await panel.getByRole('button').first().click({ timeout: 15_000 })
+    return nav
   }
+  return panel
+}
+
+export async function selectFirstClassFeatureRow(page: Page): Promise<void> {
+  const scope = await classFeaturesNavScope(page)
+  await scope.getByRole('button').first().click({ timeout: 15_000 })
   await page.waitForTimeout(300)
 }
 
-export async function changeVisibleFeatureLevel(page: Page, levelLabel: string): Promise<string> {
+export async function captureSelectedClassFeatureRowPin(page: Page): Promise<ClassFeatureRowPin> {
+  const nameField = page.getByRole('textbox', { name: /^Name$/i })
+  await nameField.waitFor({ state: 'visible', timeout: 20_000 })
+  const featureName = (await nameField.inputValue()).trim()
+  if (!featureName) {
+    throw new Error('Cannot pin class feature row: Name field is empty')
+  }
+  return { featureName }
+}
+
+export async function pinFirstVisibleClassFeatureRow(page: Page): Promise<ClassFeatureRowPin> {
   await selectFirstClassFeatureRow(page)
+  return captureSelectedClassFeatureRowPin(page)
+}
+
+export async function selectClassFeatureRow(page: Page, pin: ClassFeatureRowPin): Promise<void> {
+  const scope = await classFeaturesNavScope(page)
+  const pattern = new RegExp(escapeRegExpLiteral(pin.featureName), 'i')
+  const rowButton = scope.getByRole('button', { name: pattern })
+  await rowButton.waitFor({ state: 'visible', timeout: 20_000 })
+  await rowButton.click({ timeout: 15_000 })
+  await page.waitForTimeout(300)
+}
+
+export async function readVisibleFeatureLevel(page: Page): Promise<string> {
+  const levelField = page.getByRole('combobox', { name: /^Level$/i }).first()
+  await levelField.waitFor({ state: 'visible', timeout: 20_000 })
+  return (await levelField.innerText()).trim()
+}
+
+async function setVisibleFeatureLevelCombobox(page: Page, levelLabel: string): Promise<string> {
   const levelField = page.getByRole('combobox', { name: /^Level$/i }).first()
   await levelField.waitFor({ state: 'visible', timeout: 20_000 })
   const before = (await levelField.innerText()).trim()
@@ -252,6 +315,36 @@ export async function changeVisibleFeatureLevel(page: Page, levelLabel: string):
     .click({ timeout: 10_000 })
   await page.waitForTimeout(200)
   return before
+}
+
+export type ChangeFeatureLevelForRowOptions = {
+  pin: ClassFeatureRowPin
+  /** When set, assert the level combobox shows this value after the change. */
+  expectLevelAfter?: string
+}
+
+export async function changeFeatureLevelForRow(
+  page: Page,
+  levelLabel: string,
+  options: ChangeFeatureLevelForRowOptions,
+): Promise<string> {
+  await selectClassFeatureRow(page, options.pin)
+  const before = await setVisibleFeatureLevelCombobox(page, levelLabel)
+  if (options.expectLevelAfter !== undefined) {
+    const after = await readVisibleFeatureLevel(page)
+    if (!new RegExp(`^${escapeRegExpLiteral(options.expectLevelAfter)}$`, 'i').test(after)) {
+      throw new Error(
+        `Feature "${options.pin.featureName}" level expected ${options.expectLevelAfter} after change, got "${after}"`,
+      )
+    }
+  }
+  return before
+}
+
+/** Changes level on the first nav row — list order may change after save; prefer {@link changeFeatureLevelForRow} when reverting. */
+export async function changeVisibleFeatureLevel(page: Page, levelLabel: string): Promise<string> {
+  await selectFirstClassFeatureRow(page)
+  return setVisibleFeatureLevelCombobox(page, levelLabel)
 }
 
 export async function addClassFeatureRow(page: Page): Promise<void> {

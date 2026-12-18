@@ -162,6 +162,20 @@ export async function readLifecycleRecords(page: Page): Promise<FormSaveLifecycl
   return records as FormSaveLifecycleAttemptRecord[]
 }
 
+export async function readLifecycleHarnessDiagnostics(page: Page): Promise<{
+  probeEnabled: boolean
+  recordCount: number
+}> {
+  return page.evaluate((enabledKey) => {
+    const win = window as unknown as Record<string, unknown>
+    const raw = window.__FORM_SAVE_LIFECYCLE__?.getRecords?.()
+    return {
+      probeEnabled: win[enabledKey] === true,
+      recordCount: Array.isArray(raw) ? raw.length : 0,
+    }
+  }, FORM_SAVE_LIFECYCLE_ENABLED_WINDOW_KEY)
+}
+
 export async function readFooterState(page: Page): Promise<{
   saveDisabled: boolean
   discardDisabled: boolean
@@ -177,6 +191,21 @@ export async function readFooterState(page: Page): Promise<{
   const discardDisabled = discardVisible ? await discard.isDisabled() : true
   const saveLabel = (await save.innerText().catch(() => '')) || ''
   return { saveDisabled, discardDisabled, saveLabel }
+}
+
+/** Wait until Save changes is visible and enabled (dirty footer ready). */
+export async function waitForSaveEnabled(page: Page, timeoutMs = 30_000): Promise<void> {
+  const save = page.getByRole('button', { name: /^Save changes$/i })
+  await save.waitFor({ state: 'visible', timeout: timeoutMs })
+  await page.waitForFunction(
+    () => {
+      const buttons = Array.from(document.querySelectorAll('button'))
+      const saveBtn = buttons.find((b) => /^Save changes$/i.test(b.textContent ?? ''))
+      return Boolean(saveBtn && !saveBtn.disabled)
+    },
+    undefined,
+    { timeout: timeoutMs },
+  )
 }
 
 export async function waitForSaveSettled(page: Page, timeoutMs = 45_000): Promise<void> {
@@ -205,6 +234,23 @@ export async function clickSaveChanges(page: Page): Promise<void> {
 /** Fire Save without waiting for the in-flight submit to finish (coordination X8–X11). */
 export async function clickSaveChangesImmediate(page: Page): Promise<void> {
   await page.getByRole('button', { name: /^Save changes$/i }).click({ timeout: 15_000 })
+}
+
+/** X8: two Save dispatches before Playwright re-waits for post-click disabled state. */
+export async function clickSaveChangesDoubleImmediate(page: Page): Promise<void> {
+  await waitForSaveEnabled(page)
+  await page.evaluate(() => {
+    const buttons = Array.from(document.querySelectorAll('button'))
+    const saveBtn = buttons.find((b) => /^Save changes$/i.test(b.textContent ?? '')) as
+      | HTMLButtonElement
+      | undefined
+    if (!saveBtn?.disabled) {
+      saveBtn?.click()
+      saveBtn?.click()
+      return
+    }
+    throw new Error('Save changes not enabled for double immediate click')
+  })
 }
 
 export async function isSaveSubmitInFlight(page: Page): Promise<boolean> {
@@ -271,6 +317,17 @@ export async function scrollFormPanelBy(page: Page, deltaY: number): Promise<voi
     }
   }, deltaY)
   await page.waitForTimeout(250)
+}
+
+async function safeScrollIntoFormView(
+  page: Page,
+  target: ReturnType<Page['locator']>,
+): Promise<void> {
+  try {
+    await scrollIntoFormView(page, target)
+  } catch {
+    // Save/reconcile may replace the detail rail; click proceeds when the control is still mounted.
+  }
 }
 
 export async function scrollIntoFormView(
@@ -369,44 +426,185 @@ async function acquireDeathBurstSaveAuthoring(page: Page): Promise<void> {
   }
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+/** Stable list-row label for overlay trait add/delete harness steps (system + homebrew). */
+export const FORM_DIRTY_QA_TRAIT_ROW_NAME = 'QA P0 Harness Trait'
+
+/** Zero-based traits list index for the overlay row appended by `addSavingThrowTrait`. */
+let harnessOverlayTraitListIndex: number | undefined
+
+async function fillHarnessTraitInlineTitle(page: Page, label: string): Promise<void> {
+  const traits = traitsTabSurface(page)
+  const titleRow = traits.locator('[data-master-detail-title-row]').first()
+  const openEditors = [
+    titleRow.getByRole('textbox', { name: /^Name$/i }),
+    titleRow.getByRole('textbox', { name: /^Custom name$/i }),
+    traits.getByRole('textbox', { name: /^Name$/i }).last(),
+    traits.getByRole('textbox', { name: /^Custom name$/i }).last(),
+  ]
+  for (const field of openEditors) {
+    if (await field.isVisible({ timeout: 400 }).catch(() => false)) {
+      await field.fill(label)
+      await field.press('Enter')
+      return
+    }
+  }
+  const editTriggers = [
+    titleRow.getByRole('button', { name: /^Edit name$/i }),
+    titleRow.getByRole('button', { name: /^Edit custom name$/i }),
+    page.getByRole('button', { name: /^Edit name$/i }),
+    page.getByRole('button', { name: /^Edit custom name$/i }),
+  ]
+  for (const trigger of editTriggers) {
+    if (await trigger.isVisible({ timeout: 800 }).catch(() => false)) {
+      await trigger.click()
+      break
+    }
+  }
+  for (const field of openEditors) {
+    if (await field.isVisible({ timeout: 3_000 }).catch(() => false)) {
+      await field.fill(label)
+      await field.press('Enter')
+      return
+    }
+  }
+  throw new Error(`harness trait stamp: no Name/Custom name field visible for "${label}"`)
+}
+
+export async function stampHarnessTraitRowLabel(page: Page): Promise<void> {
+  const label = FORM_DIRTY_QA_TRAIT_ROW_NAME
+  await fillHarnessTraitInlineTitle(page, label)
+  const nav = await traitsMasterDetailNav(page)
+  await traitListRowButtons(nav)
+    .filter({ hasText: label })
+    .last()
+    .waitFor({ state: 'visible', timeout: 15_000 })
+  await page.waitForTimeout(200)
+}
+
+function traitListRowButtons(nav: Awaited<ReturnType<typeof traitsMasterDetailNav>>) {
+  return nav.locator('li').getByRole('button')
+}
+
+async function selectHarnessOverlayTraitRow(page: Page): Promise<void> {
+  await openTraitsTab(page)
+  await waitForSaveSettled(page).catch(() => undefined)
+  const nav = await traitsMasterDetailNav(page)
+  const listRows = traitListRowButtons(nav)
+  const rowCount = await listRows.count()
+  if (
+    harnessOverlayTraitListIndex !== undefined &&
+    harnessOverlayTraitListIndex >= 0 &&
+    harnessOverlayTraitListIndex < rowCount
+  ) {
+    await listRows.nth(harnessOverlayTraitListIndex).click({ timeout: 15_000 })
+    return
+  }
+  const stamped = listRows.filter({ hasText: FORM_DIRTY_QA_TRAIT_ROW_NAME }).last()
+  if (await stamped.isVisible({ timeout: 4_000 }).catch(() => false)) {
+    await stamped.click({ timeout: 15_000 })
+    return
+  }
+  // Post-save list title may revert to derived save copy while the overlay row remains persisted.
+  const saveDerived = listRows.filter({ hasText: /Saving Throw|Unnamed Trait/i }).last()
+  if (await saveDerived.isVisible({ timeout: 4_000 }).catch(() => false)) {
+    await saveDerived.click({ timeout: 15_000 })
+    return
+  }
+  const count = await listRows.count()
+  if (count === 0) {
+    throw new Error('harness trait row: traits nav has no selectable rows')
+  }
+  await listRows.nth(count - 1).click({ timeout: 15_000 })
+}
+
+async function harnessAuthoredTraitActionsButton(page: Page) {
+  const actionsLabel = `Actions for ${FORM_DIRTY_QA_TRAIT_ROW_NAME}`
+  const exact = page.getByRole('button', {
+    name: new RegExp(`^${escapeRegExp(actionsLabel)}$`, 'i'),
+  })
+  if (
+    await exact
+      .last()
+      .isVisible({ timeout: 2_500 })
+      .catch(() => false)
+  ) {
+    return exact.last()
+  }
+  const fallback = page.getByRole('button', { name: /^Actions for /i }).last()
+  await fallback.waitFor({ state: 'visible', timeout: 12_000 })
+  return fallback
+}
+
 export async function addSavingThrowTrait(page: Page): Promise<void> {
   await openTraitsTab(page)
   await clickTraitsAdd(page)
   await page.keyboard.press('End')
   const saveTrait = page.getByRole('menuitem', { name: /saving throw/i }).first()
-  const saveMenuVisible = await saveTrait
-    .waitFor({ state: 'visible', timeout: 10_000 })
-    .then(() => true)
-    .catch(() => false)
-  if (saveMenuVisible) {
+  const customTrait = page.getByRole('menuitem', { name: /custom trait/i }).first()
+  let acquired: 'save' | 'custom' | 'death-burst' | null = null
+  if (await saveTrait.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await saveTrait.scrollIntoViewIfNeeded({ timeout: 10_000 })
     await saveTrait.click()
     await page.keyboard.press('Escape')
-  }
-  let chromeReady = saveMenuVisible ? await waitForSaveAuthoringChrome(page) : false
-  if (!chromeReady) {
-    await page.keyboard.press('Escape')
-    await clickTraitsAdd(page)
-    await acquireDeathBurstSaveAuthoring(page)
-    chromeReady = await waitForSaveAuthoringChrome(page)
-  }
-  if (!chromeReady) {
-    throw new Error(
-      'Saving throw authoring chrome did not mount (create:save and Death Burst fallback)',
-    )
-  }
-  const targetAbility = page.getByRole('combobox', { name: /^Target ability$/i })
-  await scrollIntoFormView(page, targetAbility)
-  await page
-    .getByRole('group', { name: /Saving throw/i })
-    .waitFor({ state: 'visible', timeout: 15_000 })
-  const traitNameField = page.locator('main').getByRole('textbox', { name: 'Name' }).last()
-  if (await traitNameField.isVisible({ timeout: 3_000 }).catch(() => false)) {
-    const value = await traitNameField.inputValue()
-    if (!value.trim()) {
-      await traitNameField.fill('QA Death Burst')
+    if (await waitForSaveAuthoringChrome(page)) {
+      acquired = 'save'
     }
   }
+  if (!acquired && (await customTrait.isVisible({ timeout: 3_000 }).catch(() => false))) {
+    await page.keyboard.press('Escape').catch(() => undefined)
+    await clickTraitsAdd(page)
+    await customTrait.click()
+    await page.keyboard.press('Escape')
+    acquired = 'custom'
+  }
+  if (!acquired) {
+    await page.keyboard.press('Escape').catch(() => undefined)
+    await clickTraitsAdd(page)
+    await acquireDeathBurstSaveAuthoring(page)
+    if (await waitForSaveAuthoringChrome(page)) {
+      acquired = 'death-burst'
+    }
+  }
+  if (!acquired) {
+    throw new Error(
+      'Trait acquisition failed (custom trait, create:save, and Death Burst fallback)',
+    )
+  }
+  if (acquired === 'custom') {
+    const rulesText = page.getByRole('textbox', { name: /rules text/i }).last()
+    if (await rulesText.isVisible({ timeout: 5_000 }).catch(() => false)) {
+      await rulesText.fill('QA harness overlay trait body for save/delete cycle.')
+    }
+  }
+  if (acquired === 'save' || acquired === 'death-burst') {
+    const targetAbility = page.getByRole('combobox', { name: /^Target ability$/i })
+    await scrollIntoFormView(page, targetAbility)
+    await page
+      .getByRole('group', { name: /Saving throw/i })
+      .waitFor({ state: 'visible', timeout: 15_000 })
+    if (
+      acquired === 'save' &&
+      (await targetAbility.isVisible({ timeout: 2_000 }).catch(() => false))
+    ) {
+      await targetAbility.click()
+      const firstOption = page.getByRole('option').first()
+      if (await firstOption.isVisible({ timeout: 3_000 }).catch(() => false)) {
+        await firstOption.click()
+      } else {
+        await page.keyboard.press('ArrowDown')
+        await page.keyboard.press('Enter')
+      }
+      await page.waitForTimeout(200)
+    }
+  }
+  await stampHarnessTraitRowLabel(page)
+  const nav = await traitsMasterDetailNav(page)
+  const afterCount = await traitListRowButtons(nav).count()
+  harnessOverlayTraitListIndex = afterCount > 0 ? afterCount - 1 : 0
 }
 
 export function isFormFooterClean(state: {
@@ -416,35 +614,23 @@ export function isFormFooterClean(state: {
   return state.saveDisabled && state.discardDisabled
 }
 
-export const FORM_DIRTY_QA_TRAIT_ROW_NAME = 'QA Death Burst'
-
 export type TraitDeleteAffordance =
   | { kind: 'delete-available' }
   | { kind: 'product-no-delete'; overflowLabels: string[]; rowLabel: string }
   | { kind: 'overflow-missing'; rowLabel: string }
 
-export async function probeTraitDeleteAffordance(page: Page): Promise<TraitDeleteAffordance> {
-  await openTraitsTab(page)
-  const qaRow = page.getByRole('button', { name: /QA Death Burst/i }).first()
-  const genericRow = page.getByRole('button', { name: /Death Burst|Unnamed Trait/i }).first()
-  const row = (await qaRow.isVisible({ timeout: 3_000 }).catch(() => false)) ? qaRow : genericRow
-  const rowLabel = ((await row.innerText().catch(() => '')) || 'trait row').trim()
-  await row.click({ timeout: 15_000 })
-  const qaActions = page.getByRole('button', { name: /Actions for QA Death Burst/i })
-  const deathBurstActions = page.getByRole('button', { name: /Actions for Death Burst/i })
-  const unnamedActions = page.getByRole('button', { name: /Actions for Unnamed Trait/i })
-  const actions =
-    (await qaActions.count()) > 0
-      ? qaActions.last()
-      : (await deathBurstActions.count()) > 0
-        ? deathBurstActions.last()
-        : (await unnamedActions.count()) > 0
-          ? unnamedActions.last()
-          : page.getByRole('button', { name: /Actions for /i }).last()
-  if (!(await actions.isVisible({ timeout: 8_000 }).catch(() => false))) {
-    return { kind: 'overflow-missing', rowLabel }
-  }
-  await scrollIntoFormView(page, actions)
+async function harnessSaveTraitRemoveAvailable(page: Page): Promise<boolean> {
+  const removeSave = page.getByRole('button', { name: /^Remove saving throw$/i })
+  return removeSave.isVisible({ timeout: 2_000 }).catch(() => false)
+}
+
+async function scanTraitOverflowMenu(page: Page): Promise<{
+  overflowLabels: string[]
+  hasDelete: boolean
+} | null> {
+  const actions = await harnessAuthoredTraitActionsButton(page).catch(() => null)
+  if (!actions) return null
+  await safeScrollIntoFormView(page, actions)
   await actions.click()
   await page.waitForTimeout(400)
   const overflowLabels = await page
@@ -453,34 +639,125 @@ export async function probeTraitDeleteAffordance(page: Page): Promise<TraitDelet
     .catch(() => [] as string[])
   const hasDelete = overflowLabels.some((label) => /delete trait/i.test(label))
   await page.keyboard.press('Escape').catch(() => undefined)
-  if (!hasDelete) {
-    return { kind: 'product-no-delete', overflowLabels, rowLabel }
+  return { overflowLabels, hasDelete }
+}
+
+async function scanHarnessTraitDeleteAffordance(
+  page: Page,
+): Promise<
+  | { kind: 'delete-available' }
+  | { kind: 'product-no-delete'; overflowLabels: string[] }
+  | { kind: 'overflow-missing' }
+> {
+  await openTraitsTab(page)
+  await waitForSaveSettled(page).catch(() => undefined)
+  const nav = await traitsMasterDetailNav(page)
+  const listRows = traitListRowButtons(nav)
+  const count = await listRows.count()
+  if (count === 0) return { kind: 'overflow-missing' }
+
+  const indices: number[] = []
+  if (
+    harnessOverlayTraitListIndex !== undefined &&
+    harnessOverlayTraitListIndex >= 0 &&
+    harnessOverlayTraitListIndex < count
+  ) {
+    indices.push(harnessOverlayTraitListIndex)
   }
-  return { kind: 'delete-available' }
+  if (count > 0 && !indices.includes(count - 1)) {
+    indices.push(count - 1)
+  }
+  for (let i = count - 1; i >= 0; i -= 1) {
+    if (!indices.includes(i)) indices.push(i)
+  }
+
+  let overlayNoDelete: { index: number; overflowLabels: string[] } | undefined
+
+  for (const index of indices) {
+    await listRows.nth(index).click({ timeout: 15_000 })
+    if (await harnessSaveTraitRemoveAvailable(page)) {
+      harnessOverlayTraitListIndex = index
+      return { kind: 'delete-available' }
+    }
+    const menu = await scanTraitOverflowMenu(page)
+    if (!menu) continue
+    if (menu.hasDelete) {
+      harnessOverlayTraitListIndex = index
+      return { kind: 'delete-available' }
+    }
+    if (menu.overflowLabels.length > 0) {
+      const rowText = await listRows
+        .nth(index)
+        .innerText()
+        .catch(() => '')
+      const overlayRow =
+        rowText.includes(FORM_DIRTY_QA_TRAIT_ROW_NAME) || index === harnessOverlayTraitListIndex
+      if (overlayRow && !overlayNoDelete) {
+        overlayNoDelete = { index, overflowLabels: menu.overflowLabels }
+      }
+    }
+  }
+
+  if (overlayNoDelete) {
+    harnessOverlayTraitListIndex = overlayNoDelete.index
+    return { kind: 'product-no-delete', overflowLabels: overlayNoDelete.overflowLabels }
+  }
+
+  if (
+    harnessOverlayTraitListIndex !== undefined &&
+    harnessOverlayTraitListIndex >= 0 &&
+    harnessOverlayTraitListIndex < count
+  ) {
+    await listRows.nth(harnessOverlayTraitListIndex).click({ timeout: 15_000 })
+    if (await harnessSaveTraitRemoveAvailable(page)) {
+      return { kind: 'delete-available' }
+    }
+    const menu = await scanTraitOverflowMenu(page)
+    if (menu && !menu.hasDelete && menu.overflowLabels.length > 0) {
+      return { kind: 'product-no-delete', overflowLabels: menu.overflowLabels }
+    }
+  }
+  return { kind: 'overflow-missing' }
+}
+
+function traitDeleteAffordanceFromScan(
+  scanned:
+    | { kind: 'delete-available' }
+    | { kind: 'product-no-delete'; overflowLabels: string[] }
+    | { kind: 'overflow-missing' },
+): TraitDeleteAffordance {
+  const rowLabel = FORM_DIRTY_QA_TRAIT_ROW_NAME
+  if (scanned.kind === 'delete-available') return scanned
+  if (scanned.kind === 'product-no-delete') {
+    return { kind: 'product-no-delete', overflowLabels: scanned.overflowLabels, rowLabel }
+  }
+  return { kind: 'overflow-missing', rowLabel }
+}
+
+export async function probeTraitDeleteAffordance(
+  page: Page,
+  recoverEditUrl?: string,
+): Promise<TraitDeleteAffordance> {
+  if (recoverEditUrl) {
+    await hardReloadEdit(page, recoverEditUrl)
+  }
+  return traitDeleteAffordanceFromScan(await scanHarnessTraitDeleteAffordance(page))
 }
 
 async function clickTraitRowOverflowDelete(page: Page): Promise<void> {
-  await openTraitsTab(page)
-  const qaRow = page.getByRole('button', { name: /QA Death Burst/i }).first()
-  const genericRow = page.getByRole('button', { name: /Death Burst|Unnamed Trait/i }).first()
-  const row = (await qaRow.isVisible({ timeout: 3_000 }).catch(() => false)) ? qaRow : genericRow
-  const rowLabel = ((await row.innerText().catch(() => '')) || 'trait row').trim()
-  await row.click({ timeout: 15_000 })
-  const qaActions = page.getByRole('button', { name: /Actions for QA Death Burst/i })
-  const deathBurstActions = page.getByRole('button', { name: /Actions for Death Burst/i })
-  const unnamedActions = page.getByRole('button', { name: /Actions for Unnamed Trait/i })
-  const actions =
-    (await qaActions.count()) > 0
-      ? qaActions.last()
-      : (await deathBurstActions.count()) > 0
-        ? deathBurstActions.last()
-        : (await unnamedActions.count()) > 0
-          ? unnamedActions.last()
-          : page.getByRole('button', { name: /Actions for /i }).last()
-  if (!(await actions.isVisible({ timeout: 8_000 }).catch(() => false))) {
+  const rowLabel = FORM_DIRTY_QA_TRAIT_ROW_NAME
+  await selectHarnessOverlayTraitRow(page)
+  const removeSave = page.getByRole('button', { name: /^Remove saving throw$/i })
+  if (await removeSave.isVisible({ timeout: 3_000 }).catch(() => false)) {
+    await removeSave.click()
+    await page.waitForTimeout(400)
+    return
+  }
+  const actions = await harnessAuthoredTraitActionsButton(page).catch(() => null)
+  if (!actions) {
     throw new Error(`overflow-missing: no Actions control for trait row "${rowLabel}"`)
   }
-  await scrollIntoFormView(page, actions)
+  await safeScrollIntoFormView(page, actions)
   await actions.click()
   await page.waitForTimeout(400)
   const overflowLabels = await page
@@ -518,6 +795,7 @@ export async function saveWithLifecycleCapture(page: Page): Promise<{
   await enableLifecycleProbe(page)
   const beforeLen = (await readLifecycleRecords(page)).length
   await clickSaveChanges(page)
+  await waitForSaveSettled(page).catch(() => undefined)
   await page
     .waitForFunction(
       (prev) => (window.__FORM_SAVE_LIFECYCLE__?.getRecords?.()?.length ?? 0) > prev,

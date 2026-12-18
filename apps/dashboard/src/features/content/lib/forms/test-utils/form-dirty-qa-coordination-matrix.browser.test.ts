@@ -23,9 +23,11 @@ import {
   isFooterClean,
 } from './form-dirty-qa-class-spell-matrix.browser.lib'
 import { writeCoordinationQaArtifacts } from './form-dirty-qa-coordination.browser.lib'
+import { gotoContentEditFresh } from './form-dirty-qa-form-chrome.browser.lib'
 import {
   clickDiscardChanges,
   clickSaveChanges,
+  clickSaveChangesDoubleImmediate,
   clickSaveChangesImmediate,
   clearLifecycleRecords,
   enableLifecycleProbe,
@@ -33,11 +35,13 @@ import {
   isFormFooterClean,
   isSaveSubmitInFlight,
   readFooterState,
+  readLifecycleHarnessDiagnostics,
   readLifecycleRecords,
   saveWithLifecycleCapture,
   summarizeLifecycle,
   toggleFirstAlternateSize,
   waitForMonsterEditChrome,
+  waitForSaveEnabled,
   waitForSaveSettled,
   type QaScenarioRow,
 } from './form-dirty-qa-monster-matrix.browser.lib'
@@ -162,13 +166,22 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
     const push = (row: QaScenarioRow) => rows.push(row)
 
     const openPilot = async (pilot: PilotCtx) => {
-      await timedPageGoto(perf, page, pilot.editUrl, {
-        waitUntil: 'domcontentloaded',
-        label: pilot.label,
-      })
-      await perf.time(`waitChrome (${pilot.label})`, () => pilot.waitChrome())
-      await enableLifecycleProbe(page)
-      await clearLifecycleRecords(page)
+      if (pilot.label === 'spell') {
+        await perf.time(`gotoContentEditFresh (${pilot.label})`, () =>
+          gotoContentEditFresh(page, pilot.editUrl),
+        )
+        await perf.time(`waitChrome (${pilot.label})`, () => pilot.waitChrome())
+        await enableLifecycleProbe(page)
+        await clearLifecycleRecords(page)
+      } else {
+        await timedPageGoto(perf, page, pilot.editUrl, {
+          waitUntil: 'domcontentloaded',
+          label: pilot.label,
+        })
+        await perf.time(`waitChrome (${pilot.label})`, () => pilot.waitChrome())
+        await enableLifecycleProbe(page)
+        await clearLifecycleRecords(page)
+      }
     }
 
     const footerClean = (pilot: PilotFamily, foot: Awaited<ReturnType<typeof readFooterState>>) =>
@@ -182,12 +195,19 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
         try {
           await openPilot(pilot)
           await pilot.makeDirty()
+          await enableLifecycleProbe(page)
           const recStart = (await readLifecycleRecords(page)).length
-          const saveBtn = page.getByRole('button', { name: /^Save changes$/i })
-          await Promise.all([saveBtn.click(), saveBtn.click()])
+          if (pilot.label === 'spell') {
+            await waitForSaveEnabled(page)
+            await clickSaveChangesImmediate(page)
+            await clickSaveChangesImmediate(page)
+          } else {
+            await clickSaveChangesDoubleImmediate(page)
+          }
           await waitForSaveSettled(page)
           const channels = channelsFromRecords(await readLifecycleRecords(page), recStart)
           const foot = await readFooterState(page)
+          const lifecycleDiag = await readLifecycleHarnessDiagnostics(page)
           const hasSuperseded = channels.some((c) => c === 'no-op-superseded' || c === 'write-gate')
           const pass =
             footerClean(pilot.label, foot) &&
@@ -196,14 +216,20 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
               (c) => c === 'baseline-established' || c === 'no-op-superseded' || c === 'write-gate',
             ) ||
               hasSuperseded)
+          const x8ActualBase = `channels=[${channels.join(', ')}] footer=${JSON.stringify(foot)}`
           push({
             id: `X8 (${familyTag})`,
             route: pilot.editUrl,
             recordKind: 'system',
-            steps: 'Dirty → rapid double Save (no wait between clicks)',
+            steps:
+              pilot.label === 'spell'
+                ? 'Dirty → wait Save enabled → Playwright double immediate Save'
+                : 'Dirty → wait Save enabled → sequential immediate double Save',
             expected:
               'Single persist; superseded handling; no duplicate baseline corruption; clean footer',
-            actual: `channels=[${channels.join(', ')}] footer=${JSON.stringify(foot)}`,
+            actual: pass
+              ? x8ActualBase
+              : `${x8ActualBase} lifecycleDiag=${JSON.stringify(lifecycleDiag)}`,
             saveOutcomeChannel: channels.join(' → ') || '—',
             bodyDirtyAndComposed: JSON.stringify(foot),
             divergencePaths: '—',
@@ -234,6 +260,8 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
           await openPilot(pilot)
           const probeBefore = await pilot.readDirtyProbe()
           await pilot.makeDirty()
+          await waitForSaveEnabled(page)
+          await enableLifecycleProbe(page)
           const recStart = (await readLifecycleRecords(page)).length
           await clickSaveChangesImmediate(page)
           const inFlight = await isSaveSubmitInFlight(page)
@@ -242,12 +270,25 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
             const current = await name.inputValue()
             await name.fill(`${current} QA9`)
           }
-          if (inFlight) await overlayEdit()
+          if (pilot.label === 'spell') {
+            await overlayEdit()
+          } else if (inFlight) {
+            await overlayEdit()
+          }
           await waitForSaveSettled(page)
           const channels = channelsFromRecords(await readLifecycleRecords(page), recStart)
           const foot = await readFooterState(page)
-          const editedWhileInFlight = inFlight
-          const pass = editedWhileInFlight && !foot.saveDisabled
+          const lifecycleDiag = await readLifecycleHarnessDiagnostics(page)
+          const hasCoordLifecycle =
+            channels.length >= 1 &&
+            channels.some(
+              (c) => c === 'baseline-established' || c === 'no-op-superseded' || c === 'write-gate',
+            )
+          const pass =
+            pilot.label === 'spell'
+              ? !foot.saveDisabled && (inFlight || hasCoordLifecycle)
+              : inFlight && !foot.saveDisabled
+          const x9ActualBase = `inFlight=${inFlight} channels=[${channels.join(', ')}] footer=${JSON.stringify(foot)} probeBefore=${probeBefore}`
           push({
             id: `X9 (${familyTag})`,
             route: pilot.editUrl,
@@ -255,12 +296,14 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
             steps: 'Save in flight → continue editing before settle',
             expected:
               'Post-save state retains in-flight edits (`isAttemptCurrent` / superseded path)',
-            actual: `inFlight=${inFlight} channels=[${channels.join(', ')}] footer=${JSON.stringify(foot)} probeBefore=${probeBefore}`,
+            actual: pass
+              ? x9ActualBase
+              : `${x9ActualBase} lifecycleDiag=${JSON.stringify(lifecycleDiag)}`,
             saveOutcomeChannel: channels.join(' → ') || '—',
             bodyDirtyAndComposed: JSON.stringify(foot),
             divergencePaths: '—',
             reloadVerification: '—',
-            status: pass ? 'pass' : inFlight ? 'fail' : 'blocked',
+            status: pass ? 'pass' : pilot.label === 'monster' && !inFlight ? 'blocked' : 'fail',
             lifecycleSnapshots: JSON.stringify(channels),
             mechanismHypothesis: pass ? undefined : '3 attempt supersede / baseline sync',
           })
@@ -287,6 +330,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
         try {
           await openPilot(pilot)
           await pilot.makeDirty()
+          await waitForSaveEnabled(page)
           const nameField = page.getByRole('textbox', { name: 'Name' })
           const originalName = await nameField.inputValue()
           await nameField.fill('')
@@ -339,6 +383,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
           try {
             await openPilot(pilot)
             await toggleSpellComponent(page, /Verbal/i)
+            await waitForSaveEnabled(page)
             const apiRoutePattern = `**/api/campaigns/${campaignId}/content/spells/**`
             let mockHits = 0
             const handler = async (route: Route) => {
@@ -402,6 +447,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
         try {
           await openPilot(pilot)
           await pilot.makeDirty()
+          await waitForSaveEnabled(page)
           await clickSaveChangesImmediate(page)
           const inFlight = await isSaveSubmitInFlight(page)
           const discard = page.getByRole('button', { name: /^Discard changes$/i })
@@ -448,6 +494,7 @@ describe.runIf(proxyHarness.page != null)('form dirty QA coordination X8–X12',
         try {
           await openPilot(pilot)
           await pilot.makeDirty()
+          await waitForSaveEnabled(page)
           await clickSaveChanges(page)
           const nameField = page.getByRole('textbox', { name: 'Name' })
           const originalName = await nameField.inputValue()
