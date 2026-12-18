@@ -53,6 +53,15 @@ import {
   resolveNextSlugCandidate,
 } from './slug/resolve-unique-content-slug'
 import { areMongoTransactionsEnabled, runInTransaction } from '../../../lib/mongo-transaction'
+
+function isPatchTargetDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: number }).code === 11000
+  )
+}
 import {
   extractCatalogMediaWriteEnvelope,
   isCatalogMediaContentType,
@@ -550,24 +559,49 @@ async function updateSystemPatch<T extends StoredEntity>(
   let patchDocumentForRead: StoredOverlayPatchDocument | null = existingPatchDoc
 
   if (!unchanged) {
-    const filter = overlayVersionPredicate(campaignId, entityId, expectedOverlayVersion)
-    const isInsert = existingPatchDoc === null
-    const setFields: Record<string, unknown> = { patch: stored }
     if (existingPatchDoc === null) {
-      setFields.generation = randomUUID()
-    }
-    const updatePayload = { $set: setFields }
+      if (expectedOverlayVersion !== null) {
+        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      }
+      try {
+        const inserted = await config.patchModel.collection.insertOne(
+          {
+            campaignId,
+            targetId: entityId,
+            generation: randomUUID(),
+            patch: stored,
+          },
+          session ? { session } : {},
+        )
+        patchDocumentForRead = (await config.patchModel.collection.findOne(
+          { _id: inserted.insertedId },
+          session ? { session } : {},
+        )) as StoredOverlayPatchDocument | null
+        if (!patchDocumentForRead) {
+          throw new HttpError(500, 'internal_error', 'Failed to load inserted overlay patch.')
+        }
+      } catch (error) {
+        if (isPatchTargetDuplicateKeyError(error)) {
+          throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+        }
+        throw error
+      }
+    } else {
+      const filter = overlayVersionPredicate(campaignId, entityId, expectedOverlayVersion)
+      const updated = (await config.patchModel.collection.findOneAndUpdate(
+        filter,
+        { $set: { patch: stored } },
+        {
+          returnDocument: 'after',
+          session,
+        },
+      )) as StoredOverlayPatchDocument | null
 
-    const updated = (await config.patchModel.collection.findOneAndUpdate(filter, updatePayload, {
-      upsert: isInsert,
-      returnDocument: 'after',
-      session,
-    })) as StoredOverlayPatchDocument | null
-
-    if (!updated) {
-      throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      if (!updated) {
+        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      }
+      patchDocumentForRead = updated
     }
-    patchDocumentForRead = updated
   }
 
   const overlayVersion = readOverlayVersionFromPatchDocument(patchDocumentForRead)

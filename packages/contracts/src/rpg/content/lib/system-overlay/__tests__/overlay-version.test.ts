@@ -53,7 +53,7 @@ describe('overlay version token', () => {
     expect(overlayVersionPredicate('camp', 'target', null)).toEqual({
       campaignId: 'camp',
       targetId: 'target',
-      generation: { $exists: false },
+      generation: { $in: [] },
     })
 
     const readableToken = encodeOverlayVersion({ generation: GENERATION, revision: 3 })
@@ -61,19 +61,23 @@ describe('overlay version token', () => {
       campaignId: 'camp',
       targetId: 'target',
       generation: GENERATION,
-      'patch.revision': 3,
+      $expr: {
+        $and: [{ $eq: ['$patch.revision', 3] }, { $not: { $isArray: '$patch.revision' } }],
+      },
     })
 
     const unreadableToken = encodeOverlayVersion({
       generation: GENERATION,
       revision: OVERLAY_VERSION_UNREADABLE_REVISION,
     })
-    expect(overlayVersionPredicate('camp', 'target', unreadableToken)).toEqual({
+    expect(overlayVersionPredicate('camp', 'target', unreadableToken)).toMatchObject({
       campaignId: 'camp',
       targetId: 'target',
       generation: GENERATION,
-      $nor: [{ 'patch.revision': { $type: ['int', 'long', 'double'], $gte: 0 } }],
     })
+    expect(
+      (overlayVersionPredicate('camp', 'target', unreadableToken) as { $expr?: unknown }).$expr,
+    ).toBeDefined()
   })
 
   it.each([
@@ -82,6 +86,8 @@ describe('overlay version token', () => {
     { label: 'negative number', revision: -1, readable: false },
     { label: 'missing revision', revision: undefined, readable: false },
     { label: 'non-numeric revision', revision: '1', readable: false },
+    { label: 'NaN revision', revision: Number.NaN, readable: false },
+    { label: 'Infinity revision', revision: Number.POSITIVE_INFINITY, readable: false },
   ])(
     'classifies $label consistently for decode and overlayVersionPredicate',
     ({ revision, readable }) => {
@@ -100,24 +106,31 @@ describe('overlay version token', () => {
       const decoded = decodeOverlayVersion(token)
       expect(decoded?.revision).toBe(readable ? revision : OVERLAY_VERSION_UNREADABLE_REVISION)
 
-      const readablePredicate = {
+      const predicate = overlayVersionPredicate('camp', 'target', token)
+      expect(predicate).toMatchObject({
         campaignId: 'camp',
         targetId: 'target',
         generation: GENERATION,
-        'patch.revision': readable ? revision : '__never__',
+      })
+      if (readable) {
+        expect((predicate as { $expr?: { $and?: unknown[] } }).$expr?.$and).toEqual([
+          { $eq: ['$patch.revision', revision] },
+          { $not: { $isArray: '$patch.revision' } },
+        ])
+      } else {
+        expect((predicate as { $expr?: unknown }).$expr).toBeDefined()
       }
-      const unreadablePredicate = {
-        campaignId: 'camp',
-        targetId: 'target',
-        generation: GENERATION,
-        $nor: [{ 'patch.revision': { $type: ['int', 'long', 'double'], $gte: 0 } }],
-      }
-
-      expect(overlayVersionPredicate('camp', 'target', token)).toEqual(
-        readable ? readablePredicate : unreadablePredicate,
-      )
     },
   )
+
+  it('treats unsafe integer revisions as unreadable on the wire', () => {
+    const unsafeRevision = Number.MAX_SAFE_INTEGER + 1
+    expect(isReadablePatchRevision(unsafeRevision)).toBe(false)
+    const patch = { version: 1, revision: unsafeRevision, set: {} }
+    expect(readPatchRevisionVariant(patch)).toBe(OVERLAY_VERSION_UNREADABLE_REVISION)
+    const token = encodeOverlayVersionFromPatchDocument({ generation: GENERATION, patch })
+    expect(decodeOverlayVersion(token)?.revision).toBe(OVERLAY_VERSION_UNREADABLE_REVISION)
+  })
 
   it('compares overlay versions with null-insert semantics', () => {
     expect(overlayVersionsEqual(null, null)).toBe(true)

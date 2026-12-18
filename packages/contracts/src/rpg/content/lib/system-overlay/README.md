@@ -24,7 +24,7 @@ The version token is opaque on the wire — use `encodeOverlayVersion` / `decode
 | `{ generation, revision: number }`       | `patch.revision` is a readable non-negative integer |
 | `{ generation, revision: 'unreadable' }` | Patch missing, non-object, or revision not readable |
 
-`overlayVersionPredicate(token)` builds the Mongo filter shared by **PATCH upsert** and **overlay DELETE** so generation + revision stay matched atomically. **`null` token** means insert-only (document must not exist; unique `(campaignId, targetId)` → 409 on race). Updates never target unreadable-revision documents because malformed stored overlays fail closed on write.
+`overlayVersionPredicate(token)` builds the Mongo filter for **PATCH updates** and **overlay DELETE** so generation + revision stay matched under Mongo evaluation (readable revisions use scalar `$expr` equality; unreadable revisions match non-readable stored shapes). **`null` `expectedOverlayVersion` on PATCH** is insert-only: the API uses `insertOne` guarded by the unique `(campaignId, targetId)` index (duplicate key → **409** `stale_revision`). The null predicate is a non-match guard, not an update selector. Updates never target unreadable-revision documents because malformed stored overlays fail closed on write.
 
 After delete + re-create, a new `generation` closes the ABA case against a stale editor token.
 
@@ -73,7 +73,7 @@ Optional `touched` limits walks to fields the stored overlay touches (exported f
 | `modified`   | System rows with `customization.state === 'modified'`                 |
 | `unmodified` | System rows with `state === 'unmodified'` (includes persisted no-ops) |
 
-`unresolved` rows (typically in `overlayFailures`) match only `all`. Plan B applies the predicate client-side after visibility and other filters, then count → paginate.
+`unresolved` rows (typically in `overlayFailures`) match only `all`. Plan B applies the predicate client-side after visibility and other filters, then count → paginate on the dashboard `ContentOverviewTable` list path (no second ordering helper).
 
 ## Reset contracts (`overlay-reset-contracts.ts`)
 
@@ -81,7 +81,7 @@ Types for Plan B and the API:
 
 - `ContentOverlayResetAvailability` — `{ status: 'allowed' }` or `{ status: 'blocked', blockers }`
 - `ContentOverlayResetRequest` — `{ expectedOverlayVersion: string | null }`
-- `ContentOverlayResetResult` — optional `postResetReferences` (`ContentUsageBlocker[]`) after a successful DELETE when characters gained references in the accepted post-commit window
+- `ContentOverlayResetResult` — optional `postResetReferences` (`ContentUsageBlocker[]`) after a successful DELETE when characters gained references in the accepted post-commit window; optional `postResetReferenceScanFailed` / `postResetWriteProjectionFailed` when post-commit scan or write-response projection fails after commit (delete still stands)
 
 Candidate blocker ids: DM-added identity rows from overlay `additions` (tolerant scan when unresolved). `identityConflicts` ids excluded. Characters with **any** campaign participation (open or closed) are scanned.
 

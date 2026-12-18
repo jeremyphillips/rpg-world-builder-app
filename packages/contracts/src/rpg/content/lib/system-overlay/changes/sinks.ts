@@ -6,7 +6,7 @@ import type {
   OverlayRowChangeEntry,
   OverlayValueChangeEntry,
 } from './types'
-import { emptyOverlayChangeCounts } from './summarize'
+import { accumulateOverlayChangeCount, emptyOverlayChangeCounts } from './summarize'
 
 export type OverlayChangeSink = {
   valueChanged(entry: Omit<OverlayValueChangeEntry, 'key'> & { key?: string }): void
@@ -58,19 +58,23 @@ export function createCountingSink(): {
   const counts = emptyOverlayChangeCounts()
 
   const sink: OverlayChangeSink = {
-    valueChanged() {
-      counts.changedValueCount += 1
-      counts.totalCount += 1
+    valueChanged(entry) {
+      accumulateOverlayChangeCount(counts, {
+        ...entry,
+        key: entry.key ?? entryKeyForPath(entry.path),
+      } as OverlayChangeEntry)
     },
     rowChanged(entry) {
-      if (entry.kind === 'changed') counts.changedItemCount += 1
-      else if (entry.kind === 'added') counts.addedItemCount += 1
-      else counts.removedItemCount += 1
-      counts.totalCount += 1
+      accumulateOverlayChangeCount(counts, {
+        ...entry,
+        key: entry.key ?? entryKeyForPath(entry.path, entry.rowId),
+      } as OverlayChangeEntry)
     },
-    orderChanged() {
-      counts.reorderedListCount += 1
-      counts.totalCount += 1
+    orderChanged(entry) {
+      accumulateOverlayChangeCount(counts, {
+        ...entry,
+        key: entry.key ?? entryKeyForPath(entry.path, 'order'),
+      } as OverlayChangeEntry)
     },
   }
 

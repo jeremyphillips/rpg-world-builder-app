@@ -360,6 +360,20 @@ export async function getContentOverlayResetAvailability<T extends WriteEntityBa
   return { status: 'allowed' }
 }
 
+function buildSeedFallbackEntity<T extends WriteEntityBase>(
+  entity: T,
+  seedBody: Record<string, unknown>,
+): T {
+  return {
+    ...(entity as Record<string, unknown>),
+    ...seedBody,
+    overlayVersion: null,
+    seedRowIdsByPath: undefined,
+    overlayReadDiagnostics: undefined,
+    customization: undefined,
+  } as unknown as T
+}
+
 export async function resetContentOverlay<T extends WriteEntityBase>(
   config: ContentWriteConfig<T>,
   campaignId: string,
@@ -367,6 +381,7 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
   expectedOverlayVersion: string | null,
 ): Promise<{
   entity: T
+  seedFallbackEntity: T
   postResetReferences: ContentUsageBlocker[]
   postResetReferenceScanFailed?: true
 }> {
@@ -379,17 +394,18 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
     throw new HttpError(400, 'not_patchable', 'This content type does not support system patches.')
   }
 
+  const seedBody = await seedBodyForSystemEntity(config, campaign.rulesetId, entity.id)
+  const seedFallbackEntity = buildSeedFallbackEntity(entity, seedBody)
+
   const initialPatchDoc = await loadOverlayPatchDocument(config, campaignId, entityId)
   if (!initialPatchDoc) {
     if (expectedOverlayVersion === null) {
-      return { entity, postResetReferences: [] }
+      return { entity, seedFallbackEntity, postResetReferences: [] }
     }
     throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
   }
 
   assertPatchGenerationPresent(initialPatchDoc)
-
-  const seedBody = await seedBodyForSystemEntity(config, campaign.rulesetId, entity.id)
   const candidateIds = resolveCandidateIdsForPatch({
     seedBody,
     patch: initialPatchDoc.patch,
@@ -410,13 +426,19 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
 
   const performReset = async (session?: ClientSession) => {
     const liveDoc = (await patchModel.collection.findOne(
-      { campaignId, targetId: entityId },
+      deleteFilter,
       session ? { session } : {},
     )) as OverlayPatchDocument | null
 
     if (!liveDoc) {
       if (expectedOverlayVersion === null) {
-        return
+        const stillExists = await patchModel.collection.findOne(
+          { campaignId, targetId: entityId },
+          session ? { session } : {},
+        )
+        if (!stillExists) {
+          return
+        }
       }
       throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
     }
@@ -484,6 +506,7 @@ export async function resetContentOverlay<T extends WriteEntityBase>(
 
   return {
     entity: resetEntity as T,
+    seedFallbackEntity,
     postResetReferences,
     ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
   }

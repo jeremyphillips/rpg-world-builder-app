@@ -7,6 +7,7 @@ export {
   type ResolveSystemOverlayChangesResult,
 } from './resolve'
 export {
+  accumulateOverlayChangeCount,
   summarizeOverlayChangeEntries,
   summarizeOverlayChanges,
   buildCustomizationSummary,

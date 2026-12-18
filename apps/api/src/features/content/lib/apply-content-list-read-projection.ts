@@ -71,7 +71,9 @@ export async function projectContentEntityWriteResponse<T extends WriteEntityBas
 ): Promise<T> {
   const campaign = await findCampaignById(campaignId)
   if (!campaign) {
-    return entity
+    return projectContentReadModel(entity as T & Record<string, unknown>, {
+      viewer,
+    }) as T
   }
 
   const { items, overlayFailures } = await resolveContentListForCampaign(

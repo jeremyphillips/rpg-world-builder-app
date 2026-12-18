@@ -132,8 +132,6 @@ export {
   CONTENT_CUSTOMIZATION_FILTER_VALUES,
   isContentCustomizationFilterValue,
   matchesContentCustomizationFilter,
-  projectContentCustomizationListView,
-  sliceCatalogListPage,
   type ContentCustomizationFilterableRow,
   type ContentCustomizationFilterValue,
 } from './content-customization-filter'
@@ -154,6 +152,7 @@ export {
   resolveSystemOverlayChanges,
   storedOverlayHasPatch,
   storedPatchPresenceSchema,
+  accumulateOverlayChangeCount,
   summarizeOverlayChangeEntries,
   summarizeOverlayChanges,
   walkOverlayChanges,

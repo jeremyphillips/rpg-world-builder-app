@@ -45,6 +45,7 @@ import {
   setContentOverlayResetPostCommitScanHook,
   setContentOverlayResetTransactionTestHook,
 } from './lib/content-overlay-reset-test-hook'
+import { setContentOverlayResetWriteProjectionHook } from './lib/content-overlay-reset-response.lib'
 
 const getApp = useIntegrationApp()
 
@@ -1027,6 +1028,7 @@ describe('content overlay reset routes', () => {
 
     expect([first.status, second.status].sort()).toEqual([200, 409])
     const losing = first.status === 409 ? first : second
+    // Duplicate-key path maps to stale_revision; rare races may surface as conflict.
     expect(['stale_revision', 'conflict']).toContain(losing.body.error.code)
   })
 
@@ -1218,6 +1220,165 @@ describe('content overlay reset routes', () => {
     expect(await findMediaReferencesForSubject(mediaSubject(FIGHTER_ID, campaignId))).toEqual([])
     const [asset] = await findMediaAssetsByIds([assetId])
     expect(asset?.referenceCount).toBe(0)
+  })
+
+  it('returns stale_revision when a stale token targets a newer overlay that has blockers', async () => {
+    const { agent, csrfToken, userId } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const generation = overlayPatchGeneration()
+    const firstPatch = {
+      version: 1,
+      revision: 0,
+      set: { name: 'Stale reset baseline' },
+    }
+    await ClassPatchModel.create({
+      campaignId,
+      targetId: FIGHTER_ID,
+      generation,
+      patch: firstPatch,
+    })
+    const staleToken = encodeOverlayVersionFromPatchDocument({ generation, patch: firstPatch })
+
+    const blockedPatch = {
+      version: 1,
+      revision: 1,
+      collections: {
+        features: {
+          kind: 'identity',
+          overrides: [],
+          additions: [
+            { origin: 'homebrew', id: ADDED_FEATURE_ID, row: { kind: 'custom', name: 'Blocker' } },
+          ],
+          removedIds: [],
+        },
+      },
+    }
+    await ClassPatchModel.updateOne(
+      { campaignId, targetId: FIGHTER_ID },
+      { $set: { patch: blockedPatch } },
+    )
+
+    const npc = await createCampaignNpc(campaignId, userId, {
+      ...minimalNpcRequestInput,
+      name: 'Stale blocker bearer',
+    })
+    await CharacterModel.updateOne(
+      { _id: npc.character.id },
+      {
+        $set: {
+          classes: [{ classId: FIGHTER_ID, level: 1 }],
+          sources: [{ grantId: ADDED_FEATURE_ID, grantRowId: createGrantRowId() }],
+        },
+      },
+    )
+
+    const patchBefore = await ClassPatchModel.findOne({ campaignId, targetId: FIGHTER_ID }).lean()
+    expect(patchBefore).toBeTruthy()
+
+    await agent
+      .delete(`/api/campaigns/${campaignId}/content/classes/${FIGHTER_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: staleToken })
+      .expect(409)
+      .expect((res) => {
+        expect(res.body.error.code).toBe('stale_revision')
+      })
+
+    expect(await ClassPatchModel.exists({ campaignId, targetId: FIGHTER_ID })).toBeTruthy()
+  })
+
+  it('returns postResetWriteProjectionFailed when write-response projection throws', async () => {
+    const campaign = await makeSpeciesOverlayCampaign()
+    const { agent, csrfToken, campaignId } = campaign
+    const token = await overlayTokenForPatch(SpeciesPatchModel, campaignId, ELF_ID)
+    setContentOverlayResetWriteProjectionHook(async () => {
+      throw new Error('projection failed')
+    })
+
+    const res = await agent
+      .delete(`/api/campaigns/${campaignId}/content/species/${ELF_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(res.body.species.id).toBe(ELF_ID)
+    expect(res.body.postResetWriteProjectionFailed).toBe(true)
+    expect(res.body.species.overlayVersion).toBeUndefined()
+    expect(await SpeciesPatchModel.exists({ campaignId, targetId: ELF_ID })).toBeNull()
+
+    setContentOverlayResetWriteProjectionHook(null)
+  })
+
+  it('preserves postResetReferences when write-response projection throws after post-commit scan', async () => {
+    const campaign = await makeSpeciesOverlayCampaign()
+    const { agent, csrfToken, campaignId, ownerUserId } = campaign
+    const token = await overlayTokenForPatch(SpeciesPatchModel, campaignId, ELF_ID)
+
+    setContentOverlayResetTransactionTestHook({
+      afterBlockerCheck: async () => {
+        await createCampaignNpc(campaignId, ownerUserId, {
+          ...minimalNpcRequestInput,
+          name: 'Late heritage bearer',
+          species: { id: ELF_ID, heritageId: ADDED_HERITAGE_ID },
+        })
+      },
+    })
+    setContentOverlayResetWriteProjectionHook(async () => {
+      throw new Error('projection failed')
+    })
+
+    const res = await agent
+      .delete(`/api/campaigns/${campaignId}/content/species/${ELF_ID}/overlay`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(res.body.postResetWriteProjectionFailed).toBe(true)
+    expect(res.body.postResetReferences).toHaveLength(1)
+    expect(await SpeciesPatchModel.exists({ campaignId, targetId: ELF_ID })).toBeNull()
+
+    setContentOverlayResetWriteProjectionHook(null)
+    setContentOverlayResetTransactionTestHook(null)
+  })
+
+  it('returns postResetWriteProjectionFailed on nested subclass DELETE when projection throws', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+    const champion = loadSeedSubclasses('srd-cc-5.2.1').find((row) => row.slug === 'champion')
+    expect(champion).toBeDefined()
+    if (!champion) throw new Error('seed subclass missing')
+
+    const subclassGeneration = overlayPatchGeneration()
+    await SubclassPatchModel.create({
+      campaignId,
+      targetId: champion.id,
+      generation: subclassGeneration,
+      patch: { version: 1, revision: 0, set: { tagline: 'Patched champion' } },
+    })
+
+    const token = encodeOverlayVersionFromPatchDocument({
+      generation: subclassGeneration,
+      patch: { version: 1, revision: 0, set: { tagline: 'Patched champion' } },
+    })
+
+    setContentOverlayResetWriteProjectionHook(async () => {
+      throw new Error('projection failed')
+    })
+
+    const res = await agent
+      .delete(
+        `/api/campaigns/${campaignId}/content/classes/${champion.classId}/subclasses/${champion.id}/overlay`,
+      )
+      .set(CSRF_HEADER, csrfToken)
+      .send({ [EXPECTED_OVERLAY_VERSION_FIELD]: token })
+      .expect(200)
+
+    expect(res.body.subclasses.id).toBe(champion.id)
+    expect(res.body.postResetWriteProjectionFailed).toBe(true)
+    expect(res.body.subclasses.overlayVersion).toBeUndefined()
+    expect(await SubclassPatchModel.exists({ campaignId, targetId: champion.id })).toBeNull()
+
+    setContentOverlayResetWriteProjectionHook(null)
   })
 })
 

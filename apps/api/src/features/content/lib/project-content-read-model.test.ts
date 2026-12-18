@@ -49,6 +49,17 @@ describe('projectContentReadModel', () => {
     })
   })
 
+  it('strips overlay metadata for managers when customization is absent', () => {
+    const projected = projectContentReadModel(systemRow, {
+      viewer: { viewerIsManager: true },
+    })
+    expect(projected).toEqual({
+      id: systemRow.id,
+      catalogLayer: 'system',
+      name: 'Fireball',
+    })
+  })
+
   it('never attaches customization on homebrew rows', () => {
     const homebrew = {
       id: 'hb-1',

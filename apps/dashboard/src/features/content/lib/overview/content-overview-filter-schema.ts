@@ -187,7 +187,6 @@ export function buildContentFilterSchema<
         ? [createCatalogLayerFilter<TData, TState>()]
         : []),
       createContentStatusFilter<TData, TState>(),
-      createContentCustomizationFilterField<TData, TState>(),
       createCampaignAvailabilityFilterField<TData, TState>(),
     ],
     {

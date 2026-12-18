@@ -78,30 +78,9 @@ export function matchesContentCustomizationFilter(
   return false
 }
 
-/** Shared client-side pagination helper for catalog list processing. */
-export function sliceCatalogListPage<T>(rows: readonly T[], page: number, pageSize: number): T[] {
-  const safePage = Math.max(1, page)
-  const start = (safePage - 1) * pageSize
-  return rows.slice(start, start + pageSize)
-}
-
 /**
  * Plan B list contract: apply `matchesContentCustomizationFilter` to the full list (after
- * viewer visibility and other structured filters), then count, then paginate. Dashboard
- * catalog overviews apply the same predicate through `buildContentFilterSchema` before the
- * overview table paginates — do not count or page before this step.
+ * viewer visibility and other structured filters), then count, then paginate via the dashboard
+ * `ContentOverviewTable` / `useContentOverviewTable` path — do not count or page before this
+ * step and do not add a second ordering implementation.
  */
-export function projectContentCustomizationListView<
-  T extends ContentCustomizationFilterableRow,
->(input: {
-  rows: readonly T[]
-  filter: ContentCustomizationFilterValue
-  page: number
-  pageSize: number
-}): { filteredCount: number; pageRows: T[] } {
-  const filtered = input.rows.filter((row) => matchesContentCustomizationFilter(row, input.filter))
-  return {
-    filteredCount: filtered.length,
-    pageRows: sliceCatalogListPage(filtered, input.page, input.pageSize),
-  }
-}

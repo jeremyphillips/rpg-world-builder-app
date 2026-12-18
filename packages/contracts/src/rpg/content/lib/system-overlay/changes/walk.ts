@@ -3,7 +3,13 @@ import type { StoredCollection } from '../stored'
 import { canonicalIdentityOrder, ordersEqual, readIdentityId, seedIdentityIds } from '../order'
 import type { OverlayPolicyNode, OverlayPresence } from '../policy'
 import { overlayPathToFormFieldPath } from '../overlay-form-path'
-import { type ObjectOverlaySlice, overlayPolicyForRow, overlayTouchesField } from '../resolve-core'
+import {
+  type ObjectOverlaySlice,
+  childOverlaySlice,
+  overlayPolicyForRow,
+  overlayTouchesField,
+  storedCollectionAt,
+} from '../resolve-core'
 import { overlayValueEqual } from '../value-equal'
 import type { OverlayChangeSink } from './sinks'
 import { createFieldChangeCollector } from './sinks'
@@ -28,14 +34,6 @@ function fieldValue(record: Record<string, unknown>, key: string): unknown {
   return hasOwn(record, key) ? record[key] : undefined
 }
 
-function storedCollectionAt(
-  collections: Record<string, StoredCollection> | undefined,
-  fieldPath: string,
-  fieldKey: string,
-): StoredCollection | undefined {
-  return collections?.[fieldPath] ?? collections?.[fieldKey]
-}
-
 function overlaySliceFromTouched(
   touched: WalkTouchedOption['touched'],
 ): ObjectOverlaySlice | 'all' {
@@ -45,33 +43,6 @@ function overlaySliceFromTouched(
     clear: touched.clear,
     restore: touched.restore,
     collections: touched.collections,
-  }
-}
-
-function childOverlaySlice(parent: ObjectOverlaySlice, fieldKey: string): ObjectOverlaySlice {
-  const childPrefix = `${fieldKey}.`
-  const childCollections: Record<string, StoredCollection> = {}
-  if (parent.collections) {
-    for (const [path, value] of Object.entries(parent.collections)) {
-      if (path === fieldKey) {
-        childCollections[path] = value
-        continue
-      }
-      if (path.startsWith(childPrefix)) {
-        childCollections[path.slice(childPrefix.length)] = value
-      }
-    }
-  }
-  const parentSet = parent.set?.[fieldKey]
-  const childSet =
-    typeof parentSet === 'object' && parentSet !== null && !Array.isArray(parentSet)
-      ? (parentSet as Record<string, unknown>)
-      : undefined
-  return {
-    set: childSet,
-    clear: undefined,
-    restore: undefined,
-    collections: Object.keys(childCollections).length > 0 ? childCollections : undefined,
   }
 }
 

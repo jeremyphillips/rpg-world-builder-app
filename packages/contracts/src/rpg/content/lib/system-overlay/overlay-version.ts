@@ -42,7 +42,11 @@ function base64UrlToBytes(token: string): Uint8Array {
 
 export function isReadablePatchRevision(value: unknown): value is number {
   return (
-    typeof value === 'number' && Number.isInteger(value) && value >= 0 && Number.isFinite(value)
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    Number.isFinite(value)
   )
 }
 
@@ -103,7 +107,8 @@ export function overlayVersionPredicate(
   token: string | null,
 ): OverlayVersionMongoPredicate {
   if (token === null) {
-    return { campaignId, targetId, generation: { $exists: false } }
+    // Insert-only path uses insertOne + the unique (campaignId, targetId) index — not this filter.
+    return { campaignId, targetId, generation: { $in: [] } }
   }
   const decoded = decodeOverlayVersion(token)
   if (!decoded) {
@@ -113,10 +118,32 @@ export function overlayVersionPredicate(
   if (decoded.revision === OVERLAY_VERSION_UNREADABLE_REVISION) {
     return {
       ...base,
-      $nor: [{ 'patch.revision': { $type: ['int', 'long', 'double'], $gte: 0 } }],
+      $expr: {
+        $or: [
+          { $eq: [{ $type: '$patch.revision' }, 'missing'] },
+          { $isArray: '$patch.revision' },
+          {
+            $not: {
+              $and: [
+                { $in: [{ $type: '$patch.revision' }, ['int', 'long', 'double']] },
+                { $gte: ['$patch.revision', 0] },
+                { $eq: [{ $mod: ['$patch.revision', 1] }, 0] },
+              ],
+            },
+          },
+        ],
+      },
     }
   }
-  return { ...base, 'patch.revision': decoded.revision }
+  return {
+    ...base,
+    $expr: {
+      $and: [
+        { $eq: ['$patch.revision', decoded.revision] },
+        { $not: { $isArray: '$patch.revision' } },
+      ],
+    },
+  }
 }
 
 export function overlayVersionsEqual(

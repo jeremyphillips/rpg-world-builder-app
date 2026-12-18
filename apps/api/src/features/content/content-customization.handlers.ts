@@ -4,10 +4,7 @@ import { contentOverlayResetRequestSchema } from '@rpg/contracts'
 
 import { HttpError } from '../../lib/http-error'
 import { getContentTypeConfig, getContentWriteConfig, isContentWriteType } from './content-types'
-import {
-  contentReadProjectionViewer,
-  projectContentEntityWriteResponse,
-} from './lib/apply-content-list-read-projection'
+import { sendContentOverlayResetResponse } from './lib/content-overlay-reset-response.lib'
 import {
   getContentCustomizationChangeSet,
   getSubclassCustomizationChangeSet,
@@ -78,18 +75,18 @@ export async function deleteContentOverlayHandler(req: Request, res: Response): 
   }
   const writeConfig = getContentWriteConfig(contentType)!
   const body = contentOverlayResetRequestSchema.parse(req.body)
-  const { entity, postResetReferences, postResetReferenceScanFailed } = await resetContentOverlay(
+  const result = await resetContentOverlay(
     writeConfig,
     campaignId,
     entityId,
     body.expectedOverlayVersion,
   )
-  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
-  const projected = await projectContentEntityWriteResponse(writeConfig, campaignId, entity, viewer)
-  res.status(200).json({
-    [writeConfig.responseKey]: projected,
-    ...(postResetReferences.length > 0 ? { postResetReferences } : {}),
-    ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
+  await sendContentOverlayResetResponse({
+    req,
+    res,
+    writeConfig,
+    campaignId,
+    result,
   })
 }
 
@@ -119,22 +116,17 @@ export async function deleteSubclassOverlayHandler(req: Request, res: Response):
   }
   await assertResolvedSubclassBelongsToClass(campaignId, classId, subclassId)
   const body = contentOverlayResetRequestSchema.parse(req.body)
-  const { entity, postResetReferences, postResetReferenceScanFailed } = await resetContentOverlay(
+  const result = await resetContentOverlay(
     subclassWriteConfig,
     campaignId,
     subclassId,
     body.expectedOverlayVersion,
   )
-  const viewer = contentReadProjectionViewer(req.campaignMembership?.campaignRole)
-  const projected = await projectContentEntityWriteResponse(
-    subclassWriteConfig,
+  await sendContentOverlayResetResponse({
+    req,
+    res,
+    writeConfig: subclassWriteConfig,
     campaignId,
-    entity,
-    viewer,
-  )
-  res.status(200).json({
-    [subclassWriteConfig.responseKey]: projected,
-    ...(postResetReferences.length > 0 ? { postResetReferences } : {}),
-    ...(postResetReferenceScanFailed ? { postResetReferenceScanFailed } : {}),
+    result,
   })
 }

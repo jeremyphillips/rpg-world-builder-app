@@ -17,29 +17,31 @@ export function emptyOverlayChangeCounts(): OverlayChangeCounts {
   }
 }
 
+export function accumulateOverlayChangeCount(
+  counts: OverlayChangeCounts,
+  entry: OverlayChangeEntry,
+): void {
+  if (entry.unit === 'value' && entry.kind === 'changed') {
+    counts.changedValueCount += 1
+  } else if (entry.unit === 'row' && entry.kind === 'changed') {
+    counts.changedItemCount += 1
+  } else if (entry.unit === 'order') {
+    counts.reorderedListCount += 1
+  } else if (entry.unit === 'row' && entry.kind === 'added') {
+    counts.addedItemCount += 1
+  } else if (entry.unit === 'row' && entry.kind === 'removed') {
+    counts.removedItemCount += 1
+  }
+  counts.totalCount += 1
+}
+
 export function summarizeOverlayChangeEntries(
   entries: readonly OverlayChangeEntry[],
 ): OverlayChangeCounts {
   const counts = emptyOverlayChangeCounts()
   for (const entry of entries) {
-    if (entry.unit === 'value' && entry.kind === 'changed') {
-      counts.changedValueCount += 1
-    } else if (entry.unit === 'row' && entry.kind === 'changed') {
-      counts.changedItemCount += 1
-    } else if (entry.unit === 'order') {
-      counts.reorderedListCount += 1
-    } else if (entry.unit === 'row' && entry.kind === 'added') {
-      counts.addedItemCount += 1
-    } else if (entry.unit === 'row' && entry.kind === 'removed') {
-      counts.removedItemCount += 1
-    }
+    accumulateOverlayChangeCount(counts, entry)
   }
-  counts.totalCount =
-    counts.changedValueCount +
-    counts.changedItemCount +
-    counts.reorderedListCount +
-    counts.addedItemCount +
-    counts.removedItemCount
   return counts
 }
 

@@ -38,7 +38,7 @@ export function projectContentReadModel<T extends Record<string, unknown>>(
   }
 
   if (!options.customization) {
-    return row
+    return stripOverlayManagerFields(row)
   }
 
   return {
