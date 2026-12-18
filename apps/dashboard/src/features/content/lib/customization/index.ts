@@ -31,9 +31,18 @@ export {
   CUSTOMIZATION_COMPARISON_CAMPAIGN_LABEL,
   CUSTOMIZATION_COMPARISON_SEED_LABEL,
   CUSTOMIZATION_ENTRY_BADGE_LABEL,
+  CUSTOMIZATION_VIEW_CHANGES_ACTION,
   formatCustomizationResetFailureToast,
   formatCustomizationResetSuccessToast,
 } from './customization-labels'
+export { CampaignChangeComparison } from './components/campaign-change-comparison'
+export { CampaignChangeEntry } from './components/campaign-change-entry'
+export { CampaignChangesCard } from './components/campaign-changes-card'
+export { CampaignChangesDrawer } from './components/campaign-changes-drawer'
+export type { CampaignChangesDrawerProps } from './components/campaign-changes-drawer'
+export { ContentCatalogLayerBadge } from './components/content-catalog-layer-badge'
+export { ResetToSystemDefaultsDialog } from './components/reset-to-system-defaults-dialog'
+export { ViewChangesAction } from './components/view-changes-action'
 export type {
   ContentCustomizationFormatValue,
   ContentCustomizationPathOwners,

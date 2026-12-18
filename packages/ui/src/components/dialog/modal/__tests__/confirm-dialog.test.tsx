@@ -54,6 +54,14 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('alertdialog', { name: 'Delete campaign?' })).not.toHaveFocus()
   })
 
+  it('disables actions and marks confirm busy while confirmPending is set', () => {
+    renderConfirm({ confirmPending: true })
+    const confirm = screen.getByRole('button', { name: /^Delete$/ })
+    expect(confirm).toBeDisabled()
+    expect(confirm).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('button', { name: 'Keep' })).toBeDisabled()
+  })
+
   itAxe('has no axe accessibility violations', async () => {
     renderConfirm()
     await expectNoAxeViolations(document.body)
