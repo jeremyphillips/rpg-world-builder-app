@@ -205,19 +205,27 @@ describe('CampaignChangesDrawer', () => {
 })
 
 describe('ContentCatalogLayerBadge', () => {
-  it('keeps the modification indicator inside a center-aligned sm badge for lists', () => {
+  it('places the label, decorative separator, and compact indicator directly inside the list badge', () => {
     const { container } = render(
       <ContentCatalogLayerBadge size="sm" catalogLayer="system" modified />,
     )
 
     const badge = container.querySelector('.ui-badge--sm')
-    expect(badge).toBeTruthy()
-    expect(badge).toHaveTextContent('System')
-    expect(badge).toHaveTextContent('Modified')
-    expect(badge?.querySelector('.ui-modification-indicator--sm')).toBeTruthy()
-    expect(badge?.querySelector('.ui-icon--sm')).toBeTruthy()
-    expect(badge?.querySelector('.text-style-micro')).toBeTruthy()
-    expect(container.querySelector('.items-center')).toBeTruthy()
+    expect(badge?.children).toHaveLength(3)
+    expect(badge?.children[0]).toHaveTextContent('System')
+    expect(badge?.children[1]).toHaveTextContent('·')
+    expect(badge?.children[1]).toHaveAttribute('aria-hidden', 'true')
+    const indicator = badge?.children[2]
+    expect(indicator).toHaveTextContent('Modified')
+    expect(indicator?.querySelector('.ui-icon--xs')).toBeInTheDocument()
+    expect(indicator?.querySelector('.text-style-micro')).toBeInTheDocument()
+  })
+
+  it('shows only the catalog layer for an unmodified record', () => {
+    const { container } = render(<ContentCatalogLayerBadge catalogLayer="system" />)
+
+    expect(container.querySelector('.ui-badge--md')?.children).toHaveLength(1)
+    expect(container).toHaveTextContent(/^System$/)
   })
 
   itAxe('has no axe accessibility violations when modified', async () => {

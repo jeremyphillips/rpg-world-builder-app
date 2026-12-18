@@ -6,8 +6,6 @@ import { cn } from '../../lib/utils'
 import { SemanticText } from '../typography/semantic-text/semantic-text'
 import { Text } from '../typography/text'
 
-import { modificationIndicatorVariants } from './modification-indicator.variants'
-
 /** Canonical SemanticText pairing for every modification affordance (see Storybook). */
 export const MODIFICATION_INDICATOR_TONE = 'info' as const
 export const MODIFICATION_INDICATOR_EMPHASIS = 'low' as const
@@ -32,10 +30,10 @@ export function ModificationIndicator({
   const label = count === undefined ? 'Modified' : `${count} modified`
   const textVariant = size === 'sm' ? 'micro' : 'caption'
   // Explicit icon step — do not use `owner` (badge hosts publish their own --icon-size).
-  const iconSize = size === 'sm' ? 'sm' : 'md'
+  const iconSize = size === 'sm' ? 'xs' : 'md'
 
   return (
-    <span className={cn(modificationIndicatorVariants({ size }), className)}>
+    <span className={cn('inline-flex shrink-0 items-center gap-1', className)}>
       <Icon name={contentStateIcon('modified')} size={iconSize} />
       <Text as="span" variant={textVariant}>
         <SemanticText tone={MODIFICATION_INDICATOR_TONE} emphasis={MODIFICATION_INDICATOR_EMPHASIS}>

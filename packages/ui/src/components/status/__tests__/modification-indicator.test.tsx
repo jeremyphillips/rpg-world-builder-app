@@ -31,12 +31,13 @@ describe('ModificationIndicator', () => {
 
     let icon = document.querySelector('[data-icon="file-pen"]')
     expect(icon).toBeInTheDocument()
-    expect(icon).toHaveClass('ui-icon--sm')
-    expect(icon?.closest('.ui-modification-indicator--sm')).toBeInTheDocument()
+    expect(icon).toHaveClass('ui-icon--xs')
+    expect(screen.getByText('1 modified').closest('.text-style-micro')).toBeInTheDocument()
 
     rerender(<ModificationIndicator count={1} size="md" />)
     icon = document.querySelector('[data-icon="file-pen"]')
     expect(icon).toHaveClass('ui-icon--md')
+    expect(screen.getByText('1 modified').closest('.text-style-caption')).toBeInTheDocument()
   })
 
   it('applies the canonical semantic text tone', () => {
