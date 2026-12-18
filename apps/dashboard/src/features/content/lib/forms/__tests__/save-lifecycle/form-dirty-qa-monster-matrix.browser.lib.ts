@@ -438,7 +438,7 @@ export const FORM_DIRTY_QA_TRAIT_ROW_NAME = 'QA P0 Harness Trait'
 /** Zero-based traits list index for the overlay row appended by `addSavingThrowTrait`. */
 let harnessOverlayTraitListIndex: number | undefined
 
-async function fillHarnessTraitInlineTitle(page: Page, label: string): Promise<void> {
+export async function fillHarnessTraitInlineTitle(page: Page, label: string): Promise<void> {
   const traits = traitsTabSurface(page)
   const titleRow = traits.locator('[data-master-detail-title-row]').first()
   const openEditors = [

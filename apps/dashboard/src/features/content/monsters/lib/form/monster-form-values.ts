@@ -175,6 +175,7 @@ export function resolveMonsterCreateDefaultValues(): MonsterFormValues {
     actions: [],
     bonusActions: [],
     reactions: [],
+    legendaryActions: { actions: [] },
     weaponProficiencyMode: MONSTER_DEFAULT_WEAPON_PROFICIENCY_MODE,
     weaponProficiencyReconciliationPending: false,
   }
@@ -232,6 +233,16 @@ function hydrateEntityActionListForForm(actions: readonly Record<string, unknown
   return hydrateOnHitInActionList(
     actions
       .map(mapWeaponActionDamageToForm)
+      .map((action) => {
+        // These action editors register the on-hit effects array on mount.
+        const { kind } = action
+        if (kind !== 'attack' && kind !== 'weapon' && kind !== 'natural-weapon') return action
+        return {
+          ...action,
+          description: action.description ?? '',
+          onHit: action.onHit ?? { effects: [] },
+        }
+      })
       .map((action) => withSaveOutcomeSlots(hydrateMonsterSaveResolutionInAction(action))),
   )
 }
@@ -246,7 +257,8 @@ function actionListFormValues(
 }
 
 function legendaryActionFormValues(entity: Monster) {
-  if (!entity.legendaryActions) return {}
+  // The mounted action editor always registers this field array.
+  if (!entity.legendaryActions) return { legendaryActions: { actions: [] } }
   return {
     legendaryActions: {
       ...(entity.legendaryActions.uses !== undefined ? { uses: entity.legendaryActions.uses } : {}),

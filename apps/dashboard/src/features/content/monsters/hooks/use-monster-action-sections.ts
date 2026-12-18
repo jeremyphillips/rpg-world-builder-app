@@ -168,7 +168,7 @@ function setLegendaryActions(
 ): void {
   const block = getValues().legendaryActions
   if (actions.length === 0) {
-    setValue('legendaryActions', undefined as never, { shouldDirty: true })
+    setValue('legendaryActions', { actions: [] }, { shouldDirty: true })
     return
   }
   setValue('legendaryActions', mergeLegendaryActionsBlock(block, actions), { shouldDirty: true })
@@ -395,7 +395,7 @@ export function useMonsterActionSections(
         })
       }
       if (plan.next.legendaryActions === null) {
-        setValue('legendaryActions', undefined as never, { shouldDirty: true })
+        setValue('legendaryActions', { actions: [] }, { shouldDirty: true })
       } else if (plan.next.legendaryActions) {
         setLegendaryActions(
           setValue,
