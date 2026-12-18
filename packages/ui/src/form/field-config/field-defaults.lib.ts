@@ -23,6 +23,8 @@ import type {
   LevelRangeFieldConfig,
 } from './composite-fields.types'
 import type { DiceFormulaFieldConfig } from './dice-fields.types'
+import { writeFormValuePath } from '../session/form-document-divergence.lib'
+import type { JoinedPairSelectOccupantConfig } from '../../components/field/joined-pair-field/joined-pair-field.types'
 import type { FormItem } from './form-item.types'
 import { flattenFields } from './form-item-walk.lib'
 import { isRowSlotItem } from './row-field.lib'
@@ -57,18 +59,45 @@ const TYPE_DEFAULTS: Record<FieldType, unknown> = {
   rollValue: undefined,
 }
 
+function assignDefaultAtPath(values: Record<string, unknown>, path: string, value: unknown): void {
+  if (!path.includes('.')) {
+    values[path] = value
+    return
+  }
+  const next = writeFormValuePath(values, path, value) as Record<string, unknown>
+  for (const key of Object.keys(values)) {
+    if (!(key in next)) delete values[key]
+  }
+  Object.assign(values, next)
+}
+
+function joinedPairSelectDefault(
+  occupant: JoinedPairSelectOccupantConfig,
+  required: boolean | undefined,
+): string | number | undefined {
+  if (occupant.defaultValue !== undefined) return occupant.defaultValue
+  if (occupant.clearable && !required) return undefined
+  return TYPE_DEFAULTS.select as string
+}
+
 function assignInlineSentenceJoinedPairDefaults(
   segment: Extract<InlineSentenceSegment, { kind: 'joinedPair' }>,
   values: Record<string, unknown>,
 ): void {
   const { start, end } = segment
   if (start.kind === 'number') {
-    values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.number
+    assignDefaultAtPath(values, start.name, start.defaultValue ?? TYPE_DEFAULTS.number)
   } else if (start.kind === 'select') {
-    values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.select
+    const startDefault = joinedPairSelectDefault(start, undefined)
+    if (startDefault !== undefined) {
+      assignDefaultAtPath(values, start.name, startDefault)
+    }
   }
   if (end.kind === 'select' && end.name) {
-    values[end.name] = end.defaultValue ?? TYPE_DEFAULTS.select
+    const endDefault = joinedPairSelectDefault({ ...end, name: end.name }, undefined)
+    if (endDefault !== undefined) {
+      assignDefaultAtPath(values, end.name, endDefault)
+    }
   }
 }
 
@@ -84,14 +113,20 @@ function assignInlineSentenceDefaults(
     if (!isInlineSentenceBoundSegment(segment)) continue
     const explicit = segment.defaultValue
     if (segment.kind === 'number') {
-      values[segment.name] = explicit ?? TYPE_DEFAULTS.number
+      assignDefaultAtPath(values, segment.name, explicit ?? TYPE_DEFAULTS.number)
       continue
     }
-    values[segment.name] = explicit ?? TYPE_DEFAULTS.select
+    const segmentDefault =
+      segment.kind === 'select' && segment.clearable
+        ? (explicit ?? undefined)
+        : (explicit ?? TYPE_DEFAULTS.select)
+    if (segmentDefault !== undefined) {
+      assignDefaultAtPath(values, segment.name, segmentDefault)
+    }
   }
 
   if (field.below) {
-    values[field.below.name] = field.below.defaultValue ?? TYPE_DEFAULTS.chips
+    assignDefaultAtPath(values, field.below.name, field.below.defaultValue ?? TYPE_DEFAULTS.chips)
   }
 }
 
@@ -128,6 +163,10 @@ export function fieldDefaultValue(field: FieldConfig): unknown {
       diceField.modifierOperators,
     )
   }
+  if (field.type === 'select') {
+    const selectField = field as { clearable?: boolean }
+    if (selectField.clearable && !field.required) return undefined
+  }
   return TYPE_DEFAULTS[field.type]
 }
 
@@ -137,14 +176,18 @@ function assignLevelRangeDefaults(
 ): void {
   const minName = field.minName ?? field.name
   const maxName = field.maxName ?? 'maxLevel'
-  values[minName] = field.defaultMinValue ?? TYPE_DEFAULTS.number
-  values[maxName] = field.defaultMaxValue ?? TYPE_DEFAULTS.number
+  assignDefaultAtPath(values, minName, field.defaultMinValue ?? TYPE_DEFAULTS.number)
+  assignDefaultAtPath(values, maxName, field.defaultMaxValue ?? TYPE_DEFAULTS.number)
 }
 
 function assignDependentFieldDefaults(field: FieldConfig, values: Record<string, unknown>): void {
   if (field.type === 'chooseFromChips') {
     const chooseField = field as ChooseFromChipsFieldConfig
-    values[chooseField.chooseName] = chooseField.chooseDefaultValue ?? TYPE_DEFAULTS.number
+    assignDefaultAtPath(
+      values,
+      chooseField.chooseName,
+      chooseField.chooseDefaultValue ?? TYPE_DEFAULTS.number,
+    )
     return
   }
 
@@ -154,8 +197,11 @@ function assignDependentFieldDefaults(field: FieldConfig, values: Record<string,
   const selectName = inlineField.selectName
   if (!selectName) return
 
-  values[selectName] =
+  const selectDefault =
     inlineField.selectDefaultValue ?? (inlineField.selectRequired ? '' : undefined)
+  if (selectDefault !== undefined) {
+    assignDefaultAtPath(values, selectName, selectDefault)
+  }
 }
 
 function assignJoinedPairDefaults(
@@ -164,12 +210,18 @@ function assignJoinedPairDefaults(
 ): void {
   const { start, end } = field
   if (start.kind === 'number') {
-    values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.number
-  } else {
-    values[start.name] = start.defaultValue ?? TYPE_DEFAULTS.select
+    assignDefaultAtPath(values, start.name, start.defaultValue ?? TYPE_DEFAULTS.number)
+  } else if (start.kind === 'select') {
+    const startDefault = joinedPairSelectDefault(start, field.required)
+    if (startDefault !== undefined) {
+      assignDefaultAtPath(values, start.name, startDefault)
+    }
   }
   if (end.kind === 'select' && end.name) {
-    values[end.name] = end.defaultValue ?? TYPE_DEFAULTS.select
+    const endDefault = joinedPairSelectDefault({ ...end, name: end.name }, field.required)
+    if (endDefault !== undefined) {
+      assignDefaultAtPath(values, end.name, endDefault)
+    }
   }
 }
 
@@ -194,7 +246,7 @@ function assignFieldDefaultValues(field: FieldConfig, values: Record<string, unk
     return
   }
 
-  values[field.name] = fieldDefaultValue(field)
+  assignDefaultAtPath(values, field.name, fieldDefaultValue(field))
   assignDependentFieldDefaults(field, values)
 }
 

@@ -1,10 +1,11 @@
 import type { FormValueSync } from '@rpg/ui/form'
 
-const MONSTER_ACTION_COLLECTIONS = [
+const MONSTER_SAVE_DC_SOURCE_COLLECTIONS = [
   'actions',
   'bonusActions',
   'reactions',
   'legendaryActions',
+  'traits',
 ] as const
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -70,36 +71,36 @@ function cleanupRowDcSource(
   }
 }
 
-function cleanupMonsterActionCollection(
-  collection: (typeof MONSTER_ACTION_COLLECTIONS)[number],
+function cleanupMonsterSaveDcSourceCollection(
+  collection: (typeof MONSTER_SAVE_DC_SOURCE_COLLECTIONS)[number],
   values: Record<string, unknown>,
 ): ReturnType<FormValueSync['apply']> {
-  const actions = values[collection]
-  if (!Array.isArray(actions)) return undefined
+  const rows = values[collection]
+  if (!Array.isArray(rows)) return undefined
 
   const clearPaths: string[] = []
-  const nextActions = actions.map((action, index) => {
-    if (!isPlainRecord(action)) return action
-    const cleanup = cleanupRowDcSource(action, `${collection}.${index}`)
+  const nextRows = rows.map((row, index) => {
+    if (!isPlainRecord(row)) return row
+    const cleanup = cleanupRowDcSource(row, `${collection}.${index}`)
     if (cleanup.clearPaths.length > 0) clearPaths.push(...cleanup.clearPaths)
-    return cleanup.changed ? cleanup.next : action
+    return cleanup.changed ? cleanup.next : row
   })
 
-  const changed = JSON.stringify(actions) !== JSON.stringify(nextActions)
+  const changed = JSON.stringify(rows) !== JSON.stringify(nextRows)
   if (!changed && clearPaths.length === 0) return undefined
   return {
-    patch: changed ? { [collection]: nextActions } : undefined,
+    patch: changed ? { [collection]: nextRows } : undefined,
     clearPaths,
   }
 }
 
 /** Clears inactive `dcSource` fragments when save DC mode changes in live form state. */
 export function buildMonsterSaveDcSourceValueSyncs(): FormValueSync[] {
-  return MONSTER_ACTION_COLLECTIONS.map((collection) => ({
+  return MONSTER_SAVE_DC_SOURCE_COLLECTIONS.map((collection) => ({
     dependsOn: [collection],
     apply: (values, changedKeys) => {
       if (!changedKeys.includes(collection)) return undefined
-      return cleanupMonsterActionCollection(collection, values)
+      return cleanupMonsterSaveDcSourceCollection(collection, values)
     },
   }))
 }

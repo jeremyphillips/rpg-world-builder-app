@@ -1,7 +1,9 @@
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
 import { describe, expect, it } from 'vitest'
 
-import { monsterToFormValues } from '../../form/monster-form-values'
+import { createSaveTraitRow } from '../../../../lib/creature-traits/creature-trait-add-menu'
+import { buildMonsterSaveSelectionModeValueSyncs } from '../../actions/save/monster-save-selection-mode-form-sync'
+import { canonicalizeMonsterFormSizes, monsterToFormValues } from '../../form/monster-form-values'
 import { hydrateMonsterTraitFormRow } from '../monster-trait-form-hydration'
 
 describe('hydrateMonsterTraitFormRows', () => {
@@ -85,6 +87,35 @@ describe('hydrateMonsterTraitFormRows', () => {
     expect(
       hydrateMonsterTraitFormRow({ id: 'burst', definitionId: 'death-burst' }),
     ).not.toHaveProperty('resolution')
+  })
+
+  it('canonicalizes monster sizes in descending chip order', () => {
+    expect(canonicalizeMonsterFormSizes(['small', 'medium'])).toEqual(['medium', 'small'])
+  })
+
+  it('hydrates save traits to match traits value-sync settle shape', () => {
+    const row = {
+      ...createSaveTraitRow('qa-save'),
+      name: 'QA P0 Harness Trait',
+      resolution: {
+        ...(createSaveTraitRow('qa-save').resolution as object),
+        method: {
+          kind: 'saving-throw',
+          ability: 'con',
+          dcSource: {
+            kind: 'ability',
+            reference: { kind: 'ability', ability: 'con' },
+            proficient: true,
+          },
+        },
+      },
+    }
+    const hydrated = hydrateMonsterTraitFormRow(row)
+    const valueSync = buildMonsterSaveSelectionModeValueSyncs().find(
+      (sync) => sync.dependsOn[0] === 'traits',
+    )!
+    const settle = valueSync.apply({ traits: [hydrated] }, ['traits'])
+    expect(settle).toBeUndefined()
   })
 
   it('hydrates water-breathing preset duration defaults when enabled in storage', () => {

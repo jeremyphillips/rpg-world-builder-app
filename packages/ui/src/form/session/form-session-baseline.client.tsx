@@ -12,6 +12,7 @@ import {
 } from 'react-hook-form'
 
 import type { FormItem } from '../field-config'
+import { mergeDefaultsIntoCurrentValues } from '../chrome/form-value-sync-driver.lib'
 import { cloneFormBaselineValue } from './form-baseline-clone.lib'
 import {
   isFormDocumentDiverged,
@@ -126,15 +127,22 @@ function installFormSessionResetWrapper<TFieldValues extends FieldValues>(
   const originalReset = form.reset.bind(form)
   form.reset = ((values, options) => {
     const record = formSessionBaselineRegistry.get(control)
-    if (record) {
-      const resolvedValues = resolveResetValues(form, values)
-      if (resolvedValues !== undefined && !options?.keepDefaultValues) {
-        record.baseline = cloneFormBaselineValue(resolvedValues)
-      }
+    const resolvedValues = resolveResetValues(form, values)
+    originalReset(values, options)
+    if (record && !options?.keepDefaultValues) {
+      const nextBaseline =
+        resolvedValues !== undefined
+          ? cloneFormBaselineValue(resolvedValues)
+          : cloneFormBaselineValue(
+              mergeDefaultsIntoCurrentValues(
+                form.getValues() as Record<string, unknown>,
+                form.formState.defaultValues,
+              ),
+            )
+      record.baseline = nextBaseline
       nextBaselineGeneration(record)
       notifyBaselineListeners(record)
     }
-    originalReset(values, options)
   }) as typeof form.reset
 
   controlWithFlag[RESET_WRAPPED] = true
@@ -322,7 +330,14 @@ export function useFormBodyUnsaved<TFieldValues extends FieldValues = FieldValue
   })
 
   if (effectiveBaseline === undefined) return false
-  const current = watchedValues ?? {}
+  const current = formMethods
+    ? mergeDefaultsIntoCurrentValues(
+        formMethods.getValues() as Record<string, unknown>,
+        formState.defaultValues,
+        formState.dirtyFields as Record<string, unknown>,
+      )
+    : ((watchedValues ?? {}) as Record<string, unknown>)
+  void watchedValues
   return isFormDocumentDiverged(effectiveBaseline, current, items)
 }
 
@@ -336,7 +351,11 @@ export function isFormInstanceDiverged<TFieldValues extends FieldValues>(
       ? options.baseline
       : (session?.baseline ?? form.formState.defaultValues)
   const items = options?.items ?? session?.items
-  return isFormDocumentDiverged(baseline, form.getValues(), items)
+  const current = mergeDefaultsIntoCurrentValues(
+    form.getValues() as Record<string, unknown>,
+    form.formState.defaultValues,
+  )
+  return isFormDocumentDiverged(baseline, current, items)
 }
 
 export function FormSessionBaselineProvider({

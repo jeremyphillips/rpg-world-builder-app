@@ -360,7 +360,7 @@ describe('content write baseline — overlay revision', () => {
     if (!systemRecord) throw new Error('expected alert feat')
 
     const catalogSeed = contentEntityBody(systemRecord as unknown as Record<string, unknown>)
-    await updateContentEntity(
+    const first = await updateContentEntity(
       featWriteConfig,
       campaign.id,
       systemRecord.id,
@@ -373,21 +373,16 @@ describe('content write baseline — overlay revision', () => {
       }),
     )
 
+    const versionAfterFirst = overlayVersionOf(first as unknown as Record<string, unknown>)
+    expect(versionAfterFirst).toBeTruthy()
+    expect(first.seedRowIdsByPath).toEqual(systemRecord.seedRowIdsByPath)
     const patchAfterFirst = await FeatPatchModel.findOne({
       campaignId: campaign.id,
       targetId: systemRecord.id,
     }).lean<{ patch: { revision: number } }>()
     expect(patchAfterFirst?.patch.revision).toBe(1)
 
-    const afterFirstCatalog = await resolveCatalogForCampaign(
-      featWriteConfig.readConfig,
-      campaign.id,
-    )
-    const afterFirstRow = afterFirstCatalog.find((row) => row.id === systemRecord.id)
-    expect(afterFirstRow).toBeDefined()
-    const versionAfterFirst = overlayVersionOf(afterFirstRow as unknown as Record<string, unknown>)
-
-    await updateContentEntity(
+    const second = await updateContentEntity(
       featWriteConfig,
       campaign.id,
       systemRecord.id,
@@ -400,6 +395,10 @@ describe('content write baseline — overlay revision', () => {
       }),
     )
 
+    const versionAfterSecond = overlayVersionOf(second as unknown as Record<string, unknown>)
+    expect(versionAfterSecond).toBeTruthy()
+    expect(versionAfterSecond).not.toBe(versionAfterFirst)
+    expect(second.seedRowIdsByPath).toEqual(systemRecord.seedRowIdsByPath)
     const patchAfterSecond = await FeatPatchModel.findOne({
       campaignId: campaign.id,
       targetId: systemRecord.id,

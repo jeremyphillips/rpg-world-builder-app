@@ -170,6 +170,7 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
 }: ContentFormFooterProps<TFieldValues>) {
   const fallbackActionState = useContentFormActionState({ mode, pending })
   const rulesStale = useArmorClassRulesStale()
+
   const strictWriteGateReason = useContentFormWriteGateReason('strict')
   const resolvedActionState = actionState ?? fallbackActionState
   const submitDisabled =

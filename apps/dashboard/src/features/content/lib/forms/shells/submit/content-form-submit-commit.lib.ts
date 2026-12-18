@@ -90,6 +90,7 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     if (pipeline.stageId === FORM_ACTION_SUPERSEDED_STAGE_ID) {
       return { kind: 'superseded', session: input.producerSession }
     }
+
     const session = applyCommitValidationBlocked(input, pipeline, stamp, readCurrent)
     return { kind: 'validation-blocked', session }
   }
@@ -98,17 +99,13 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
 
   try {
     await input.persist(commitValues, input.form)
-    // A request already sent cannot be cancelled; its late result must not repaint a newer attempt.
-    if (!isCurrent()) {
-      const current = readCurrent()
-      if (current.attemptId !== attempt.attemptId) {
-        return { kind: 'superseded', session: input.producerSession }
-      }
-      if (input.persistSupersededRef?.current) {
-        input.persistSupersededRef.current = false
-        return { kind: 'superseded', session: input.producerSession }
-      }
-      // Post-persist baseline sync can realign the stamp without concurrent user edits.
+    if (readCurrent().attemptId !== attempt.attemptId) {
+      return { kind: 'superseded', session: input.producerSession }
+    }
+    if (input.persistSupersededRef?.current) {
+      input.persistSupersededRef.current = false
+
+      return { kind: 'superseded', session: input.producerSession }
     }
     const session = ingestContentFormValidationIssues(
       input.producerSession,
@@ -124,12 +121,14 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
       }
       if (input.persistSupersededRef?.current) {
         input.persistSupersededRef.current = false
+
         return { kind: 'superseded', session: input.producerSession }
       }
       if (!getApiValidationIssues(error)?.length) {
         return { kind: 'superseded', session: input.producerSession }
       }
     }
+
     const session = presentPersistValidationFailure(
       input.form,
       error,

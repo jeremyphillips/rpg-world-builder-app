@@ -14,8 +14,13 @@ import {
 import { areFormValuesEqual } from '@rpg/ui/form'
 import type { FieldValues } from 'react-hook-form'
 
+import { evaluateContentFormDocumentForWire } from '../validation/content-form-wire-evaluate.lib'
 import { buildSystemOverlayUpdatePayload } from './build-system-overlay-intent'
-import type { AnyContentFormDef, ContentFormInputCtx } from './content-form-registry'
+import type {
+  AnyContentFormDef,
+  ContentFormCtx,
+  ContentFormInputCtx,
+} from './content-form-registry'
 import {
   assertSystemOverlayWriteReady,
   assertSystemOverlayWriteSnapshotMatchesEntity,
@@ -25,6 +30,8 @@ export type ContentFormSerializeOperation = 'create' | 'update'
 
 export type SerializeContentFormInputOptions = {
   operation: ContentFormSerializeOperation
+  /** Full authoring layout context for overlay wire evaluation (fields, catalogs). */
+  formCtx?: ContentFormCtx
   rulesetId?: string
   /** Normalized overlay baseline captured at edit load / post-save reset. */
   overlayBaseline?: Record<string, unknown>
@@ -43,13 +50,22 @@ export function isManagedContentMediaDirty(baselineMedia: unknown, valuesMedia: 
   return !areFormValuesEqual(baselineMedia, valuesMedia)
 }
 
+function resolveLiveMediaForDirtyCheck(values: FieldValues, baselineMedia: unknown): unknown {
+  if (values.media !== undefined) return values.media
+  // Identity-tab media may be unregistered (`shouldUnregister`) while session baseline still holds seeded media.
+  return baselineMedia
+}
+
 function resolveMediaDirty(
   values: FieldValues,
   options: SerializeContentFormInputOptions,
 ): boolean {
   if (options.mediaDirty !== undefined) return options.mediaDirty
   if (options.baselineMedia !== undefined) {
-    return isManagedContentMediaDirty(options.baselineMedia, values.media)
+    return isManagedContentMediaDirty(
+      options.baselineMedia,
+      resolveLiveMediaForDirtyCheck(values, options.baselineMedia),
+    )
   }
   return false
 }
@@ -120,6 +136,10 @@ export function serializeContentFormInput<
     | 'toInput'
     | 'normalizeOverlayBody'
     | 'overlayParticipantId'
+    | 'schema'
+    | 'resolveSchema'
+    | 'buildFields'
+    | 'buildTabs'
   >,
   values: FieldValues,
   ctx: ContentFormInputCtx<unknown> | undefined,
@@ -159,12 +179,16 @@ export function serializeContentFormInput<
       entityOverlayVersion: entityRecord?.overlayVersion ?? null,
     })
 
+    const overlayFormCtx = options.formCtx ?? ((ctx ?? {}) as ContentFormCtx)
+    const overlayDraftSource = options.formCtx
+      ? evaluateContentFormDocumentForWire(def, values, overlayFormCtx, validationIntent)
+      : values
     payload = {
       ...buildSystemOverlayUpdatePayload({
         participantId: snapshot.participantId,
         catalogSeed: snapshot.catalogSeed,
         baseline: snapshot.overlayBaseline,
-        draft: def.normalizeOverlayBody!(values, ctx, validationIntent),
+        draft: def.normalizeOverlayBody!(overlayDraftSource as never, ctx, validationIntent),
         validationIntent,
         expectedOverlayVersion: snapshot.expectedOverlayVersion,
       }),

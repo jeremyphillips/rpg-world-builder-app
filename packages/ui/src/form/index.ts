@@ -613,11 +613,16 @@ export {
 } from './config/form-item-visibility.lib'
 export { areFormValuesEqual } from './session/form-values-equal.lib'
 export {
+  cloneFormBaselineValue,
+  mergeParticipatingFormBaselineDocument,
+} from './session/form-baseline-clone.lib'
+export {
   isFormDocumentDiverged,
   isFormSubtreeDiverged,
   readFormValuePath,
   writeFormValuePath,
 } from './session/form-document-divergence.lib'
+export { omitHiddenFormPathsForItems } from './session/omit-hidden-form-values.lib'
 export {
   FormSessionBaselineContext,
   FormSessionBaselineProvider,

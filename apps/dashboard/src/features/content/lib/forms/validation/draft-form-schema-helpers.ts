@@ -39,3 +39,14 @@ export function formSelectNumberSchema<T extends ZodType<number>>(schema: T) {
     return value
   }, schema)
 }
+
+/**
+ * Stored contract number → RHF value for `select` or single `chips` controls.
+ *
+ * Pair with `formSelectNumberSchema` / `coercedSelectNumberSchema` on the schema
+ * layer so load baseline matches UI string storage. See
+ * `apps/dashboard/docs/form-lib-conventions.md` (numeric selects).
+ */
+export function formSelectNumberToFormValue(value: number): string {
+  return String(value)
+}

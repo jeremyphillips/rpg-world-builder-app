@@ -1,7 +1,11 @@
 import { z } from 'zod'
 import { describe, expect, it } from 'vitest'
 
-import { draftOptionalSelect, formSelectNumberSchema } from './draft-form-schema-helpers'
+import {
+  draftOptionalSelect,
+  formSelectNumberSchema,
+  formSelectNumberToFormValue,
+} from './draft-form-schema-helpers'
 
 const fruitSchema = z.enum(['apple', 'banana'])
 
@@ -49,5 +53,12 @@ describe('formSelectNumberSchema', () => {
   it('does not coerce empty string to zero', () => {
     expect(schema.safeParse({ priority: '' }).success).toBe(false)
     expect(z.coerce.number().safeParse('').success).toBe(true)
+  })
+})
+
+describe('formSelectNumberToFormValue', () => {
+  it('stringifies stored numbers for select and chips option values', () => {
+    expect(formSelectNumberToFormValue(0)).toBe('0')
+    expect(formSelectNumberToFormValue(9)).toBe('9')
   })
 })

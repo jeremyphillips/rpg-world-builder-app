@@ -240,7 +240,7 @@ describe('ClassFeaturesTab', () => {
     const list = within(screen.getByRole('navigation', { name: 'Features' }))
 
     await user.click(list.getByRole('button', { name: /Level 12 B/i }))
-    formApi!.setValue('features.1.level', 1, { shouldDirty: true })
+    formApi!.setValue('features.1.level', 1, { shouldDirty: true, shouldTouch: true })
 
     await waitFor(() => {
       expect(formApi!.getValues('features').map((row: Feature) => row.name)).toEqual([

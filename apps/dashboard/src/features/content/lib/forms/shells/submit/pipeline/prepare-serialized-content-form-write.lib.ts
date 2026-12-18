@@ -27,6 +27,7 @@ export type PrepareSerializedContentFormWriteInput<TValues extends FieldValues> 
     | 'normalizeOverlayBody'
     | 'serializePreparedWrite'
   >
+  /** Parsed values from the commit pipeline. */
   values: TValues
   form: UseFormReturn<TValues>
   inputCtx: ContentFormInputCtx<unknown> | undefined
@@ -34,7 +35,7 @@ export type PrepareSerializedContentFormWriteInput<TValues extends FieldValues> 
   operation: ContentFormSerializeOperation
   rulesetId?: string
   prepareFormValues?: (values: TValues) => TValues
-  serializeOptions?: Omit<SerializeContentFormInputOptions, 'operation' | 'rulesetId'>
+  serializeOptions?: Omit<SerializeContentFormInputOptions, 'operation' | 'rulesetId' | 'formCtx'>
 }
 
 export function prepareSerializedContentFormWrite<TValues extends FieldValues>(

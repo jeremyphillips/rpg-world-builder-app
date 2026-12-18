@@ -180,7 +180,9 @@ visible `fields` tree used for issue grouping.
 **Ownership.** The form session holds one baseline document and one canonical equality function
 (`areFormValuesEqual` in `form-values-equal.lib.ts`). Body unsaved means the participating
 current document is not equal to that baseline. RHF `dirtyFields` / `isDirty` are mutation logs — they are
-not read for unsaved footer enablement, route blocking, or `beforeunload`.
+not read for unsaved footer enablement, route blocking, or `beforeunload`. A reset establishes
+its baseline synchronously from the reset document so later edits continue to compare against
+the acknowledged values.
 
 **Equality rules** (single function, all consumers):
 

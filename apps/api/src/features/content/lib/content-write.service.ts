@@ -504,6 +504,9 @@ function parseSystemPatchedStoredEntity<T extends StoredEntity>(
     rulesetId: existingRecord.rulesetId,
     createdAt: existingRecord.createdAt,
     updatedAt: existingRecord.updatedAt,
+    // Preserve seed-row identity metadata across the stored-schema round-trip so
+    // write responses stay list-row complete (form dirty QA / cached-row replace).
+    seedRowIdsByPath: existingRecord.seedRowIdsByPath,
   }
 
   try {

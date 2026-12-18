@@ -26,3 +26,33 @@ export function cloneFormBaselineValue<T>(value: T): T {
 
   return value
 }
+
+/** Builds a session baseline after pathless reset: live values with defaults filling missing nodes. */
+export function mergeParticipatingFormBaselineDocument(live: unknown, defaults: unknown): unknown {
+  if (live === undefined || live === null) {
+    return defaults
+  }
+  if (defaults === undefined || defaults === null) {
+    return live
+  }
+  if (Array.isArray(live) || Array.isArray(defaults)) {
+    return live
+  }
+  if (typeof live !== 'object' || typeof defaults !== 'object') {
+    return live
+  }
+  const liveRecord = live as Record<string, unknown>
+  const defaultRecord = defaults as Record<string, unknown>
+  const keys = new Set([...Object.keys(defaultRecord), ...Object.keys(liveRecord)])
+  const merged: Record<string, unknown> = {}
+  for (const key of keys) {
+    const liveValue = liveRecord[key]
+    const defaultValue = defaultRecord[key]
+    if (liveValue !== undefined) {
+      merged[key] = mergeParticipatingFormBaselineDocument(liveValue, defaultValue)
+    } else {
+      merged[key] = defaultValue
+    }
+  }
+  return merged
+}

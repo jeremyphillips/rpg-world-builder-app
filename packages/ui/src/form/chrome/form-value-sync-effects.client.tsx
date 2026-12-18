@@ -112,11 +112,18 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
   React.useLayoutEffect(() => {
     if (allDeps.length === 0) return
     const generation = session?.generation ?? 0
-    if (lastSettledGenerationRef.current === generation) return
+    const baseline = resolveSyncBaselineDocument(session?.baseline, form)
+    const seededDrivers = readDriverValuesFromDocument(baseline, allDeps, form)
+    const generationChanged = lastSettledGenerationRef.current !== generation
+    const driverSeedChanged =
+      listChangedDriverKeys(allDeps, seededDrivers, previousValuesRef.current).length > 0
+
+    if (!generationChanged && !driverSeedChanged) {
+      return
+    }
 
     lastSettledGenerationRef.current = generation
-    const baseline = resolveSyncBaselineDocument(session?.baseline, form)
-    previousValuesRef.current = readDriverValuesFromDocument(baseline, allDeps, form)
+    previousValuesRef.current = seededDrivers
     skipNextPassRef.current = true
   }, [allDeps, form, session?.baseline, session?.generation])
 

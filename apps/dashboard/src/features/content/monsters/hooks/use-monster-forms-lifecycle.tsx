@@ -156,11 +156,7 @@ export function useMonsterFormsLifecycle(): MonsterFormsLifecycleValue {
     setValue('reactions', next.reactions as MonsterFormValues['reactions'], {
       shouldDirty: true,
     })
-    setValue(
-      'legendaryActions',
-      (next.legendaryActions ?? undefined) as MonsterFormValues['legendaryActions'],
-      { shouldDirty: true },
-    )
+    setValue('legendaryActions', next.legendaryActions ?? { actions: [] }, { shouldDirty: true })
     pending.afterConfirm?.()
     setPending(null)
     void trigger(['forms', 'traits', 'actions', 'bonusActions', 'reactions', 'legendaryActions'])

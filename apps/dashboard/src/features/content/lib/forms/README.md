@@ -16,15 +16,17 @@ root is the exception surface (not a prohibition on implementation files).
 
 ## Concern index
 
-| Folder                         | Lookup question                                                                                                          |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| [`registry/`](./registry/)     | Where is `ContentFormDef` registered? Tab icons, envelope/id helpers for the write contract?                             |
-| [`validation/`](./validation/) | Draft sentinels, publish commit validation, tabbed wiring, drift tests (`content-form-test-registry`)                    |
-| [`fields/`](./fields/)         | Shared scalar field builders; resolution targeting lives in [`fields/resolution/`](./fields/resolution/)                 |
-| [`mechanics/`](./mechanics/)   | [`effects/`](./mechanics/effects/) roll/damage/duration; [`save-authoring/`](./mechanics/save-authoring/) envelope saves |
-| [`grants/`](./grants/)         | Grant union schema, templates, add-menu, display; typed splits in `equipment/` and `proficiency/`                        |
-| [`shells/`](./shells/)         | Create/edit shells, layout, session; commit pipeline in [`shells/submit/pipeline/`](./shells/submit/pipeline/)           |
-| [`preview/`](./preview/)       | Content preview rail glue (`ContentFormDef.preview`, readiness, sheet/player hosts)                                      |
+| Folder                                                     | Lookup question                                                                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| [`registry/`](./registry/)                                 | Where is `ContentFormDef` registered? Tab icons, envelope/id helpers for the write contract?                             |
+| [`validation/`](./validation/)                             | Draft sentinels, publish commit validation, tabbed wiring, drift tests (`content-form-test-registry`)                    |
+| [`fields/`](./fields/)                                     | Shared scalar field builders; resolution targeting lives in [`fields/resolution/`](./fields/resolution/)                 |
+| [`mechanics/`](./mechanics/)                               | [`effects/`](./mechanics/effects/) roll/damage/duration; [`save-authoring/`](./mechanics/save-authoring/) envelope saves |
+| [`grants/`](./grants/)                                     | Grant union schema, templates, add-menu, display; typed splits in `equipment/` and `proficiency/`                        |
+| [`shells/`](./shells/)                                     | Create/edit shells, layout, session; commit pipeline in [`shells/submit/pipeline/`](./shells/submit/pipeline/)           |
+| [`save-diagnostics/`](./save-diagnostics/)                 | Field divergence reporting for focused regressions                                                                       |
+| [`__tests__/save-lifecycle/`](./__tests__/save-lifecycle/) | Browser save regressions and their [QA guide](../../../../../docs/forms/form-dirty-qa.md)                                |
+| [`preview/`](./preview/)                                   | Content preview rail glue (`ContentFormDef.preview`, readiness, sheet/player hosts)                                      |
 
 Deep dive: [form-lib-conventions.md](../../../../../docs/form-lib-conventions.md),
 [feature-structure.md § Parent content/lib](../../../../../docs/feature-structure.md).
