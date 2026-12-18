@@ -294,6 +294,29 @@ describe('PreviewRail', () => {
     expect(status).toHaveClass('ui-semantic-text--warning', 'ui-semantic-text--emphasis-medium')
   })
 
+  it('renders an optional supporting row under the section label', () => {
+    render(
+      <PreviewRail>
+        <PreviewRail.Sections defaultValue="basics">
+          <PreviewRail.Section
+            id="basics"
+            label="Basics"
+            marker="ready"
+            status="Ready"
+            supporting={<span data-testid="supporting-slot">Supporting</span>}
+          />
+        </PreviewRail.Sections>
+      </PreviewRail>,
+    )
+
+    const supporting = screen.getByTestId('supporting-slot')
+    expect(supporting).toBeInTheDocument()
+    expect(supporting.closest('.ui-preview-rail__section-supporting')).toHaveClass(
+      'ui-preview-rail__section-supporting--indented',
+    )
+    expect(screen.getByRole('button', { name: /Basics/ })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('renders non-expandable sections as static rows without a chevron', () => {
     render(
       <PreviewRail>

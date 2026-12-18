@@ -62,6 +62,7 @@
 @import '../components/metadata-list/metadata-list.css';
 @import '../components/tabs/tabs.css';
 @import '../components/status/status-icon.css';
+@import '../components/status/modification-indicator.css';
 @import '../components/icon/icon.css';
 @import '../components/navigation/sidebar-nav-item.css';
 @import '../components/choice/segmented-control.css';

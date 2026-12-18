@@ -289,6 +289,8 @@ export type PreviewRailSectionProps = {
   marker?: PreviewRailSectionMarker
   status?: string
   statusTone?: PreviewRailStatusTone
+  /** Optional row under the section label (for example modification counts). */
+  supporting?: React.ReactNode
   /** When false, the row is static — no chevron and no accordion panel. Default: true. */
   expandable?: boolean
   children?: React.ReactNode
@@ -340,24 +342,76 @@ function PreviewRailSectionRowChrome({
   )
 }
 
+function PreviewRailSectionSupporting({
+  marker,
+  supporting,
+}: {
+  marker?: PreviewRailSectionMarker
+  supporting: React.ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'ui-preview-rail__section-supporting',
+        marker && 'ui-preview-rail__section-supporting--indented',
+      )}
+    >
+      {supporting}
+    </div>
+  )
+}
+
+function PreviewRailSectionLabelStack({
+  label,
+  marker,
+  status,
+  statusTone,
+  supporting,
+  trailing,
+}: {
+  label: string
+  marker?: PreviewRailSectionMarker
+  status?: string
+  statusTone?: PreviewRailStatusTone
+  supporting?: React.ReactNode
+  trailing?: React.ReactNode
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex w-full items-center gap-2">
+        <PreviewRailSectionRowChrome
+          label={label}
+          marker={marker}
+          status={status}
+          statusTone={statusTone}
+          trailing={trailing}
+        />
+      </div>
+      {supporting ? <PreviewRailSectionSupporting marker={marker} supporting={supporting} /> : null}
+    </div>
+  )
+}
+
 function PreviewRailSection({
   id,
   label,
   marker,
   status,
   statusTone,
+  supporting,
   expandable = true,
   children,
 }: PreviewRailSectionProps) {
   if (!expandable) {
     return (
       <div className="ui-preview-rail__accordion-item ui-border--subtle">
-        <div className="flex w-full cursor-default items-center justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-inherit">
-          <PreviewRailSectionRowChrome
+        <div className="flex w-full cursor-default flex-col justify-start gap-1 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-inherit">
+          <PreviewRailSectionLabelStack
             label={label}
             marker={marker}
             status={status}
             statusTone={statusTone}
+            supporting={supporting}
             trailing={<span aria-hidden className="size-[length:var(--icon-glyph-md)] shrink-0" />}
           />
         </div>
@@ -368,11 +422,12 @@ function PreviewRailSection({
   return (
     <AccordionItem value={id} className="ui-preview-rail__accordion-item ui-border--subtle">
       <AccordionTrigger className="flex flex-1 items-center justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-foreground/80 hover:no-underline">
-        <PreviewRailSectionRowChrome
+        <PreviewRailSectionLabelStack
           label={label}
           marker={marker}
           status={status}
           statusTone={statusTone}
+          supporting={supporting}
         />
       </AccordionTrigger>
       <AccordionContent className="[&>div]:px-3 [&>div]:pb-3 [&>div]:pt-1">

@@ -38,6 +38,14 @@
     border-bottom-width: 0;
   }
 
+  .ui-preview-rail__section-supporting {
+    width: 100%;
+  }
+
+  .ui-preview-rail__section-supporting--indented {
+    padding-inline-start: calc(1rem + calc(var(--spacing) * 2));
+  }
+
   .ui-preview-rail__section-body {
     display: flex;
     flex-direction: column;

@@ -1,4 +1,5 @@
 import { Icon } from '../../icon/icon'
+import { ModificationIndicator } from '../../status/modification-indicator.client'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { PreviewRail } from '../preview-rail.client'
 
@@ -331,6 +332,48 @@ export const PlainChrome: Story = {
           <PreviewRail.AvailabilityLine available statusLabel="Available" detail="All players" />
         }
       />
+    </PreviewRail>
+  ),
+}
+
+export const SectionSupportingRow: Story = {
+  name: 'Section supporting row (M5)',
+  render: () => (
+    <PreviewRail layout="fill" className="w-[280px]">
+      <PreviewRail.Header title="Class Preview" />
+      <PreviewRail.Identity
+        media={<PreviewRail.Media fallbackIcon={<Icon name="book-open" size="2xl" />} />}
+        name="Ranger"
+        status={
+          <PreviewRail.AvailabilityLine available statusLabel="Available" detail="All players" />
+        }
+      />
+      <PreviewRail.ScrollRegion>
+        <PreviewRail.Sections defaultValue="basics">
+          <PreviewRail.Section
+            id="basics"
+            label="Basics"
+            marker="ready"
+            status="Ready"
+            statusTone="success"
+            supporting={<ModificationIndicator count={2} size="sm" />}
+          >
+            <PreviewRail.SectionBody
+              facts={[
+                { label: 'Hit die', value: 'd12' },
+                { label: 'Primary abilities', value: 'DEX, CON' },
+              ]}
+            />
+          </PreviewRail.Section>
+          <PreviewRail.Section
+            id="features"
+            label="Features"
+            marker="ready"
+            status="20 features"
+            supporting={<ModificationIndicator count={4} size="sm" />}
+          />
+        </PreviewRail.Sections>
+      </PreviewRail.ScrollRegion>
     </PreviewRail>
   ),
 }

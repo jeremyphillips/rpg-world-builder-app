@@ -1,0 +1,19 @@
+/*
+ * ModificationIndicator — inline modified affordance; icon reads --icon-size from size modifier.
+ */
+@layer components {
+  .ui-modification-indicator {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .ui-modification-indicator--sm {
+    --icon-size: var(--icon-glyph-xs);
+  }
+
+  .ui-modification-indicator--md {
+    --icon-size: var(--icon-glyph-sm);
+  }
+}
