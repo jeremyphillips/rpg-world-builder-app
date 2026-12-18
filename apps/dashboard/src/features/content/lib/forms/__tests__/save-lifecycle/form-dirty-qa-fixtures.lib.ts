@@ -8,7 +8,7 @@ import { ELDRITCH_BLAST_RESOLUTION } from '@rpg/contracts'
 import {
   fetchProxyCsrfToken,
   FORM_VALIDATION_PROXY_ORIGIN,
-} from './form-validation-proxy.harness.lib'
+} from '../form-validation-proxy.harness.lib'
 
 export type FormDirtyQaFamily = 'monster' | 'class' | 'spell'
 

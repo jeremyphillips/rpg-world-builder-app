@@ -12,7 +12,7 @@ import {
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
-} from '../../../../lib/forms/test-utils/form-validation-proxy.harness.lib'
+} from '../../../../lib/forms/__tests__/form-validation-proxy.harness.lib'
 
 const SWARM_MONSTER_ID = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.monster
 

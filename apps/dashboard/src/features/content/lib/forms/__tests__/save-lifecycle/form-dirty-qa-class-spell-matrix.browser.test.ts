@@ -1,7 +1,7 @@
 /**
  * Class + Spell slice — Form dirty validation QA matrix (C0–C7, S0–S5, X1–X7 per family).
  * Run: pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
- *   src/features/content/lib/forms/test-utils/form-dirty-qa-class-spell-matrix.browser.test.ts \
+ *   src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-class-spell-matrix.browser.test.ts \
  *   --testTimeout=1800000 --hookTimeout=120000
  */
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
-} from './form-validation-proxy.harness.lib'
+} from '../form-validation-proxy.harness.lib'
 import {
   cleanupFormDirtyQaHomebrewFixtures,
   createFormDirtyQaHomebrewFixtures,

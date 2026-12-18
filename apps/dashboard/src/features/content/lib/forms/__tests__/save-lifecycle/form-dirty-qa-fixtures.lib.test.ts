@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { formDirtyQaDisplayName, formDirtyQaRunId } from './form-dirty-qa-fixtures.lib'
-import { FORM_DIRTY_QA_SYSTEM_RECORD_IDS } from './form-validation-proxy.harness.lib'
+import { FORM_DIRTY_QA_SYSTEM_RECORD_IDS } from '../form-validation-proxy.harness.lib'
 
 describe('form dirty QA fixtures helpers', () => {
   it('builds deterministic QA display names', () => {

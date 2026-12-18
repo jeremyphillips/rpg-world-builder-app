@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   resolveOverlayBaselineDrift,
   systemOverlayIntentHasSignal,
-} from './form-save-lifecycle-overlay-drift.lib'
+} from '../form-save-lifecycle-overlay-drift.lib'
 
 describe('form-save-lifecycle-overlay-drift', () => {
   it('detects signal in overlay intent deltas', () => {

@@ -1,7 +1,7 @@
 /**
  * Validation coordination X8–X12 (Spell Sacred Flame + Monster Swarm pilots).
  * Run: pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
- *   src/features/content/lib/forms/test-utils/form-dirty-qa-coordination-matrix.browser.test.ts \
+ *   src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-coordination-matrix.browser.test.ts \
  *   --testTimeout=900000 --hookTimeout=120000
  */
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
-} from './form-validation-proxy.harness.lib'
+} from '../form-validation-proxy.harness.lib'
 import { formDirtyQaRunId } from './form-dirty-qa-fixtures.lib'
 import {
   clickContentTab,

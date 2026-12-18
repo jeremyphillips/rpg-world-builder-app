@@ -23,11 +23,11 @@ import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-se
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
 import { persistContentEditUpdate } from './content-edit-persist.lib'
-import { FormSaveLifecycleOverlayDriftProbe } from '../../investigation/form-save-lifecycle-overlay-drift-probe'
+import { FormSaveLifecycleOverlayDriftProbe } from '../../save-diagnostics/form-save-lifecycle-overlay-drift-probe'
 import {
   probeFormSaveLifecyclePersistSkipped,
   probeFormSaveLifecycleStage,
-} from '../../investigation/form-save-lifecycle-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 import { resolveCatalogSeedBody } from '../../registry/resolve-catalog-seed-body.lib'
 import { findContentOverlayListFailure } from '../../../list/create-content-list'
 import { useContentWriteMutation } from '../../../list/use-content-mutations'

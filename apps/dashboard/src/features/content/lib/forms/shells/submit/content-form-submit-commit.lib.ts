@@ -35,8 +35,8 @@ import {
   probeFormSaveLifecyclePinAttempt,
   probeFormSaveLifecycleStage,
   probeFormSaveLifecycleUnpinAttempt,
-} from '../../investigation/form-save-lifecycle-probe.lib'
-import { probeFormSaveLifecyclePersistSupersededMutation } from '../../investigation/form-save-lifecycle-persist-window-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
+import { probeFormSaveLifecyclePersistSupersededMutation } from '../../save-diagnostics/form-save-lifecycle-persist-window-probe.lib'
 
 export type ContentFormCommitRunInput<TValues extends FieldValues> = {
   values: TValues

@@ -20,7 +20,7 @@ import {
   isPersistWindowNamedFieldUserAuthoredDivergence,
   isPersistWindowWholeFormUserAuthoredDivergence,
 } from './content-form-persist-baseline-reset.lib'
-import { probeFormSaveLifecyclePersistSupersededMutation } from '../../investigation/form-save-lifecycle-persist-window-probe.lib'
+import { probeFormSaveLifecyclePersistSupersededMutation } from '../../save-diagnostics/form-save-lifecycle-persist-window-probe.lib'
 
 function areAuthoringSnapshotsEqual(
   left: Record<string, unknown>,

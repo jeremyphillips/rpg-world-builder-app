@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildFormSaveLifecyclePathDivergenceReport } from './form-save-lifecycle-divergence.lib'
+import { buildFormSaveLifecyclePathDivergenceReport } from '../form-save-lifecycle-divergence.lib'
 
 describe('buildFormSaveLifecyclePathDivergenceReport', () => {
   it('returns empty when participating documents match', () => {

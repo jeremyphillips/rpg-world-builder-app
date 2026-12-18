@@ -14,7 +14,7 @@ import {
   probeFormSaveLifecycleStage,
   registerFormSaveLifecycleDirtyComposition,
   resetFormSaveLifecycleProbeForTests,
-} from './form-save-lifecycle-probe.lib'
+} from '../form-save-lifecycle-probe.lib'
 
 describe('form-save-lifecycle-probe', () => {
   afterEach(() => {

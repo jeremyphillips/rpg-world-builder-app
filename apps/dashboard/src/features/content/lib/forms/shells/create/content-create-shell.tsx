@@ -50,7 +50,7 @@ import { resolveContentFormCreateDefaultValues } from '../../registry/content-fo
 import {
   probeFormSaveLifecycleCreatePersistSuccess,
   probeFormSaveLifecyclePersistSkipped,
-} from '../../investigation/form-save-lifecycle-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 
 export interface ContentCreateShellProps {
   def: AnyContentFormDef

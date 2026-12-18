@@ -7,7 +7,7 @@ import { renderHook } from '@testing-library/react'
 
 import { registerFormSessionBaseline } from '@rpg/ui/form'
 
-import { createFormSaveLifecycleCollector } from './form-save-lifecycle-collector.lib'
+import { createFormSaveLifecycleCollector } from '../form-save-lifecycle-collector.lib'
 
 describe('createFormSaveLifecycleCollector', () => {
   it('records commit stages and settles live values', async () => {

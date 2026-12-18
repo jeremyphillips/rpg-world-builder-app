@@ -29,7 +29,7 @@ import {
 import {
   isFormSaveLifecycleProbeEnabled,
   registerFormSaveLifecycleDirtyComposition,
-} from '../../investigation/form-save-lifecycle-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 
 const DISCARD_CHANGES_LABEL = 'Discard changes'
 const CANCEL_LABEL = 'Cancel'

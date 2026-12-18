@@ -1,7 +1,7 @@
 /**
  * Monster slice — Form dirty validation QA matrix (P0, M0–M10, X1–X7).
  * Run: pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
- *   src/features/content/lib/forms/test-utils/form-dirty-qa-monster-matrix.browser.test.ts \
+ *   src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-monster-matrix.browser.test.ts \
  *   --testTimeout=1800000 --hookTimeout=120000
  */
 import { afterAll, describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ import {
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
-} from './form-validation-proxy.harness.lib'
+} from '../form-validation-proxy.harness.lib'
 import {
   cleanupFormDirtyQaHomebrewFixtures,
   createFormDirtyQaHomebrewFixtures,

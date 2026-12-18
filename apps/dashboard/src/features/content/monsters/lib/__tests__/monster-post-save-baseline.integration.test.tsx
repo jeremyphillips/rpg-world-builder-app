@@ -10,7 +10,7 @@ import { FormValueSyncEffects, registerFormSessionBaseline, useFormBodyUnsaved }
 import { makeContentFormCtx } from '../../../lib/fixtures/content-form-ctx'
 import { createSaveTraitRow } from '../../../lib/creature-traits/creature-trait-add-menu'
 import { MonsterTraitsEditor } from '../../components/form/traits/traits-editor'
-import { buildFormSaveLifecyclePathDivergenceReport } from '../../../lib/forms/investigation/form-save-lifecycle-divergence.lib'
+import { buildFormSaveLifecyclePathDivergenceReport } from '../../../lib/forms/save-diagnostics/form-save-lifecycle-divergence.lib'
 import { persistContentEditUpdate } from '../../../lib/forms/shells/edit/content-edit-persist.lib'
 import { endContentFormPersistAcknowledgedResetEpoch } from '../../../lib/forms/shells/submit/content-form-persist-baseline-reset.lib'
 import { monsterFormDef } from '../form/monster-form-def'

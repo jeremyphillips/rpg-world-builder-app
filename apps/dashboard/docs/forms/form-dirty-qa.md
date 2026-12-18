@@ -75,11 +75,11 @@ Examples (proxy on `:8080`):
 
 ```bash
 FORM_DIRTY_QA_IDS=M1 pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
-  src/features/content/lib/forms/test-utils/form-dirty-qa-monster-matrix.browser.test.ts \
+  src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-monster-matrix.browser.test.ts \
   --testTimeout=600000 --hookTimeout=120000
 
 FORM_DIRTY_QA_IDS=X8 pnpm --filter @rpg/dashboard exec vitest run --config vitest.node.config.ts \
-  src/features/content/lib/forms/test-utils/form-dirty-qa-coordination-matrix.browser.test.ts \
+  src/features/content/lib/forms/__tests__/save-lifecycle/form-dirty-qa-coordination-matrix.browser.test.ts \
   --testTimeout=300000 --hookTimeout=120000
 ```
 

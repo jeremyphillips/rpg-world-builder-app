@@ -40,7 +40,7 @@ import {
 import {
   probeFormSaveLifecyclePersistSupersededMutation,
   probeFormSaveLifecyclePersistWindowTransition,
-} from '../../investigation/form-save-lifecycle-persist-window-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-persist-window-probe.lib'
 
 const EMPTY_RESOLVER_FIELDS: FormItem[] = []
 

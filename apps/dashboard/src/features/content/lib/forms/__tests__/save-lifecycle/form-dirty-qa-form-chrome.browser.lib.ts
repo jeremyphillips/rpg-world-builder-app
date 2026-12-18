@@ -4,7 +4,7 @@
 import { TABBED_FORM_SECTIONS_ARIA_LABEL } from '@rpg/ui/form'
 import type { Page } from 'playwright'
 
-import { FORM_SAVE_LIFECYCLE_ENABLED_WINDOW_KEY } from '../investigation/form-save-lifecycle.types'
+import { FORM_SAVE_LIFECYCLE_ENABLED_WINDOW_KEY } from '../../save-diagnostics/form-save-lifecycle.types'
 
 const TAB_LABEL_TO_PANEL_ID: Record<string, string> = {
   basics: 'basics',

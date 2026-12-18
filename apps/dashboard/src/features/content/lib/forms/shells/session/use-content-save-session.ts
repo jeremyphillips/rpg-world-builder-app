@@ -10,7 +10,7 @@ import {
 import {
   isFormSaveLifecycleProbeEnabled,
   probeFormSaveLifecycleDiscardSettle,
-} from '../../investigation/form-save-lifecycle-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'

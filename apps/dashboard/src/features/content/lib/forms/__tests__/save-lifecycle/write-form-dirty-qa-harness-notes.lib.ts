@@ -2,7 +2,7 @@ import { appendFileSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 import type { FormDirtyQaCreatedFixtures } from './form-dirty-qa-fixtures.lib'
-import { FORM_DIRTY_QA_SYSTEM_RECORD_IDS } from './form-validation-proxy.harness.lib'
+import { FORM_DIRTY_QA_SYSTEM_RECORD_IDS } from '../form-validation-proxy.harness.lib'
 
 const NOTES_DIR = join(process.cwd(), '../..', '.tmp/agent-workflow')
 const NOTES_FILE = join(NOTES_DIR, 'form-dirty-validation-qa-harness.md')

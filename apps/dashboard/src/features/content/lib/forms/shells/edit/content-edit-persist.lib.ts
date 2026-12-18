@@ -20,7 +20,7 @@ import {
   probeFormSaveLifecyclePersistSkipped,
   probeFormSaveLifecyclePersistSuccess,
   probeFormSaveLifecycleStage,
-} from '../../investigation/form-save-lifecycle-probe.lib'
+} from '../../save-diagnostics/form-save-lifecycle-probe.lib'
 
 export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: string }> = {
   def: AnyContentFormDef

@@ -10,7 +10,7 @@ import type { Page } from 'playwright'
 import {
   FORM_SAVE_LIFECYCLE_ENABLED_WINDOW_KEY,
   type FormSaveLifecycleAttemptRecord,
-} from '../investigation/form-save-lifecycle.types'
+} from '../../save-diagnostics/form-save-lifecycle.types'
 
 import {
   waitForContentFormCreateChrome,

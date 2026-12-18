@@ -14,7 +14,7 @@ import {
   resolveAgentLastSelectedCampaignId,
   resolveFormValidationProxyHarness,
   seedFormValidationProxySession,
-} from '../../../lib/forms/test-utils/form-validation-proxy.harness.lib'
+} from '../../../lib/forms/__tests__/form-validation-proxy.harness.lib'
 
 const SACRED_FLAME_SPELL_ID = FORM_DIRTY_QA_SYSTEM_RECORD_IDS.spell
 
