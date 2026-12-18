@@ -89,14 +89,14 @@ can resume without reconstructing scope only at the end.
 
 ### Status concepts
 
-These vocabularies stay separate. Criterion outcome is the only value in a plan
-matrix `Status` column. Execution result is recorded per command. Assignment
+These vocabularies stay separate. Record criterion outcomes with verification evidence. Use only criterion outcomes in
+a `Status` column when the evidence is tabular. Execution result is recorded per command. Assignment
 progress is recorded only in a plan `## Workflow state` section when a multi-agent
 workflow is in use.
 
 | Concept             | Where it lives       | Values                                                                                                                |
 | ------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Criterion outcome   | Plan matrix `Status` | `unmet`, `partial`, `failed`, `unverified`, `blocked`, `verified`, `deferred`                                         |
+| Criterion outcome   | Verification evidence | `unmet`, `partial`, `failed`, `unverified`, `blocked`, `verified`, `deferred`                                         |
 | Execution result    | Per recorded command | `passed`, `failed`, `errored`, `not run` — with the command, counts, and snapshot tree when one exists                |
 | Assignment progress | Workflow state only  | `dispatched`, `returned`, `verifying`, `remediating n/limit`, `exhausted`, `awaiting decision`, `interrupted`, `done` |
 

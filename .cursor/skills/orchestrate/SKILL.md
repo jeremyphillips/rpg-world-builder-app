@@ -115,7 +115,7 @@ Then checkpoint, set the outcome from the latest evidence, report, and continue 
 
 ## Checkpoints and recovery
 
-Workflow state in the plan is the only record. Record repository/worktree provenance, immutable initiative base, and session start tree separately from dispatch pre-trees. Templates are in [reference.md](reference.md). Criterion status stays in the matrix. Phase progress stays in frontmatter todos. The slice log is one line per completed slice.
+Workflow state in the plan is the only record. Record repository/worktree provenance, immutable initiative base, and session start tree separately from dispatch pre-trees. Templates are in [reference.md](reference.md). Record criterion outcomes with their verification evidence. Frontmatter todos are the only task-progress inventory. The slice log is one line per completed slice.
 
 Write the **minimal active assignment** in `## Workflow state` before launch, and clear it when the outcome is recorded:
 
