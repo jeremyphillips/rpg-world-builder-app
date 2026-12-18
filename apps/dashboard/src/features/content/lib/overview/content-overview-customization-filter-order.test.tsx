@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { ClassListItem } from '@rpg/contracts'
 import type { ColumnDef } from '@rpg/ui'
-import { createFilterSchema } from '@rpg/ui/filters'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -14,10 +13,6 @@ import {
 } from '../../classes/lib/classes-overview-columns'
 import { buildContentColumns } from './content-table-config'
 import { ContentOverviewTable } from './content-overview-table'
-import {
-  createContentCustomizationFilterField,
-  type ContentOverviewBaseFilterState,
-} from './content-overview-filter-schema'
 import { persistContentOverviewPreferences } from './content-overview-preferences'
 
 vi.mock('@/features/campaign', () => ({
@@ -40,15 +35,7 @@ vi.mock('./hooks/use-content-campaign-availability-toggle', () => ({
 
 type ClassRow = WithCampaignAccess<ClassListItem>
 
-type TestFilterState = ClassesOverviewFilterState &
-  Pick<ContentOverviewBaseFilterState, 'customizationFilter'>
-
 const CAMPAIGN_ID = 'campaign-customization-order'
-
-const customizationOverviewFilterSchema = createFilterSchema<ClassRow, TestFilterState>(
-  [...classFilterSchema.fields, createContentCustomizationFilterField<ClassRow, TestFilterState>()],
-  { availability: classFilterSchema.availability },
-)
 
 const columns = buildContentColumns<ClassListItem>(
   [
@@ -126,11 +113,11 @@ function renderOverview(data: ClassRow[]) {
         path: '/',
         element: (
           <QueryClientProvider client={queryClient}>
-            <ContentOverviewTable<ClassRow, TestFilterState>
+            <ContentOverviewTable<ClassRow, ClassesOverviewFilterState>
               contentTypeKey="classes"
               campaignId={CAMPAIGN_ID}
               columns={columns}
-              filterSchema={customizationOverviewFilterSchema}
+              filterSchema={classFilterSchema}
               data={data}
               getEditHref={(row) => `/classes/${row.id}/edit`}
             />

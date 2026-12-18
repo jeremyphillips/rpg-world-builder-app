@@ -8,9 +8,11 @@ import type {
 import { emptyContentMediaSchema, type ContentMedia } from '@rpg/contracts'
 import { Alert, Heading, Spinner, Text } from '@rpg/ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import { isFormInstanceDiverged } from '@rpg/ui/form'
+import type { ContentCustomizationSummary } from '@rpg/contracts'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
+import { useCanManageCampaign } from '@/features/campaign'
 import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
 import type { ZodType } from 'zod'
 
@@ -44,6 +46,14 @@ import { ContentAuthoringGate } from '../layout/content-authoring-gate'
 import { ContentEditLifecycleActions } from './content-edit-lifecycle-actions'
 import { ContentEditPublishProvider } from './content-edit-publish-context'
 import { ContentEditHeadingBadges } from '../../../campaign-access/content-edit-heading-badges'
+import {
+  readContentCustomizationSummary,
+  readContentOverlayVersion,
+} from '../../../customization/content-customization-entity.lib'
+import {
+  ContentEditCustomizationDrawer,
+  ContentEditCustomizationNotice,
+} from '../../../customization/content-edit-customization-surface'
 import { ContentEditEntityFormDialogs } from './content-edit-entity-form-dialogs'
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
@@ -55,6 +65,7 @@ function ContentEditFormHeading({
   campaignAccess,
   omitDraft = false,
   lifecycle,
+  catalogLayerModified = false,
 }: {
   heading: string
   contentTypeKey: ContentTypeKey
@@ -62,6 +73,7 @@ function ContentEditFormHeading({
   status: ContentStatus
   campaignAccess: ResolvedContentCampaignAccess
   omitDraft?: boolean
+  catalogLayerModified?: boolean
   lifecycle: ReactNode
 }) {
   return (
@@ -76,6 +88,7 @@ function ContentEditFormHeading({
           status={status}
           campaignAccess={campaignAccess}
           omitDraft={omitDraft}
+          modified={catalogLayerModified}
         />
       </div>
       {lifecycle}
@@ -142,6 +155,9 @@ interface ContentEditEntityFormProps<
   onSubmit: (values: FieldValues, form: UseFormReturn<FieldValues>) => Promise<void>
   formKey?: string
   formHeaderNotice?: ReactNode
+  formAccessory?: (form: UseFormReturn<FieldValues>) => ReactNode
+  catalogLayerModified?: boolean
+  customizationSummary?: ContentCustomizationSummary
   submitProducerBoundary?: React.ComponentType<{ children: React.ReactNode }>
 }
 
@@ -186,6 +202,9 @@ function ContentEditEntityFormBody<
   onSubmit,
   formKey,
   formHeaderNotice,
+  formAccessory,
+  catalogLayerModified = false,
+  customizationSummary,
   submitProducerBoundary,
 }: ContentEditEntityFormProps<TEntity>) {
   useSetBreadcrumbLabel(entity.name)
@@ -219,6 +238,7 @@ function ContentEditEntityFormBody<
       status={entity.status}
       campaignAccess={campaignAccess}
       omitDraft={layout.previewEnabled}
+      catalogLayerModified={catalogLayerModified}
       lifecycle={
         showLifecycleActions ? (
           <ContentEditLifecycleActions
@@ -254,7 +274,9 @@ function ContentEditEntityFormBody<
       scrollMode={layout.scrollMode}
       previewEnabled={layout.previewEnabled}
       previewDraftBadge={layout.previewEnabled && entity.status === 'draft'}
+      customizationSummary={customizationSummary}
       producerBoundary={submitProducerBoundary}
+      formAccessory={formAccessory}
       formHeaderPrefix={
         <>
           {layout.previewEnabled ? heading : null}
@@ -408,6 +430,7 @@ function ContentEditFormBody({
   ctx,
 }: ContentEditFormBodyProps) {
   const queryClient = useQueryClient()
+  const canManage = useCanManageCampaign(campaignId)
   const mutation = useContentWriteMutation(def, campaignId, entityId)
   const authoring = useArmorClassAuthoringSession(
     Boolean(def.armorClassRulesSensitive),
@@ -454,7 +477,16 @@ function ContentEditFormBody({
     )
   })
   const { schema, validationIntent, defaultValues } = loaded
-  const formKey = `${entity.id}:${armorClassRulesSignature(authoring.snapshot)}:${authoring.generation}`
+  const [resetGeneration, setResetGeneration] = useState(0)
+  const [changesDrawerOpen, setChangesDrawerOpen] = useState(false)
+  const customizationSummary = readContentCustomizationSummary(entity)
+  const overlayVersion = readContentOverlayVersion(entity) ?? null
+  const catalogLayerModified =
+    canManage && Boolean(def.overlayParticipantId) && customizationSummary?.state === 'modified'
+  const formKey = `${entity.id}:${armorClassRulesSignature(authoring.snapshot)}:${authoring.generation}:${resetGeneration}`
+  const handleCustomizationResetSuccess = useCallback(() => {
+    setResetGeneration((value) => value + 1)
+  }, [])
 
   const serializeInputCtx = {
     entity,
@@ -553,6 +585,8 @@ function ContentEditFormBody({
         layoutCtx={layoutCtx}
         schema={schema}
         formKey={formKey}
+        catalogLayerModified={catalogLayerModified}
+        customizationSummary={customizationSummary}
         formHeaderNotice={
           <>
             <ArmorClassAuthoringNotice />
@@ -561,7 +595,32 @@ function ContentEditFormBody({
                 {overlayDiagnosticsMessage}
               </Alert>
             ) : null}
+            {def.overlayParticipantId && customizationSummary ? (
+              <ContentEditCustomizationNotice
+                campaignId={campaignId}
+                summary={customizationSummary}
+                onReviewChanges={() => setChangesDrawerOpen(true)}
+              />
+            ) : null}
           </>
+        }
+        formAccessory={
+          def.overlayParticipantId && customizationSummary
+            ? (form) => (
+                <ContentEditCustomizationDrawer
+                  def={def}
+                  campaignId={campaignId}
+                  entity={entity}
+                  summary={customizationSummary}
+                  overlayVersion={overlayVersion}
+                  ctx={layoutCtx}
+                  drawerOpen={changesDrawerOpen}
+                  onDrawerOpenChange={setChangesDrawerOpen}
+                  onResetSuccess={handleCustomizationResetSuccess}
+                  form={form}
+                />
+              )
+            : undefined
         }
         submitProducerBoundary={ProducerBoundary}
         defaultValues={formDefaults}

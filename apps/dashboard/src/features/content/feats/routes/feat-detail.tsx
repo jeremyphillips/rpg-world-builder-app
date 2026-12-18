@@ -64,6 +64,8 @@ export function FeatDetail() {
       isError={isError}
       items={feats}
       itemId={featId}
+      contentTypeKey="feats"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('feats')}
       notFoundLabel={formatContentNotFoundMessage('feats')}
     >

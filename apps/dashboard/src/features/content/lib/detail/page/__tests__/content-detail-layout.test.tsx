@@ -10,11 +10,17 @@ vi.mock('@/features/campaign', () => ({
   useCanManageCampaign: vi.fn(),
 }))
 
+vi.mock('../../../customization/content-detail-customization-context', () => ({
+  useContentDetailCustomizationActions: vi.fn(() => null),
+}))
+
 import { useCanManageCampaign } from '@/features/campaign'
 
+import { useContentDetailCustomizationActions } from '../../../customization/content-detail-customization-context'
 import { ContentDetailLayout } from '../content-detail-layout'
 
 const useCanManageCampaignMock = vi.mocked(useCanManageCampaign)
+const useContentDetailCustomizationActionsMock = vi.mocked(useContentDetailCustomizationActions)
 
 function PageChromeActionsProbe() {
   const actions = useContext(PageChromeActionsContext)?.actions
@@ -43,8 +49,27 @@ const defaultProps = {
 }
 
 describe('ContentDetailLayout', () => {
+  it('registers customization actions before Edit in page chrome', () => {
+    useCanManageCampaignMock.mockReturnValue(true)
+    useContentDetailCustomizationActionsMock.mockReturnValue(
+      <button type="button">View Changes</button>,
+    )
+
+    renderLayout(
+      <ContentDetailLayout {...defaultProps}>
+        <p>Body</p>
+      </ContentDetailLayout>,
+    )
+
+    const chrome = screen.getByTestId('page-chrome-actions')
+    const buttons = chrome.querySelectorAll('button')
+    expect(buttons[0]).toHaveTextContent('View Changes')
+    expect(chrome.querySelector('a')).toHaveTextContent('Edit')
+  })
+
   it('registers Edit in page chrome when the user can manage and editHref is set', () => {
     useCanManageCampaignMock.mockReturnValue(true)
+    useContentDetailCustomizationActionsMock.mockReturnValue(null)
 
     renderLayout(
       <ContentDetailLayout {...defaultProps}>

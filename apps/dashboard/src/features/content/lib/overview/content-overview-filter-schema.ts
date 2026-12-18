@@ -37,6 +37,7 @@ import {
   CAMPAIGN_ACCESS_TABLE_FILTER_LABEL,
   CAMPAIGN_ACCESS_TABLE_FILTER_UNAVAILABLE,
 } from '@/features/content/lib/campaign-access/campaign-access-table-labels'
+import { isContentTypeOverlayParticipant } from '../customization/content-overlay-participant.lib'
 
 export type ContentOverviewBaseFilterState = {
   name?: string
@@ -188,6 +189,9 @@ export function buildContentFilterSchema<
         : []),
       createContentStatusFilter<TData, TState>(),
       createCampaignAvailabilityFilterField<TData, TState>(),
+      ...(isContentTypeOverlayParticipant(contentType)
+        ? [createContentCustomizationFilterField<TData, TState>()]
+        : []),
     ],
     {
       availability: { isAvailable: (row) => contentOverviewSchemaRowIsCampaignAvailable(row) },

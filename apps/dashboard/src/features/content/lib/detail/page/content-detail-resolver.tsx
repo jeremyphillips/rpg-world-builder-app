@@ -1,12 +1,19 @@
+import type { ContentTypeKey } from '@rpg/contracts'
 import { Spinner, Text } from '@rpg/ui'
 
-type ContentDetailResolverProps<T extends { id: string }> = {
+import { ContentDetailCustomizationProvider } from '../../customization/content-detail-customization-context'
+import type { ContentCustomizationEntityFields } from '../../customization/content-customization-entity.lib'
+import { isContentTypeOverlayParticipant } from '../../customization/content-overlay-participant.lib'
+
+type ContentDetailResolverProps<T extends { id: string; name: string }> = {
   isPending: boolean
   isError: boolean
   items: T[]
   itemId: string
   loadErrorLabel: string
   notFoundLabel: string
+  contentTypeKey?: ContentTypeKey
+  campaignId?: string
   children: (item: T) => React.ReactNode
 }
 
@@ -15,13 +22,15 @@ type ContentDetailResolverProps<T extends { id: string }> = {
  * detail route shell. Pass a render prop for the ready state (typically
  * `*DetailContent`).
  */
-export function ContentDetailResolver<T extends { id: string }>({
+export function ContentDetailResolver<T extends { id: string; name: string }>({
   isPending,
   isError,
   items,
   itemId,
   loadErrorLabel,
   notFoundLabel,
+  contentTypeKey,
+  campaignId,
   children,
 }: ContentDetailResolverProps<T>) {
   if (isPending) {
@@ -46,5 +55,19 @@ export function ContentDetailResolver<T extends { id: string }>({
     )
   }
 
-  return children(item)
+  const ready = children(item)
+
+  if (contentTypeKey && campaignId && isContentTypeOverlayParticipant(contentTypeKey)) {
+    return (
+      <ContentDetailCustomizationProvider
+        contentTypeKey={contentTypeKey}
+        campaignId={campaignId}
+        entity={item as T & ContentCustomizationEntityFields}
+      >
+        {ready}
+      </ContentDetailCustomizationProvider>
+    )
+  }
+
+  return ready
 }

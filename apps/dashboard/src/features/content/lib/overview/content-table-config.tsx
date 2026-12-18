@@ -15,6 +15,7 @@ import { dataTableColumnMeta, dataTableWidthMeta, SortableHeader } from '@rpg/ui
 import type { ColumnDef } from '@rpg/ui'
 
 import { buildSourceColumn, stampDataColumns } from '@/lib/data-table/column-builders'
+import { ContentCatalogLayerBadge } from '../customization/components/content-catalog-layer-badge'
 import { ContentDisplayOverviewCell } from '@/features/media'
 
 import {
@@ -40,6 +41,7 @@ export type ContentBase = {
   catalogLayer: CatalogLayer
   status: ContentStatus
   media?: ContentMedia
+  customization?: import('@rpg/contracts').ContentCustomizationSummary
 }
 
 export type ContentTableOptions<T> = {
@@ -157,11 +159,19 @@ export function buildContentColumns<T extends ContentBase>(
     } as ColumnDef<T>['meta'] & ContentOverviewNameColumnMeta<T>,
   }
 
-  const catalogLayerColumn = buildSourceColumn<T, CatalogLayer>({
-    badgeMap: CATALOG_LAYER_BADGE,
-    accessorKey: 'catalogLayer',
-    label: CATALOG_LAYER_TERM.label,
-  })
+  const catalogLayerColumn: ColumnDef<T> = {
+    ...buildSourceColumn<T, CatalogLayer>({
+      badgeMap: CATALOG_LAYER_BADGE,
+      accessorKey: 'catalogLayer',
+      label: CATALOG_LAYER_TERM.label,
+    }),
+    cell: ({ row }) => (
+      <ContentCatalogLayerBadge
+        catalogLayer={row.original.catalogLayer}
+        modified={canManage && row.original.customization?.state === 'modified'}
+      />
+    ),
+  }
 
   const statusColumn = buildSourceColumn<T, ContentStatus>({
     badgeMap: CONTENT_STATUS_BADGE,

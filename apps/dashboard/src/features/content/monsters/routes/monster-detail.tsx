@@ -203,6 +203,8 @@ export function MonsterDetail() {
       isError={isError}
       items={monsters}
       itemId={monsterId}
+      contentTypeKey="monsters"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('monsters')}
       notFoundLabel={formatContentNotFoundMessage('monsters')}
     >

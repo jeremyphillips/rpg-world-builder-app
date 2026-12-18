@@ -3,6 +3,7 @@ import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 import type {
   ContentCampaignAccessPatch,
+  ContentCustomizationSummary,
   ContentTypeKey,
   ResolvedContentCampaignAccess,
 } from '@rpg/contracts'
@@ -51,11 +52,13 @@ interface ContentFormLayoutProps<TFormValues extends FieldValues> {
   onSaved?: (event: CoordinatedSaveSavedEvent) => void
   onLeaveGuardReady?: (guard: Pick<UnsavedChangesConfirmController, 'runTrusted'>) => void
   formHeaderPrefix?: React.ReactNode
+  formAccessory?: (form: UseFormReturn<TFormValues>) => React.ReactNode
   /** Wraps field chrome for adopted content submit producer sessions. */
   producerBoundary?: React.ComponentType<{ children: React.ReactNode }>
   previewDraftBadge?: boolean
   scrollMode: ContentFormScrollMode
   previewEnabled: boolean
+  customizationSummary?: ContentCustomizationSummary
 }
 
 export function ContentFormLayout<TFormValues extends FieldValues>({
@@ -83,10 +86,12 @@ export function ContentFormLayout<TFormValues extends FieldValues>({
   onSaved,
   onLeaveGuardReady,
   formHeaderPrefix,
+  formAccessory,
   producerBoundary,
   previewDraftBadge = false,
   scrollMode,
   previewEnabled,
+  customizationSummary,
 }: ContentFormLayoutProps<TFormValues>) {
   const isWeaponEquipmentForm = def.routeKey === 'equipment' && ctx.equipmentKind === 'weapon'
   const weaponAdvisoryOptions = React.useMemo((): AdvisoryFormSubmitOptions<TFormValues> => {
@@ -142,10 +147,12 @@ export function ContentFormLayout<TFormValues extends FieldValues>({
         availabilityPresentation: CONTENT_FORM_AVAILABILITY_PRESENTATION_DIALOG,
       }}
       headerPrefix={formHeaderPrefix}
+      formAccessory={formAccessory}
       producerBoundary={producerBoundary}
       previewDraftBadge={previewDraftBadge}
       scrollMode={scrollMode}
       previewEnabled={previewEnabled}
+      customizationSummary={customizationSummary}
     />
   )
 }

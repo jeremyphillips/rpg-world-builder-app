@@ -53,7 +53,10 @@ import {
 import type { ContentBase } from '../content-table-config'
 import { useContentOverviewQueryState } from './use-content-overview-query-state'
 import { focusNextOverviewRowActionTrigger } from '../content-overview-table-focus.lib'
-import type { ContentOverviewBaseFilterState } from '../content-overview-filter-schema'
+import {
+  omitContentFilterField,
+  type ContentOverviewBaseFilterState,
+} from '../content-overview-filter-schema'
 import type {
   ContentOverviewBulkExtension,
   ContentOverviewTableProps,
@@ -111,13 +114,19 @@ export function useContentOverviewTable<
     () => getContentOverviewSortableColumnIds(overviewColumns as ColumnDef<unknown>[]),
     [overviewColumns],
   )
+  const overviewFilterSchema = useMemo(
+    () =>
+      authoringEnabled ? filterSchema : omitContentFilterField(filterSchema, 'customizationFilter'),
+    [authoringEnabled, filterSchema],
+  )
+
   const advancedFields = useMemo(
-    () => getSchemaFieldsByPlacement(filterSchema, 'advanced'),
-    [filterSchema],
+    () => getSchemaFieldsByPlacement(overviewFilterSchema, 'advanced'),
+    [overviewFilterSchema],
   )
   const hasAdvancedFields = advancedFields.length > 0
   const { query, actions } = useContentOverviewQueryState<T, TFilters>({
-    schema: filterSchema,
+    schema: overviewFilterSchema,
     allowedSortIds,
     defaultSort: DEFAULT_OVERVIEW_SORT,
   })
@@ -125,16 +134,16 @@ export function useContentOverviewTable<
   const campaignAvailabilityFilterId = CAMPAIGN_AVAILABILITY_FILTER_ID as FilterFieldId<TFilters>
   const filterState = query.filters
   const campaignAvailability =
-    (getEffectiveFilterValue(filterSchema, filterState, campaignAvailabilityFilterId) as
+    (getEffectiveFilterValue(overviewFilterSchema, filterState, campaignAvailabilityFilterId) as
       | CampaignAvailabilityFilter
       | undefined) ?? CAMPAIGN_AVAILABILITY_FILTER_DEFAULT
 
   const scopedRows = useMemo(
     () =>
-      applyFilterSchema(filterSchema, filterState, discoveryFilteredData, {
+      applyFilterSchema(overviewFilterSchema, filterState, discoveryFilteredData, {
         excludeFieldIds: [campaignAvailabilityFilterId],
       }),
-    [campaignAvailabilityFilterId, discoveryFilteredData, filterSchema, filterState],
+    [campaignAvailabilityFilterId, discoveryFilteredData, overviewFilterSchema, filterState],
   )
 
   const scope = useMemo(
@@ -143,8 +152,8 @@ export function useContentOverviewTable<
   )
 
   const visibleRows = useMemo(
-    () => applyFilterSchema(filterSchema, filterState, discoveryFilteredData),
-    [discoveryFilteredData, filterSchema, filterState],
+    () => applyFilterSchema(overviewFilterSchema, filterState, discoveryFilteredData),
+    [discoveryFilteredData, overviewFilterSchema, filterState],
   )
 
   const pluralNoun = getContentTypeMidSentenceLabel(contentTypeKey, { plural: true })
@@ -338,7 +347,7 @@ export function useContentOverviewTable<
     readOnly,
     data,
     emptyState,
-    filterSchema,
+    filterSchema: overviewFilterSchema,
     filterState,
     getEditHref,
     getRowCanSelect,

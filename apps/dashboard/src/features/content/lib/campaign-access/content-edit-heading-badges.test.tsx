@@ -52,6 +52,20 @@ describe('ContentEditHeadingBadges', () => {
     expect(screen.queryByText('Inactive')).not.toBeInTheDocument()
   })
 
+  it('shows modified indicator on system catalog layer when requested', () => {
+    render(
+      <ContentEditHeadingBadges
+        contentType="classes"
+        catalogLayer="system"
+        status="published"
+        campaignAccess={DEFAULT_CONTENT_CAMPAIGN_ACCESS}
+        modified
+      />,
+    )
+    expect(screen.getByText('System')).toBeInTheDocument()
+    expect(screen.getByText('Modified')).toBeInTheDocument()
+  })
+
   itAxe('has no axe violations', async () => {
     const { container } = renderBadges({ catalogLayer: 'homebrew', status: 'draft' })
     await expectNoAxeViolations(container)

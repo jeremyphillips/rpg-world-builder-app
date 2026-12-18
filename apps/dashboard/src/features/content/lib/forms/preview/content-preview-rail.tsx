@@ -4,12 +4,14 @@ import {
   resolveDefaultResolvedContentCampaignAccess,
   getContentTypeTerm,
   type ContentCampaignAccessPatch,
+  type ContentCustomizationSummary,
   type ContentTypeKey,
   type VocabularyTerm,
 } from '@rpg/contracts'
 import {
   ActionButton,
   ActionIcon,
+  ModificationIndicator,
   PreviewRail,
   Sheet,
   useMediaMinWidth,
@@ -52,6 +54,8 @@ import { contentPreviewCompactTriggerClasses } from './content-preview-rail.vari
 import { useContentPreviewUi } from './use-content-preview-ui'
 import { useContentPublishReadiness } from './use-content-publish-readiness'
 import type { ContentPreviewIdentity, ContentPreviewSection } from './content-form-preview.types'
+import { useCanManageCampaign } from '@/features/campaign'
+import { useContentCustomization, resolveCustomizationSections } from '../../customization'
 
 export function ContentPreviewCompactTrigger() {
   const { setSheetOpen } = useContentPreviewUi()
@@ -69,11 +73,16 @@ export function ContentPreviewCompactTrigger() {
   )
 }
 
+const PREVIEW_RAIL_SUBCLASS_TAB_ID = 'subclasses'
+
 export type ContentPreviewRailProps = {
   def: AnyContentFormDef
   ctx: ContentFormCtx
   tabs: TabbedFormTab[]
   showDraftBadge: boolean
+  campaignId?: string
+  entityId?: string
+  customizationSummary?: ContentCustomizationSummary
 }
 
 type PreviewRailBodyProps = ContentPreviewRailProps & {
@@ -90,6 +99,9 @@ function ContentPreviewRailBody({
   chrome,
   layout = 'default',
   hideHeader = false,
+  campaignId,
+  entityId,
+  customizationSummary,
 }: PreviewRailBodyProps) {
   const { control, getValues } = useFormContext<FieldValues>()
   const values = (useWatch({ control }) ?? getValues()) as FieldValues
@@ -115,6 +127,22 @@ function ContentPreviewRailBody({
   const accessSummary = resolveCampaignAccessSummary(access)
   const attentionCount = tabStates.filter((state) => state.count > 0).length
   const renderPlayerPreview = preview?.renderPlayerPreview
+  const canManage = useCanManageCampaign(campaignId)
+  const showCustomizationRail =
+    canManage &&
+    Boolean(def.overlayParticipantId) &&
+    customizationSummary?.state === 'modified' &&
+    Boolean(campaignId && entityId)
+  const customizationQuery = useContentCustomization(
+    def,
+    showCustomizationRail ? campaignId : undefined,
+    showCustomizationRail ? entityId : undefined,
+  )
+  const customizationSectionCounts = useMemo(() => {
+    if (customizationQuery.data?.status !== 'resolved') return new Map<string, number>()
+    const sections = resolveCustomizationSections(def, ctx, customizationQuery.data.changeSet)
+    return new Map(sections.map((section) => [section.sectionId, section.count]))
+  }, [ctx, customizationQuery.data, def])
 
   if (!preview || !identity) {
     return null
@@ -145,6 +173,7 @@ function ContentPreviewRailBody({
         attentionCount={attentionCount}
         showPlayerPreviewAction={Boolean(renderPlayerPreview)}
         onPreviewAsPlayer={() => setPlayerOpen(true)}
+        customizationSectionCounts={customizationSectionCounts}
       />
     )
   }
@@ -178,6 +207,7 @@ type ContentPreviewRailViewProps = {
   attentionCount: number
   showPlayerPreviewAction: boolean
   onPreviewAsPlayer: () => void
+  customizationSectionCounts: ReadonlyMap<string, number>
 }
 
 function ContentPreviewRailView({
@@ -201,6 +231,7 @@ function ContentPreviewRailView({
   attentionCount,
   showPlayerPreviewAction,
   onPreviewAsPlayer,
+  customizationSectionCounts,
 }: ContentPreviewRailViewProps) {
   return (
     <PreviewRail chrome={chrome} layout={layout}>
@@ -237,6 +268,7 @@ function ContentPreviewRailView({
             sections={sections}
             invalidTabIds={invalidTabIds}
             hasAttemptedPublish={hasAttemptedPublish}
+            customizationSectionCounts={customizationSectionCounts}
           />
         </PreviewRail.Sections>
       </PreviewRail.ScrollRegion>
@@ -262,11 +294,13 @@ function ContentPreviewRailSectionList({
   sections,
   invalidTabIds,
   hasAttemptedPublish,
+  customizationSectionCounts,
 }: {
   tabs: TabbedFormTab[]
   sections: Record<string, ContentPreviewSection | null>
   invalidTabIds: ReadonlySet<string>
   hasAttemptedPublish: boolean
+  customizationSectionCounts: ReadonlyMap<string, number>
 }) {
   return tabs.map((tab) => {
     const section = sections[tab.id]
@@ -279,6 +313,7 @@ function ContentPreviewRailSectionList({
         section={section}
         sectionValid={!invalidTabIds.has(tab.id)}
         hasAttemptedPublish={hasAttemptedPublish}
+        customizationCount={customizationSectionCounts.get(tab.id)}
       />
     )
   })
@@ -290,12 +325,14 @@ function PreviewRailSectionItem({
   section,
   sectionValid,
   hasAttemptedPublish,
+  customizationCount,
 }: {
   tabId: string
   label: string
   section: ContentPreviewSection
   sectionValid: boolean
   hasAttemptedPublish: boolean
+  customizationCount?: number
 }) {
   const presentation = resolveContentPreviewSectionPresentation(
     section,
@@ -305,6 +342,9 @@ function PreviewRailSectionItem({
   const expandable = isContentPreviewSectionExpandable(section)
   const bodyProps = resolveContentPreviewSectionBodyProps(section)
 
+  const showCustomizationSupporting =
+    tabId !== PREVIEW_RAIL_SUBCLASS_TAB_ID && customizationCount != null && customizationCount > 0
+
   return (
     <PreviewRail.Section
       id={tabId}
@@ -313,6 +353,11 @@ function PreviewRailSectionItem({
       status={presentation.status}
       statusTone={presentation.statusTone}
       expandable={expandable}
+      supporting={
+        showCustomizationSupporting ? (
+          <ModificationIndicator count={customizationCount} size="sm" />
+        ) : undefined
+      }
     >
       {bodyProps ? <PreviewRail.SectionBody {...bodyProps} /> : null}
     </PreviewRail.Section>

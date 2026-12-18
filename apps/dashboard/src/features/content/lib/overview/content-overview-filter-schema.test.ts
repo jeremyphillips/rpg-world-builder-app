@@ -36,6 +36,7 @@ describe('content-overview-filter-schema', () => {
       'catalogLayer',
       'status',
       'campaignAvailability',
+      'customizationFilter',
     ])
   })
 
