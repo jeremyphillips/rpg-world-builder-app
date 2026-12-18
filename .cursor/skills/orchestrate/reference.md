@@ -23,8 +23,8 @@ produces `dispatchId: null` in `.tmp/agent-workflow/subagent-start.jsonl`.
 
 ## Snapshot
 
-Run from the repository root. The real index is never written. `.cursor/` is
-gitignored, so plan edits do not change the tree.
+Run from the repository root. The real index is never written. Ignored plan
+files do not change the tree. Tracked workflow policies and agent definitions do.
 
 ```bash
 index=$(git rev-parse --git-path index)
@@ -94,16 +94,19 @@ after the `Dispatch:` line. It is not persisted in Workflow state.
 ```markdown
 Dispatch: <full id>
 Agent: implementer | verifier
-Kind: implement | remediate | investigate | verify | assess | review-plan
-Criterion IDs: <ids>
+Kind: implement | remediate | investigate | verify | final | assess | review-plan | review
+Criterion IDs: <ids and approved requirement text or precise sections>
+Required sections: <path and heading per applicable route>
 Attempt: <n/limit>
 Pre-tree: <tree>
 Protected paths: <paths and blob hashes, or none>
 ```
 
 Pre-existing dirty paths and expected return are derivable from the pre-tree and
-plan text on recovery, not stored in the checkpoint. The verifier `verify` kind is
-`scoped` or `final`, named in the prompt.
+plan text on recovery. For `review`, specify assignment or initiative mode, base
+and target trees, approved criteria/refinements, current behavioral evidence, earlier
+findings in scope, and the corresponding PR-review section. For a blind baseline,
+withhold later findings. Dispatch this method by file path.
 
 ## Handoff
 
@@ -133,13 +136,20 @@ Place this section in the plan. It is the only workflow record.
 - Run dispatch limit:
 - Dispatches used:
 - Premium authorizations:
-- Workflow base tree:
+- Original initiative base tree:
+- Repository/worktree and session start tree:
+- Review evidence by full dispatch ID: <mode, original base, target tree, scope, dependency paths, substantive input sources and digest, verdict and currency>
 - Protected paths and hashes:
 - Active assignment: none
 - Open findings:
 - Decisions and waivers:
 - Slice log:
 ```
+
+Before a review launch, persist mode, reviewed base and target, and the approved
+requirements and standards sources and digest in its evidence record keyed by full
+dispatch ID. Record the verdict and currency after return. Use this record for
+one-slice initiative acceptance too.
 
 Minimal active assignment, written before launch and cleared after verification:
 
@@ -156,11 +166,28 @@ After return, set model observation from the hook line for that full id. Use the
 hook line’s `subagent_id` only when recovery needs worker identity; do not write
 it into the checkpoint before launch.
 
+## Operator report forms
+
+Use only the form the situation needs. [Operator communication](../../../docs/agent-validation.md#operator-communication)
+defines the requirements; these headings are copyable prompts.
+
+- Routine: changed outcome → consequence → next step.
+- Checkpoint: boundary → verification → unresolved work and limits.
+- Investigation: symptom → cause and significance → recommended resolution → evidence.
+- Escalation: decision → why now → consequences and options → recommendation and scope →
+  independent work → **Recommended authorization**.
+- Final: objective → verified behavior and review acceptance → open work and deferred gates →
+  recommendation.
+
+Use the PR-review skill's findings and acceptance table for review returns. Add
+reviewed inputs and dependency paths in Workflow state. The handoff above is worker
+bookkeeping.
+
 ## Usage
 
 - New work: `/orchestrate <objective>` in a Composer chat.
 - Existing approved plan: `/orchestrate execute <plan>`.
 - Resume: `/orchestrate resume <plan>`.
-- Scoped verification is dispatched by the orchestrator. A manual whole-branch review stays `/pr-review`.
+- The orchestrator dispatches scoped behavioral verification and applicable independent acceptance review. The owner may still invoke `/pr-review` directly.
 - Architectural escalation uses `verifier` kind `assess`.
 - Premium models are used only with a recorded user authorization.

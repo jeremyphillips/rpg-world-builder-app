@@ -1,21 +1,15 @@
 # Architecture SSOT policy
 
-High-level ownership and prevention policy for this monorepo. This document is a
-**navigation hub** — it does not replace domain playbooks.
+Cross-cutting ownership policy. Read the sections relevant to the change.
+Open a linked domain procedure when changing that domain.
 
-| Topic                           | Canonical detail                                                                                                                                                                                                                           |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Vocabulary patterns (A/B/C)     | [packages/contracts/docs/vocab-ssot.md](../packages/contracts/docs/vocab-ssot.md)                                                                                                                                                          |
-| Contracts package layers        | [packages/contracts/docs/structure.md](../packages/contracts/docs/structure.md)                                                                                                                                                            |
-| Catalog content types           | [content-types.md](./content-types.md)                                                                                                                                                                                                     |
-| Validation / domain messages    | [validation-messages.md](../packages/contracts/docs/validation-messages.md), [domain-message-inventory.md](../packages/contracts/docs/domain-message-inventory.md)                                                                         |
-| Facing invalid / guidance       | [facing-guidance-audit.md](../apps/dashboard/docs/facing-guidance-audit.md), [`facing-reason.ts`](../packages/contracts/src/rpg/runtime/facing/facing-reason.ts) (`FacingReason` codes; sentences in dashboard `facingReasonMessage`)      |
-| Monster acquisition recipes     | [apps/dashboard/docs/monster-action-acquisition-ssot.md](../apps/dashboard/docs/monster-action-acquisition-ssot.md)                                                                                                                        |
-| System ruleset identity & scope | [packages/contracts/docs/structure.md § System ruleset identity](../packages/contracts/docs/structure.md#system-ruleset-identity-primitivesrulesetts), plan [default_ruleset_ssot](../.cursor/plans/default_ruleset_ssot_c13d26cc.plan.md) |
-| Dead-code / Fallow usage        | [tools/fallow/README.md](../tools/fallow/README.md)                                                                                                                                                                                        |
-| Complexity remediation          | [complexity-remediation.md](./complexity-remediation.md) (investigation: [analysis/complexity-threshold-investigation.md](./analysis/complexity-threshold-investigation.md))                                                               |
-| Directory organization          | [directory-organization.md](./directory-organization.md) (verification companions: [verification-artifacts.md](./verification-artifacts.md))                                                                                               |
-| PR review lenses                | [.cursor/skills/pr-review/SKILL.md](../.cursor/skills/pr-review/SKILL.md)                                                                                                                                                                  |
+## Maintaining policy docs
+
+State the current invariant, its exceptions, and the verification that protects
+it. Put detailed procedures at their existing owner and link to the relevant
+heading. Closeout plans retain phase history. Keep a plan link in active guidance
+only when it still owns an exception or acceptance record. Preserve anchors or
+update their inbound links when moving material.
 
 ## Four prevention problems
 
@@ -33,8 +27,14 @@ set, label map, eligibility rule, or policy — even when the code is not textua
 identical.
 
 **Not automatically a violation:** intentional subsets (`Partial<Record<…>>`,
-`API_*` keys), dashboard acquisition recipes (Pattern C), or repeated string
-literals that are not domain identity.
+`API_*` keys), dashboard acquisition recipes ([Pattern C](../packages/contracts/docs/vocab-ssot.md#pattern-c--dashboard-acquisition-recipes-out-of-contracts)),
+presentation adapters over canonical data, scoped behavior with explicit inputs,
+or repeated strings that are not shared semantic identity.
+
+For **B**, trace the production lifecycle from entry point to success and failure
+handling. Include specialized modes, equivalent consumers and consumers outside
+the diff. A declaration, test helper or unused registry cannot prove adoption.
+Report failed writes or unresolved states through the owning surface.
 
 **D is not A** when a single plain constant is the shared SSOT for refine and acquisition (e.g.
 occurrence duplicate English today). **D is A or leakage** when a second literal defines the same
@@ -52,17 +52,9 @@ UI primitive           → plain string only
 
 New reusable domain-rule copy: [validation-messages.md § Agent checklist](../packages/contracts/docs/validation-messages.md#agent-checklist-new-domain-rule-message). Family disposition: [domain-message-inventory.md](../packages/contracts/docs/domain-message-inventory.md).
 
-### Domain-message enforcement (Phases 8–11)
-
-| Mechanism                                                             | Where                                                                                                                      | Prevents                                                             |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Acquisition adapter decode                                            | `to-acquisition-dropdown-item.ts` + `to-acquisition-dropdown-item.test.ts`                                                 | Transport leak to dropdown copy                                      |
-| `expectPlainDisplayCopy` / `expectAcquisitionDropdownItemDisplayCopy` | `apps/dashboard/src/test/expect-plain-display-copy.ts`; class + monster acquisition tests                                  | `\x00` prefix on UI-facing acquisition strings                       |
-| Agent checklist + pr-review skill                                     | `validation-messages.md`, `.cursor/skills/pr-review`                                                                       | New ad hoc cross-pipeline rule literals                              |
-| Pilot display asserts                                                 | `action/authoring/__tests__/action-repeatability.test.ts`, `action/authoring/__tests__/action-occurrence-messages.test.ts` | `formatFieldMessage` wording for occurrence family                   |
-| Per-catalog id uniqueness + collision inventory                       | `validation-message-catalog-ids.test.ts`                                                                                   | Duplicate ids inside a catalog; ratchet on known cross-catalog reuse |
-
-Inline refine literals and legacy plain exports are tracked in [domain-message-inventory.md § Inline refine literals](../packages/contracts/docs/domain-message-inventory.md#inline-refine-literals-backlog--phase-12) — migrate module-by-module, not bulk.
+Inline refine literals and legacy plain exports are tracked in
+[Domain message inventory](../packages/contracts/docs/domain-message-inventory.md#inline-refine-literals-backlog--phase-12).
+Migrate module by module.
 
 ## Identity vs metadata vs policy vs presentation
 
@@ -79,11 +71,8 @@ See [vocab-ssot.md](../packages/contracts/docs/vocab-ssot.md).
 
 ## Derived unions and registries
 
-Prefer:
-
-```text
-*_ENTRIES (authoritative) → keyof typeof → keysFromEntries → Zod enum
-```
+Derive unions, keys and Zod enums from entries under
+[Vocabulary Pattern A](../packages/contracts/docs/vocab-ssot.md#pattern-a--identity-from-_entries).
 
 Use `satisfies Record<DomainKey, …>` when **every** admitted key must have
 behavior. Use `Partial<Record<…>>` or Pattern C subsets when only some keys
@@ -136,20 +125,8 @@ equipment resolution.
 **Effective rules:** campaign patches (`RulesetPatchRead`, `ResolvedCampaignRules`) are
 mechanics overlays on the same `rulesetId` key — not a second ruleset identity type.
 
-| Mechanism                  | Where                                                                                                                                                                                               | Prevents                                |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Campaign lookup            | [`apps/dashboard/src/lib/campaign-ruleset.lib.ts`](../apps/dashboard/src/lib/campaign-ruleset.lib.ts), [`use-campaign-ruleset-lookup.ts`](../apps/dashboard/src/lib/use-campaign-ruleset-lookup.ts) | Defaulting while campaigns load or fail |
-| Content form gate          | [`useContentFormOptions`](../apps/dashboard/src/features/content/lib/form-options/content-form-options.ts)                                                                                          | `classes[0]?.rulesetId` sampling        |
-| Grant / sheet scope helper | [`content-form-equipment-reference-scope.lib.ts`](../apps/dashboard/src/lib/content-form-equipment-reference-scope.lib.ts)                                                                          | Empty `rulesetId` during unresolved ctx |
-| ESLint                     | [`dashboardSystemRulesetLiteralGuard`](../apps/dashboard/eslint.config.js) (`Literal[value='srd-cc-5.2.1']` in production)                                                                          | Reintroduced inline default literal     |
-
-Explicit **permitted** uses of `DEFAULT_SYSTEM_RULESET_ID`: seed campaign settings UI
-before patch load, disabled builder sentinel, standalone `CharacterRulesScope`, tests and
-fixtures, and content ids of the form `srd-cc-5.2.1:slug` (identity in the id string, not
-scope policy).
-
-Implementation history and acceptance matrix:
-[`.cursor/plans/default_ruleset_ssot_c13d26cc.plan.md`](../.cursor/plans/default_ruleset_ssot_c13d26cc.plan.md).
+See [System ruleset identity](../packages/contracts/docs/structure.md#system-ruleset-identity-primitivesrulesetts)
+for mechanisms and the permitted-use list.
 
 ## Export and dead-code lifecycle
 
@@ -169,8 +146,7 @@ when root/contracts public API changes.
 Barrel re-exports and test imports do not alone prove a production consumer.
 
 Repo-wide unused-export counts are **diagnostic** until Fallow regression gates
-mature — see [tools/fallow/README.md](../tools/fallow/README.md). **Phase 7** leaf
-cleanups use importer verification (ripgrep) and recorded manifests — not baseline diffs alone.
+mature — see [tools/fallow/README.md](../tools/fallow/README.md). Verify importers with ripgrep before leaf cleanup. Baseline diffs alone do not establish adoption.
 
 ## Module boundaries
 
@@ -206,7 +182,3 @@ Before adding a string union, registry, exported helper, resolver, or kind:
    composer per kind ([authoring coverage test](../apps/dashboard/src/features/content/monsters/lib/actions/detail-fields/section-composers-authoring-coverage.test.ts)).
 6. On a Fallow complexity finding, follow [complexity-remediation.md](./complexity-remediation.md)
    (includes challenge/removal of unjustified abstractions, not only new ones).
-
----
-
-Related implementation plan: [`.cursor/plans/ssot_drift_prevention_23ad855d.plan.md`](../.cursor/plans/ssot_drift_prevention_23ad855d.plan.md).

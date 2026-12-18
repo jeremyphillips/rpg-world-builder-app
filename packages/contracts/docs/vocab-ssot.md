@@ -22,17 +22,8 @@ Use when the entries map defines **persisted or API identity** plus required met
   → contract tests: every id has label + description; schema accepts/rejects same ids
 ```
 
-**Exemplars in this repo:**
-
-| Area                          | Module                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| Class feature kinds           | `rpg/content/classes/class.ts`                                           |
-| Location kinds                | `rpg/vocab/location/region/kind.ts`                                      |
-| Equipment kinds               | `rpg/vocab/equipment/kind.ts`                                            |
-| Table kinds                   | `rpg/content/tables/progression-table.ts`, `general-table.ts`            |
-| Creature damage-defense lists | `rpg/content/creature/index.ts` (`CREATURE_DAMAGE_DEFENSE_LIST_ENTRIES`) |
-| Slot progression kinds        | `rpg/vocab/spell/slot-progression-kind.ts`                               |
-| REST kinds                    | `rpg/vocab/rest.ts` (ordered rank: entry insertion order = `REST_KINDS`) |
+Examples: class feature kinds (`rpg/content/classes/class.ts`) and equipment
+kinds (`rpg/vocab/equipment/kind.ts`). Search `*_ENTRIES` for other patterns.
 
 **Do not** maintain a parallel tuple or hand-written id array when entries already list
 every member. **Do not** add secondary helpers (`keysFromRecord`, …) unless
@@ -95,20 +86,15 @@ Do not define a second tuple or `z.enum(['pc', 'npc'])`. Location connection `ch
 
 ## Catalog content types — domain-first admission
 
-**Identity:** [`CONTENT_TYPE_KEYS`](../src/rpg/primitives/content/content-type-keys.ts)  
-**Presentation:** [`CONTENT_TYPE_TERMS`](../src/rpg/primitives/content/content-type-terms.ts)
-(`satisfies Record<ContentTypeKey, VocabularyTerm>`)
+Catalog admission and term metadata have separate owners. Follow
+[Catalog content-type terms](../../../docs/content-types.md#catalog-content-type-terms-content_type_terms)
+and the associated checklist.
 
-Terms do **not** admit new catalog types. Adding a term row without a key does not
-expand `contentTypeKeySchema`. Admission checklist:
+## Vocabulary copy
 
-1. `CONTENT_TYPE_KEYS` + body schema under `rpg/content/`
-2. `CONTENT_TYPE_TERMS` + `CONTENT_TYPE_CAPABILITIES` (exhaustive maps)
-3. Integration manifest, API registry when wired, dashboard routes
-
-See [docs/content-types.md](../../../docs/content-types.md).
-
----
+Use the entry's `*_TERM` and `*_ENTRIES` with `vocabularyTermLabel` or
+`getTermSentenceForm` for closed vocabulary copy. Keep those labels with
+their owner. Use the catalog term helpers for catalog nouns.
 
 ## Ordering semantics
 
@@ -143,5 +129,3 @@ tuple is optional churn — defer unless it removes a second authority.
 ## Related
 
 - Repo-wide SSOT policy hub: [docs/architecture-ssot.md](../../../docs/architecture-ssot.md)
-- Contracts vocab plan: `.cursor/plans/contracts_vocab_ssot_5a89b856.plan.md`
-- Monster acquisition SSOT: `.cursor/plans/ssot_acquisition_audit_806f6d29.plan.md`

@@ -9,7 +9,7 @@ alwaysApply: false
 - Every component gets a `*.stories.tsx` (CSF3); logic-bearing or interactive
   components also get a `*.test.tsx`. Default placement is nested `__tests__/` /
   `__stories__/` — see [verification-artifacts.md](../../docs/verification-artifacts.md).
-- Dashboard: `<name>.tsx` (no `.client`, no `'use client'`). `@rpg/ui` / Next.js:
+- Dashboard: `<name>.tsx` / `<name>.ts` (no `.client`, no `'use client'`). `@rpg/ui` / Next.js:
   `<name>.client.tsx` + `'use client'` when interactive; `<name>.tsx` when server-safe.
 - Use design-token classes — never hardcode colors or font sizes.
 - Do not manually insert middle-dot separators for metadata. Use
@@ -17,5 +17,7 @@ alwaysApply: false
 - Accessibility is required: use `itAxe` for axe-only Vitest blocks (CI-only;
   local `FORCE_AXE=1` to opt in), Storybook axe-playwright on PRs, and no
   `eslint-plugin-jsx-a11y` violations; never suppress axe globally.
+
+Shared primitives belong in `packages/ui` for dashboard and public reuse.
 
 Detail: [packages/ui/README.md](../../packages/ui/README.md) and [AGENTS.md](../../AGENTS.md).

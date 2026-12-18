@@ -11,4 +11,7 @@ alwaysApply: false
 - Data access goes through TanStack Query (in `hooks/`), not ad-hoc `fetch` in
   components.
 
+For layout, follow [feature structure](../../apps/dashboard/docs/feature-structure.md).
+For campaign availability, follow [availability](../../apps/dashboard/docs/availability.md).
+
 Detail: [apps/dashboard/docs/feature-conventions.md](../../apps/dashboard/docs/feature-conventions.md).
