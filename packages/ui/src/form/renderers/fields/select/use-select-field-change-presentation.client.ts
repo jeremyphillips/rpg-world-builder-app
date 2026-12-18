@@ -13,6 +13,7 @@ type UseSelectFieldChangePresentationArgs = {
   fieldId: string
   flatOptions: readonly FieldOption[]
   onFieldBlur: () => void
+  emptySentinel: string | undefined
 }
 
 export function useSelectFieldChangePresentation({
@@ -21,11 +22,12 @@ export function useSelectFieldChangePresentation({
   fieldId,
   flatOptions,
   onFieldBlur,
+  emptySentinel,
 }: UseSelectFieldChangePresentationArgs) {
   const [changing, setChanging] = useState(false)
   const changeButtonRef = useRef<HTMLButtonElement>(null)
   const selectWasOpenRef = useRef(false)
-  const value = normalizedSelectFieldValue(field.value)
+  const value = normalizedSelectFieldValue(field.value, emptySentinel)
   const [committedValue, setCommittedValue] = useState(value)
   if (committedValue !== value) {
     setCommittedValue(value)

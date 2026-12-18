@@ -334,6 +334,7 @@ export function useFormBodyUnsaved<TFieldValues extends FieldValues = FieldValue
     ? mergeDefaultsIntoCurrentValues(
         formMethods.getValues() as Record<string, unknown>,
         formState.defaultValues,
+        formState.dirtyFields as Record<string, unknown>,
       )
     : ((watchedValues ?? {}) as Record<string, unknown>)
   void watchedValues

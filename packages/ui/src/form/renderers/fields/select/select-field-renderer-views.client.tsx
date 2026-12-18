@@ -82,6 +82,7 @@ type SelectFieldEditorViewProps = {
   onBlur: () => void
   onOpenChange: (open: boolean) => void
   onValueChange: (next: string) => void
+  onClear: () => void
   resolvedOptions: readonly SelectFieldOptionListItem[]
   validation: FieldValidationProps
   value: string
@@ -95,6 +96,7 @@ export function SelectFieldEditorView({
   onBlur,
   onOpenChange,
   onValueChange,
+  onClear,
   resolvedOptions,
   validation,
   value,
@@ -115,9 +117,9 @@ export function SelectFieldEditorView({
       onOpenChange={onOpenChange}
       clearable={control.clearable}
       clearAccessibleName={control.clearAccessibleName}
-      onClear={() => field.onChange('', { shouldDirty: true })}
       {...chrome}
       {...validation}
+      onClear={onClear}
     />
   )
 }

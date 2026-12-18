@@ -51,6 +51,7 @@ describe('SelectFieldEditorView control projection', () => {
         onBlur={vi.fn()}
         onOpenChange={vi.fn()}
         onValueChange={vi.fn()}
+        onClear={vi.fn()}
         resolvedOptions={[{ value: 'a', label: 'A' }]}
         validation={{}}
         value=""

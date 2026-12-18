@@ -7,8 +7,16 @@ export function soleSelectOptionValue(options: readonly FieldOption[]): string |
   return options.length === 1 ? options[0]?.value : undefined
 }
 
-export function normalizedSelectFieldValue(value: unknown): string {
-  return coerceStoredChoiceValue(false, value, '') as string
+export function normalizedSelectFieldValue(
+  value: unknown,
+  emptySentinel: string | undefined = '',
+): string {
+  return coerceStoredChoiceValue(false, value, emptySentinel) as string
+}
+
+export function selectFieldEmptySentinel(config: SelectFieldConfig): string | undefined {
+  if (config.clearable && !config.required) return undefined
+  return ''
 }
 
 export function defaultSelectFieldPopulated(value: unknown): boolean {

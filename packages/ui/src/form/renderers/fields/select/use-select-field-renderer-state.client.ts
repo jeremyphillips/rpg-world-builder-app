@@ -18,7 +18,7 @@ import {
   storedChoiceValuesEqual,
 } from '../../../config/choice-field-value.lib'
 import type { ControllerRenderProps } from 'react-hook-form'
-import { soleSelectOptionValue } from './select-field-renderer.lib'
+import { selectFieldEmptySentinel, soleSelectOptionValue } from './select-field-renderer.lib'
 
 /** Parent-resolved select config. Array filtering and read-only commit stay in this hook. */
 export type SelectFieldResolvedStateInput = {
@@ -47,12 +47,14 @@ export function useSelectFieldRendererState({ config, field }: SelectFieldResolv
     field.onChange(readOnlyValue)
   }, [field, isReadOnly, readOnlyValue])
 
+  const emptySentinel = selectFieldEmptySentinel(renderConfig)
+
   useEffect(() => {
-    const coerced = coerceStoredChoiceValue(false, field.value, '')
+    const coerced = coerceStoredChoiceValue(false, field.value, emptySentinel)
     if (!storedChoiceValuesEqual(false, field.value, coerced)) {
       field.onChange(coerced)
     }
-  }, [field])
+  }, [emptySentinel, field])
 
   const displayValue =
     resolveSelectFieldDisplayLabel(field.value, flatOptions) ?? String(field.value ?? '')
