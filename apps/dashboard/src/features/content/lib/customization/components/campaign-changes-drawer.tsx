@@ -50,7 +50,7 @@ function CampaignChangesSummaryCard({ counts }: { counts: OverlayChangeCounts })
   if (!summary) return null
 
   return (
-    <Card density="comfortable">
+    <Card density="compact">
       <CardContent>
         <Text variant="supporting">{summary}</Text>
       </CardContent>
@@ -197,6 +197,7 @@ export function CampaignChangesDrawer({
             section={section}
             expanded={expandedById[section.sectionId] ?? true}
             onExpandedChange={(next) => setSectionExpanded(section.sectionId, next)}
+            collapsible={tabbedSections.length > 1}
           />
         ))}
 

@@ -29,6 +29,7 @@ import {
   CONTENT_PREVIEW_STATUS_NOT_CONFIGURED,
   CONTENT_PREVIEW_STATUS_OFF,
   CONTENT_PREVIEW_STATUS_READY,
+  contentPreviewPlainSnippet,
   contentPreviewUnnamedName,
 } from '../../lib/forms/preview/content-form-preview-copy'
 import type {
@@ -72,16 +73,6 @@ export const CLASS_PREVIEW_FACT_LABELS = {
   skillChoices: 'Skill choices',
   startingEquipment: 'Starting equipment',
 } as const
-
-function htmlToPreviewSnippet(html: string | undefined): string | undefined {
-  if (!html) return undefined
-  const text = html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text || undefined
-}
 
 function classPreviewName(values: ClassFormValues): string {
   const trimmed = values.name?.trim()
@@ -178,7 +169,7 @@ export function buildClassPreviewIdentity(
 }
 
 function buildBasicsSection(values: ClassFormValues): ContentPreviewSection {
-  const snippet = htmlToPreviewSnippet(values.description)
+  const snippet = contentPreviewPlainSnippet(values.description)
 
   return {
     derivedKind: 'ready',

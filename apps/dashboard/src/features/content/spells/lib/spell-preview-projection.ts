@@ -29,6 +29,7 @@ import {
   CONTENT_PREVIEW_STATUS_NONE,
   CONTENT_PREVIEW_STATUS_OFF,
   CONTENT_PREVIEW_STATUS_READY,
+  contentPreviewPlainSnippet,
   contentPreviewUnnamedName,
 } from '../../lib/forms/preview/content-form-preview-copy'
 import type {
@@ -93,16 +94,6 @@ export const SPELL_PREVIEW_FACT_LABELS = {
   tags: 'Tags',
   modelingStatus: 'Modeling status',
 } as const
-
-function htmlToPreviewSnippet(html: string | undefined): string | undefined {
-  if (!html) return undefined
-  const text = html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text || undefined
-}
 
 function spellPreviewName(values: SpellFormValues): string {
   const trimmed = values.name?.trim()
@@ -217,7 +208,7 @@ function buildBasicsSection(values: SpellFormValues, ctx: ContentFormCtx): Conte
     derivedKind: 'ready',
     status: CONTENT_PREVIEW_STATUS_READY,
     description:
-      htmlToPreviewSnippet(values.description) ?? CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
+      contentPreviewPlainSnippet(values.description) ?? CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
     facts,
   }
 }

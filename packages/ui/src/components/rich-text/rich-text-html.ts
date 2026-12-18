@@ -40,3 +40,43 @@ export function looksLikeRichTextHtml(value: string): boolean {
   if (/^\s*</.test(trimmed)) return true
   return BLOCK_HTML_PATTERN.test(trimmed)
 }
+
+export type PlainTextFromStoredContentOptions = {
+  /** Cap plain-text lines. Ellipsis on the last kept line. */
+  maxLines?: number
+  /** Collapse all whitespace to single spaces (compact previews). */
+  collapseWhitespace?: boolean
+}
+
+function clampPlainTextExcerpt(text: string, maxLines: number): string {
+  const lines = text.split(/\r?\n/)
+  if (lines.length <= maxLines) return text
+  const kept = lines.slice(0, maxLines)
+  kept[maxLines - 1] = `${kept[maxLines - 1] ?? ''}…`
+  return kept.join('\n')
+}
+
+/**
+ * Plain text for non-HTML surfaces from stored form/catalog strings.
+ * Strips TipTap HTML when the value looks like rich text; leaves plain strings intact.
+ */
+export function plainTextFromStoredContent(
+  value: string | undefined | null,
+  options: PlainTextFromStoredContentOptions = {},
+): string {
+  const raw = (value ?? '').trim()
+  if (raw === '') return ''
+
+  let text = looksLikeRichTextHtml(raw) ? extractRichTextContent(raw) : raw
+  if (text === '') return ''
+
+  if (options.collapseWhitespace) {
+    text = text.replace(/\s+/g, ' ').trim()
+  }
+
+  if (options.maxLines != null && options.maxLines > 0) {
+    text = clampPlainTextExcerpt(text, options.maxLines)
+  }
+
+  return text
+}

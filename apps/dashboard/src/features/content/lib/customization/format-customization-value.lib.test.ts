@@ -86,3 +86,37 @@ describe('formatCustomizationValue reference labels', () => {
     expect(formatted).not.toBe(tieflingHoldPersonId)
   })
 })
+
+describe('formatCustomizationValue rich text', () => {
+  it('strips HTML when the field type is richText', () => {
+    const field: FieldConfig = { type: 'richText', name: 'description', label: 'Description' }
+    expect(
+      formatCustomizationValue({
+        path: 'description',
+        value: '<p>TODO: Balance, agility, and acrobatic feats in difficult situations.</p>',
+        field,
+        ctx: {},
+      }),
+    ).toBe('TODO: Balance, agility, and acrobatic feats in difficult situations.')
+  })
+
+  it('strips HTML-looking strings even when the field is missing or not richText', () => {
+    expect(
+      formatCustomizationValue({
+        path: 'description',
+        value: '<p>Animated bones that serve necromancers and dark powers.</p>',
+        field: undefined,
+        ctx: {},
+      }),
+    ).toBe('Animated bones that serve necromancers and dark powers.')
+
+    expect(
+      formatCustomizationValue({
+        path: 'notes',
+        value: '<p>Animated bones that serve necromancers and dark powers.</p>',
+        field: { type: 'textarea', name: 'notes', label: 'Notes' },
+        ctx: {},
+      }),
+    ).toBe('Animated bones that serve necromancers and dark powers.')
+  })
+})

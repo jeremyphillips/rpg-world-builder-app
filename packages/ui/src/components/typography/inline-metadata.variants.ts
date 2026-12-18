@@ -2,13 +2,34 @@ import { cva } from 'class-variance-authority'
 
 export type InlineMetadataRole = 'heading' | 'supporting'
 export type InlineMetadataDensity = 'compact' | 'comfortable'
+/** Cross-axis alignment when `wrap={false}` (flex row). Default keeps text baseline. */
+export type InlineMetadataAlign = 'baseline' | 'center'
 
 export const inlineMetadataRootVariants = cva('', {
   variants: {
     wrap: {
-      false: 'flex min-w-0 items-baseline',
+      false: 'flex min-w-0',
       true: '',
     },
+    align: {
+      baseline: '',
+      center: '',
+    },
+  },
+  compoundVariants: [
+    {
+      wrap: false,
+      align: 'baseline',
+      className: 'items-baseline',
+    },
+    {
+      wrap: false,
+      align: 'center',
+      className: 'items-center',
+    },
+  ],
+  defaultVariants: {
+    align: 'baseline',
   },
 })
 

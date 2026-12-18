@@ -167,6 +167,7 @@ export function buildContentColumns<T extends ContentBase>(
     }),
     cell: ({ row }) => (
       <ContentCatalogLayerBadge
+        size="sm"
         catalogLayer={row.original.catalogLayer}
         modified={canManage && row.original.customization?.state === 'modified'}
       />

@@ -1,10 +1,11 @@
 import { singularizeLabel } from '@rpg/contracts'
 import type { FieldConfig } from '@rpg/ui/form'
-import { extractRichTextContent, PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
+import { looksLikeRichTextHtml, PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
 
 import { formatContentReferenceUnavailable } from '../content-type-labels'
 import { spellReferencePresentationFromCtx } from '../form-options/content-field-option.lib'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
+import { plainTextFromStoredContent } from '../plain-text-from-stored-content.lib'
 import type { ContentFormCustomizationConfig } from './customization.types'
 
 const RICH_TEXT_EXCERPT_MAX_LINES = 4
@@ -20,18 +21,22 @@ export function formatCustomizationEmptyValue(): string {
   return PREVIEW_RAIL_EMPTY_TEXT
 }
 
-function clampPlainTextExcerpt(text: string, maxLines: number): string {
-  const lines = text.split(/\r?\n/)
-  if (lines.length <= maxLines) return text
-  const kept = lines.slice(0, maxLines)
-  kept[maxLines - 1] = `${kept[maxLines - 1] ?? ''}…`
-  return kept.join('\n')
-}
-
 function formatScalar(value: unknown): string {
   if (typeof value === 'boolean') return value ? 'Yes' : 'No'
   if (value === null || value === undefined) return formatCustomizationEmptyValue()
   return String(value)
+}
+
+function shouldFormatAsRichText(field: FieldConfig | undefined, value: unknown): value is string {
+  if (typeof value !== 'string') return false
+  if (field?.type === 'richText' || field?.type === 'markdown') return true
+  return looksLikeRichTextHtml(value)
+}
+
+function formatRichTextValue(value: string): string {
+  const plain = plainTextFromStoredContent(value, { maxLines: RICH_TEXT_EXCERPT_MAX_LINES })
+  if (isEmptyValue(plain)) return formatCustomizationEmptyValue()
+  return plain
 }
 
 function resolveSelectLabel(field: FieldConfig, value: unknown): string | undefined {
@@ -129,10 +134,8 @@ function formatFieldValue(
   const custom = customization?.formatValue?.(path, value, ctx)
   if (custom != null) return custom
 
-  if (field?.type === 'richText' || field?.type === 'markdown') {
-    const plain = extractRichTextContent(typeof value === 'string' ? value : String(value))
-    if (isEmptyValue(plain)) return formatCustomizationEmptyValue()
-    return clampPlainTextExcerpt(plain, RICH_TEXT_EXCERPT_MAX_LINES)
+  if (shouldFormatAsRichText(field, value)) {
+    return formatRichTextValue(value)
   }
 
   if (Array.isArray(value)) {

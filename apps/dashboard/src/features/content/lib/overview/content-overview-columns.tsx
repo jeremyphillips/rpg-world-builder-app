@@ -96,6 +96,7 @@ export function patchOverviewColumns<T extends OverviewNameRow>(
         ...column,
         cell: ({ row }) => (
           <ContentCatalogLayerBadge
+            size="sm"
             catalogLayer={row.original.catalogLayer}
             modified={context.canManage && row.original.customization?.state === 'modified'}
           />

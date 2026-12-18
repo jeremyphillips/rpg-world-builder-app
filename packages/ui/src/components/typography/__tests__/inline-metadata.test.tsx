@@ -45,6 +45,18 @@ describe('InlineMetadata', () => {
     expect(container.querySelector('[data-inline-metadata-separator]')).toHaveClass('text-xs')
   })
 
+  it('supports center alignment for icon + label nowrap rows', () => {
+    const { container } = renderTwoItems({
+      role: 'supporting',
+      density: 'compact',
+      wrap: false,
+      align: 'center',
+    })
+
+    expect(container.firstElementChild).toHaveClass('flex', 'min-w-0', 'items-center')
+    expect(container.firstElementChild).not.toHaveClass('items-baseline')
+  })
+
   it('renders heading comfortable nowrap separator spacing', () => {
     const { container } = renderTwoItems({
       role: 'heading',

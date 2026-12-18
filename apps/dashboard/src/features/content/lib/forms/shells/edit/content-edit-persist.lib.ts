@@ -16,6 +16,25 @@ import {
 import { replaceCachedContentListEntity } from './content-edit-load'
 import { evaluateContentFormDocumentForWire } from '../../validation/content-form-wire-evaluate.lib'
 
+export function recomputeContentEditOverlayBaseline<
+  TEntity extends { catalogLayer: string },
+>(input: {
+  def: AnyContentFormDef
+  entity: TEntity
+  layoutCtx: ContentFormCtx
+  validationIntent: ContentValidationIntent
+  baseline: FieldValues
+}): Record<string, unknown> | null {
+  const { def, entity, layoutCtx, validationIntent, baseline } = input
+  if (entity.catalogLayer !== 'system' || !def.normalizeOverlayBody) return null
+  const overlayCtx = {
+    ...layoutCtx,
+    entity,
+  }
+  const parsed = evaluateContentFormDocumentForWire(def, baseline, overlayCtx, validationIntent)
+  return def.normalizeOverlayBody(parsed as never, overlayCtx, validationIntent)
+}
+
 export type ContentEditPersistInput<TEntity extends { id: string; catalogLayer: string }> = {
   def: AnyContentFormDef
   entity: TEntity
@@ -73,21 +92,15 @@ export async function persistContentEditUpdate<
   form.reset(baseline)
   consumeContentFormPersistBaselineReset(form)
 
-  if (entity.catalogLayer === 'system' && def.normalizeOverlayBody) {
-    const overlayCtx = {
-      ...layoutCtx,
-      entity: savedRecord,
-    }
-    const parsed = evaluateContentFormDocumentForWire(
+  input.setOverlayBaseline(
+    recomputeContentEditOverlayBaseline({
       def,
+      entity: savedRecord,
+      layoutCtx,
+      validationIntent: input.validationIntent,
       baseline,
-      overlayCtx,
-      input.validationIntent,
-    )
-    input.setOverlayBaseline(
-      def.normalizeOverlayBody(parsed as never, overlayCtx, input.validationIntent),
-    )
-  }
+    }),
+  )
 
   return baseline
 }

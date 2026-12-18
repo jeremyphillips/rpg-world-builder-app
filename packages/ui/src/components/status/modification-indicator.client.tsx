@@ -31,10 +31,12 @@ export function ModificationIndicator({
 
   const label = count === undefined ? 'Modified' : `${count} modified`
   const textVariant = size === 'sm' ? 'micro' : 'caption'
+  // Explicit icon step — do not use `owner` (badge hosts publish their own --icon-size).
+  const iconSize = size === 'sm' ? 'sm' : 'md'
 
   return (
     <span className={cn(modificationIndicatorVariants({ size }), className)}>
-      <Icon name={contentStateIcon('modified')} size="owner" />
+      <Icon name={contentStateIcon('modified')} size={iconSize} />
       <Text as="span" variant={textVariant}>
         <SemanticText tone={MODIFICATION_INDICATOR_TONE} emphasis={MODIFICATION_INDICATOR_EMPHASIS}>
           {label}

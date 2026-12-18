@@ -22,7 +22,7 @@ export type ContentCustomizationDrawerHostProps = {
   open: boolean
   onOpenChange: (open: boolean) => void
   hasUnsavedEdits?: boolean
-  onResetSuccess?: (entity: { id: string; name: string }) => void
+  onResetSuccess?: (entity: { id: string; name: string } & Record<string, unknown>) => void
 }
 
 export function ContentCustomizationDrawerHost({

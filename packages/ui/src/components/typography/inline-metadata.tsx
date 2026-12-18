@@ -8,11 +8,16 @@ import {
   inlineMetadataItemVariants,
   inlineMetadataRootVariants,
   inlineMetadataSeparatorVariants,
+  type InlineMetadataAlign,
   type InlineMetadataDensity,
   type InlineMetadataRole,
 } from './inline-metadata.variants'
 
-export type { InlineMetadataDensity, InlineMetadataRole } from './inline-metadata.variants'
+export type {
+  InlineMetadataAlign,
+  InlineMetadataDensity,
+  InlineMetadataRole,
+} from './inline-metadata.variants'
 
 export type InlineMetadataItemProps = {
   truncate?: boolean
@@ -31,6 +36,8 @@ export type InlineMetadataProps = {
   role: InlineMetadataRole
   density: InlineMetadataDensity
   wrap?: boolean
+  /** Cross-axis alignment for nowrap flex rows. Default `baseline` (text). Use `center` for icon + label. */
+  align?: InlineMetadataAlign
   className?: string
   /** Separator type size. Omitted separators inherit from the item that contains them. */
   separatorSize?: 'xs'
@@ -93,6 +100,7 @@ function InlineMetadataRoot({
   role,
   density,
   wrap: wrapProp,
+  align = 'baseline',
   className,
   separatorSize,
   children,
@@ -107,7 +115,7 @@ function InlineMetadataRoot({
   }
 
   return (
-    <span className={cn(inlineMetadataRootVariants({ wrap }), className)}>
+    <span className={cn(inlineMetadataRootVariants({ wrap, align }), className)}>
       {items.map((item, index) => {
         const { truncate = false, className: itemClassName, children: itemChildren } = item.props
 

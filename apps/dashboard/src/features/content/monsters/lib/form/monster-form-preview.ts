@@ -9,6 +9,10 @@ import {
 import type { PreviewRailFact } from '@rpg/ui'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import {
+  CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
+  contentPreviewPlainSnippet,
+} from '../../../lib/forms/preview/content-form-preview-copy'
 import type {
   ContentPreviewIdentity,
   ContentPreviewSection,
@@ -125,7 +129,11 @@ export function buildMonsterPreviewSections(
   }
 
   return {
-    [MONSTER_FORM_TAB.identity]: { derivedKind: 'ready', description: values.description },
+    [MONSTER_FORM_TAB.identity]: {
+      derivedKind: 'ready',
+      description:
+        contentPreviewPlainSnippet(values.description) ?? CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
+    },
     [MONSTER_FORM_TAB.statistics]: statistics,
     [MONSTER_FORM_TAB.creatureDetails]: skillsReady ? { derivedKind: 'count' } : null,
     [MONSTER_FORM_TAB.equipment]: { derivedKind: 'count' },

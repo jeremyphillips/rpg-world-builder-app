@@ -8,7 +8,7 @@ import type {
 import { emptyContentMediaSchema, type ContentMedia } from '@rpg/contracts'
 import { Alert, Heading, Spinner, Text } from '@rpg/ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import { isFormInstanceDiverged } from '@rpg/ui/form'
 import type { ContentCustomizationSummary } from '@rpg/contracts'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
@@ -24,7 +24,10 @@ import { formatContentUpdateErrorMessage } from '../../../content-type-labels'
 import { prepareSerializedContentFormWrite } from '../submit/pipeline/prepare-serialized-content-form-write.lib'
 import { useContentFormSubmit } from '../submit/content-form-submit'
 import { resolveContentFormNavigationFields } from '../host/content-form-host-projection'
-import { persistContentEditUpdate } from './content-edit-persist.lib'
+import {
+  persistContentEditUpdate,
+  recomputeContentEditOverlayBaseline,
+} from './content-edit-persist.lib'
 
 import { resolveCatalogSeedBody } from '../../registry/resolve-catalog-seed-body.lib'
 import { findContentOverlayListFailure } from '../../../list/create-content-list'
@@ -437,26 +440,38 @@ function ContentEditFormBody({
     ctx.armorClassRules,
   )
 
+  const [resetFormEntity, setResetFormEntity] = useState<ContentEditFormBodyProps['entity'] | null>(
+    null,
+  )
+  const entityForForm = resetFormEntity ?? entity
+
+  useEffect(() => {
+    if (!resetFormEntity || resetFormEntity.id !== entity.id) return
+    if (readContentOverlayVersion(entity) === readContentOverlayVersion(resetFormEntity)) {
+      setResetFormEntity(null)
+    }
+  }, [entity, resetFormEntity])
+
   const loaded = loadContentEditFormState({
     def,
-    entity,
+    entity: entityForForm,
     optionsCtx: ctx,
     formCtx,
     campaignId,
     entityId,
     armorClassRules: authoring.snapshot,
   })
-  const systemOriginRowIds = useFrozenSystemOriginRowIds(entity)
+  const systemOriginRowIds = useFrozenSystemOriginRowIds(entityForForm)
   const layoutCtx = {
     ...loaded.layoutCtx,
     embeddedSystemOriginRowIds: systemOriginRowIds,
   }
   const catalogSeed = useMemo(
     () =>
-      entity.catalogLayer === 'system' && layoutCtx.rulesetId
+      entityForForm.catalogLayer === 'system' && layoutCtx.rulesetId
         ? resolveCatalogSeedBody(def.routeKey, layoutCtx.rulesetId, entityId)
         : undefined,
-    [def.routeKey, entity.catalogLayer, entityId, layoutCtx.rulesetId],
+    [def.routeKey, entityForForm.catalogLayer, entityId, layoutCtx.rulesetId],
   )
   const [overlayBaseline, setOverlayBaseline] = useState<Record<string, unknown> | null>(() => {
     if (entity.catalogLayer !== 'system' || !def.normalizeOverlayBody) return null
@@ -483,10 +498,35 @@ function ContentEditFormBody({
   const overlayVersion = readContentOverlayVersion(entity) ?? null
   const catalogLayerModified =
     canManage && Boolean(def.overlayParticipantId) && customizationSummary?.state === 'modified'
-  const formKey = `${entity.id}:${armorClassRulesSignature(authoring.snapshot)}:${authoring.generation}:${resetGeneration}`
-  const handleCustomizationResetSuccess = useCallback(() => {
-    setResetGeneration((value) => value + 1)
-  }, [])
+  const formKey = `${entityForForm.id}:${armorClassRulesSignature(authoring.snapshot)}:${authoring.generation}:${readContentOverlayVersion(entityForForm) ?? 'none'}:${resetGeneration}`
+  const handleCustomizationResetSuccess = useCallback(
+    (resetEntity: ContentEditFormBodyProps['entity']) => {
+      const resetLoaded = loadContentEditFormState({
+        def,
+        entity: resetEntity,
+        optionsCtx: ctx,
+        formCtx,
+        campaignId,
+        entityId,
+        armorClassRules: authoring.snapshot,
+      })
+      setResetFormEntity(resetEntity)
+      setOverlayBaseline(
+        recomputeContentEditOverlayBaseline({
+          def,
+          entity: resetEntity,
+          layoutCtx: resetLoaded.layoutCtx,
+          validationIntent: resetLoaded.validationIntent,
+          baseline: resetLoaded.defaultValues as FieldValues,
+        }),
+      )
+      if (authoring.sensitive) {
+        authoring.adoptLive(authoring.live)
+      }
+      setResetGeneration((value) => value + 1)
+    },
+    [authoring, campaignId, ctx, def, entityId, formCtx],
+  )
 
   const serializeInputCtx = {
     entity,
@@ -567,7 +607,7 @@ function ContentEditFormBody({
 
   const formDefaults = authoring.keptValues ?? {
     ...defaultValues,
-    media: entity.media ?? emptyContentMediaSchema,
+    media: entityForForm.media ?? emptyContentMediaSchema,
   }
   const overlayDiagnosticsMessage = overlayReadDiagnosticsAlertMessage(
     (entity as { overlayReadDiagnostics?: OverlayReadDiagnostics }).overlayReadDiagnostics,

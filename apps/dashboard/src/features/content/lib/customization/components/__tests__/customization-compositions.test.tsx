@@ -24,12 +24,23 @@ import {
 
 describe('CampaignChangeComparison', () => {
   it('associates column headers with values via dl semantics', () => {
-    render(<CampaignChangeComparison comparison={{ seedText: 'd10', campaignText: 'd12' }} />)
+    const { container } = render(
+      <CampaignChangeComparison comparison={{ seedText: 'd10', campaignText: 'd12' }} />,
+    )
 
     expect(screen.getByText('System default')).toBeInTheDocument()
     expect(screen.getByText('Campaign version')).toBeInTheDocument()
-    expect(screen.getByText('d10').closest('dd,ol')).toHaveAttribute('aria-labelledby')
-    expect(screen.getByText('d12').closest('dd,ol')).toHaveAttribute('aria-labelledby')
+    expect(screen.getByText('d10')).toHaveAttribute('aria-labelledby')
+    expect(screen.getByText('d12')).toHaveAttribute('aria-labelledby')
+    expect(container.querySelectorAll('.ui-card--subtle')).toHaveLength(2)
+    expect(container.querySelectorAll('.ui-card--subtle > .ui-card__content')).toHaveLength(2)
+    // Values must stay inside CardContent (nested dd would HTML-repair them out of the card).
+    expect(
+      screen.getByText('d10').closest('.ui-card__content')?.closest('.ui-card--subtle'),
+    ).toBeTruthy()
+    expect(
+      screen.getByText('d12').closest('.ui-card__content')?.closest('.ui-card--subtle'),
+    ).toBeTruthy()
   })
 
   itAxe('has no axe accessibility violations', async () => {
@@ -75,6 +86,14 @@ describe('CampaignChangesDrawer', () => {
     counts: rangerChangeCounts,
     sections: rangerDrawerSections,
   }
+
+  it('renders a single tabbed section without collapsible controls', () => {
+    renderDrawer(<CampaignChangesDrawer {...baseProps} sections={[rangerDrawerSections[0]!]} />)
+
+    expect(screen.queryByRole('button', { name: /Basics/i })).not.toBeInTheDocument()
+    expect(screen.getByText('Basics')).toBeInTheDocument()
+    expect(screen.getByText('Hit die')).toBeInTheDocument()
+  })
 
   it('expands all sections when the drawer opens and toggles independently', async () => {
     const user = userEvent.setup()
@@ -186,6 +205,21 @@ describe('CampaignChangesDrawer', () => {
 })
 
 describe('ContentCatalogLayerBadge', () => {
+  it('keeps the modification indicator inside a center-aligned sm badge for lists', () => {
+    const { container } = render(
+      <ContentCatalogLayerBadge size="sm" catalogLayer="system" modified />,
+    )
+
+    const badge = container.querySelector('.ui-badge--sm')
+    expect(badge).toBeTruthy()
+    expect(badge).toHaveTextContent('System')
+    expect(badge).toHaveTextContent('Modified')
+    expect(badge?.querySelector('.ui-modification-indicator--sm')).toBeTruthy()
+    expect(badge?.querySelector('.ui-icon--sm')).toBeTruthy()
+    expect(badge?.querySelector('.text-style-micro')).toBeTruthy()
+    expect(container.querySelector('.items-center')).toBeTruthy()
+  })
+
   itAxe('has no axe accessibility violations when modified', async () => {
     const { container } = render(<ContentCatalogLayerBadge catalogLayer="system" modified />)
     await expectNoAxeViolations(container)
@@ -193,6 +227,27 @@ describe('ContentCatalogLayerBadge', () => {
 })
 
 describe('CampaignChangesCard', () => {
+  it('places Review changes in the title end slot and uses caption for the summary', () => {
+    const { container } = render(
+      <CampaignChangesCard counts={rangerChangeCounts} onReviewChanges={() => undefined} />,
+    )
+
+    const card = container.querySelector('.ui-card')
+    expect(card).toHaveClass('ui-card--compact')
+    expect(card?.querySelectorAll('.ui-card__content')).toHaveLength(1)
+    expect(card?.querySelector('.ui-card__footer')).toBeNull()
+
+    const review = screen.getByRole('button', { name: 'Review changes' })
+    expect(review.className).toContain('ui-button__text--xs')
+    expect(review.className).not.toContain('ui-button__text--sm')
+    expect(review.className).not.toContain('ui-button--sm')
+    expect(review.closest('.ui-card__header')).toBeTruthy()
+
+    const summary = screen.getByText(/changed value/)
+    expect(summary).toHaveClass('text-style-caption')
+    expect(summary.closest('.ui-card__content')).toBeTruthy()
+  })
+
   itAxe('has no axe accessibility violations', async () => {
     const { container } = render(
       <CampaignChangesCard counts={rangerChangeCounts} onReviewChanges={() => undefined} />,

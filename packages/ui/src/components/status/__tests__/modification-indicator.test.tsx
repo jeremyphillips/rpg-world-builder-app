@@ -26,13 +26,17 @@ describe('ModificationIndicator', () => {
     expect(screen.getByText('2 modified')).toBeInTheDocument()
   })
 
-  it('uses the modified content-state glyph with owner sizing', () => {
-    render(<ModificationIndicator count={1} size="sm" />)
+  it('uses the modified content-state glyph at the matching icon size step', () => {
+    const { rerender } = render(<ModificationIndicator count={1} size="sm" />)
 
-    const icon = document.querySelector('[data-icon="file-pen"]')
+    let icon = document.querySelector('[data-icon="file-pen"]')
     expect(icon).toBeInTheDocument()
-    expect(icon).toHaveClass('ui-icon--owner')
+    expect(icon).toHaveClass('ui-icon--sm')
     expect(icon?.closest('.ui-modification-indicator--sm')).toBeInTheDocument()
+
+    rerender(<ModificationIndicator count={1} size="md" />)
+    icon = document.querySelector('[data-icon="file-pen"]')
+    expect(icon).toHaveClass('ui-icon--md')
   })
 
   it('applies the canonical semantic text tone', () => {

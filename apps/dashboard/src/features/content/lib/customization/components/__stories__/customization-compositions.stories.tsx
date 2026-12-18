@@ -40,6 +40,11 @@ export const CatalogLayerBadgeSystemModified: Story = {
   render: () => <ContentCatalogLayerBadge catalogLayer="system" modified />,
 }
 
+export const CatalogLayerBadgeSystemModifiedSm: Story = {
+  name: 'Catalog layer badge — system modified (sm / list)',
+  render: () => <ContentCatalogLayerBadge size="sm" catalogLayer="system" modified />,
+}
+
 export const CatalogLayerBadgeHomebrew: Story = {
   render: () => <ContentCatalogLayerBadge catalogLayer="homebrew" />,
 }
@@ -92,6 +97,29 @@ export const DrawerSectionCollapsedM7: Story = {
     await userEvent.click(basicsTrigger)
     await expect(basicsTrigger).toHaveAttribute('aria-expanded', 'false')
     await expect(featuresTrigger).toHaveAttribute('aria-expanded', 'true')
+  },
+}
+
+export const DrawerSingleTabSection: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'When only one tabbed section is present, the drawer uses a static section header instead of collapsible chrome.',
+      },
+    },
+  },
+  render: function DrawerSingleTabSectionStory() {
+    const [open, setOpen] = useState(true)
+    return (
+      <CampaignChangesDrawer
+        open={open}
+        onOpenChange={setOpen}
+        entityName="Ranger"
+        counts={rangerChangeCounts}
+        sections={[rangerDrawerSections[0]!]}
+      />
+    )
   },
 }
 

@@ -18,7 +18,7 @@ export type ContentEditCustomizationChromeProps = {
   ctx: ContentFormCtx
   drawerOpen: boolean
   onDrawerOpenChange: (open: boolean) => void
-  onResetSuccess?: (entity: { id: string; name: string }) => void
+  onResetSuccess?: (entity: { id: string; name: string } & Record<string, unknown>) => void
 }
 
 export function ContentEditCustomizationNotice({

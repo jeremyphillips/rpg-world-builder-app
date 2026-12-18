@@ -27,6 +27,7 @@ import { StatusIcon } from '../status/status-icon.client'
 import type { StatusIconVariant } from '../status/status-icon.variants'
 import { InlineMetadata } from '../typography/inline-metadata'
 import { MetadataList } from '../metadata-list/metadata-list'
+import { plainTextFromStoredContent } from '../rich-text/rich-text-html'
 import type {
   PreviewRailAvailability,
   PreviewRailChrome,
@@ -377,8 +378,8 @@ function PreviewRailSectionLabelStack({
   trailing?: React.ReactNode
 }) {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-1">
-      <div className="flex w-full items-center gap-2">
+    <div className="flex min-w-0 flex-1 flex-col gap-0 leading-none">
+      <div className="flex w-full items-center gap-2 leading-none">
         <PreviewRailSectionRowChrome
           label={label}
           marker={marker}
@@ -405,7 +406,7 @@ function PreviewRailSection({
   if (!expandable) {
     return (
       <div className="ui-preview-rail__accordion-item ui-border--subtle">
-        <div className="flex w-full cursor-default flex-col justify-start gap-1 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-inherit">
+        <div className="flex w-full cursor-default flex-col justify-start gap-0 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-inherit">
           <PreviewRailSectionLabelStack
             label={label}
             marker={marker}
@@ -421,7 +422,7 @@ function PreviewRailSection({
 
   return (
     <AccordionItem value={id} className="ui-preview-rail__accordion-item ui-border--subtle">
-      <AccordionTrigger className="flex flex-1 items-center justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-foreground/80 hover:no-underline">
+      <AccordionTrigger className="flex flex-1 items-start justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-foreground/80 hover:no-underline">
         <PreviewRailSectionLabelStack
           label={label}
           marker={marker}
@@ -443,12 +444,19 @@ export type PreviewRailSectionBodyProps = {
   children?: React.ReactNode
 }
 
+function resolvePreviewRailDescription(description: React.ReactNode): React.ReactNode {
+  if (typeof description !== 'string') return description
+  return plainTextFromStoredContent(description, { collapseWhitespace: true })
+}
+
 function PreviewRailSectionBody({ description, facts, children }: PreviewRailSectionBodyProps) {
+  const plainDescription = resolvePreviewRailDescription(description)
+
   return (
     <div className="ui-preview-rail__section-body ui-border--subtle">
-      {description ? (
+      {plainDescription ? (
         <Text as="p" variant="caption" className="line-clamp-2">
-          {description}
+          {plainDescription}
         </Text>
       ) : null}
       {facts && facts.length > 0 ? <PreviewRailFacts facts={facts} density="compact" /> : null}

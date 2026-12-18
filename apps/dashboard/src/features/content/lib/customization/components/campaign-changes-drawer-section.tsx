@@ -16,15 +16,47 @@ export type CampaignChangesDrawerSectionProps = {
   section: CustomizationSection
   expanded: boolean
   onExpandedChange: (expanded: boolean) => void
+  /** When false, renders a static section header (single-section drawer). */
+  collapsible?: boolean
+}
+
+function CampaignChangesDrawerSectionEntries({ section }: { section: CustomizationSection }) {
+  return (
+    <>
+      {section.entries.map((entry) => (
+        <div
+          key={`${entry.title}-${entry.kind}`}
+          className="border-b ui-border--subtle pb-3 last:border-b-0 last:pb-0"
+        >
+          <CampaignChangeEntry entry={entry} />
+        </div>
+      ))}
+    </>
+  )
 }
 
 export function CampaignChangesDrawerSection({
   section,
   expanded,
   onExpandedChange,
+  collapsible = true,
 }: CampaignChangesDrawerSectionProps) {
   const contentId = useId()
   const label = section.title ?? 'Changes'
+
+  if (!collapsible) {
+    return (
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2 border-b ui-border--subtle pb-2">
+          <Text variant="label" className="min-w-0 flex-1">
+            {label}
+          </Text>
+          <ModificationIndicator count={section.count} size="sm" />
+        </div>
+        <CampaignChangesDrawerSectionEntries section={section} />
+      </div>
+    )
+  }
 
   return (
     <Collapsible open={expanded} onOpenChange={onExpandedChange} className="flex flex-col">
@@ -48,14 +80,7 @@ export function CampaignChangesDrawerSection({
       </CollapsibleTrigger>
       <div className="border-b ui-border--subtle" aria-hidden />
       <CollapsibleContent id={contentId} className="flex flex-col gap-3 py-3">
-        {section.entries.map((entry) => (
-          <div
-            key={`${entry.title}-${entry.kind}`}
-            className="border-b ui-border--subtle pb-3 last:border-b-0 last:pb-0"
-          >
-            <CampaignChangeEntry entry={entry} />
-          </div>
-        ))}
+        <CampaignChangesDrawerSectionEntries section={section} />
       </CollapsibleContent>
     </Collapsible>
   )
