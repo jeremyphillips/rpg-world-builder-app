@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { availableBodyRows, isBodyRowAvailable } from '../body-row-availability'
+import {
+  availableBodyRows,
+  effectiveBodyRowAvailable,
+  isBodyRowAvailable,
+  overlayBodyRowAvailabilityValuesDiffer,
+} from '../body-row-availability'
 
 describe('isBodyRowAvailable', () => {
   it('treats omitted and true as available', () => {
@@ -10,6 +15,20 @@ describe('isBodyRowAvailable', () => {
 
   it('treats false as unavailable', () => {
     expect(isBodyRowAvailable({ available: false })).toBe(false)
+  })
+})
+
+describe('overlay body row availability comparison', () => {
+  it('treats omitted and true as equivalent for overlay changes', () => {
+    expect(overlayBodyRowAvailabilityValuesDiffer(undefined, true)).toBe(false)
+    expect(overlayBodyRowAvailabilityValuesDiffer(true, undefined)).toBe(false)
+    expect(effectiveBodyRowAvailable(undefined)).toBe(true)
+    expect(effectiveBodyRowAvailable(true)).toBe(true)
+  })
+
+  it('detects unavailable campaign overrides', () => {
+    expect(overlayBodyRowAvailabilityValuesDiffer(undefined, false)).toBe(true)
+    expect(overlayBodyRowAvailabilityValuesDiffer(false, true)).toBe(true)
   })
 })
 

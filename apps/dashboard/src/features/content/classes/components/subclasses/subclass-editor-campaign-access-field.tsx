@@ -1,39 +1,61 @@
-import type { RefObject } from 'react'
-import type { ContentCampaignAccessPatch, ResolvedContentCampaignAccess } from '@rpg/contracts'
+import { useMemo, type RefObject } from 'react'
 
-import { CampaignAvailabilityField } from '../../../lib/campaign-access/campaign-availability-field'
+import { buildBodyCampaignAccessStagedFieldItems } from '../../../lib/campaign-access/body-campaign-access-form-fields'
+import { formatCampaignAccessParticipantOptionLabel } from '../../../lib/campaign-access/campaign-access-labels'
+import { useCampaignAccessParticipantRoster } from '../../../lib/campaign-access/use-campaign-access-participant-roster'
+import { MasterDetailStagedAccessDialog } from '../../../components/master-detail/editor/internal/master-detail-staged-access-dialog.client'
+import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import {
+  resolveSubclassParentCampaignAccess,
+  SUBCLASS_CAMPAIGN_ACCESS_FIELD,
+} from '../../lib/subclasses/subclass-campaign-access.lib'
 
-export function SubclassEditorCampaignAccessField({
+export function SubclassStagedCampaignAccessDialog({
   dialogRef,
   campaignId,
-  classId,
+  classId: _classId,
   subclassId,
-  isDraft,
-  campaignAccess,
-  onDraftChange,
-  onPersistedChange,
+  enableIntentRef,
+  rowTitle,
+  formCtx: _formCtx,
 }: {
   dialogRef: RefObject<HTMLDivElement | null>
   campaignId: string
   classId: string
   subclassId: string
-  isDraft: boolean
-  campaignAccess: ResolvedContentCampaignAccess
-  onDraftChange: (patch: ContentCampaignAccessPatch) => void
-  onPersistedChange: (access: ResolvedContentCampaignAccess) => void
+  enableIntentRef?: RefObject<boolean>
+  rowTitle?: string
+  formCtx: ContentFormCtx
 }) {
+  const { data: participantRoster = [] } = useCampaignAccessParticipantRoster(campaignId)
+  const participantOptions = useMemo(
+    () =>
+      participantRoster.map((participant) => ({
+        value: participant.id,
+        label: formatCampaignAccessParticipantOptionLabel(
+          participant.name,
+          participant.playerDisplayName,
+        ),
+      })),
+    [participantRoster],
+  )
+
+  const formItems = buildBodyCampaignAccessStagedFieldItems({
+    targetType: 'subclasses',
+    groupId: `subclass-md-access-${subclassId}`,
+    parentAccess: resolveSubclassParentCampaignAccess(),
+    participantOptions,
+  })
+
   return (
-    <div ref={dialogRef} className="sr-only" aria-hidden={false}>
-      <CampaignAvailabilityField
-        campaignId={campaignId}
-        targetType="subclasses"
-        classId={classId}
-        entityId={isDraft ? undefined : subclassId}
-        presentation="dialog"
-        initialAccess={campaignAccess}
-        onDraftChange={onDraftChange}
-        onPersistedChange={onPersistedChange}
-      />
-    </div>
+    <MasterDetailStagedAccessDialog
+      dialogRef={dialogRef}
+      namePrefix={SUBCLASS_CAMPAIGN_ACCESS_FIELD}
+      idPrefix={`subclass-editor-${subclassId}`}
+      fieldId={subclassId}
+      formItems={formItems}
+      rowTitle={rowTitle}
+      enableIntentRef={enableIntentRef}
+    />
   )
 }

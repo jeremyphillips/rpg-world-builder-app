@@ -15,13 +15,11 @@ type Story = StoryObj<typeof meta>
 export const Available: Story = {
   args: {
     availability: buildMasterDetailAvailabilityPresentation('row-1', true),
-    onAvailabilityChange: () => {},
   },
 }
 
 export const Unavailable: Story = {
   args: {
     availability: buildMasterDetailAvailabilityPresentation('row-2', false),
-    onAvailabilityChange: () => {},
   },
 }

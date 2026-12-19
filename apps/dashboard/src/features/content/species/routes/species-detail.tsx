@@ -103,6 +103,8 @@ export function SpeciesDetail() {
       isError={isError}
       items={species}
       itemId={speciesId}
+      contentTypeKey="species"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('species')}
       notFoundLabel={formatContentNotFoundMessage('species')}
     >

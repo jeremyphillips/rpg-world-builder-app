@@ -24,6 +24,7 @@ import {
   CAMPAIGN_ACCESS_PARTICIPANTS_TOOLTIP,
   CAMPAIGN_ACCESS_PLAYER_ACCESS_LABEL,
   CAMPAIGN_ACCESS_PLAYER_ACCESS_TOOLTIP,
+  CAMPAIGN_ACCESS_SECTION_LEGEND,
 } from './campaign-access-labels'
 import { buildCampaignAccessVisibilityOptions } from './campaign-access-options.lib'
 import { parentNarrowedVisibilityOptionAvailability } from './campaign-access-parent-narrowing.lib'
@@ -135,6 +136,7 @@ export function buildBodyCampaignAccessFormFields(ctx: BodyCampaignAccessFormCtx
       info: CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP,
       labelPosition: 'settings',
       width: 'full',
+      omitImplicitDefault: true,
     },
   })[0] as GroupConfig
 
@@ -147,5 +149,33 @@ export function buildBodyCampaignAccessFormFields(ctx: BodyCampaignAccessFormCtx
     ],
   }
 
+  return [group]
+}
+
+/** Flat campaign access fields for master-detail staged modal editing (no disclosure chrome). */
+export function buildBodyCampaignAccessStagedFieldItems(
+  ctx: BodyCampaignAccessFormCtx,
+): FormItem[] {
+  const participantOptions = filterParticipantOptions(ctx.participantOptions, ctx.parentAccess)
+  const group: GroupConfig = {
+    kind: 'group',
+    id: ctx.groupId,
+    heading: { label: CAMPAIGN_ACCESS_SECTION_LEGEND },
+    density: 'compact',
+    ...(ctx.inheritedRestrictionHint ? { description: ctx.inheritedRestrictionHint } : {}),
+    fields: [
+      {
+        type: 'switch',
+        name: 'available',
+        label: CAMPAIGN_ACCESS_AVAILABLE_LABEL,
+        hint: CAMPAIGN_ACCESS_AVAILABLE_HINT,
+        info: CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP,
+        labelPosition: 'settings',
+        width: 'full',
+        omitImplicitDefault: true,
+      },
+      buildBodyPlayerAccessField(ctx, participantOptions),
+    ],
+  }
   return [group]
 }

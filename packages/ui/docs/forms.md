@@ -971,6 +971,12 @@ Historical audit pack (pre-fix baselines, waivers): [archive/form-anatomy-recove
 
 ## Storybook
 
+**Master-detail campaign access (dashboard):** multi-setting rows open a staged modal
+(`MasterDetailStagedAccessDialog`) with **Cancel** / **Apply**. The isolated draft commits
+only to the selected row’s `namePrefix` on Apply; simple boolean rows use the overflow
+menu switch without a dialog. `FieldGroupDialogDisclosure` `commitMode: 'staged'` is
+reserved for future shared-form staging; master-detail uses the dashboard host today.
+
 Runnable recipes beat copying from docs. Start at `Forms/Form`, `Forms/TabbedForm`, and
 `FieldRow/*` in UI Storybook (`:6006`).
 

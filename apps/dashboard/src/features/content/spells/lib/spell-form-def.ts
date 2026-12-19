@@ -72,6 +72,12 @@ const spellFormDef: ContentFormDef<Spell, SpellFormValues, CreateSpellInput> & {
     )
   },
   overlayParticipantId: 'spells',
+  customization: {
+    pathOwners: {
+      name: 'basics',
+      media: 'basics',
+    },
+  },
   normalizeOverlayBody: (values, ctx, validationIntent = 'publish') => {
     const { slug: _slug, ...body } = buildSpellCreateInput(values, ctx, validationIntent) as Record<
       string,

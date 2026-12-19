@@ -15,9 +15,10 @@ Import from `@rpg/contracts/primitives`.
 - `<InlineMetadata role="…" density="…">` with required `<InlineMetadata.Item>` children.
 - `role`: `heading` (foreground) or `supporting` (`text-muted-foreground`).
 - `density`: `compact` or `comfortable` (nowrap separator horizontal margin only).
-- `wrap`: default `true` for supporting (inline flow, nbsp glue around `·`); `false` for nowrap flex rows (`·` word spaces in the separator markup).
+- `wrap`: default `true` for supporting (inline flow, nbsp glue around `·`); `false` for nowrap flex rows (glyph-only `·` with density margin).
+- `align`: nowrap only — `baseline` (default, text) or `center` (icon + label). Centers both the root row and each item’s separator + content.
 
-Host components own font size, weight, and line-height; `InlineMetadata` only sets role tone and separator layout. Each separator mode uses one spacing mechanism (margin when `wrap={false}`, nbsp glue when `wrap`).
+Host components own font size, weight, and line-height; `InlineMetadata` only sets role tone and separator layout. Each separator mode uses one spacing mechanism (margin when `wrap={false}`, nbsp glue when `wrap`). Nowrap separators are an `inline-flex` box that centers the glyph — do not also put word spaces in the separator text.
 
 ## String vs JSX
 

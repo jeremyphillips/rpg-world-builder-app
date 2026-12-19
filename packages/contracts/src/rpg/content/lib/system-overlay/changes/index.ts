@@ -22,6 +22,14 @@ export {
   type OverlayChangeSink,
 } from './sinks'
 export {
+  buildOverlayChangeSetIdentityContext,
+  overlayChangeSetIdentityContextSchema,
+  overlayCollectionIdentityContextSchema,
+  type OverlayChangeSetIdentityContext,
+  type OverlayCollectionIdentityContext,
+  type OverlayRowIdentitySide,
+} from './identity-context'
+export {
   contentCustomizationSummarySchema,
   contentCustomizationStateSchema,
   overlayChangeCountsSchema,

@@ -15,6 +15,7 @@ import {
 import { CampaignAccessFormProvider } from '../../../campaign-access/campaign-access-form-context'
 import { ContentFormWriteGateProvider } from './content-form-write-gate'
 import { ContentEditPublishBridge } from '../edit/content-edit-publish-bridge'
+import type { ContentCustomizationSummary } from '@rpg/contracts'
 import type { ContentFormCampaignAccessProps } from './content-form-shell-layout.lib'
 import {
   ContentFormHeader,
@@ -58,12 +59,14 @@ interface ContentSchemaFormShellProps<
   onPublish?: () => Promise<void>
   headerProps: ContentFormCampaignAccessProps
   headerPrefix?: React.ReactNode
+  formAccessory?: (form: UseFormReturn<TFormValues>) => React.ReactNode
   fields?: FormItem[]
   tabs?: TabbedFormTab[]
   producerBoundary?: React.ComponentType<{ children: React.ReactNode }>
   previewDraftBadge?: boolean
   scrollMode: ContentFormScrollMode
   previewEnabled: boolean
+  customizationSummary?: ContentCustomizationSummary
 }
 
 function useContentSchemaSubmitHandler<TFormValues extends FieldValues>(
@@ -141,6 +144,7 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
   onPublish,
   headerProps,
   headerPrefix,
+  formAccessory,
   fields,
   tabs,
   producerBoundary,
@@ -155,6 +159,7 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
   previewDraftBadge = false,
   scrollMode,
   previewEnabled,
+  customizationSummary,
 }: ContentSchemaFormShellProps<TFormValues>) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [hasAttemptedPublish, setHasAttemptedPublish] = React.useState(false)
@@ -275,6 +280,7 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
           ) : null}
         </>
       ) : null}
+      {formAccessory?.(form)}
     </>
   )
   const footer = (form: UseFormReturn<TFormValues>) => (
@@ -325,6 +331,9 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
                     ctx={headerProps.ctx}
                     tabs={tabbedFormTabs}
                     showDraftBadge={previewDraftBadge}
+                    campaignId={headerProps.campaignId}
+                    entityId={headerProps.entityId}
+                    customizationSummary={customizationSummary}
                   />
                 ) : undefined
               }

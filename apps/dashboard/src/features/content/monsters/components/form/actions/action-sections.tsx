@@ -239,6 +239,7 @@ function useMonsterActionDetailRows(
   const legendaryTitles = sectionTitles(values, ctx, 'legendaryActions')
   const shared = {
     formCtx: ctx,
+    idPrefix: 'monster-action',
     itemNoun: MONSTER_ACTION_ITEM_NOUN,
     access: { kind: 'availability' as const, fieldName: 'available' as const },
   }

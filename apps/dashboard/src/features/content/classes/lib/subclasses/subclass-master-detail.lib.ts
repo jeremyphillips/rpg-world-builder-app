@@ -2,6 +2,11 @@ import type { CatalogLayer, ResolvedSubclass } from '@rpg/contracts'
 
 import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import type { MasterDetailItemMeta } from '../../../lib/master-detail/metadata/master-detail-item-meta'
+import { resolveNestedResourceAvailabilityCapability } from '../../../lib/master-detail/availability/resolve-master-detail-availability-capability'
+import {
+  resolveSubclassParentCampaignAccess,
+  type SubclassAvailabilityControl,
+} from './subclass-campaign-access.lib'
 import type { MasterDetailAvailabilityPresentation } from '../../../lib/master-detail/collection-availability/master-detail-availability.types'
 import {
   isDraftSubclassId,
@@ -48,7 +53,7 @@ export function buildSubclassSelectedIdentity({
   selectedEntity,
   selectedAvailability,
   modifiedIds,
-  onAvailabilityChange,
+  availabilityControl,
 }: {
   selectedId: string | null
   selectedValues: SubclassFormValues | null
@@ -56,7 +61,7 @@ export function buildSubclassSelectedIdentity({
   selectedEntity: ResolvedSubclass | undefined
   selectedAvailability: MasterDetailAvailabilityPresentation | undefined
   modifiedIds: ReadonlySet<string>
-  onAvailabilityChange?: () => void
+  availabilityControl?: SubclassAvailabilityControl | null
 }): MasterDetailEditorIdentity | undefined {
   if (!selectedId || !selectedValues || !selectedAvailability || !selectedListItem) {
     return undefined
@@ -72,7 +77,13 @@ export function buildSubclassSelectedIdentity({
       modifiedIds.has(selectedId),
     ),
     deletable: isSubclassDeletable(source, selectedId),
-    availability: selectedAvailability,
-    onAvailabilityChange,
+    availabilityCapability: resolveNestedResourceAvailabilityCapability({
+      presentation: selectedAvailability,
+      openAccessDialog: availabilityControl?.openAccessDialog,
+      openAccessDialogForEnable: availabilityControl?.openAccessDialogForEnable,
+      parentAccess: availabilityControl ? resolveSubclassParentCampaignAccess() : undefined,
+      getRowValues: availabilityControl?.getCampaignAccessRowValues,
+      onMakeAvailable: availabilityControl?.makeAvailable,
+    }),
   }
 }

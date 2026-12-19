@@ -1,5 +1,7 @@
 import type { VocabularyTerm } from '@rpg/contracts'
 
+import { plainTextFromStoredContent } from '../../plain-text-from-stored-content.lib'
+
 export const CONTENT_PREVIEW_SECTIONS_TITLE = 'Sections'
 export const CONTENT_PREVIEW_AS_PLAYER_LABEL = 'Preview as player'
 export const CONTENT_PREVIEW_COMPACT_LABEL = 'Preview'
@@ -38,4 +40,10 @@ export function contentPreviewAsPlayerHelper(term: VocabularyTerm): string {
 export function contentPreviewAttentionTitle(count: number): string {
   const noun = count === 1 ? 'section' : 'sections'
   return `${count} ${noun} need attention.`
+}
+
+/** Plain-text description snippet for PreviewRail section bodies. */
+export function contentPreviewPlainSnippet(html: string | undefined): string | undefined {
+  const text = plainTextFromStoredContent(html, { collapseWhitespace: true })
+  return text || undefined
 }

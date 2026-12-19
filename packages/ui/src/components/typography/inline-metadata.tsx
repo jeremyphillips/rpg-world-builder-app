@@ -8,11 +8,16 @@ import {
   inlineMetadataItemVariants,
   inlineMetadataRootVariants,
   inlineMetadataSeparatorVariants,
+  type InlineMetadataAlign,
   type InlineMetadataDensity,
   type InlineMetadataRole,
 } from './inline-metadata.variants'
 
-export type { InlineMetadataDensity, InlineMetadataRole } from './inline-metadata.variants'
+export type {
+  InlineMetadataAlign,
+  InlineMetadataDensity,
+  InlineMetadataRole,
+} from './inline-metadata.variants'
 
 export type InlineMetadataItemProps = {
   truncate?: boolean
@@ -31,6 +36,8 @@ export type InlineMetadataProps = {
   role: InlineMetadataRole
   density: InlineMetadataDensity
   wrap?: boolean
+  /** Cross-axis alignment for nowrap flex rows. Default `baseline` (text). Use `center` for icon + label. */
+  align?: InlineMetadataAlign
   className?: string
   /** Separator type size. Omitted separators inherit from the item that contains them. */
   separatorSize?: 'xs'
@@ -63,6 +70,7 @@ function InlineMetadataSeparator({
   const className = inlineMetadataSeparatorVariants({ density, wrap, size })
 
   if (wrap) {
+    // Inline flow: one spacing mechanism — nbsp glue around the glyph (no px/mx).
     return (
       <span aria-hidden="true" data-inline-metadata-separator className={className}>
         {'\u00A0'}
@@ -71,9 +79,10 @@ function InlineMetadataSeparator({
     )
   }
 
+  // Nowrap flex: glyph-only text; density owns horizontal margin; box centers the glyph.
   return (
     <span aria-hidden="true" data-inline-metadata-separator className={className}>
-      {` ${INLINE_METADATA_SEPARATOR} `}
+      {INLINE_METADATA_SEPARATOR}
     </span>
   )
 }
@@ -93,6 +102,7 @@ function InlineMetadataRoot({
   role,
   density,
   wrap: wrapProp,
+  align = 'baseline',
   className,
   separatorSize,
   children,
@@ -107,14 +117,17 @@ function InlineMetadataRoot({
   }
 
   return (
-    <span className={cn(inlineMetadataRootVariants({ wrap }), className)}>
+    <span className={cn(inlineMetadataRootVariants({ wrap, align }), className)}>
       {items.map((item, index) => {
         const { truncate = false, className: itemClassName, children: itemChildren } = item.props
 
         return (
           <span
             key={item.key ?? index}
-            className={cn(inlineMetadataItemVariants({ role, wrap, truncate }), itemClassName)}
+            className={cn(
+              inlineMetadataItemVariants({ role, wrap, truncate, align }),
+              itemClassName,
+            )}
           >
             {index > 0 ? (
               <InlineMetadataSeparator density={density} wrap={wrap} size={separatorSize} />

@@ -751,6 +751,36 @@ for cleanup — do not weaken docs to match legacy patterns:
 
 ---
 
+## Campaign customization surfaces (managers)
+
+Overlay-participant catalog content shares one customization stack under
+`features/content/lib/customization/`. Managers see the affordances below when
+`customization.state === 'modified'` on list rows; players see none and detail
+bodies stay unchanged.
+
+| Surface                   | Component / wiring                                               | Placement                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edit heading badge        | `ContentCatalogLayerBadge` + `ModificationIndicator`             | System layer label with uncounted **Modified** inside the catalog-layer `Badge` (`InlineMetadata` middle dot)                                         |
+| List catalog layer column | `buildContentColumns` cell override → `ContentCatalogLayerBadge` | Same badge treatment as edit heading (M3)                                                                                                             |
+| Edit header notice        | `CampaignChangesCard`                                            | Above image / name / availability header — see [card-guide.md § Campaign changes card](./card-guide.md#campaign-changes-card-system-content-overlays) |
+| Detail actions            | `ViewChangesAction` via `ContentDetailLayout` `actions`          | **View Changes** before **Edit** when modified                                                                                                        |
+| Preview rail              | `PreviewRail.Section` `supporting` + `ModificationIndicator`     | Per-tab counted `{N} modified` rows; section totals must match the drawer                                                                             |
+| Drawer                    | `CampaignChangesDrawer`                                          | Shared host from card, detail, and edit — anatomy in [drawer-shell.md § Campaign changes drawer](./drawer-shell.md#campaign-changes-drawer)           |
+
+List filtering uses contracts `matchesContentCustomizationFilter` and vocabulary
+`CONTENT_CUSTOMIZATION_FILTER` (**All** / **Modified** / **Unmodified**) on overlay-participant
+types only — see [catalog-overview-tables.md § Customization filter](./catalog-overview-tables.md#customization-filter-content-overviews).
+
+**Documented initial-release limitations:**
+
+- **Subclass UI deferred** — only class-owned paths appear in class surfaces; the Subclasses PreviewRail section never shows a supporting modification row (subclass overlay foundation is separate).
+- **`unresolved` state** — no dedicated customization chrome; rows match **Customization → All** only. Overlay failures keep using existing list/detail failure presentation.
+- **Rich-text comparisons** — four-line plain-text clamp in the drawer with no expand control; editors still show full HTML.
+
+Stories and tests: `lib/customization/components/__stories__/customization-compositions.stories.tsx`, `customization-acceptance-matrix.test.tsx`, `pilot-customization-surface-parity.test.tsx`, optional dev-proxy checks in `customization-pilot-proxy.browser.test.ts` (requires `pnpm dev` — see [agent-browser.md](../../../docs/agent-browser.md)).
+
+---
+
 ## Disabled state
 
 `EntityCard` exposes presentational disabled state. Hosts still own interactive

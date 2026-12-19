@@ -1,5 +1,5 @@
 import type { Spell } from '@rpg/contracts'
-import { Alert } from '@rpg/ui'
+import { Alert, Text } from '@rpg/ui'
 import {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
@@ -17,6 +17,8 @@ import { StructuredPrimaryFieldsHostPanel } from '../../../../primary-fields-hos
 import { MasterDetailDetailFormScope } from '../../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
 import type { MasterDetailInlineTitle } from '../../../../lib/master-detail/metadata/master-detail-inline-title.types'
 import type { MasterDetailItemFieldSections } from '../../../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
+import { disableMasterDetailDetailFields } from '../../../../lib/master-detail/detail-body/disable-master-detail-detail-fields'
+import { MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE } from '../../../../lib/master-detail/availability/master-detail-availability-copy'
 import { wrapMasterDetailDetailFields } from '../../../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 
 export type { MasterDetailItemFieldSections }
@@ -35,6 +37,8 @@ export type MasterDetailDetailBodyProps = {
   namePrefix: string
   inlineTitleField?: MasterDetailInlineTitle['field']
   spellPicker?: MasterDetailSpellPicker
+  /** When true, child fields stay mounted but read-only for excluded rows. */
+  detailFieldsDisabled?: boolean
 }
 
 function DetailBodyFormItemsContent({
@@ -43,17 +47,20 @@ function DetailBodyFormItemsContent({
   selectedFieldId,
   namePrefix,
   region,
+  detailFieldsDisabled = false,
 }: {
   items: readonly FormItem[]
   idPrefix: string
   selectedFieldId: string
   namePrefix: string
   region: 'leading' | 'primary'
+  detailFieldsDisabled?: boolean
 }) {
   if (items.length === 0) return null
+  const prepared = detailFieldsDisabled ? disableMasterDetailDetailFields(items) : items
   return (
     <FormItems
-      items={wrapMasterDetailDetailFields(items)}
+      items={wrapMasterDetailDetailFields(prepared)}
       idPrefix={`${idPrefix}-${selectedFieldId}-${region}`}
       namePrefix={namePrefix}
     />
@@ -72,12 +79,19 @@ function DetailBodyPrimaryRegion({
   selectedFieldId,
   namePrefix,
   spellPicker,
+  detailFieldsDisabled,
 }: Pick<
   MasterDetailDetailBodyProps,
-  'primaryItemFields' | 'idPrefix' | 'selectedFieldId' | 'namePrefix' | 'spellPicker'
+  | 'primaryItemFields'
+  | 'idPrefix'
+  | 'selectedFieldId'
+  | 'namePrefix'
+  | 'spellPicker'
+  | 'detailFieldsDisabled'
 >) {
   const primaryFormItems = DetailBodyFormItemsContent({
     items: primaryItemFields,
+    detailFieldsDisabled,
     idPrefix,
     selectedFieldId,
     namePrefix,
@@ -143,6 +157,7 @@ export function MasterDetailDetailBody({
   namePrefix,
   inlineTitleField,
   spellPicker,
+  detailFieldsDisabled = false,
 }: MasterDetailDetailBodyProps) {
   const hasLeading = Boolean(leadingItemFields?.length)
   const hasPrimary = primaryItemFields.length > 0
@@ -164,6 +179,11 @@ export function MasterDetailDetailBody({
           {formatFormItemBindingConflictMessage(bindingConflict, 'master-detail')}
         </Alert>
       ) : null}
+      {detailFieldsDisabled ? (
+        <Text as="p" variant="supporting">
+          {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
+        </Text>
+      ) : null}
       {!bindingConflict && hasLeading ? (
         <DetailBodyFormItems
           items={leadingItemFields!}
@@ -171,6 +191,7 @@ export function MasterDetailDetailBody({
           selectedFieldId={selectedFieldId}
           namePrefix={namePrefix}
           region="leading"
+          detailFieldsDisabled={detailFieldsDisabled}
         />
       ) : null}
       {facing ? <StructuredFacingHostPanel facing={facing} /> : null}
@@ -181,6 +202,7 @@ export function MasterDetailDetailBody({
           selectedFieldId={selectedFieldId}
           namePrefix={namePrefix}
           spellPicker={spellPicker}
+          detailFieldsDisabled={detailFieldsDisabled}
         />
       ) : null}
     </FormRhythmStack>

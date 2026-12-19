@@ -4,7 +4,9 @@ import * as React from 'react'
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog'
 
 import { cn } from '../../../lib/utils'
+import { usePendingAwareOpenChange } from '../../../hooks/use-pending-aware-open-change.client'
 import { Button, type ButtonProps } from '../../button/button.client'
+import { Spinner } from '../../spinner/spinner'
 import {
   dialogPanelActionRowClasses,
   dialogContentFocusShellClasses,
@@ -40,6 +42,8 @@ export interface ConfirmDialogProps {
   onCancel?: () => void
   /** When true, open focus lands on the confirm button via `data-dialog-initial-focus`. */
   focusConfirmOnOpen?: boolean
+  /** While true, dismiss is blocked and action buttons reflect an in-flight confirm. */
+  confirmPending?: boolean
 }
 
 /**
@@ -62,9 +66,15 @@ export function ConfirmDialog({
   onConfirm,
   onCancel,
   focusConfirmOnOpen = false,
+  confirmPending = false,
 }: ConfirmDialogProps) {
+  const { handleOpenChange } = usePendingAwareOpenChange({
+    pending: confirmPending,
+    onOpenChange,
+  })
+
   return (
-    <AlertDialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+    <AlertDialogPrimitive.Root open={open} onOpenChange={handleOpenChange}>
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay className={cn(modalOverlayClasses, 'z-[60]')} />
         <AlertDialogPrimitive.Content
@@ -92,7 +102,7 @@ export function ConfirmDialog({
           {children}
           <div className={dialogPanelActionRowClasses}>
             <AlertDialogPrimitive.Cancel asChild>
-              <Button variant="outline" onClick={onCancel}>
+              <Button variant="outline" onClick={onCancel} disabled={confirmPending}>
                 {cancelLabel}
               </Button>
             </AlertDialogPrimitive.Cancel>
@@ -100,8 +110,11 @@ export function ConfirmDialog({
               <Button
                 variant={confirmVariant}
                 onClick={onConfirm}
+                disabled={confirmPending}
+                aria-busy={confirmPending || undefined}
                 {...(focusConfirmOnOpen ? { 'data-dialog-initial-focus': true } : {})}
               >
+                {confirmPending ? <Spinner size="sm" aria-hidden /> : null}
                 {confirmLabel}
               </Button>
             </AlertDialogPrimitive.Action>

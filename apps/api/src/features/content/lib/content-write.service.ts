@@ -247,6 +247,75 @@ type StoredOverlayPatchDocument = {
   patch: unknown
 }
 
+/**
+ * Insert or version-gated update of a campaign system overlay patch document.
+ * Owns optimistic-concurrency write outcomes (stale / duplicate) for {@link updateSystemPatch}.
+ */
+async function persistSystemOverlayPatchDocument(input: {
+  patchModel: NonNullable<ContentWriteConfig<StoredEntity>['patchModel']>
+  campaignId: string
+  entityId: string
+  existingPatchDoc: StoredOverlayPatchDocument | null
+  stored: Record<string, unknown>
+  expectedOverlayVersion: string | null
+  session?: ClientSession
+}): Promise<StoredOverlayPatchDocument> {
+  const {
+    patchModel,
+    campaignId,
+    entityId,
+    existingPatchDoc,
+    stored,
+    expectedOverlayVersion,
+    session,
+  } = input
+  const sessionOpt = session ? { session } : {}
+
+  if (existingPatchDoc === null) {
+    if (expectedOverlayVersion !== null) {
+      throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+    }
+    try {
+      const inserted = await patchModel.collection.insertOne(
+        {
+          campaignId,
+          targetId: entityId,
+          generation: randomUUID(),
+          patch: stored,
+        },
+        sessionOpt,
+      )
+      const loaded = (await patchModel.collection.findOne(
+        { _id: inserted.insertedId },
+        sessionOpt,
+      )) as StoredOverlayPatchDocument | null
+      if (!loaded) {
+        throw new HttpError(500, 'internal_error', 'Failed to load inserted overlay patch.')
+      }
+      return loaded
+    } catch (error) {
+      if (isPatchTargetDuplicateKeyError(error)) {
+        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+      }
+      throw error
+    }
+  }
+
+  const updated = (await patchModel.collection.findOneAndUpdate(
+    overlayVersionPredicate(campaignId, entityId, expectedOverlayVersion),
+    { $set: { patch: stored } },
+    {
+      returnDocument: 'after',
+      session,
+    },
+  )) as StoredOverlayPatchDocument | null
+
+  if (!updated) {
+    throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
+  }
+  return updated
+}
+
 function reconcileSystemWriteFromUpdate<T extends StoredEntity>(
   config: ContentWriteConfig<T>,
   existing: T,
@@ -559,53 +628,17 @@ async function updateSystemPatch<T extends StoredEntity>(
 
   const parsed = parseSystemPatchedStoredEntity(config, existing, stored, validationIntent)
 
-  let patchDocumentForRead: StoredOverlayPatchDocument | null = existingPatchDoc
-
-  if (!unchanged) {
-    if (existingPatchDoc === null) {
-      if (expectedOverlayVersion !== null) {
-        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
-      }
-      try {
-        const inserted = await config.patchModel.collection.insertOne(
-          {
-            campaignId,
-            targetId: entityId,
-            generation: randomUUID(),
-            patch: stored,
-          },
-          session ? { session } : {},
-        )
-        patchDocumentForRead = (await config.patchModel.collection.findOne(
-          { _id: inserted.insertedId },
-          session ? { session } : {},
-        )) as StoredOverlayPatchDocument | null
-        if (!patchDocumentForRead) {
-          throw new HttpError(500, 'internal_error', 'Failed to load inserted overlay patch.')
-        }
-      } catch (error) {
-        if (isPatchTargetDuplicateKeyError(error)) {
-          throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
-        }
-        throw error
-      }
-    } else {
-      const filter = overlayVersionPredicate(campaignId, entityId, expectedOverlayVersion)
-      const updated = (await config.patchModel.collection.findOneAndUpdate(
-        filter,
-        { $set: { patch: stored } },
-        {
-          returnDocument: 'after',
-          session,
-        },
-      )) as StoredOverlayPatchDocument | null
-
-      if (!updated) {
-        throw new HttpError(409, 'stale_revision', 'Content overlay revision is stale.')
-      }
-      patchDocumentForRead = updated
-    }
-  }
+  const patchDocumentForRead = unchanged
+    ? existingPatchDoc
+    : await persistSystemOverlayPatchDocument({
+        patchModel: config.patchModel,
+        campaignId,
+        entityId,
+        existingPatchDoc,
+        stored,
+        expectedOverlayVersion,
+        session,
+      })
 
   const overlayVersion = readOverlayVersionFromPatchDocument(patchDocumentForRead)
   return {

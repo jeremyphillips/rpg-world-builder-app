@@ -23,7 +23,7 @@ vi.mock('../../lib/campaign-access/campaign-access-form-state', () => ({
 }))
 
 vi.mock('../components/subclasses/subclass-editor-campaign-access-field', () => ({
-  SubclassEditorCampaignAccessField: () => null,
+  SubclassStagedCampaignAccessDialog: () => null,
 }))
 
 vi.mock('../components/subclasses/subclass-usage-references-section', () => ({

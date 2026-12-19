@@ -61,6 +61,8 @@ MasterDetailEditorPanel
 
 Embedded editors read each field-array row through `readEmbeddedFieldArrayRow` during render (`useEmbeddedMasterDetailRows`). `useWatch` refreshes that render. `getValues` supplies structural keys, such as `kind` and `id`, that the watch payload can omit. Detail fields, availability configuration, list titles, and delete names all use that same live array. Do not memoize it: a stable watch reference would keep an older row for one of those decisions.
 
+Row availability is owned by `MasterDetailAvailabilityCapability` on `MasterDetailEditorIdentity` (resolved in `lib/master-detail/availability/`). Shells render menu toggles and unavailable header status; consumers must not pass legacy availability callbacks, dialog refs, or arbitrary overflow actions.
+
 `resolveEmbeddedAvailabilityFormItems` separates three cases. An editor with no specializer is generic on purpose. A specializer that returns no items for a ready row is generic on purpose. A specializer with no row yet mounts nothing — it does not fall through to the generic switch.
 
 `persistedIdentityRowIdsByPath` and `embeddedSystemOriginRowIds` are saved identity baselines for list provenance. They are not row values and are not used to choose availability behavior.

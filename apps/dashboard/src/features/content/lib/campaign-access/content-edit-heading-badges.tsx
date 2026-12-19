@@ -6,7 +6,7 @@ import type {
 } from '@rpg/contracts'
 import { Badge } from '@rpg/ui'
 
-import { CATALOG_LAYER_BADGE } from '../overview/catalog-layer-badge'
+import { ContentCatalogLayerBadge } from '../customization/components/content-catalog-layer-badge'
 import { shouldPresentCatalogLayer } from '../content-type-presentation'
 
 export interface ContentEditHeadingBadgesProps {
@@ -16,6 +16,8 @@ export interface ContentEditHeadingBadgesProps {
   campaignAccess: ResolvedContentCampaignAccess
   /** When true, the Draft badge is omitted (shown on the preview rail instead). */
   omitDraft?: boolean
+  /** Persisted customization state from the list row (not dirty form state). */
+  modified?: boolean
 }
 
 export function ContentEditHeadingBadges({
@@ -24,9 +26,9 @@ export function ContentEditHeadingBadges({
   status,
   campaignAccess,
   omitDraft = false,
+  modified = false,
 }: ContentEditHeadingBadgesProps) {
   const isDraft = !omitDraft && catalogLayer === 'homebrew' && status === 'draft'
-  const catalogLayerBadge = CATALOG_LAYER_BADGE[catalogLayer]
   const showCatalogLayer = shouldPresentCatalogLayer(contentType)
 
   return (
@@ -41,9 +43,7 @@ export function ContentEditHeadingBadges({
         </Badge>
       ) : null}
       {showCatalogLayer ? (
-        <Badge appearance={catalogLayerBadge.appearance} tone={catalogLayerBadge.tone}>
-          {catalogLayerBadge.label}
-        </Badge>
+        <ContentCatalogLayerBadge catalogLayer={catalogLayer} modified={modified} />
       ) : null}
     </div>
   )

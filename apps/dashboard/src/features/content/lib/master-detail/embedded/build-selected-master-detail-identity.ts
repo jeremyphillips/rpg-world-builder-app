@@ -1,6 +1,7 @@
+import type { MasterDetailAvailabilityCapability } from '../availability/master-detail-availability-capability.types'
+import { MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY } from '../availability/master-detail-availability-capability.types'
 import type { MasterDetailEditorIdentity } from '../metadata/master-detail-editor-identity.types'
 import type { EmbeddedMasterDetailRow } from './build-embedded-master-detail-rows'
-import type { MasterDetailAvailabilityPresentation } from '../collection-availability/master-detail-availability.types'
 import type { EmbeddedListDisplay } from './resolve-embedded-list-display'
 import { masterDetailAcquisitionAwaitingTitleResolution } from './master-detail-acquisition-awaiting-title'
 import { isEmbeddedFieldArrayRowReady } from './resolve-embedded-field-array-row'
@@ -38,8 +39,7 @@ export function buildSelectedMasterDetailIdentity(input: {
   listDisplay: EmbeddedListDisplay
   issueCount: number
   headerIssues: readonly { path: string; message: string }[]
-  availability?: MasterDetailAvailabilityPresentation
-  onAvailabilityChange?: () => void
+  availabilityCapability?: MasterDetailAvailabilityCapability
   lastAddedFieldId: string | null
 }): MasterDetailEditorIdentity {
   const { resolution } = input.listDisplay
@@ -66,11 +66,7 @@ export function buildSelectedMasterDetailIdentity(input: {
     ...(acquisitionAwaitingTitleResolution ? { acquisitionAwaitingTitleResolution } : {}),
     ...(input.issueCount > 0 ? { issueCount: input.issueCount } : {}),
     ...(input.headerIssues.length > 0 ? { headerIssues: input.headerIssues } : {}),
-    ...(input.availability && input.onAvailabilityChange
-      ? {
-          availability: input.availability,
-          onAvailabilityChange: input.onAvailabilityChange,
-        }
-      : {}),
+    availabilityCapability:
+      input.availabilityCapability ?? MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
   }
 }

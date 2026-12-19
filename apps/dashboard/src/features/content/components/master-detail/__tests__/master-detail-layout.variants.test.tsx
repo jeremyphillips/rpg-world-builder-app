@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import { masterDetailEditorIdentityWithoutAvailability } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import { defineMasterDetailItemNoun } from '../../../lib/master-detail/master-detail-item-noun'
 import { MasterDetailEditorShell } from '../editor/master-detail-editor-shell'
 import { MasterDetailGrid } from '../master-detail-grid'
@@ -64,7 +65,10 @@ describe('master-detail layout variants', () => {
 
   it('keeps the detail shell content-sized', () => {
     const { container } = render(
-      <MasterDetailEditorShell itemNoun={itemNoun} selectedIdentity={{ title: 'Keen senses' }} />,
+      <MasterDetailEditorShell
+        itemNoun={itemNoun}
+        selectedIdentity={masterDetailEditorIdentityWithoutAvailability({ title: 'Keen senses' })}
+      />,
     )
     const shell = container.firstElementChild
     expect(shell).toHaveClass('self-start', 'ui-panel--quiet', 'ui-panel--bleed')

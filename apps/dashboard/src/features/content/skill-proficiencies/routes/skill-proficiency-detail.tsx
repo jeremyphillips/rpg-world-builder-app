@@ -146,6 +146,8 @@ export function SkillProficiencyDetail() {
       isError={isError}
       items={skillProficiencies}
       itemId={skillId}
+      contentTypeKey="skill-proficiencies"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('skill-proficiencies')}
       notFoundLabel={formatContentNotFoundMessage('skill-proficiencies')}
     >

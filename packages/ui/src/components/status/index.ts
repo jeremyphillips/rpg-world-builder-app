@@ -15,6 +15,12 @@ export {
   type ValidationIssueCountBadgeProps,
 } from './validation-issue-count-badge.client'
 export {
+  MODIFICATION_INDICATOR_EMPHASIS,
+  MODIFICATION_INDICATOR_TONE,
+  ModificationIndicator,
+  type ModificationIndicatorProps,
+} from './modification-indicator.client'
+export {
   Chip,
   type ChipProps,
   type ChipSelectableProps,

@@ -72,6 +72,17 @@ modules they own. Subsystem-root `__tests__/` / `__stories__/` hold only
 **cross-family** contracts (layout variants, title acquisition, content-top inset).
 Policy → [verification-artifacts.md](../../../../../../docs/verification-artifacts.md).
 
+## Availability invariant (B8 shell)
+
+`MasterDetailEditorIdentity` always carries `availabilityCapability`. Only
+`lib/master-detail/availability/resolve-master-detail-availability-capability.ts`
+constructs supported kinds from collection `access` registration and live row
+bindings. `MasterDetailEditorShell` owns overflow placement (shared
+`DropdownMenuToggleItem` for booleans, command for access settings), unavailable
+header status, and sealed dialog hosts. Consumers pass closed
+`rowMenuExtensions` (today: monster `moveGroup` only) — not arbitrary overflow
+entries or legacy availability callbacks.
+
 ## Enforcement (dashboard)
 
 [`eslint/subsystem-boundaries.js`](../../../../../eslint/subsystem-boundaries.js)

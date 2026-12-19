@@ -140,6 +140,25 @@ Cancel buttons in form drawers use `DrawerShell.Close`, not `Sheet.Close`.
 
 Cross-content relationship UI: [cross-content-relationship-ui.md](./cross-content-relationship-ui.md).
 
+## Campaign changes drawer
+
+Read-only review and reset for persisted system-overlay edits on overlay-participant
+catalog types. **Not** a form drawer — it uses `DrawerShell` with `bodyMode="scrolling"`,
+fixed header/footer, and `Sheet.Content` `size="lg"` / `surface="background"` (550px
+application width per [Surface, width, and footer SSOT](#surface-width-and-footer-ssot)).
+
+| Region         | Content                                                                                                                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header         | Title **Campaign changes**; description line is the entity display name (plain text — `entityContext` is intentionally unused)                                                                                                                               |
+| Body (scrolls) | Optional blocked-reset `Alert` → summary `Card` (category counts, no action) → tab-ordered disclosure sections with entries. Tabless types (feats, equipment families, skill proficiencies) render entries directly under the card with no section triggers. |
+| Footer         | **Reset to system defaults** (outline, leading) and `DrawerShell.Close` **Close** (trailing). Unsaved edit helper caption sits above the footer row on the editor shell only. Post-reset warning keeps only **Close**.                                       |
+
+**Entry presentation:** `CampaignChangeEntry` title row + kind badge (**Changed** / **Added** / **Removed**), optional caption, and `CampaignChangeComparison` two-column **System default** / **Campaign version** grids. Nested `fieldChanges` indent at most **level 2**. Added and removed rows omit comparisons.
+
+**States:** blocked reset (409 / preflight), unsaved-edits disable, post-reset warning (`postResetReferences`), load/error — see Storybook **Content / Customization** and `customization-compositions.test.tsx`.
+
+Implementation: `features/content/lib/customization/components/campaign-changes-drawer.tsx`. Surface wiring and copy SSOT: Plan B UI composition spec ( `.cursor/plans/customization_ui_adoption_426cd34d.plan.md` ).
+
 ## Overlay modality policy
 
 **Drawer = relationship; Modal = entity create.** Pickers and membership workflows stay in

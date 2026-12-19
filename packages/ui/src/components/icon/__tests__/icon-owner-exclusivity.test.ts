@@ -12,6 +12,9 @@ import { chipSizeClass, type ChipSize } from '../../status/chip.lib'
 import { identityFrameFallbackVariants } from '../../list/identity-frame.variants'
 import { searchBarLeadingIconVariants } from '../../field/search-bar/search-bar.variants'
 import { statusIconVariants } from '../../status/status-icon.variants'
+import { ACTION_ICONS } from '../action-icons.map'
+import { CONTENT_STATE_ICONS } from '../content-state-icons.map'
+import { RESOURCE_ICONS } from '../resource-icons.map'
 
 const BUTTON_ICON_SIZE_CLASSES = [
   'ui-button--md',
@@ -190,5 +193,23 @@ describe('icon owner class exclusivity', () => {
         `ui-status-icon--${size}`,
       ])
     }
+  })
+})
+
+describe('semantic glyph owner exclusivity', () => {
+  const actionGlyphs = new Set(Object.values(ACTION_ICONS))
+  const resourceGlyphs = new Set(Object.values(RESOURCE_ICONS))
+
+  it('keeps file-pen owned by modified content state, not action verbs', () => {
+    expect(CONTENT_STATE_ICONS.modified).toBe('file-pen')
+    expect(actionGlyphs.has('file-pen')).toBe(false)
+    expect(resourceGlyphs.has('file-pen')).toBe(false)
+  })
+
+  it('keeps edit and compose action glyphs distinct from modified', () => {
+    expect(ACTION_ICONS.edit).toBe('pencil')
+    expect(ACTION_ICONS.compose).toBe('square-pen')
+    expect(CONTENT_STATE_ICONS.modified).not.toBe('pencil')
+    expect(CONTENT_STATE_ICONS.modified).not.toBe('square-pen')
   })
 })

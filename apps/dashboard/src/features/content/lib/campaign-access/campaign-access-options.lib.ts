@@ -5,6 +5,8 @@ import {
   type ContentVisibilityMode,
 } from '@rpg/contracts'
 
+import { resolveAvailabilityStatusLabel } from '@/lib/campaign-availability/availability-status-summary.lib'
+
 export type BuildCampaignAccessAvailabilityOptionsInput = {
   includeLeaveUnchanged?: boolean
 }
@@ -13,8 +15,8 @@ export function buildCampaignAccessAvailabilityOptions(
   input: BuildCampaignAccessAvailabilityOptionsInput = {},
 ) {
   const options = [
-    { value: 'true', label: 'Available' },
-    { value: 'false', label: 'Unavailable' },
+    { value: 'true', label: resolveAvailabilityStatusLabel(true) },
+    { value: 'false', label: resolveAvailabilityStatusLabel(false) },
   ]
 
   if (input.includeLeaveUnchanged) {

@@ -172,6 +172,8 @@ export function ClassDetail() {
       isError={isError}
       items={classes}
       itemId={classId}
+      contentTypeKey="classes"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('classes')}
       notFoundLabel={formatContentNotFoundMessage('classes')}
     >

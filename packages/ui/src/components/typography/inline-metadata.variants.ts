@@ -2,13 +2,34 @@ import { cva } from 'class-variance-authority'
 
 export type InlineMetadataRole = 'heading' | 'supporting'
 export type InlineMetadataDensity = 'compact' | 'comfortable'
+/** Cross-axis alignment when `wrap={false}` (flex row). Default keeps text baseline. */
+export type InlineMetadataAlign = 'baseline' | 'center'
 
 export const inlineMetadataRootVariants = cva('', {
   variants: {
     wrap: {
-      false: 'flex min-w-0 items-baseline',
+      false: 'flex min-w-0',
       true: '',
     },
+    align: {
+      baseline: '',
+      center: '',
+    },
+  },
+  compoundVariants: [
+    {
+      wrap: false,
+      align: 'baseline',
+      className: 'items-baseline',
+    },
+    {
+      wrap: false,
+      align: 'center',
+      className: 'items-center',
+    },
+  ],
+  defaultVariants: {
+    align: 'baseline',
   },
 })
 
@@ -21,6 +42,10 @@ export const inlineMetadataItemVariants = cva('', {
     wrap: {
       false: '',
       true: '',
+    },
+    align: {
+      baseline: '',
+      center: '',
     },
     truncate: {
       true: '',
@@ -36,13 +61,27 @@ export const inlineMetadataItemVariants = cva('', {
     {
       wrap: false,
       truncate: false,
-      className: 'shrink-0',
+      align: 'baseline',
+      className: 'inline-flex shrink-0 items-baseline',
+    },
+    {
+      wrap: false,
+      truncate: false,
+      align: 'center',
+      className: 'inline-flex shrink-0 items-center',
     },
   ],
+  defaultVariants: {
+    align: 'baseline',
+  },
 })
 
+/**
+ * Separator chrome. Nowrap uses margin-only spacing + a centered glyph box.
+ * Wrap uses nbsp glue in markup (no horizontal padding/margin).
+ */
 export const inlineMetadataSeparatorVariants = cva(
-  'shrink-0 px-1 font-normal text-muted-foreground',
+  'inline-flex shrink-0 items-center justify-center font-normal text-muted-foreground',
   {
     variants: {
       density: {
@@ -58,6 +97,17 @@ export const inlineMetadataSeparatorVariants = cva(
         xs: 'text-xs',
       },
     },
-    compoundVariants: [],
+    compoundVariants: [
+      {
+        wrap: false,
+        density: 'compact',
+        className: 'mx-1',
+      },
+      {
+        wrap: false,
+        density: 'comfortable',
+        className: 'mx-1.5',
+      },
+    ],
   },
 )

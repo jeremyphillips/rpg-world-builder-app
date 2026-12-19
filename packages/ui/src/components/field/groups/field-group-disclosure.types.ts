@@ -71,12 +71,23 @@ export interface FieldGroupSummaryDisclosure {
   summaryDependsOn?: readonly string[]
 }
 
+export type FieldGroupDialogCommitMode = 'live' | 'staged'
+
 /** Collapsed faux-input summary that opens the editor in a modal. Requires `FormProvider`. */
 export interface FieldGroupDialogDisclosure {
   variant: 'dialog'
   openLabel?: ReactNode
+  /**
+   * `live` (default): fields bind to the parent form; footer dismiss only.
+   * `staged`: isolated draft per open; Cancel discards; Apply commits to `namePrefix`.
+   */
+  commitMode?: FieldGroupDialogCommitMode
   /** Footer dismiss action — edits apply live, so this only closes the modal. */
   closeLabel?: string
+  /** Staged mode cancel action label. Defaults to `Cancel`. */
+  cancelLabel?: string
+  /** Staged mode primary action label. Defaults to `Apply`. */
+  applyLabel?: string
   disabled?: boolean
   unsavedSuffix?: string
   showDirtySuffix?: boolean

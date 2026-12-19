@@ -142,6 +142,12 @@ const classFormDef: ContentFormDef<
       ctx,
     ) as CreateClassInput,
   overlayParticipantId: 'classes',
+  customization: {
+    pathOwners: {
+      name: 'basics',
+      media: 'basics',
+    },
+  },
   normalizeOverlayBody: (values, ctx, validationIntent = 'publish') => {
     const { slug: _slug, ...body } = buildClassCreateInput(
       values as ClassFormParsedValues,

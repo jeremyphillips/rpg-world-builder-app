@@ -10,7 +10,9 @@ export {
   extractRichTextContent,
   looksLikeRichTextHtml,
   normalizeRichTextHtml,
+  plainTextFromStoredContent,
   richTextHtmlEquals,
+  type PlainTextFromStoredContentOptions,
 } from './rich-text-html'
 export { extractTableEmbedIds, richTextHtmlHasTableEmbeds } from './rich-text-table-embed.lib'
 export type {

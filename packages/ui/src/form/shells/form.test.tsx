@@ -328,6 +328,25 @@ describe('Form', () => {
     await submitAndExpectPayload(user, onSubmit, { name: 'Tasha', hasExtra: false })
   })
 
+  it('wraps hoisted header content and fields in a rhythm stack', () => {
+    render(
+      <Form<Values>
+        schema={schema}
+        fields={[{ type: 'text', name: 'name', label: 'Name' }]}
+        onSubmit={vi.fn()}
+        header={<p data-testid="form-header">Campaign access</p>}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    const header = screen.getByTestId('form-header')
+    const rhythmStack = header.parentElement
+    const nameField = screen.getByLabelText('Name')
+
+    expect(rhythmStack).toHaveClass('gap-6')
+    expect(rhythmStack).toContainElement(nameField)
+  })
+
   it('wraps external footers in a scroll region without growing the rhythm stack', () => {
     const { container } = render(
       <FormShellFooterScope>

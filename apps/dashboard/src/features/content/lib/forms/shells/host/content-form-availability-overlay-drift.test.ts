@@ -63,12 +63,12 @@ describe('campaign availability overlay presentation drift guard', () => {
     expect(readFileSync(classSubclassesTabPath, 'utf8')).toContain(
       'NestedResourceMasterDetailEditor',
     )
-    expect(readFileSync(classSubclassesTabPath, 'utf8')).toContain('openCampaignAvailabilityDialog')
+    expect(readFileSync(classSubclassesTabPath, 'utf8')).toContain('availabilityControlRef')
     expect(readFileSync(subclassEditorCampaignAccessFieldPath, 'utf8')).toContain(
-      'presentation="dialog"',
+      'MasterDetailStagedAccessDialog',
     )
     expect(readFileSync(subclassDetailEditorPath, 'utf8')).toContain(
-      'SubclassEditorCampaignAccessField',
+      'SubclassStagedCampaignAccessDialog',
     )
   })
 

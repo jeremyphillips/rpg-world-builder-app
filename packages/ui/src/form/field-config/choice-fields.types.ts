@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 
+import type { ContentTypeKey } from '@rpg/contracts'
+
 import type { ChoiceTone } from '../../components/choice/choice-control.styles'
 import type { FieldSize } from '../../components/field/anatomy/field.client'
 import type { FieldLabelPosition } from '../../components/field/anatomy/field.variants'
@@ -162,6 +164,16 @@ export interface ChipsFieldConfig extends BaseFieldConfig {
   /** Pill padding/type scale. Label uses `size` (default field scale). Defaults to `size`. */
   chipSize?: FieldSize
   defaultValue?: string | string[]
+  /**
+   * Catalog content type for persisted reference ids missing from `options` /
+   * `resolveOptionLabel` — drives unavailable-reference copy in customization diffs.
+   */
+  contentTypeKey?: ContentTypeKey
+  /**
+   * Resolves display labels for selected values that are not in the current `options`
+   * list (stale slugs, catalog rows filtered from reference options, etc.).
+   */
+  resolveOptionLabel?: (value: string) => string | undefined
 }
 export interface ChooseFromChipsFieldConfig extends BaseFieldConfig {
   type: 'chooseFromChips'
@@ -271,6 +283,11 @@ export interface ComboboxFieldConfig extends BaseFieldConfig {
   /** Overrides generated `Search {plural}…` panel copy. */
   searchPlaceholder?: string
   optionAvailability?: FieldOptionAvailability
+  /**
+   * Catalog content type for persisted reference ids missing from `options` /
+   * `resolveOptionLabel` — drives unavailable-reference copy in customization diffs.
+   */
+  contentTypeKey?: ContentTypeKey
   /**
    * Resolves display labels for selected values that are not in the current `options`
    * list (stale slugs, catalog rows filtered from reference options, etc.).

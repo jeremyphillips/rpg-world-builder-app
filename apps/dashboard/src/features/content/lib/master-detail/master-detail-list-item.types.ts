@@ -1,7 +1,9 @@
+import { AVAILABILITY_STATUS_UNAVAILABLE } from '@/lib/campaign-availability/availability-status-summary.lib'
+
 import { type CONTENT_OVERLAY_UNRESOLVED_STATUS_LABEL } from '../list/content-overlay-overview.lib'
 import type { MasterDetailItemMeta } from './metadata/master-detail-item-meta'
 
-export const MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL = 'Unavailable' as const
+export const MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL = AVAILABILITY_STATUS_UNAVAILABLE.label
 
 export type MasterDetailAvailabilityStatusLabel =
   | typeof MASTER_DETAIL_UNAVAILABLE_STATUS_LABEL

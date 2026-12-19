@@ -25,6 +25,7 @@ import {
   CONTENT_PREVIEW_STATUS_NOT_CONFIGURED,
   CONTENT_PREVIEW_STATUS_OFF,
   CONTENT_PREVIEW_STATUS_READY,
+  contentPreviewPlainSnippet,
   contentPreviewUnnamedName,
 } from '../../lib/forms/preview/content-form-preview-copy'
 import type {
@@ -77,16 +78,6 @@ export const SPECIES_PREVIEW_FACT_LABELS = {
   maxCharacterLevel: 'Max character level',
   classLevelCaps: 'Class level caps',
 } as const
-
-function htmlToPreviewSnippet(html: string | undefined): string | undefined {
-  if (!html) return undefined
-  const text = html
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text || undefined
-}
 
 function speciesPreviewName(values: SpeciesFormValues): string {
   const trimmed = values.name?.trim()
@@ -191,7 +182,7 @@ function buildBasicsSection(values: SpeciesFormValues, ctx: ContentFormCtx): Con
     derivedKind: 'ready',
     status: CONTENT_PREVIEW_STATUS_READY,
     description:
-      htmlToPreviewSnippet(values.description) ?? CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
+      contentPreviewPlainSnippet(values.description) ?? CONTENT_PREVIEW_DESCRIPTION_PLACEHOLDER,
     facts: statRows.map((row) => ({ label: row.label, value: row.value })),
   }
 }
