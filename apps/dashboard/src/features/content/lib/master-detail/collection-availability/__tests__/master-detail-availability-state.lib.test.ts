@@ -17,37 +17,33 @@ const items = [
 ]
 
 describe('master-detail-availability-state.lib', () => {
-  it('keeps a selected row visible and pinned when it becomes unavailable', () => {
+  it('does not pin unavailable selections into the visible list', () => {
     const state = deriveMasterDetailAvailabilityState(items, 'c', false)
 
     expect(state.selectedUnavailable).toBe(true)
-    expect(state.isSelectedPinned).toBe(true)
-    expect(state.pinnedRowId).toBe('c')
-    expect(state.visibleItems.map((item) => item.rowId)).toEqual(['a', 'b', 'c'])
-    expect(state.hiddenUnavailableCount).toBe(1)
+    expect(state.visibleItems.map((item) => item.rowId)).toEqual(['a', 'b'])
+    expect(state.hiddenUnavailableCount).toBe(2)
+    expect(state.canShowHiddenUnavailable).toBe(true)
+    expect(isMasterDetailRowVisible(items, 'c', false)).toBe(false)
+  })
+
+  it('counts all hidden unavailable rows without subtracting the selected row', () => {
+    const state = deriveMasterDetailAvailabilityState(items, 'a', false)
+
+    expect(state.visibleItems.map((item) => item.rowId)).toEqual(['a', 'b'])
+    expect(state.hiddenUnavailableCount).toBe(2)
     expect(state.canShowHiddenUnavailable).toBe(true)
   })
 
-  it('expires the pin after selecting another row', () => {
-    const state = deriveMasterDetailAvailabilityState(items, 'a', false)
-
-    expect(state.pinnedRowId).toBeNull()
-    expect(state.isSelectedPinned).toBe(false)
-    expect(state.visibleItems.map((item) => item.rowId)).toEqual(['a', 'b'])
-    expect(state.hiddenUnavailableCount).toBe(2)
-  })
-
-  it('suppresses Show when the only hidden unavailable row is the pinned selection', () => {
-    const onlyUnavailable = [
+  it('omits Show when every row is available', () => {
+    const onlyAvailable = [
       buildMasterDetailAvailabilityPresentation('a', true),
-      buildMasterDetailAvailabilityPresentation('b', false),
+      buildMasterDetailAvailabilityPresentation('b', true),
     ]
-    const state = deriveMasterDetailAvailabilityState(onlyUnavailable, 'b', false)
+    const state = deriveMasterDetailAvailabilityState(onlyAvailable, 'a', false)
 
     expect(state.hiddenUnavailableCount).toBe(0)
     expect(state.canShowHiddenUnavailable).toBe(false)
-    expect(state.isSelectedPinned).toBe(true)
-    expect(state.visibleItems.map((item) => item.rowId)).toEqual(['a', 'b'])
   })
 
   it('reveals unavailable rows when Show is active', () => {
@@ -57,7 +53,6 @@ describe('master-detail-availability-state.lib', () => {
     expect(state.hiddenUnavailableCount).toBe(0)
     expect(state.canShowHiddenUnavailable).toBe(false)
     expect(state.canHideUnavailable).toBe(true)
-    expect(state.isSelectedPinned).toBe(false)
   })
 
   it('moves selection to the next available row when Hide is explicit on an unavailable selection', () => {
@@ -82,13 +77,12 @@ describe('master-detail-availability-state.lib', () => {
     ]
 
     expect(resolveMasterDetailSelectionAfterHide(onlyUnavailable, 'a')).toBeUndefined()
-    expect(isMasterDetailRowVisible(onlyUnavailable, 'a', false, null)).toBe(false)
+    expect(isMasterDetailRowVisible(onlyUnavailable, 'a', false)).toBe(false)
   })
 
-  it('derives hidden unavailable counts from pinned visibility, not total unavailable count', () => {
-    expect(deriveHiddenUnavailableCount(items, 'c', false)).toBe(1)
-    expect(deriveHiddenUnavailableCount(items, null, false)).toBe(2)
-    expect(deriveHiddenUnavailableCount(items, 'c', true)).toBe(0)
+  it('derives hidden unavailable counts from the full unavailable set', () => {
+    expect(deriveHiddenUnavailableCount(items, false)).toBe(2)
+    expect(deriveHiddenUnavailableCount(items, true)).toBe(0)
   })
 
   it('leaves available selections unchanged when Hide is explicit', () => {

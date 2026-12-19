@@ -632,7 +632,10 @@ function ContentEditFormBody({
         overviewHref={overviewHref}
         contentTypeKey={contentTypeKey}
         headingFn={headingFn}
-        layoutCtx={layoutCtx}
+        layoutCtx={{
+          ...layoutCtx,
+          masterDetailVisibilityResetEpoch: resetGeneration,
+        }}
         schema={schema}
         formKey={formKey}
         catalogLayerModified={catalogLayerModified}

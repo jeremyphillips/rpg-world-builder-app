@@ -47,6 +47,11 @@ import type { ContentFormCustomizationConfig } from '../../customization/customi
 export type ContentFormCtx = {
   campaignId?: string
   entityId?: string
+  /**
+   * Parent reset/discard generation for master-detail panel Show/Hide. Omitted when
+   * no reset boundary exists (stories, nested resource tabs).
+   */
+  masterDetailVisibilityResetEpoch?: number
   mode?: 'create' | 'edit'
   /**
    * Ownership of the entity being authored: `'homebrew'` on create, the saved

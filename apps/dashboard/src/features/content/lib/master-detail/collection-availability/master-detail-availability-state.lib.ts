@@ -3,15 +3,12 @@ import type { CampaignAvailabilityScope } from '@/lib/overview/campaign-availabi
 import {
   deriveMasterDetailAvailabilityScope,
   filterMasterDetailItems,
-  resolveMasterDetailPinnedRowId,
 } from './master-detail-availability-filter.lib'
 import { resolveAdjacentIndex } from '../master-detail-selection'
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 
 export type MasterDetailAvailabilityDerivedState<T extends MasterDetailAvailabilityPresentation> = {
-  pinnedRowId: string | null
   selectedUnavailable: boolean
-  isSelectedPinned: boolean
   hiddenUnavailableCount: number
   visibleItems: T[]
   scope: CampaignAvailabilityScope
@@ -21,28 +18,19 @@ export type MasterDetailAvailabilityDerivedState<T extends MasterDetailAvailabil
 
 export function deriveHiddenUnavailableCount(
   items: readonly MasterDetailAvailabilityPresentation[],
-  pinnedRowId: string | null,
   showUnavailable: boolean,
 ): number {
   if (showUnavailable) return 0
-
-  const unavailableCount = items.filter((item) => !item.isAvailable).length
-  const pinnedUnavailable =
-    pinnedRowId !== null && items.some((item) => item.rowId === pinnedRowId && !item.isAvailable)
-
-  return unavailableCount - (pinnedUnavailable ? 1 : 0)
+  return items.filter((item) => !item.isAvailable).length
 }
 
 export function isMasterDetailRowVisible(
   items: readonly MasterDetailAvailabilityPresentation[],
   rowId: string | null,
   showUnavailable: boolean,
-  pinnedRowId: string | null,
 ): boolean {
   if (!rowId) return false
-  return filterMasterDetailItems(items, { showUnavailable, pinnedRowId }).some(
-    (item) => item.rowId === rowId,
-  )
+  return filterMasterDetailItems(items, { showUnavailable }).some((item) => item.rowId === rowId)
 }
 
 export function resolveNextAvailableMasterDetailRowId(
@@ -82,21 +70,15 @@ export function deriveMasterDetailAvailabilityState<T extends MasterDetailAvaila
   selectedRowId: string | null,
   showUnavailable: boolean,
 ): MasterDetailAvailabilityDerivedState<T> {
-  const pinnedRowId = resolveMasterDetailPinnedRowId(items, selectedRowId, showUnavailable)
-  const visibleItems = filterMasterDetailItems(items, { showUnavailable, pinnedRowId })
+  const visibleItems = filterMasterDetailItems(items, { showUnavailable })
   const scope = deriveMasterDetailAvailabilityScope(items, showUnavailable)
-  const hiddenUnavailableCount = deriveHiddenUnavailableCount(items, pinnedRowId, showUnavailable)
+  const hiddenUnavailableCount = deriveHiddenUnavailableCount(items, showUnavailable)
 
   const selected = selectedRowId ? items.find((item) => item.rowId === selectedRowId) : undefined
   const selectedUnavailable = Boolean(selected && !selected.isAvailable)
-  const isSelectedPinned = Boolean(
-    pinnedRowId && selectedRowId === pinnedRowId && selectedUnavailable && !showUnavailable,
-  )
 
   return {
-    pinnedRowId,
     selectedUnavailable,
-    isSelectedPinned,
     hiddenUnavailableCount,
     visibleItems,
     scope,

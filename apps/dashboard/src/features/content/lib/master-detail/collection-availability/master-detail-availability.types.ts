@@ -3,7 +3,7 @@ import type { AvailabilityBroadStatusLabel } from '@/lib/campaign-availability/a
 import { resolveBroadAvailabilityPresentation } from '../../campaign-access/broad-availability-summary.lib'
 
 export type MasterDetailAvailabilityPresentation = {
-  /** Stable identity for filter/pin — domain id or RHF field id. */
+  /** Stable identity for filter and selection — domain id or RHF field id. */
   rowId: string
   isAvailable: boolean
   /** Broad header: shared Available / Unavailable copy. */

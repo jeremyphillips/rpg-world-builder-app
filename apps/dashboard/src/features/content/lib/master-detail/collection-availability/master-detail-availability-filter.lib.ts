@@ -9,7 +9,6 @@ import type { MasterDetailAvailabilityPresentation } from './master-detail-avail
 
 export type MasterDetailAvailabilityFilterOptions = {
   showUnavailable: boolean
-  pinnedRowId?: string | null
 }
 
 function masterDetailFilterValue(showUnavailable: boolean): CampaignAvailabilityFilter {
@@ -30,25 +29,5 @@ export function filterMasterDetailItems<T extends MasterDetailAvailabilityPresen
   items: readonly T[],
   options: MasterDetailAvailabilityFilterOptions,
 ): T[] {
-  return items.filter((item) => {
-    if (item.isAvailable) return true
-    if (options.showUnavailable) return true
-    if (options.pinnedRowId && item.rowId === options.pinnedRowId) return true
-    return false
-  })
-}
-
-export function resolveMasterDetailPinnedRowId(
-  items: readonly MasterDetailAvailabilityPresentation[],
-  selectedRowId: string | null,
-  showUnavailable: boolean,
-): string | null {
-  if (!selectedRowId) return null
-
-  const selected = items.find((item) => item.rowId === selectedRowId)
-  if (!selected) return null
-  if (selected.isAvailable) return null
-  if (showUnavailable) return null
-
-  return selectedRowId
+  return items.filter((item) => item.isAvailable || options.showUnavailable)
 }

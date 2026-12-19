@@ -112,11 +112,23 @@ function ClassSubclassesTabBody({
     [accessOverrides, editor.listItems, editor.subclasses],
   )
 
+  const panelVisibilitySession = useMemo(
+    () =>
+      classId
+        ? {
+            scopeKey: `${classId}:subclasses`,
+            resetEpoch: formCtx.masterDetailVisibilityResetEpoch ?? 0,
+          }
+        : undefined,
+    [classId, formCtx.masterDetailVisibilityResetEpoch],
+  )
+
   const { visibleItems, isSelectedVisible, countSupplement } =
     useMasterDetailCollectionAvailability({
       items: availabilityItems,
       selectedId: editor.selectedId,
       onSelectedIdChange: editor.setSelectedId,
+      panelVisibilitySession,
     })
 
   const listItems = useMemo(() => {
