@@ -49,9 +49,11 @@ export function useContentCustomizationSurface({
   onResetSuccess,
 }: ContentCustomizationSurfaceInput) {
   const canManage = useCanManageCampaign(campaignId)
-  const showSurface = canManage && summary.state === 'modified'
   const [resetDialogOpen, setResetDialogOpen] = useState(false)
   const [postResetBlockers, setPostResetBlockers] = useState<ContentUsageBlocker[] | undefined>()
+  const postResetWarningActive = (postResetBlockers?.length ?? 0) > 0
+  const showSurface =
+    canManage && (summary.state === 'modified' || drawerOpen || postResetWarningActive)
   const [resetBlockers, setResetBlockers] = useState<ContentUsageBlocker[]>([])
   const [resetBlocked, setResetBlocked] = useState(false)
   const settleHandledRef = useRef<string | null>(null)
@@ -123,13 +125,14 @@ export function useContentCustomizationSurface({
       return
     }
 
+    onResetSuccess?.(resetMutation.data.entity)
+
     if (resetMutation.data.postResetReferences.length > 0) {
       setPostResetBlockers(resetMutation.data.postResetReferences)
       return
     }
 
     onDrawerClose?.()
-    onResetSuccess?.(resetMutation.data.entity)
   }, [
     onDrawerClose,
     onResetSuccess,

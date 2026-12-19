@@ -55,6 +55,7 @@ import {
 } from '../../../customization/content-customization-entity.lib'
 import {
   ContentEditCustomizationDrawer,
+  ContentEditCustomizationFormBridge,
   ContentEditCustomizationNotice,
 } from '../../../customization/content-edit-customization-surface'
 import { ContentEditEntityFormDialogs } from './content-edit-entity-form-dialogs'
@@ -494,6 +495,8 @@ function ContentEditFormBody({
   const { schema, validationIntent, defaultValues } = loaded
   const [resetGeneration, setResetGeneration] = useState(0)
   const [changesDrawerOpen, setChangesDrawerOpen] = useState(false)
+  const [customizationEditForm, setCustomizationEditForm] =
+    useState<UseFormReturn<FieldValues> | null>(null)
   const customizationSummary = readContentCustomizationSummary(entity)
   const overlayVersion = readContentOverlayVersion(entity) ?? null
   const catalogLayerModified =
@@ -613,6 +616,21 @@ function ContentEditFormBody({
     (entity as { overlayReadDiagnostics?: OverlayReadDiagnostics }).overlayReadDiagnostics,
   )
 
+  const customizationChromeInput =
+    def.overlayParticipantId && customizationSummary
+      ? {
+          def,
+          campaignId,
+          entity,
+          summary: customizationSummary,
+          overlayVersion,
+          ctx: layoutCtx,
+          drawerOpen: changesDrawerOpen,
+          onDrawerOpenChange: setChangesDrawerOpen,
+          onResetSuccess: handleCustomizationResetSuccess,
+        }
+      : null
+
   return (
     <ArmorClassAuthoringProvider value={authoring}>
       <ContentEditEntityForm
@@ -635,7 +653,7 @@ function ContentEditFormBody({
                 {overlayDiagnosticsMessage}
               </Alert>
             ) : null}
-            {def.overlayParticipantId && customizationSummary ? (
+            {customizationChromeInput ? (
               <ContentEditCustomizationNotice
                 campaignId={campaignId}
                 summary={customizationSummary}
@@ -645,19 +663,11 @@ function ContentEditFormBody({
           </>
         }
         formAccessory={
-          def.overlayParticipantId && customizationSummary
+          customizationChromeInput
             ? (form) => (
-                <ContentEditCustomizationDrawer
-                  def={def}
-                  campaignId={campaignId}
-                  entity={entity}
-                  summary={customizationSummary}
-                  overlayVersion={overlayVersion}
-                  ctx={layoutCtx}
-                  drawerOpen={changesDrawerOpen}
-                  onDrawerOpenChange={setChangesDrawerOpen}
-                  onResetSuccess={handleCustomizationResetSuccess}
+                <ContentEditCustomizationFormBridge
                   form={form}
+                  onFormChange={setCustomizationEditForm}
                 />
               )
             : undefined
@@ -668,6 +678,12 @@ function ContentEditFormBody({
         formError={formError ?? null}
         onSubmit={onSubmit}
       />
+      {customizationChromeInput && customizationEditForm ? (
+        <ContentEditCustomizationDrawer
+          {...customizationChromeInput}
+          form={customizationEditForm}
+        />
+      ) : null}
     </ArmorClassAuthoringProvider>
   )
 }

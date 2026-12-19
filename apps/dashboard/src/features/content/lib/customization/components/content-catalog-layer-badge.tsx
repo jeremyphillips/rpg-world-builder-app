@@ -1,6 +1,5 @@
 import type { CatalogLayer } from '@rpg/contracts'
-import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
-import { Badge, ModificationIndicator, type BadgeSize } from '@rpg/ui'
+import { Badge, InlineMetadata, ModificationIndicator, type BadgeSize } from '@rpg/ui'
 
 import { CATALOG_LAYER_BADGE } from '../../overview/catalog-layer-badge'
 
@@ -24,13 +23,14 @@ export function ContentCatalogLayerBadge({
 
   return (
     <Badge appearance={layer.appearance} tone={layer.tone} size={size}>
-      <span>{layer.label}</span>
-      {modified ? (
-        <>
-          <span aria-hidden>{INLINE_METADATA_SEPARATOR}</span>
-          <ModificationIndicator size="sm" />
-        </>
-      ) : null}
+      <InlineMetadata role="supporting" density="compact" wrap={false} align="center">
+        <InlineMetadata.Item>{layer.label}</InlineMetadata.Item>
+        {modified ? (
+          <InlineMetadata.Item>
+            <ModificationIndicator size="sm" />
+          </InlineMetadata.Item>
+        ) : null}
+      </InlineMetadata>
     </Badge>
   )
 }

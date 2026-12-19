@@ -33,38 +33,45 @@ type ContentDetailCustomizationProviderProps = {
   children: ReactNode
 }
 
-function ContentDetailCustomizationModified({
+export function ContentDetailCustomizationProvider({
+  contentTypeKey,
   campaignId,
   entity,
-  def,
-  summary,
   children,
-}: {
-  campaignId: string
-  entity: ContentCustomizationEntityFields
-  def: NonNullable<ReturnType<typeof resolveOverlayContentFormDef>>
-  summary: NonNullable<ReturnType<typeof readContentCustomizationSummary>>
-  children: ReactNode
-}) {
+}: ContentDetailCustomizationProviderProps) {
+  const def = resolveOverlayContentFormDef(contentTypeKey)
+  const summary = readContentCustomizationSummary(entity)
   const canManage = useCanManageCampaign(campaignId)
-  const showSurface = canManage && summary.state === 'modified'
   const [drawerOpen, setDrawerOpen] = useState(false)
 
   const openDrawer = useCallback(() => setDrawerOpen(true), [])
 
+  const showViewChanges = Boolean(canManage && def && summary && summary.state === 'modified')
+  const showDrawerHost = Boolean(
+    canManage && def && summary && (summary.state === 'modified' || drawerOpen),
+  )
+
   const value = useMemo((): ContentDetailCustomizationContextValue => {
-    if (!showSurface) {
+    if (!showViewChanges) {
       return { leadingActions: null }
     }
     return {
       leadingActions: <ViewChangesAction onClick={openDrawer} />,
     }
-  }, [openDrawer, showSurface])
+  }, [openDrawer, showViewChanges])
+
+  if (!def || !summary) {
+    return (
+      <ContentDetailCustomizationContext.Provider value={{ leadingActions: null }}>
+        {children}
+      </ContentDetailCustomizationContext.Provider>
+    )
+  }
 
   return (
     <ContentDetailCustomizationContext.Provider value={value}>
       {children}
-      {showSurface ? (
+      {showDrawerHost ? (
         <ContentFormOptionsGate campaignId={campaignId}>
           {(ctx) => (
             <ContentCustomizationDrawerHost
@@ -81,34 +88,5 @@ function ContentDetailCustomizationModified({
         </ContentFormOptionsGate>
       ) : null}
     </ContentDetailCustomizationContext.Provider>
-  )
-}
-
-export function ContentDetailCustomizationProvider({
-  contentTypeKey,
-  campaignId,
-  entity,
-  children,
-}: ContentDetailCustomizationProviderProps) {
-  const def = resolveOverlayContentFormDef(contentTypeKey)
-  const summary = readContentCustomizationSummary(entity)
-
-  if (!def || !summary || summary.state !== 'modified') {
-    return (
-      <ContentDetailCustomizationContext.Provider value={{ leadingActions: null }}>
-        {children}
-      </ContentDetailCustomizationContext.Provider>
-    )
-  }
-
-  return (
-    <ContentDetailCustomizationModified
-      campaignId={campaignId}
-      entity={entity}
-      def={def}
-      summary={summary}
-    >
-      {children}
-    </ContentDetailCustomizationModified>
   )
 }

@@ -179,6 +179,18 @@ describe('CampaignChangesDrawer', () => {
     expect(confirm).toHaveAttribute('aria-busy', 'true')
   })
 
+  it('uses one ui-card__content region on the in-drawer summary card (no declarative double-wrap)', () => {
+    renderDrawer(<CampaignChangesDrawer {...baseProps} />)
+
+    const summary = screen.getByText(/changed value/)
+    const summaryCard = summary.closest('.ui-card')
+    expect(summaryCard).toHaveClass('ui-card--compact')
+    expect(summaryCard?.querySelectorAll('.ui-card__content')).toHaveLength(1)
+    expect(summary.closest('.ui-card__content')).toBe(
+      summaryCard?.querySelector('.ui-card__content'),
+    )
+  })
+
   it('renders post-reset footer with only Close', () => {
     renderDrawer(
       <CampaignChangesDrawer
@@ -205,20 +217,17 @@ describe('CampaignChangesDrawer', () => {
 })
 
 describe('ContentCatalogLayerBadge', () => {
-  it('places the label, decorative separator, and compact indicator directly inside the list badge', () => {
+  it('composes catalog layer and modification indicator via InlineMetadata inside the badge', () => {
     const { container } = render(
       <ContentCatalogLayerBadge size="sm" catalogLayer="system" modified />,
     )
 
     const badge = container.querySelector('.ui-badge--sm')
-    expect(badge?.children).toHaveLength(3)
-    expect(badge?.children[0]).toHaveTextContent('System')
-    expect(badge?.children[1]).toHaveTextContent('·')
-    expect(badge?.children[1]).toHaveAttribute('aria-hidden', 'true')
-    const indicator = badge?.children[2]
-    expect(indicator).toHaveTextContent('Modified')
-    expect(indicator?.querySelector('.ui-icon--xs')).toBeInTheDocument()
-    expect(indicator?.querySelector('.text-style-micro')).toBeInTheDocument()
+    expect(badge?.querySelector('[data-inline-metadata-separator]')).toHaveTextContent('·')
+    expect(badge).toHaveTextContent('System')
+    expect(badge).toHaveTextContent('Modified')
+    expect(badge?.querySelector('.ui-icon--xs')).toBeInTheDocument()
+    expect(badge?.querySelector('.text-style-micro')).toBeInTheDocument()
   })
 
   it('shows only the catalog layer for an unmodified record', () => {

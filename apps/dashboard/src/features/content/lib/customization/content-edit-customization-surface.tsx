@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react'
+import { type ReactNode, useLayoutEffect } from 'react'
 import type { ContentCustomizationSummary } from '@rpg/contracts'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
@@ -37,6 +37,21 @@ export function ContentEditCustomizationNotice({
   return <CampaignChangesCard counts={summary.counts} onReviewChanges={onReviewChanges} />
 }
 
+/** Publishes the active edit form instance without remounting customization chrome. */
+export function ContentEditCustomizationFormBridge({
+  form,
+  onFormChange,
+}: {
+  form: UseFormReturn<FieldValues>
+  onFormChange: (form: UseFormReturn<FieldValues> | null) => void
+}): null {
+  useLayoutEffect(() => {
+    onFormChange(form)
+    return () => onFormChange(null)
+  }, [form, onFormChange])
+  return null
+}
+
 export function ContentEditCustomizationDrawer({
   form,
   ...input
@@ -45,7 +60,7 @@ export function ContentEditCustomizationDrawer({
 }): ReactNode {
   const canManage = useCanManageCampaign(input.campaignId)
   const hasUnsavedEdits = useContentEditCustomizationLeaveDirty(form)
-  if (!canManage || input.summary.state !== 'modified') {
+  if (!canManage || (input.summary.state !== 'modified' && !input.drawerOpen)) {
     return null
   }
 
