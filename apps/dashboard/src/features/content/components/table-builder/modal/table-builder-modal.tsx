@@ -201,7 +201,7 @@ function TableBuilderModalContent({
               <Button type="button" variant="outline" onClick={handleRequestClose}>
                 {TABLE_BUILDER_CANCEL_LABEL}
               </Button>
-              <Button type="submit" form={formId}>
+              <Button variant="primary" type="submit" form={formId}>
                 {mode === 'create'
                   ? TABLE_BUILDER_CREATE_SUBMIT_LABEL
                   : TABLE_BUILDER_EDIT_SUBMIT_LABEL}

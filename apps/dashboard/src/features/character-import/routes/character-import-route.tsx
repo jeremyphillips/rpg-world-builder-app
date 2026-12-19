@@ -39,7 +39,7 @@ export function CharacterImportRoute() {
         <Heading variant="page" as="h1">
           Import D&amp;D Beyond character
         </Heading>
-        <ButtonLink link={<Link to={ROUTES.characters.list} />} variant="outline">
+        <ButtonLink variant="primary" link={<Link to={ROUTES.characters.list} />} variant="outline">
           Back to characters
         </ButtonLink>
       </div>

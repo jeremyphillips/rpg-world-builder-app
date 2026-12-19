@@ -83,7 +83,7 @@ export function InviteMemberDialog({
             />
             <Modal.Body>
               <div className="flex justify-end">
-                <Button type="button" onClick={() => handleOpenChange(false)}>
+                <Button variant="primary" type="button" onClick={() => handleOpenChange(false)}>
                   {INVITE_MEMBER_DIALOG_COPY.closeLabel}
                 </Button>
               </div>

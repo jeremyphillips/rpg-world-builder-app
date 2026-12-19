@@ -151,7 +151,9 @@ export const WithStickyFormFooter: Story = {
         </FormStickyScrollBody>
         <div className="ui-form-actions-bar ui-form-actions-bar--docked">
           <div className="flex justify-end px-6">
-            <Button type="button">Save changes</Button>
+            <Button variant="primary" type="button">
+              Save changes
+            </Button>
           </div>
         </div>
       </div>

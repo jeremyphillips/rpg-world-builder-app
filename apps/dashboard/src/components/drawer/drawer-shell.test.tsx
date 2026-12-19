@@ -24,7 +24,7 @@ describe('DrawerShell', () => {
         onOpenChange={() => undefined}
         title="Add item"
         description="Helper copy"
-        footer={<Button>Save</Button>}
+        footer={<Button variant="primary">Save</Button>}
       >
         <p>Drawer body</p>
       </DrawerShell>,

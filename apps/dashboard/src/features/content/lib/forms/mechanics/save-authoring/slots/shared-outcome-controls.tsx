@@ -34,7 +34,7 @@ export function SharedOutcomeAddControl({
       action="add"
       placement="standalone"
       fieldSize={controlSize}
-      className="w-fit justify-start"
+      width="fit"
       aria-label={SHARED_OUTCOME_ADD_LABEL}
       aria-controls={`${controlIdPrefix}-shared-outcome-section`}
       aria-expanded={false}

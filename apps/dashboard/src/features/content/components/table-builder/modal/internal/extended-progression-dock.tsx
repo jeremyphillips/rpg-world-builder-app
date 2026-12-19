@@ -18,7 +18,6 @@ import {
   tableBuilderAuthoringDockPanelClasses,
   tableBuilderAuthoringDockPreviewSpacerClasses,
   tableBuilderAuthoringDockShellClasses,
-  tableBuilderAuthoringDockTriggerClasses,
   tableBuilderAuthoringDockWellClasses,
 } from './extended-progression-dock.variants'
 
@@ -75,13 +74,7 @@ export function TableBuilderExtendedProgressionDock() {
         <div className={tableBuilderAuthoringPaneClasses}>
           <div className={tableBuilderAuthoringDockBarClasses}>
             {!panelOpen ? (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className={tableBuilderAuthoringDockTriggerClasses}
-                onClick={handleOpenPanel}
-              >
+              <Button type="button" variant="outline" size="sm" onClick={handleOpenPanel}>
                 {action.label}
               </Button>
             ) : (
@@ -117,7 +110,7 @@ export function TableBuilderExtendedProgressionDock() {
                       onChange={(event) => setIncrementDraft(event.target.value)}
                       rootClassName={tableBuilderAuthoringDockIncrementInputClasses}
                     />
-                    <Button type="button" size="sm" onClick={handleApply}>
+                    <Button variant="primary" type="button" size="sm" onClick={handleApply}>
                       Apply
                     </Button>
                     <Button

@@ -15,7 +15,6 @@ import {
   richTextTableEmbedCardTitleClasses,
   richTextTableEmbedCardActionsClasses,
   richTextTableEmbedCardIconClasses,
-  richTextTableEmbedRemoveButtonClasses,
 } from './rich-text-table-embed-node.variants'
 
 const FALLBACK_TITLE = 'Table'
@@ -60,7 +59,6 @@ export function RichTextTableEmbedNode({ node, deleteNode, selected }: NodeViewP
               type="button"
               variant="ghost"
               size="icon-md"
-              className={richTextTableEmbedRemoveButtonClasses}
               aria-label={`Remove table ${title}`}
               onClick={() => deleteNode()}
             >

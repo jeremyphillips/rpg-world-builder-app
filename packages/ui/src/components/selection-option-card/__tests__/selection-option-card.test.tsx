@@ -111,7 +111,7 @@ describe('SelectionOptionCard', () => {
     expect(screen.getByText('Gold: 10 gp')).toBeInTheDocument()
   })
 
-  it('renders comfortable-density header actions at xs control-action typography', () => {
+  it('renders comfortable-density header actions at xs button size', () => {
     render(
       <SelectionOptionCard
         selected
@@ -125,7 +125,7 @@ describe('SelectionOptionCard', () => {
     const action = screen.getByRole('button', { name: 'Change package' })
     expect(action.className).toContain('shrink-0')
     expect(action.className).toContain('ui-button--xs')
-    expect(action.className).toContain('text-control-action-xs')
+    expect(action.className).not.toContain('text-control-action-xs')
     expect(action.className).not.toContain('ui-button--sm')
   })
 
@@ -151,7 +151,7 @@ describe('SelectionOptionCard', () => {
     expect(action.className).not.toContain('text-control-action-xs')
   })
 
-  it('renders compact-density header actions at xs control-action typography', () => {
+  it('renders compact-density header actions at xs button size', () => {
     render(
       <SelectionOptionCard
         selected
@@ -168,8 +168,8 @@ describe('SelectionOptionCard', () => {
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
-    expect(action.className).toContain('text-control-action-xs')
     expect(action.className).toContain('ui-button--xs')
+    expect(action.className).not.toContain('text-control-action-xs')
     expect(action.className).not.toMatch(/\btext-sm\b/)
     expect(action.className).not.toMatch(/\btext-xs\b/)
   })

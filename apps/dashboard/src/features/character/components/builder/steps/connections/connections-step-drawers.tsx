@@ -95,6 +95,7 @@ function ConnectionDraftDetailsDrawer(input: {
               Cancel
             </Button>
             <Button
+              variant="primary"
               type="button"
               onClick={() => {
                 input.onSave(buildConnectionDetailsPatch(input.edge.kind, state))

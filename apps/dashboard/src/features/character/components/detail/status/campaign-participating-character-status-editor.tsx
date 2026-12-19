@@ -132,7 +132,7 @@ export function CampaignParticipatingCharacterStatusEditor({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" form={formId} disabled={isPending}>
+            <Button variant="primary" type="submit" form={formId} disabled={isPending}>
               Save
             </Button>
           </Modal.FooterActions>

@@ -223,6 +223,7 @@ function CreateCompositionChildFooter({
       </Button>
       {childWorkflow.commitTarget.kind === 'form' ? (
         <Button
+          variant="primary"
           type="submit"
           form={childWorkflow.commitTarget.formId}
           disabled={pending || !childWorkflow.canCommit}
@@ -231,6 +232,7 @@ function CreateCompositionChildFooter({
         </Button>
       ) : (
         <Button
+          variant="primary"
           type="button"
           disabled={pending || !childWorkflow.canCommit}
           onClick={() => organizationsControllerRef.current?.commitComposer()}

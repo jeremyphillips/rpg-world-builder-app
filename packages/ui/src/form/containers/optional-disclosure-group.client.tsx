@@ -148,7 +148,7 @@ function OptionalDisclosureGroupBody({
       action={actions.collapsedAction}
       placement={labeled ? 'inlineWithLabel' : 'standalone'}
       fieldSize={groupSize}
-      className={labeled ? undefined : 'w-fit justify-start'}
+      width={labeled ? undefined : 'fit'}
       aria-label={actions.collapsedAccessibleName}
       aria-controls={controlId}
       aria-expanded={false}

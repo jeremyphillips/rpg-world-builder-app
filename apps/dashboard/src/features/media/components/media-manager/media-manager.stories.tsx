@@ -12,7 +12,9 @@ function Example(args: MediaManagerProps) {
   const [value, setValue] = useState(args.value)
   return (
     <QueryClientProvider client={client}>
-      <Button onClick={() => setOpen(true)}>Manage images</Button>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Manage images
+      </Button>
       <MediaManager
         {...args}
         open={open}

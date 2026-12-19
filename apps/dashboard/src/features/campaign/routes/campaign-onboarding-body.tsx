@@ -25,7 +25,10 @@ export function CampaignOnboardingBody({
           <Text variant="muted" role="status">
             {CAMPAIGN_ONBOARDING_UNEXPECTED_STATUS_COPY.complete.message}
           </Text>
-          <ButtonLink link={<Link to={ROUTES.campaign.detail(context.campaignId)} />}>
+          <ButtonLink
+            variant="primary"
+            link={<Link to={ROUTES.campaign.detail(context.campaignId)} />}
+          >
             {CAMPAIGN_ONBOARDING_UNEXPECTED_STATUS_COPY.complete.action}
           </ButtonLink>
         </div>

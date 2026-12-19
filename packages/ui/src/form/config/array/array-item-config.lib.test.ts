@@ -163,7 +163,7 @@ describe('array-item-config.lib', () => {
   it('defaults inline add actions to text and maps legacy ghost to text', () => {
     expect(resolveArrayAddActionVariant('inline')).toBe('text')
     expect(resolveArrayAddActionVariant('inline', 'ghost')).toBe('text')
-    expect(resolveArrayAddActionVariant('inline', 'default')).toBe('default')
+    expect(resolveArrayAddActionVariant('inline', 'primary')).toBe('primary')
     expect(resolveArrayAddActionVariant('stacked')).toBe('outline')
     expect(resolveArrayAddActionVariant('stacked', 'secondary')).toBe('secondary')
   })

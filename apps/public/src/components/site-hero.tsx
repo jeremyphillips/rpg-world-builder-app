@@ -18,10 +18,15 @@ export function SiteHero() {
         focused DM dashboard. No spreadsheets, no clutter.
       </Text>
       <div className="flex flex-wrap items-center justify-center gap-3">
-        <ButtonLink link={<Link href={ROUTES.signup} />} size="lg">
+        <ButtonLink variant="primary" link={<Link href={ROUTES.signup} />} size="lg">
           Get started
         </ButtonLink>
-        <ButtonLink link={<Link href={ROUTES.login} />} variant="outline" size="lg">
+        <ButtonLink
+          variant="primary"
+          link={<Link href={ROUTES.login} />}
+          variant="outline"
+          size="lg"
+        >
           Log in
         </ButtonLink>
       </div>

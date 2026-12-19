@@ -31,7 +31,11 @@ export const UnreadBadge: Story = {
 export const Popover: Story = {
   render: () => (
     <NotificationPopover
-      trigger={<Button type="button">Open notifications</Button>}
+      trigger={
+        <Button variant="primary" type="button">
+          Open notifications
+        </Button>
+      }
       open
       onOpenChange={() => undefined}
     >

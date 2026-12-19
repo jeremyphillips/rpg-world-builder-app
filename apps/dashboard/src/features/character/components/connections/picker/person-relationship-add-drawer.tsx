@@ -166,6 +166,7 @@ export function PersonRelationshipAddDrawer({
               Cancel
             </Button>
             <Button
+              variant="primary"
               type="button"
               disabled={pending || !showConfirmStep || (!presetRole && !selectedRole)}
               onClick={() => {

@@ -11,7 +11,7 @@ function AttentionFrameDemo({ initialActive = false }: { initialActive?: boolean
 
   return (
     <div className="space-y-4">
-      <Button type="button" onClick={() => setActive(true)}>
+      <Button variant="primary" type="button" onClick={() => setActive(true)}>
         Show attention
       </Button>
       <AttentionFrame active={active} onAttentionComplete={() => setActive(false)} className="p-4">

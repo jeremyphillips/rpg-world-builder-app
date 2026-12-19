@@ -181,7 +181,6 @@ function RichTextLinkPickerForm({
           type="button"
           variant="ghost"
           size="icon-md"
-          className="h-7 w-7"
           aria-label="Close link picker"
           onClick={handleCancel}
         >
@@ -240,7 +239,6 @@ function RichTextLinkPickerForm({
                         type="button"
                         variant="ghost"
                         size="icon-md"
-                        className="h-7 w-7"
                         aria-label="Clear selected internal link"
                         onClick={() => setSelectedOptionId(null)}
                       >

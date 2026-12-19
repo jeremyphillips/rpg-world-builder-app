@@ -22,10 +22,18 @@ export function FormShellSubmitButton(props: FormShellSubmitButtonProps) {
   const formId = useFormShellFooterFormId()
 
   if (requestSubmit) {
-    const { pending = false, pendingLabel, children, disabled, ...buttonProps } = props
+    const {
+      pending = false,
+      pendingLabel,
+      children,
+      disabled,
+      variant = 'primary',
+      ...buttonProps
+    } = props
     return (
       <Button
         type="button"
+        variant={variant}
         disabled={disabled || pending}
         onClick={() => {
           requestSubmit()

@@ -1,8 +1,8 @@
 import { cn } from '../../lib/utils'
 import { fieldGroupedSegmentEndClasses } from '../field/anatomy/field-input-chrome.variants'
 import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
+import { assertButtonAppearance, resolveEffectiveButtonSize } from './button-contract.lib'
 import {
-  BUTTON_DEFAULT_LABELED_SIZE,
   UI_BUTTON_BLOCK_CLASS,
   resolveButtonAppearanceClass,
   resolveButtonSizeClass,
@@ -24,11 +24,6 @@ export type ButtonLabeledSize = ButtonLabeledSizeKey
 export type ButtonIconSize = ButtonIconSizeKey
 export type ButtonSize = ButtonLabeledSize | ButtonIconSize
 
-function resolveEffectiveSize(size?: ButtonSize): ButtonSize {
-  if (size != null) return size
-  return BUTTON_DEFAULT_LABELED_SIZE
-}
-
 function resolveButtonSizeClasses({
   variant,
   size,
@@ -48,14 +43,9 @@ function resolveButtonSizeClasses({
  * styling a Next.js `<Link>`) can call `buttonVariants()` without pulling in the
  * client boundary of `button.tsx`.
  */
-export function buttonVariants({
-  variant = 'primary',
-  size,
-}: {
-  variant?: ButtonVariant
-  size?: ButtonSize
-} = {}) {
-  const effectiveSize = resolveEffectiveSize(size)
+export function buttonVariants({ variant, size }: { variant: ButtonVariant; size?: ButtonSize }) {
+  assertButtonAppearance(variant, 'buttonVariants')
+  const effectiveSize = resolveEffectiveButtonSize(size)
 
   return cn(
     UI_BUTTON_BLOCK_CLASS,
@@ -67,6 +57,6 @@ export function buttonVariants({
 }
 
 export type ButtonVariantProps = {
-  variant?: ButtonVariant
+  variant: ButtonVariant
   size?: ButtonSize
 }

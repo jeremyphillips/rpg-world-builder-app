@@ -82,7 +82,7 @@ export function buildFieldPresenceRegions(input: {
         action={addAction}
         placement={chrome.labeled ? 'inlineWithLabel' : 'standalone'}
         fieldSize={actionSize}
-        className={chrome.labeled ? undefined : 'w-fit justify-start'}
+        width={chrome.labeled ? undefined : 'fit'}
         aria-label={chrome.addAccessibleName}
         aria-controls={controlId}
         aria-expanded={false}

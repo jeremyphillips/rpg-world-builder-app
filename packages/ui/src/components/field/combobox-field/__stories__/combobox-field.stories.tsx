@@ -178,7 +178,7 @@ export const InsideSheet: Story = {
   render: (args) => (
     <Sheet.Root>
       <Sheet.Trigger asChild>
-        <Button>Open sheet</Button>
+        <Button variant="primary">Open sheet</Button>
       </Sheet.Trigger>
       <Sheet.Content size="lg">
         <Sheet.Header headline="Create contained location" />

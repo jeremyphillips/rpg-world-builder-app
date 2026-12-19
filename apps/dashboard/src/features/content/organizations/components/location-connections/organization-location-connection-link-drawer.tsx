@@ -740,7 +740,12 @@ function OrganizationLocationConnectionLinkDrawerContent({
           (showLocationPicker || mode === 'changeKind') &&
           activeKind &&
           !(showKindStep && editingKind) ? (
-            <Button type="button" disabled={!canSubmit} onClick={() => void handleSubmit()}>
+            <Button
+              variant="primary"
+              type="button"
+              disabled={!canSubmit}
+              onClick={() => void handleSubmit()}
+            >
               {submitLabel}
             </Button>
           ) : undefined

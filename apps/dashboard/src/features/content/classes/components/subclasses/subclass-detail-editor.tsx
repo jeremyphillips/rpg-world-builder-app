@@ -117,7 +117,12 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
             />
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-              <Button type="button" disabled={savePending} onClick={panel.handleSave}>
+              <Button
+                variant="primary"
+                type="button"
+                disabled={savePending}
+                onClick={panel.handleSave}
+              >
                 Save subclass
               </Button>
             </div>

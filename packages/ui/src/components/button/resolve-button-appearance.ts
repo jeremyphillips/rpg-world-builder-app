@@ -1,39 +1,26 @@
-import { cn } from '../../lib/utils'
-import { buttonVariants, type ButtonVariantProps } from './button.variants'
-import {
-  textActionVariants,
-  type TextActionTone,
-} from '../typography/text-action/text-action.variants'
+import type { CSSProperties } from 'react'
+
+import type { ButtonVariantProps } from './button.variants'
+import type { TextActionTone } from '../typography/text-action/text-action.variants'
+import { resolveButtonChrome, type ResolveButtonChromeInput } from './resolve-button-chrome.lib'
+import type { ButtonWidthAllocation } from '../../styles/semantic-control-button-consumer.lib'
+import type { ButtonContentAlign } from './resolve-button-chrome.lib'
 
 type ButtonAppearanceShared = {
   size?: ButtonVariantProps['size']
   className?: string
+  style?: CSSProperties
+  width?: ButtonWidthAllocation
+  contentAlign?: ButtonContentAlign
 }
 
-/** Visual props shared by `Button` and `ButtonLink` (mirrors `ButtonProps` variant/tone rules). */
-export type ResolveButtonAppearanceProps = ButtonAppearanceShared &
-  (
-    | { variant?: Exclude<ButtonVariantProps['variant'], 'text'>; tone?: never }
-    | { variant: 'text'; tone?: TextActionTone }
-  )
-
-type ResolveButtonAppearanceInput = ButtonAppearanceShared & {
-  variant?: ButtonVariantProps['variant']
+/** Resolver input — `tone` is only meaningful when `variant` is `text`. */
+export type ResolveButtonAppearanceProps = ButtonAppearanceShared & {
+  variant: ButtonVariantProps['variant']
   tone?: TextActionTone
 }
 
 /** Full Button chrome class list — shared by `Button` and `ButtonLink`. */
-export function resolveButtonAppearance({
-  variant = 'primary',
-  size,
-  tone,
-  className,
-}: ResolveButtonAppearanceInput = {}): string {
-  const resolvedVariant = variant ?? 'primary'
-
-  return cn(
-    buttonVariants({ variant: resolvedVariant, size }),
-    resolvedVariant === 'text' ? textActionVariants({ context: 'standalone', tone }) : null,
-    className,
-  )
+export function resolveButtonAppearance(input: ResolveButtonAppearanceProps): string {
+  return resolveButtonChrome(input as ResolveButtonChromeInput)
 }

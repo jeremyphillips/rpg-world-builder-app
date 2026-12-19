@@ -50,7 +50,7 @@ export const Default: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open spell picker
         </Button>
         <SpellPickerDrawer {...args} open={open} onOpenChange={setOpen} />

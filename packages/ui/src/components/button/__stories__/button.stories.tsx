@@ -19,6 +19,7 @@ const meta = {
   },
   args: {
     children: 'Button',
+    variant: 'primary',
   },
   argTypes: {
     variant: {
@@ -176,7 +177,7 @@ export const Large: Story = {
 
 export const IconLarge: Story = {
   render: () => (
-    <Button size="icon-lg" aria-label="Large icon action">
+    <Button variant="primary" size="icon-lg" aria-label="Large icon action">
       +
     </Button>
   ),

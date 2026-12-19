@@ -155,7 +155,6 @@ export const fieldRecommendationRowClasses = 'mt-1 flex flex-wrap items-center g
 /** Caption scale with foreground ink — same size as field hints, not muted. */
 export const fieldRecommendationSupportingTextClasses = 'text-style-caption text-foreground'
 /** Decoration overrides for recommendation text actions — geometry stays on `Button` text tokens. */
-export const fieldRecommendationActionVariants = 'no-underline hover:no-underline'
 
 /** Field recommendation group — internal layout only; field band spacing is `fieldRecommendationRowClasses`. */
 export const fieldRecommendationFieldGroupClasses =

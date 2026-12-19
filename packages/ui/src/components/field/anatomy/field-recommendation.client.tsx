@@ -2,7 +2,6 @@
 
 import { Button } from '../../button/button.client'
 import {
-  fieldRecommendationActionVariants,
   fieldRecommendationCollectionGroupClasses,
   fieldRecommendationFieldGroupClasses,
   fieldRecommendationGroupHeaderClasses,
@@ -38,18 +37,20 @@ function FieldRecommendationGroupItemButton({ item }: { item: FieldRecommendatio
   const buttonScale = resolveFieldRecommendationButtonScale(density)
 
   return (
-    <Button
-      type="button"
-      variant="outline"
-      size={buttonScale.size}
-      aria-label={item.action.ariaLabel}
-      className="max-w-full shrink-0"
-      data-field-recommendation-item=""
-      disabled={item.disabled}
-      onClick={item.action.onClick}
-    >
-      + {item.label}
-    </Button>
+    <span className="inline-flex min-w-0 max-w-full">
+      <Button
+        type="button"
+        variant="outline"
+        size={buttonScale.size}
+        aria-label={item.action.ariaLabel}
+        className="shrink-0"
+        data-field-recommendation-item=""
+        disabled={item.disabled}
+        onClick={item.action.onClick}
+      >
+        + {item.label}
+      </Button>
+    </span>
   )
 }
 
@@ -83,7 +84,7 @@ function FieldRecommendationActionButton({ action }: { action: FieldRecommendati
       tone="accent"
       size={buttonScale.size}
       aria-label={action.ariaLabel}
-      className={cn(fieldRecommendationActionVariants, 'shrink-0')}
+      className="shrink-0"
       onClick={action.onClick}
     >
       {action.label}

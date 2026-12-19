@@ -42,7 +42,7 @@ export function CampaignOnboardingIncompleteAlert({ campaign }: { campaign: Camp
         title={campaignConnectionRestoreTitle(campaignName)}
         description={CAMPAIGN_CONNECTION_RESTORE_BODY}
         actions={
-          <ButtonLink link={<Link to={destination.href} />} size="sm">
+          <ButtonLink variant="primary" link={<Link to={destination.href} />} size="sm">
             {CAMPAIGN_CONNECTION_RESTORE_ACTION}
           </ButtonLink>
         }
@@ -60,7 +60,7 @@ export function CampaignOnboardingIncompleteAlert({ campaign }: { campaign: Camp
       title={finishJoiningCampaignTitle(campaignName)}
       description={CAMPAIGN_ONBOARDING_INCOMPLETE_COPY.message}
       actions={
-        <ButtonLink link={<Link to={destination.href} />} size="sm">
+        <ButtonLink variant="primary" link={<Link to={destination.href} />} size="sm">
           {CAMPAIGN_ONBOARDING_INCOMPLETE_COPY.action}
         </ButtonLink>
       }

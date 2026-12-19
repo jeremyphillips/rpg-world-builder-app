@@ -87,6 +87,7 @@ export function MonsterSpellPickerDrawer({
             Cancel
           </Button>
           <Button
+            variant="primary"
             type="button"
             disabled={!selectedId || disabledSpellIds.has(selectedId)}
             onClick={commit}

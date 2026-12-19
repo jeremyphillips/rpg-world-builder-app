@@ -34,7 +34,9 @@ export function CreateEpicDialog({ trigger }: CreateEpicDialogProps) {
 
   return (
     <Modal.Root open={open} onOpenChange={setOpen}>
-      <Modal.Trigger asChild>{trigger ?? <Button>Create epic</Button>}</Modal.Trigger>
+      <Modal.Trigger asChild>
+        {trigger ?? <Button variant="primary">Create epic</Button>}
+      </Modal.Trigger>
       <Modal.Content size="md">
         <Modal.Header headline="New epic" description="Group related work under a shared goal." />
         <Modal.Body>

@@ -91,7 +91,7 @@ function ContentEditSaveButton({
   onSave: () => void
 }) {
   return (
-    <Button type="button" disabled={submitDisabled || pending} onClick={onSave}>
+    <Button variant="primary" type="button" disabled={submitDisabled || pending} onClick={onSave}>
       {pending ? pendingLabel : submitLabel}
     </Button>
   )

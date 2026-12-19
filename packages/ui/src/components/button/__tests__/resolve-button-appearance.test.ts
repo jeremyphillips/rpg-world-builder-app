@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { buttonVariants } from '../button.variants'
+import { ButtonContractError } from '../button-contract.lib'
 import { resolveButtonAppearance } from '../resolve-button-appearance'
 
 describe('resolveButtonAppearance', () => {
@@ -18,8 +19,24 @@ describe('resolveButtonAppearance', () => {
     expect(full).not.toBe(textOnly)
   })
 
-  it('merges optional className', () => {
-    expect(resolveButtonAppearance({ className: 'extra' })).toContain('extra')
-    expect(resolveButtonAppearance({ className: 'extra' })).toContain('ui-button')
+  it('merges allowed layout className', () => {
+    expect(resolveButtonAppearance({ variant: 'primary', className: 'mt-2 shrink-0' })).toContain(
+      'mt-2 shrink-0',
+    )
+    expect(resolveButtonAppearance({ variant: 'primary', className: 'mt-2 shrink-0' })).toContain(
+      'ui-button',
+    )
+  })
+
+  it('rejects absent variant (BC-001)', () => {
+    expect(() => resolveButtonAppearance({ variant: undefined as unknown as 'primary' })).toThrow(
+      ButtonContractError,
+    )
+  })
+
+  it('rejects consumer chrome overrides', () => {
+    expect(() =>
+      resolveButtonAppearance({ variant: 'primary', className: 'h-auto px-0 text-primary' }),
+    ).toThrow(ButtonContractError)
   })
 })

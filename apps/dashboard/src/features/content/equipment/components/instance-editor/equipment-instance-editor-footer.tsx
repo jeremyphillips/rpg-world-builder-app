@@ -60,7 +60,11 @@ function ScopeFooter({
   return (
     <>
       <DrawerCancelButton onRequestClose={onRequestClose} />
-      <Button type="button" onClick={() => dispatch({ type: 'continueFromScope' })}>
+      <Button
+        variant="primary"
+        type="button"
+        onClick={() => dispatch({ type: 'continueFromScope' })}
+      >
         {EQUIPMENT_INSTANCE_EDITOR_CONTINUE_LABEL}
       </Button>
     </>
@@ -77,7 +81,7 @@ function MainFooter({
   return (
     <>
       <DrawerCancelButton onRequestClose={onRequestClose} />
-      <Button type="button" onClick={onDone}>
+      <Button variant="primary" type="button" onClick={onDone}>
         {EQUIPMENT_INSTANCE_EDITOR_DONE_LABEL}
       </Button>
     </>
@@ -95,6 +99,7 @@ function EffectChooseFooter({
     <>
       <SubmodeCancelButton dispatch={dispatch} />
       <Button
+        variant="primary"
         type="button"
         disabled={!mode.draft.target}
         onClick={() =>
@@ -132,6 +137,7 @@ function EffectFormFooter({
       ) : null}
       <SubmodeCancelButton dispatch={dispatch} />
       <Button
+        variant="primary"
         type="button"
         onClick={() =>
           dispatch({
@@ -166,7 +172,7 @@ function PropertyBrowseFooter({ dispatch }: { dispatch: EditorDispatch }) {
 
 function PropertyOnHitFooter() {
   return (
-    <Button type="submit" form={EQUIPMENT_PROPERTY_ON_HIT_FORM_ID}>
+    <Button variant="primary" type="submit" form={EQUIPMENT_PROPERTY_ON_HIT_FORM_ID}>
       {EQUIPMENT_INSTANCE_EDITOR_SAVE_ON_HIT_PROPERTY_LABEL}
     </Button>
   )
@@ -202,6 +208,7 @@ function PropertyCreateFooter({
       ) : null}
       <SubmodeCancelButton dispatch={dispatch} />
       <Button
+        variant="primary"
         type="button"
         onClick={() =>
           dispatch({

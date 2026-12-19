@@ -47,20 +47,12 @@ export function AbilityRecommendationPanel({
         variant="text"
         tone="accent"
         size="sm"
-        className="font-normal"
         onClick={() => onApplySuggestions(model.suggestedAssignment!)}
       >
         {model.actionLabel}
       </Button>
     ) : model.showAppliedState ? (
-      <Button
-        type="button"
-        variant="text"
-        size="sm"
-        className="font-normal"
-        disabled
-        aria-disabled="true"
-      >
+      <Button type="button" variant="text" size="sm" disabled aria-disabled="true">
         {model.appliedLabel}
       </Button>
     ) : null

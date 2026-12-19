@@ -238,13 +238,7 @@ function EditableGridColumnHeader({
       {hasTemplates ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-auto px-1 py-0 text-xs"
-              disabled={disabled}
-            >
+            <Button type="button" variant="text" size="xs" disabled={disabled}>
               Load template
             </Button>
           </DropdownMenuTrigger>

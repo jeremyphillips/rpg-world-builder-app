@@ -90,7 +90,7 @@ export const ImperativeDemo: Story = {
       }
     >
       <div className="flex flex-wrap gap-2">
-        <Button type="button" onClick={() => toast.success('Character saved')}>
+        <Button variant="primary" type="button" onClick={() => toast.success('Character saved')}>
           Show success
         </Button>
         <Button

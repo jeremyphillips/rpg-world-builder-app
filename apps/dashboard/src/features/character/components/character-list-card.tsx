@@ -119,6 +119,7 @@ export function CharacterListCard({
       />
       <CardFooter>
         <ButtonLink
+          variant="primary"
           link={<Link to={detailHref} />}
           variant="outline"
           size={resolveSurfaceActionButtonSize(density)}

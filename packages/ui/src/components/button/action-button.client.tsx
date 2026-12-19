@@ -10,9 +10,10 @@ import {
 import { Button, type ButtonProps } from './button.client'
 import { Icon } from '../icon/icon'
 
-export type ActionButtonProps = Omit<ButtonProps, 'children'> & {
+export type ActionButtonProps = Omit<ButtonProps, 'children' | 'variant'> & {
   action: ActionIconVerb
   children?: React.ReactNode
+  variant?: ButtonProps['variant']
 }
 
 /**
@@ -23,7 +24,7 @@ export function ActionButton({
   action,
   children,
   className,
-  variant,
+  variant = 'outline',
   size,
   'aria-label': ariaLabel,
   ...buttonProps
@@ -37,12 +38,14 @@ export function ActionButton({
 
   return (
     <Button
-      type="button"
-      className={className}
-      variant={variant}
-      size={size}
-      {...(buttonProps as ButtonProps)}
-      aria-label={resolvedAriaLabel}
+      {...({
+        type: 'button',
+        variant,
+        size,
+        className,
+        'aria-label': resolvedAriaLabel,
+        ...buttonProps,
+      } as ButtonProps)}
     >
       <Icon name={ACTION_ICONS[action]} size="owner" />
       {hasLabel ? children : null}

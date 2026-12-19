@@ -115,7 +115,7 @@ export function FieldGroupDialogDisclosure<TFieldValues extends FieldValues = Fi
           </Modal.Body>
           <Modal.Footer>
             <Modal.FooterActions>
-              <Button type="button" onClick={() => setOpen(false)}>
+              <Button variant="primary" type="button" onClick={() => setOpen(false)}>
                 {closeLabel}
               </Button>
             </Modal.FooterActions>

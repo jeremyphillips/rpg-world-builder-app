@@ -14,7 +14,7 @@ function renderModal(contentProps: Record<string, unknown> = {}) {
   return render(
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>Open</Button>
+        <Button variant="primary">Open</Button>
       </Modal.Trigger>
       <Modal.Content {...contentProps}>
         <Modal.Header headline="Invite a player" description="They will receive an email." />
@@ -22,7 +22,7 @@ function renderModal(contentProps: Record<string, unknown> = {}) {
         <Modal.Footer>
           <Modal.FooterActions>
             <Modal.Close asChild>
-              <Button>Cancel</Button>
+              <Button variant="primary">Cancel</Button>
             </Modal.Close>
           </Modal.FooterActions>
         </Modal.Footer>
@@ -100,7 +100,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header headline="Edit availability" />
@@ -130,7 +130,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header headline="Stable body" />
@@ -155,7 +155,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header headline="Footer actions" />
@@ -163,7 +163,7 @@ describe('Modal', () => {
           <Modal.Footer>
             <Modal.FooterActions data-testid="footer-actions">
               <Button variant="outline">Cancel</Button>
-              <Button>Save</Button>
+              <Button variant="primary">Save</Button>
             </Modal.FooterActions>
           </Modal.Footer>
         </Modal.Content>
@@ -200,7 +200,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content layout="stable" data-testid="modal-content">
           <Modal.Header headline="Stable layout" />
@@ -220,7 +220,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content size="xl" data-testid="modal-content">
           <Modal.Header headline="Wide preview" />
@@ -240,7 +240,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content layout="stable" stableSize="default" data-testid="modal-content">
           <Modal.Header headline="Stable default" />
@@ -260,7 +260,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content layout="stable" stableSize="tall" data-testid="modal-content">
           <Modal.Header headline="Stable tall" />
@@ -282,7 +282,7 @@ describe('Modal', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content layout="content" stableSize="tall" data-testid="modal-content">
           <Modal.Header headline="Content layout" />
@@ -302,7 +302,9 @@ function GuardedModal({ shouldConfirmClose }: { shouldConfirmClose: boolean }) {
   const modal = useModal({ shouldConfirmClose })
   return (
     <>
-      <Button onClick={modal.openModal}>Open</Button>
+      <Button variant="primary" onClick={modal.openModal}>
+        Open
+      </Button>
       <Modal.Root open={modal.open} onOpenChange={modal.onOpenChange}>
         <Modal.Content>
           <Modal.Header headline="Edit campaign" />

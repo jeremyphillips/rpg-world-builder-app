@@ -27,7 +27,9 @@ function DrawerShellDemo(props: Omit<ComponentProps<typeof DrawerShell>, 'open' 
 
   return (
     <div className="p-8">
-      <Button onClick={() => setOpen(true)}>Open drawer</Button>
+      <Button variant="primary" onClick={() => setOpen(true)}>
+        Open drawer
+      </Button>
       <DrawerShell {...props} open={open} onOpenChange={setOpen} />
     </div>
   )
@@ -50,7 +52,7 @@ export const LongScrolling: Story = {
           <DrawerShell.Close asChild>
             <Button variant="outline">Cancel</Button>
           </DrawerShell.Close>
-          <Button>Confirm</Button>
+          <Button variant="primary">Confirm</Button>
         </>
       }
     >
@@ -136,7 +138,7 @@ export const ManagedBody: Story = {
             <DrawerShell.Close asChild>
               <Button variant="outline">Cancel</Button>
             </DrawerShell.Close>
-            <Button>Save</Button>
+            <Button variant="primary">Save</Button>
           </div>
         </DrawerShell.Footer>
       </div>

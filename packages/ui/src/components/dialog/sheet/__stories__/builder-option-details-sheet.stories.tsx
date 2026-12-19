@@ -69,7 +69,7 @@ export const SpeciesDetails: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open species details
         </Button>
         <BuilderOptionDetailsSheet
@@ -83,7 +83,11 @@ export const SpeciesDetails: Story = {
               className="block aspect-[4/3] size-full object-cover object-[50%_20%]"
             />
           }
-          primaryAction={<Button onClick={() => setOpen(false)}>Select species</Button>}
+          primaryAction={
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Select species
+            </Button>
+          }
         />
       </>
     )
@@ -96,7 +100,7 @@ export const SelectedSpecies: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open species details
         </Button>
         <BuilderOptionDetailsSheet
@@ -120,14 +124,18 @@ export const FooterAction: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open species details
         </Button>
         <BuilderOptionDetailsSheet
           {...args}
           open={open}
           onOpenChange={setOpen}
-          primaryAction={<Button onClick={() => setOpen(false)}>Select species</Button>}
+          primaryAction={
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Select species
+            </Button>
+          }
           primaryActionPlacement="footer"
         />
       </>
@@ -151,7 +159,7 @@ export const MetadataOnly: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open class metadata
         </Button>
         <BuilderOptionDetailsSheet {...args} open={open} onOpenChange={setOpen} />
@@ -211,14 +219,18 @@ export const ClassProficiencyChoices: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open class details
         </Button>
         <BuilderOptionDetailsSheet
           {...args}
           open={open}
           onOpenChange={setOpen}
-          primaryAction={<Button onClick={() => setOpen(false)}>Select class</Button>}
+          primaryAction={
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Select class
+            </Button>
+          }
         />
       </>
     )

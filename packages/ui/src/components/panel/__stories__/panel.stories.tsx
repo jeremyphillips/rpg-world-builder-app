@@ -98,7 +98,9 @@ export const CardInsidePanel: Story = {
 export const FocusAtEdge: Story = {
   render: () => (
     <Panel tone="subtle" density="compact">
-      <Button type="button">Focus me</Button>
+      <Button variant="primary" type="button">
+        Focus me
+      </Button>
     </Panel>
   ),
 }

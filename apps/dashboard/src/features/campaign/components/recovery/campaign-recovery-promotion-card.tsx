@@ -19,6 +19,7 @@ export function CampaignRecoveryPromotionCard({ promotion }: CampaignRecoveryPro
   const action =
     promotion.href && promotion.actionLabel ? (
       <ButtonLink
+        variant="primary"
         link={
           promotion.kind === 'pending_invite' ? (
             <a href={promotion.href} />

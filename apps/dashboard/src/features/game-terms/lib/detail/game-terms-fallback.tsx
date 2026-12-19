@@ -26,7 +26,11 @@ export function GameTermsFallback({
         Not found
       </Heading>
       <Text variant="muted">{message}</Text>
-      <ButtonLink link={<Link to={ROUTES.gameTerms.hub(campaignId)} />} variant="outline">
+      <ButtonLink
+        variant="primary"
+        link={<Link to={ROUTES.gameTerms.hub(campaignId)} />}
+        variant="outline"
+      >
         Back to Game Terms
       </ButtonLink>
     </PageShell>

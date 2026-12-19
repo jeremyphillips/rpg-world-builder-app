@@ -210,7 +210,12 @@ export function EquipmentPackageConversionEditor({
         <Button type="button" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
-        <Button type="button" disabled={!canCommit} onClick={() => onCommit(preview)}>
+        <Button
+          variant="primary"
+          type="button"
+          disabled={!canCommit}
+          onClick={() => onCommit(preview)}
+        >
           Use starting gold
         </Button>
       </div>

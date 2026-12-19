@@ -60,7 +60,7 @@ export function NameGeneratorPageView({
 
       <div className={nameGeneratorActionRowClasses}>
         <NameGeneratorMatchSummary matchCount={matchCount} matchCountLabel={matchCountLabel} />
-        <Button type="button" disabled={isGenerateDisabled} onClick={onGenerate}>
+        <Button variant="primary" type="button" disabled={isGenerateDisabled} onClick={onGenerate}>
           Generate {GENERATE_COUNT}
         </Button>
       </div>

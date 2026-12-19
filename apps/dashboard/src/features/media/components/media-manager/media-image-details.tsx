@@ -227,15 +227,17 @@ export function MediaImageDetails({
                       type="button"
                       variant="text"
                       size="sm"
-                      className="group h-auto w-full justify-between px-0 py-0 text-sm font-semibold"
+                      width="full"
                       aria-expanded={accessibilityOpen}
                     >
-                      Accessibility & details
-                      <Icon
-                        name="chevron-down"
-                        size="lg"
-                        className="shrink-0 transition-transform group-data-[state=open]:rotate-180"
-                      />
+                      <span className="group flex w-full items-center justify-between">
+                        Accessibility & details
+                        <Icon
+                          name="chevron-down"
+                          size="lg"
+                          className="shrink-0 transition-transform group-data-[state=open]:rotate-180"
+                        />
+                      </span>
                     </Button>
                   </CollapsibleTrigger>
                   <CollapsibleContent className="pt-3">

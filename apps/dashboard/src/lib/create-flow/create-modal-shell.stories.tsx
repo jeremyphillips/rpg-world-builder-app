@@ -9,7 +9,9 @@ const footer = (
     <Button type="button" variant="outline">
       Cancel
     </Button>
-    <Button type="button">Create building</Button>
+    <Button variant="primary" type="button">
+      Create building
+    </Button>
   </Modal.FooterActions>
 )
 

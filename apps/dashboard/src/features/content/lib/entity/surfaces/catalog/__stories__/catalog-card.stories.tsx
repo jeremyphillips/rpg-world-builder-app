@@ -27,7 +27,14 @@ export const FlatAndDisclosureRhythm: Story = {
         toolbarLabel="City Guard"
         domIds={{ ...domIds, itemId: 'flat-row' }}
         entity={{ heading: 'City Guard', classification: 'Government' }}
-        trailing={{ kind: 'action', content: <Button type="button">Select</Button> }}
+        trailing={{
+          kind: 'action',
+          content: (
+            <Button variant="primary" type="button">
+              Select
+            </Button>
+          ),
+        }}
       />
       <CatalogCard
         toolbarLabel="Wooden Staff"
@@ -38,7 +45,14 @@ export const FlatAndDisclosureRhythm: Story = {
           classification: 'Adventuring Gear',
           description: 'Druidic Focus · 4 lb',
         }}
-        trailing={{ kind: 'action', content: <Button type="button">Add</Button> }}
+        trailing={{
+          kind: 'action',
+          content: (
+            <Button variant="primary" type="button">
+              Add
+            </Button>
+          ),
+        }}
         details={<Text variant="supporting">Spellcasting focus</Text>}
       />
     </div>
@@ -125,7 +139,14 @@ export const DisclosureToggle: Story = {
             classification: 'Adventuring Gear',
             description: 'Druidic Focus · 0 lb',
           }}
-          trailing={{ kind: 'action', content: <Button type="button">Add</Button> }}
+          trailing={{
+            kind: 'action',
+            content: (
+              <Button variant="primary" type="button">
+                Add
+              </Button>
+            ),
+          }}
           details={<Text variant="supporting">Spellcasting focus</Text>}
         />
       </div>
@@ -203,7 +224,14 @@ export const MetadataStatusComposition: Story = {
             status: row.status,
             statusComposition: 'metadata',
           }}
-          trailing={{ kind: 'action', content: <Button type="button">Add</Button> }}
+          trailing={{
+            kind: 'action',
+            content: (
+              <Button variant="primary" type="button">
+                Add
+              </Button>
+            ),
+          }}
         />
       ))}
     </div>

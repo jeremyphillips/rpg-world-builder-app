@@ -18,7 +18,9 @@ export const BottomSide: Story = {
   render: () => (
     <Sheet.Root>
       <Sheet.Trigger asChild>
-        <Button className="m-8">Open bottom sheet</Button>
+        <Button variant="primary" className="m-8">
+          Open bottom sheet
+        </Button>
       </Sheet.Trigger>
       <Sheet.Content side="bottom" size="lg" surface="surface-lift">
         <Sheet.Header headline="Class Preview" />
@@ -32,7 +34,9 @@ export const RightSide: Story = {
   render: () => (
     <Sheet.Root>
       <Sheet.Trigger asChild>
-        <Button className="m-8">Open sheet</Button>
+        <Button variant="primary" className="m-8">
+          Open sheet
+        </Button>
       </Sheet.Trigger>
       <Sheet.Content>
         <Sheet.Header
@@ -48,7 +52,7 @@ export const RightSide: Story = {
             <Sheet.Close asChild>
               <Button variant="outline">Cancel</Button>
             </Sheet.Close>
-            <Button>Save</Button>
+            <Button variant="primary">Save</Button>
           </div>
         </Sheet.Footer>
       </Sheet.Content>

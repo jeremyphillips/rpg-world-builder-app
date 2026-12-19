@@ -48,7 +48,9 @@ describe('Panel', () => {
   it('does not add an overflow class that would clip focus or popovers', () => {
     render(
       <Panel tone="subtle" density="compact">
-        <Button type="button">Focus me</Button>
+        <Button variant="primary" type="button">
+          Focus me
+        </Button>
       </Panel>,
     )
 

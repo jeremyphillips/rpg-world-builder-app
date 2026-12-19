@@ -119,17 +119,17 @@ describe('buttonVariants matrix', () => {
   })
 
   it('maps icon-md size to ui-button--icon-md', () => {
-    const classes = classesFor({ size: 'icon-md' })
+    const classes = classesFor({ variant: 'primary', size: 'icon-md' })
     expect(classes).toContain('ui-button--icon-md')
   })
 
   it('maps icon-xs to ui-button--icon-xs', () => {
-    const classes = classesFor({ size: 'icon-xs' })
+    const classes = classesFor({ variant: 'primary', size: 'icon-xs' })
     expect(classes).toContain('ui-button--icon-xs')
   })
 
   it('maps icon-sm to ui-button--icon-sm', () => {
-    const classes = classesFor({ size: 'icon-sm' })
+    const classes = classesFor({ variant: 'primary', size: 'icon-sm' })
     expect(classes).toContain('ui-button--icon-sm')
   })
 

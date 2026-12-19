@@ -72,6 +72,7 @@ export function MessageComposer({
         <Tooltip>
           <TooltipTrigger interactive asChild>
             <Button
+              variant="primary"
               type="submit"
               size="icon-md"
               aria-label={MESSAGES_ACTION_COPY.send}

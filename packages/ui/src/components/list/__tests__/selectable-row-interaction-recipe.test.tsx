@@ -97,7 +97,9 @@ describe('selectable row interaction recipe (hosts)', () => {
     render(
       <DropdownMenu defaultOpen>
         <DropdownMenuTrigger asChild>
-          <Button type="button">Open</Button>
+          <Button variant="primary" type="button">
+            Open
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <MenuChoiceRow heading="Choice" supporting="Details" onSelect={() => {}} />

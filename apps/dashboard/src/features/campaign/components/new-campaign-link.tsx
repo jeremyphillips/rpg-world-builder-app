@@ -9,7 +9,12 @@ type NewCampaignLinkProps = Pick<ButtonLinkProps, 'variant' | 'size'>
 
 export function NewCampaignLink({ variant, size }: NewCampaignLinkProps) {
   return (
-    <ButtonLink link={<Link to={ROUTES.campaign.create} />} variant={variant} size={size}>
+    <ButtonLink
+      variant="primary"
+      link={<Link to={ROUTES.campaign.create} />}
+      variant={variant}
+      size={size}
+    >
       {CAMPAIGNS_OVERVIEW_COPY.newCampaignLabel}
     </ButtonLink>
   )

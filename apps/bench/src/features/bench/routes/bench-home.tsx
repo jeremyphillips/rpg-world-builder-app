@@ -63,7 +63,7 @@ export function BenchHome() {
             />
             <TicketCreateDialog
               defaultStatus="up_next"
-              trigger={<Button>Add to Up Next</Button>}
+              trigger={<Button variant="primary">Add to Up Next</Button>}
               onCreated={selectTicket}
             />
           </div>

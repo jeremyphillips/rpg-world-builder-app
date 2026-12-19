@@ -199,6 +199,7 @@ export function AdminUserDetail() {
 
       <div className="flex flex-wrap gap-2">
         <ButtonLink
+          variant="primary"
           link={<Link to={ROUTES.admin.user.campaigns(user.id)} />}
           variant="outline"
           size="sm"
@@ -206,6 +207,7 @@ export function AdminUserDetail() {
           View campaigns
         </ButtonLink>
         <ButtonLink
+          variant="primary"
           link={<Link to={ROUTES.admin.user.characters(user.id)} />}
           variant="outline"
           size="sm"

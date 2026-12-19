@@ -19,7 +19,9 @@ export const Default: StoryObj = {
     const [open, setOpen] = useState(false)
     return (
       <>
-        <Button onClick={() => setOpen(true)}>Publish</Button>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          Publish
+        </Button>
         <ConfirmDialog
           open={open}
           onOpenChange={setOpen}
@@ -88,7 +90,9 @@ export const WithBody: StoryObj = {
     const [open, setOpen] = useState(false)
     return (
       <>
-        <Button onClick={() => setOpen(true)}>Create</Button>
+        <Button variant="primary" onClick={() => setOpen(true)}>
+          Create
+        </Button>
         <ConfirmDialog
           open={open}
           onOpenChange={setOpen}

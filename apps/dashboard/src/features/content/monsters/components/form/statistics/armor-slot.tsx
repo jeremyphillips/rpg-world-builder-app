@@ -234,7 +234,7 @@ export function MonsterArmorSlotAction({
         armorClassRules={ctx.armorClassRules}
         selection={{ value: pendingId, onValueChange: setPendingId }}
         footer={
-          <Button type="button" disabled={unchanged} onClick={commit}>
+          <Button variant="primary" type="button" disabled={unchanged} onClick={commit}>
             {copy.select}
           </Button>
         }

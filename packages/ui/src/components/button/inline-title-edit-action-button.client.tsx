@@ -17,15 +17,17 @@ export function InlineTitleEditActionButton({
   'aria-label': ariaLabel = 'Edit name',
 }: InlineTitleEditActionButtonProps) {
   return (
-    <ActionButton
-      action="edit"
-      variant="ghost"
-      size={INLINE_TITLE_EDIT_ACTION_BUTTON_SIZE}
-      aria-label={ariaLabel}
-      aria-hidden={editing ? true : undefined}
-      tabIndex={editing ? -1 : 0}
-      className={editing ? 'invisible shrink-0' : 'shrink-0'}
-      onClick={onClick}
-    />
+    <span className={editing ? 'invisible inline-flex shrink-0' : 'inline-flex shrink-0'}>
+      <ActionButton
+        action="edit"
+        variant="ghost"
+        size={INLINE_TITLE_EDIT_ACTION_BUTTON_SIZE}
+        aria-label={ariaLabel}
+        aria-hidden={editing ? true : undefined}
+        tabIndex={editing ? -1 : 0}
+        className="shrink-0"
+        onClick={onClick}
+      />
+    </span>
   )
 }

@@ -20,7 +20,12 @@ describe('OptionalDisclosureAction', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Add note' })
-    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button--sm')
+    expect(button).toHaveClass(
+      'text-foreground',
+      'text-action-standalone',
+      'ui-button--sm',
+      'ui-button--content-align-start',
+    )
     expect(button).not.toHaveClass('hover:bg-accent')
   })
 

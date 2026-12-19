@@ -58,11 +58,16 @@ export function CharacterBuilderFooter({
         ) : null}
 
         {onReview ? (
-          <Button type="button" disabled={createDisabled} onClick={onCreateCharacter}>
+          <Button
+            variant="primary"
+            type="button"
+            disabled={createDisabled}
+            onClick={onCreateCharacter}
+          >
             {isCreating ? creatingLabel : createLabel}
           </Button>
         ) : canContinue ? (
-          <Button type="button" onClick={onContinue}>
+          <Button variant="primary" type="button" onClick={onContinue}>
             Continue
           </Button>
         ) : null}

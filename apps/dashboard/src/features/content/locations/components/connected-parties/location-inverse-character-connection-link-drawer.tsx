@@ -304,7 +304,12 @@ function LocationInverseCharacterConnectionLinkDrawerContent({
       }
       footer={
         activeKind && (mode === 'changeKind' || selectedCharacterId) ? (
-          <Button type="button" disabled={!canSubmit} onClick={() => void handleSubmit()}>
+          <Button
+            variant="primary"
+            type="button"
+            disabled={!canSubmit}
+            onClick={() => void handleSubmit()}
+          >
             {submitLabel}
           </Button>
         ) : undefined

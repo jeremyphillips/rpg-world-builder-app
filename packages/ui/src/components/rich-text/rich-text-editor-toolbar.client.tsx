@@ -1,7 +1,6 @@
 'use client'
 
 import type { Editor } from '@tiptap/react'
-import { cn } from '../../lib/utils'
 import { Button } from '../button/button.client'
 import { Icon } from '../icon/icon'
 import type { IconName } from '../icon/icon.types'
@@ -90,7 +89,6 @@ function RichTextFormatButtons({
       key={label}
       variant="ghost"
       size="icon-md"
-      className={cn('h-7 w-7', editor && isActive(editor) && 'bg-accent text-accent-foreground')}
       aria-label={label}
       aria-pressed={editor ? isActive(editor) : false}
       disabled={disabled || !editor}
@@ -141,7 +139,6 @@ export function RichTextEditorToolbar({
         <Button
           variant="ghost"
           size="icon-md"
-          className="h-7 w-7"
           aria-label="Table"
           disabled={disabled || !editor}
           onClick={() => editor?.commands.beginTableEmbedCreate()}
@@ -169,10 +166,6 @@ export function RichTextEditorToolbar({
             <Button
               variant="ghost"
               size="icon-md"
-              className={cn(
-                'h-7 w-7',
-                editor?.isActive('link') && 'bg-accent text-accent-foreground',
-              )}
               aria-label="Link"
               aria-pressed={editor?.isActive('link') ?? false}
               disabled={disabled || !editor}

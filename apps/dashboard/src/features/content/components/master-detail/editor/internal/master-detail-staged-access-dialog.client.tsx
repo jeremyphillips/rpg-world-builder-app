@@ -125,7 +125,7 @@ export function MasterDetailStagedAccessDialog({
               <Button type="button" variant="secondary" onClick={discard}>
                 Cancel
               </Button>
-              <Button type="button" onClick={apply} disabled={applyDisabled}>
+              <Button variant="primary" type="button" onClick={apply} disabled={applyDisabled}>
                 Apply
               </Button>
             </Modal.FooterActions>

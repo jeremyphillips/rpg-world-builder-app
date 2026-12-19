@@ -8,7 +8,7 @@ export type AutoFillRemainingActionProps = {
 /** MVP: single strategy button; future: dropdown trigger for multiple fill strategies. */
 export function AutoFillRemainingAction({ label, onAutoFill }: AutoFillRemainingActionProps) {
   return (
-    <Button type="button" variant="text" size="sm" className="font-normal" onClick={onAutoFill}>
+    <Button type="button" variant="text" size="sm" onClick={onAutoFill}>
       {label}
     </Button>
   )

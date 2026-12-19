@@ -20,7 +20,7 @@ export const WithActions: Story = {
   args: {
     heading: 'Species',
     actions: (
-      <ButtonLink link={<Link to="/new" />} size="sm">
+      <ButtonLink variant="primary" link={<Link to="/new" />} size="sm">
         New
       </ButtonLink>
     ),

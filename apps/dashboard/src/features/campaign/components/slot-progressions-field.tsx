@@ -281,7 +281,7 @@ export function SlotProgressionsField() {
             }}
           />
           <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={handleCreateCustom}>
+            <Button variant="primary" type="button" size="sm" onClick={handleCreateCustom}>
               Continue
             </Button>
             <Button

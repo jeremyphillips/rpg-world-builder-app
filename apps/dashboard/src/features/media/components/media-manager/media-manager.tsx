@@ -134,7 +134,7 @@ function MediaManagerSessionContent({
             <Button type="button" variant="outline" disabled={saving} onClick={dismiss}>
               Cancel
             </Button>
-            <Button type="button" disabled={blocked} onClick={() => void save()}>
+            <Button variant="primary" type="button" disabled={blocked} onClick={() => void save()}>
               {saving ? 'Saving…' : 'Save changes'}
             </Button>
           </div>

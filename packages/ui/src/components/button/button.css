@@ -123,7 +123,8 @@
     background-color: color-mix(in oklch, var(--accent) 80%, transparent);
   }
 
-  .ui-button--ghost[aria-expanded='true'] {
+  .ui-button--ghost[aria-expanded='true'],
+  .ui-button--ghost[aria-pressed='true'] {
     background-color: var(--accent);
     color: var(--accent-foreground);
   }
@@ -235,6 +236,15 @@
   .ui-button--text.ui-button--md,
   .ui-button--text.ui-button--lg {
     padding-block: 0;
+  }
+
+  .ui-button--text.ui-button--content-align-start {
+    justify-content: flex-start;
+  }
+
+  .ui-button--text.w-full {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   /* --- Attached family (grouped field trailing segment) --- */

@@ -46,7 +46,7 @@ export const Default: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open equipment picker
         </Button>
         <EquipmentPickerDrawer {...args} open={open} onOpenChange={setOpen} />
@@ -308,7 +308,7 @@ export const Selection: Story = {
     items: equipmentPickerItemsFixture.slice(0, 2),
     workflowMode: 'loadout',
     selection: { value: null, onValueChange: () => undefined },
-    footer: <Button>Select armor</Button>,
+    footer: <Button variant="primary">Select armor</Button>,
   },
 }
 

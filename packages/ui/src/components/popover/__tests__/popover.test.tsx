@@ -16,7 +16,9 @@ describe('Popover', () => {
     render(
       <Popover>
         <PopoverTrigger asChild>
-          <Button type="button">Open</Button>
+          <Button variant="primary" type="button">
+            Open
+          </Button>
         </PopoverTrigger>
         <PopoverContent>Score menu</PopoverContent>
       </Popover>,
@@ -32,7 +34,9 @@ describe('Popover', () => {
     render(
       <Popover>
         <PopoverTrigger asChild>
-          <Button type="button">Open</Button>
+          <Button variant="primary" type="button">
+            Open
+          </Button>
         </PopoverTrigger>
         <PopoverContent arrow>Score menu</PopoverContent>
       </Popover>,

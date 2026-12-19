@@ -40,7 +40,11 @@ export function HomebrewDetailFallback({
       ) : null}
       <Text variant="muted">{message}</Text>
       {status === 'unknown' && campaignId ? (
-        <ButtonLink link={<Link to={ROUTES.homebrew.hub(campaignId)} />} variant="outline">
+        <ButtonLink
+          variant="primary"
+          link={<Link to={ROUTES.homebrew.hub(campaignId)} />}
+          variant="outline"
+        >
           Back to Homebrew
         </ButtonLink>
       ) : null}

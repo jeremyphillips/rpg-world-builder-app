@@ -13,7 +13,11 @@ describe('IndexPageIntro', () => {
           title="Campaigns"
           description="Create and manage shared game worlds."
           showActionsInHeader
-          actions={<ButtonLink link={<Link to="/campaigns/new" />}>New campaign</ButtonLink>}
+          actions={
+            <ButtonLink variant="primary" link={<Link to="/campaigns/new" />}>
+              New campaign
+            </ButtonLink>
+          }
         />
       </MemoryRouter>,
     )
@@ -28,7 +32,11 @@ describe('IndexPageIntro', () => {
         <IndexPageIntro
           title="Campaigns"
           description="Create and manage shared game worlds."
-          actions={<ButtonLink link={<Link to="/campaigns/new" />}>New campaign</ButtonLink>}
+          actions={
+            <ButtonLink variant="primary" link={<Link to="/campaigns/new" />}>
+              New campaign
+            </ButtonLink>
+          }
         />
       </MemoryRouter>,
     )
@@ -44,7 +52,11 @@ describe('IndexPageEmptyState', () => {
         <IndexPageEmptyState
           heading="You have not created or joined a campaign yet."
           body="Create one to invite players, organize sessions, and manage campaign content."
-          actions={<ButtonLink link={<Link to="/campaigns/new" />}>New campaign</ButtonLink>}
+          actions={
+            <ButtonLink variant="primary" link={<Link to="/campaigns/new" />}>
+              New campaign
+            </ButtonLink>
+          }
         />
       </MemoryRouter>,
     )

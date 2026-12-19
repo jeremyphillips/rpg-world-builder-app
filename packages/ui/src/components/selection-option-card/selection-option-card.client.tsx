@@ -114,7 +114,7 @@ export function SelectionOptionCardHeaderAction({
       type="button"
       variant="text"
       size={buttonSize}
-      className={cn('shrink-0', density !== 'spacious' && 'text-control-action-xs')}
+      className="shrink-0"
       aria-label={ariaLabel}
       onClick={onClick}
     >

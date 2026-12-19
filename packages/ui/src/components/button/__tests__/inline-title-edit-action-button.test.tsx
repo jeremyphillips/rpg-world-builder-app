@@ -12,8 +12,10 @@ describe('InlineTitleEditActionButton', () => {
 
   it('hides the control from interaction while editing', () => {
     const { container } = render(<InlineTitleEditActionButton editing onClick={vi.fn()} />)
+    const shell = container.querySelector('span.invisible')
     const button = container.querySelector('button')
-    expect(button).toHaveClass('invisible', 'ui-button--icon-xs')
+    expect(shell).toBeInTheDocument()
+    expect(button).toHaveClass('ui-button--icon-xs')
     expect(button).toHaveAttribute('aria-hidden', 'true')
     expect(button).toHaveAttribute('tabindex', '-1')
   })

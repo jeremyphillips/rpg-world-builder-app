@@ -89,12 +89,15 @@ describe('icon owner class exclusivity', () => {
   })
 
   it('emits exactly one button icon-size class for labeled, icon, text, and attached buttons', () => {
-    expect(matchingClasses(buttonVariants({ size: 'sm' }), BUTTON_ICON_SIZE_CLASSES)).toEqual([
-      'ui-button--sm',
-    ])
-    expect(matchingClasses(buttonVariants({ size: 'icon-md' }), BUTTON_ICON_SIZE_CLASSES)).toEqual([
-      'ui-button--icon-md',
-    ])
+    expect(
+      matchingClasses(buttonVariants({ variant: 'primary', size: 'sm' }), BUTTON_ICON_SIZE_CLASSES),
+    ).toEqual(['ui-button--sm'])
+    expect(
+      matchingClasses(
+        buttonVariants({ variant: 'ghost', size: 'icon-md' }),
+        BUTTON_ICON_SIZE_CLASSES,
+      ),
+    ).toEqual(['ui-button--icon-md'])
     expect(
       matchingClasses(buttonVariants({ variant: 'text', size: 'xs' }), BUTTON_ICON_SIZE_CLASSES),
     ).toEqual(['ui-button--xs'])

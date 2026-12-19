@@ -73,7 +73,7 @@ export function EpicDetailPage() {
               epicId={epic.id}
               onSelectTicket={selectTicket}
             />
-            <Button type="button" onClick={() => setCreateOpen(true)}>
+            <Button variant="primary" type="button" onClick={() => setCreateOpen(true)}>
               Add ticket
             </Button>
             <TicketCreateDialog

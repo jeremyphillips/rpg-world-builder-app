@@ -497,6 +497,7 @@ function QuickNpcStartingEquipmentPackageSection({
           <Text variant="emphasis">{QUICK_NPC_NO_STARTING_PACKAGE_HEADING}</Text>
           <Text variant="caption">{QUICK_NPC_NO_STARTING_PACKAGE_BODY}</Text>
           <Button
+            variant="primary"
             type="button"
             size="xs"
             onClick={() => {

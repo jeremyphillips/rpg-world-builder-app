@@ -22,7 +22,7 @@ export function itAxe(name: string, fn: () => void | Promise<void>, timeout?: nu
  * browser. Pass `options.rules` to override or extend the axe run config.
  *
  * @example
- * const { container } = render(<Button>Save</Button>)
+ * const { container } = render(<Button variant="primary">Save</Button>)
  * await expectNoAxeViolations(container)
  */
 export async function expectNoAxeViolations(

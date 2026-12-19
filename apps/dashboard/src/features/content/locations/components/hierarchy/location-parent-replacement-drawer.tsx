@@ -107,7 +107,12 @@ function LocationParentReplacementDrawerFooter({
 
   if (pickerEnabled && hasCandidates) {
     return (
-      <Button type="button" disabled={!canSubmit || isSubmitting} onClick={onSubmit}>
+      <Button
+        variant="primary"
+        type="button"
+        disabled={!canSubmit || isSubmitting}
+        onClick={onSubmit}
+      >
         {resolveLocationParentReplacementDrawerSubmitLabel({ surface, mode })}
       </Button>
     )

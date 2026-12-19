@@ -636,7 +636,12 @@ function LocationInversePeopleConnectionLinkDrawerContent({
           noItemsMessage="No organizations are available."
           footer={
             showEntityPicker && !editingKind && selectedOrganizationId && organizationDomain ? (
-              <Button type="button" disabled={!canSubmit} onClick={() => void handleSubmit()}>
+              <Button
+                variant="primary"
+                type="button"
+                disabled={!canSubmit}
+                onClick={() => void handleSubmit()}
+              >
                 {submitLabel}
               </Button>
             ) : undefined
@@ -741,7 +746,12 @@ function LocationInversePeopleConnectionLinkDrawerContent({
         noItemsMessage="No characters are available."
         footer={
           showEntityPicker && !editingKind && selectedCharacterId && characterKind ? (
-            <Button type="button" disabled={!canSubmit} onClick={() => void handleSubmit()}>
+            <Button
+              variant="primary"
+              type="button"
+              disabled={!canSubmit}
+              onClick={() => void handleSubmit()}
+            >
               {submitLabel}
             </Button>
           ) : undefined

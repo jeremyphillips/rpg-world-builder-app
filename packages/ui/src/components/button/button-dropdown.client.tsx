@@ -520,9 +520,10 @@ export function ButtonDropdown({
         ) : (
           <Button
             type="button"
-            variant={variant ?? 'primary'}
+            variant={variant ?? 'outline'}
             size={size}
-            className={cn(width === 'fit' && 'w-fit shrink-0', className)}
+            width={width === 'fit' ? 'fit' : undefined}
+            className={className}
             aria-haspopup="menu"
             aria-expanded={open}
             aria-controls={listboxId}
