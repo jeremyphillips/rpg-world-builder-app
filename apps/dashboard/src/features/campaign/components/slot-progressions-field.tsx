@@ -248,7 +248,7 @@ export function SlotProgressionsField() {
             <Button
               type="button"
               size="sm"
-              variant={createKindDraft === 'leveled' ? 'default' : 'outline'}
+              variant={createKindDraft === 'leveled' ? 'primary' : 'outline'}
               onClick={() => {
                 setCreateKindDraft('leveled')
                 setCreateRecoveryDraft(defaultSlotProgressionRecovery('leveled').minimumRest)
@@ -259,7 +259,7 @@ export function SlotProgressionsField() {
             <Button
               type="button"
               size="sm"
-              variant={createKindDraft === 'pact' ? 'default' : 'outline'}
+              variant={createKindDraft === 'pact' ? 'primary' : 'outline'}
               onClick={() => {
                 setCreateKindDraft('pact')
                 setCreateRecoveryDraft(defaultSlotProgressionRecovery('pact').minimumRest)

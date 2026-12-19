@@ -113,7 +113,7 @@ export function CharactersOverview() {
 
   const characterActions = (
     <>
-      <ButtonLink variant="primary" link={<Link to={ROUTES.characters.import} />} variant="outline">
+      <ButtonLink link={<Link to={ROUTES.characters.import} />} variant="outline">
         {CHARACTERS_OVERVIEW_COPY.importLabel}
       </ButtonLink>
       <ButtonLink variant="primary" link={<Link to={ROUTES.characters.new} />}>

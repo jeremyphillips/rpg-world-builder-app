@@ -6,6 +6,7 @@ import { findBannedClassTokens } from './field-typography-variants-output.lib'
 export const BUTTON_ALLOWED_COMPOSITION_CLASS_PREFIXES = [
   'ui-split-button__',
   'ui-radio-card__',
+  'ui-data-table__',
   'dash-global-search-trigger',
 ] as const
 

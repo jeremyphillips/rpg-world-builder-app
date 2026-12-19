@@ -32,7 +32,6 @@ function AvailabilityAlertActions({
     <>
       {actions.map((action) => (
         <ButtonLink
-          variant="primary"
           key={`${action.label}-${action.href}`}
           link={<Link to={action.href} />}
           variant="outline"

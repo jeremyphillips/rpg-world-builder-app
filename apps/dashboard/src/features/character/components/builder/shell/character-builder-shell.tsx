@@ -407,11 +407,7 @@ export function CharacterBuilderShell({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             {chrome.importHref && chrome.importLabel ? (
-              <ButtonLink
-                variant="primary"
-                link={<Link to={chrome.importHref} />}
-                variant="outline"
-              >
+              <ButtonLink link={<Link to={chrome.importHref} />} variant="outline">
                 {chrome.importLabel}
               </ButtonLink>
             ) : null}

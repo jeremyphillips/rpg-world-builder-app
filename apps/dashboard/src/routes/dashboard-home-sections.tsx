@@ -54,12 +54,7 @@ export function DashboardHomeSections({
       })}
 
       {showAllCampaignsLink ? (
-        <ButtonLink
-          variant="primary"
-          link={<Link to={ROUTES.campaign.list} />}
-          variant="outline"
-          size="sm"
-        >
+        <ButtonLink link={<Link to={ROUTES.campaign.list} />} variant="outline" size="sm">
           View all campaigns
         </ButtonLink>
       ) : null}

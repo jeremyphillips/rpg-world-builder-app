@@ -49,7 +49,6 @@ export function NpcsOverview() {
   const actions = canManage ? (
     <div className="flex flex-wrap gap-2">
       <ButtonLink
-        variant="primary"
         link={<Link to={ROUTES.campaign.npcs.import(campaignId)} />}
         size="sm"
         variant="outline"

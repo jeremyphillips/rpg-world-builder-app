@@ -21,12 +21,7 @@ export function SiteHero() {
         <ButtonLink variant="primary" link={<Link href={ROUTES.signup} />} size="lg">
           Get started
         </ButtonLink>
-        <ButtonLink
-          variant="primary"
-          link={<Link href={ROUTES.login} />}
-          variant="outline"
-          size="lg"
-        >
+        <ButtonLink link={<Link href={ROUTES.login} />} variant="outline" size="lg">
           Log in
         </ButtonLink>
       </div>

@@ -85,6 +85,12 @@ export const DATA_TABLE_CLASS_SPECS: DataTableClassSpec[] = [
     useCase: 'Trailing actions column.',
   },
   {
+    key: 'sort-trigger',
+    className: 'ui-data-table__sort-trigger',
+    keyValues: 'ghost sm sort control in column header',
+    useCase: 'SortableHeader trigger — layout nudge owned by data-table CSS.',
+  },
+  {
     key: 'sort-icon-idle',
     className: 'ui-data-table__sort-icon ui-data-table__sort-icon--idle',
     keyValues: 'opacity 0 → 0.5 on head hover/focus-within',

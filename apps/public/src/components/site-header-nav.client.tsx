@@ -24,10 +24,10 @@ export function SiteHeaderNav() {
 
   return (
     <>
-      <ButtonLink variant="primary" link={<Link href={ROUTES.login} />} variant="ghost" size="sm">
+      <ButtonLink link={<Link href={ROUTES.login} />} variant="ghost" size="sm">
         Log in
       </ButtonLink>
-      <ButtonLink variant="primary" link={<Link href={ROUTES.signup} />} size="sm">
+      <ButtonLink link={<Link href={ROUTES.signup} />} variant="primary" size="sm">
         Sign up
       </ButtonLink>
     </>

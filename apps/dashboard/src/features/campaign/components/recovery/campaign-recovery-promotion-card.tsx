@@ -13,13 +13,12 @@ type CampaignRecoveryPromotionCardProps = {
 export function CampaignRecoveryPromotionCard({ promotion }: CampaignRecoveryPromotionCardProps) {
   const variant =
     promotion.actionLabel && isCampaignOnboardingPrimaryAction(promotion.actionLabel)
-      ? 'default'
+      ? 'primary'
       : 'outline'
 
   const action =
     promotion.href && promotion.actionLabel ? (
       <ButtonLink
-        variant="primary"
         link={
           promotion.kind === 'pending_invite' ? (
             <a href={promotion.href} />

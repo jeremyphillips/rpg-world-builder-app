@@ -206,6 +206,12 @@
     z-index: 10;
   }
 
+  /* --- Sort header trigger --- */
+
+  .ui-data-table__sort-trigger {
+    margin-inline-start: -0.5rem;
+  }
+
   /* --- Sort icon --- */
 
   .ui-data-table__sort-icon {

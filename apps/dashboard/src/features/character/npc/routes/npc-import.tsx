@@ -42,11 +42,7 @@ export function NpcImportRoute() {
           <Heading variant="page" as="h1">
             Import D&amp;D Beyond NPC
           </Heading>
-          <ButtonLink
-            variant="primary"
-            link={<Link to={ROUTES.campaign.npcs.list(campaignId)} />}
-            variant="outline"
-          >
+          <ButtonLink link={<Link to={ROUTES.campaign.npcs.list(campaignId)} />} variant="outline">
             Back to NPCs
           </ButtonLink>
         </div>

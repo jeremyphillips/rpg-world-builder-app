@@ -315,7 +315,7 @@ export function SortableHeader<TData, TValue>({
   const ariaLabel = `Sort by ${headerLabel}`
   const sorted = column.getIsSorted()
   const toggleSort = () => column.toggleSorting(column.getIsSorted() === 'asc')
-  const sortButtonClassName = '-ml-2 h-7 data-[state=open]:bg-accent'
+  const sortButtonClassName = 'ui-data-table__sort-trigger'
 
   const sortIcon =
     sorted === 'asc' ? (
@@ -541,8 +541,8 @@ export function RowActionsMenu({
   contentClassName = 'w-48',
   triggerRef,
 }: RowActionsMenuProps) {
-  const triggerClassName =
-    triggerSize === 'compact' || triggerVariant === 'outline-icon' ? undefined : 'size-8 p-0'
+  const triggerButtonSize =
+    triggerSize === 'compact' ? 'icon-xs' : triggerVariant === 'outline-icon' ? 'sm' : 'icon-sm'
 
   return (
     <DropdownMenu>
@@ -550,8 +550,7 @@ export function RowActionsMenu({
         <Button
           ref={triggerRef}
           variant={triggerVariant === 'outline-icon' ? 'outline' : 'ghost'}
-          size={triggerSize === 'compact' ? 'icon-xs' : 'sm'}
-          className={triggerClassName}
+          size={triggerButtonSize}
           aria-label={triggerLabel}
           disabled={disabled}
         >

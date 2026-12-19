@@ -11,7 +11,7 @@ type DashboardHomeStarterCardsProps = {
 }
 
 export function DashboardHomeStarterCards({ hasCampaignRows }: DashboardHomeStarterCardsProps) {
-  const newCampaignVariant = hasCampaignRows ? 'outline' : 'default'
+  const newCampaignVariant = hasCampaignRows ? 'outline' : 'primary'
   const starterCardTone = 'quiet'
 
   return (

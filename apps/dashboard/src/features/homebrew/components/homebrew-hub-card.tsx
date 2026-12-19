@@ -23,7 +23,7 @@ export function HomebrewHubCard({
       header={{ title, description }}
       footer={
         <>
-          <ButtonLink variant="primary" link={<Link to={viewHref} />} variant="outline" size="sm">
+          <ButtonLink link={<Link to={viewHref} />} variant="outline" size="sm">
             View
           </ButtonLink>
           {showCreate && createHref ? (
