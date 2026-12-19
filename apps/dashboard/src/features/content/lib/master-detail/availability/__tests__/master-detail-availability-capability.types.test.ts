@@ -12,6 +12,30 @@ type _UnsupportedIsClosed = Expect<
   MasterDetailAvailabilityCapability extends { kind: 'unsupported' } ? true : false
 >
 
+type _BooleanHasNoSettingsOpener = Expect<
+  Extract<MasterDetailAvailabilityCapability, { kind: 'boolean' }> extends {
+    onOpenSettings: unknown
+  }
+    ? false
+    : true
+>
+
+type _RestrictedHasNoMenuWrites = Expect<
+  Extract<MasterDetailAvailabilityCapability, { kind: 'restricted' }> extends {
+    onCheckedChange: unknown
+  }
+    ? false
+    : true
+>
+
+type _UnsupportedHasNoPresentation = Expect<
+  Extract<MasterDetailAvailabilityCapability, { kind: 'unsupported' }> extends {
+    presentation: unknown
+  }
+    ? false
+    : true
+>
+
 describe('MasterDetailAvailabilityCapability invariants', () => {
   it('does not expose menu wiring on unsupported rows', () => {
     expect(
@@ -44,4 +68,9 @@ describe('MasterDetailAvailabilityCapability invariants', () => {
   })
 })
 
-export type { _UnsupportedIsClosed }
+export type {
+  _BooleanHasNoSettingsOpener,
+  _RestrictedHasNoMenuWrites,
+  _UnsupportedHasNoPresentation,
+  _UnsupportedIsClosed,
+}

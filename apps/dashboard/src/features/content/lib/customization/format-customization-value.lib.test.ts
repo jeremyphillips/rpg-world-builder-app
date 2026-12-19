@@ -2,6 +2,11 @@ import { buildContentPurposeSelectors } from '@rpg/contracts'
 import type { ComboboxFieldConfig, FieldConfig } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
+import {
+  AVAILABILITY_STATUS_AVAILABLE,
+  AVAILABILITY_STATUS_UNAVAILABLE,
+} from '@/lib/campaign-availability/availability-status-summary.lib'
+
 import { formatContentReferenceUnavailable } from '../content-type-labels'
 import { spellReferencePresentationFromCtx } from '../form-options/content-field-option.lib'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -19,6 +24,37 @@ function buildSpellCtx(spellCatalogStatus: ContentFormCtx['spellCatalogStatus'])
 }
 
 const missingClassSlug = 'srd-cc-5.2.1:missing-class'
+
+describe('formatCustomizationValue body-row availability', () => {
+  it('formats effective defaults as Available / Unavailable instead of Yes / No', () => {
+    expect(
+      formatCustomizationValue({
+        path: 'available',
+        value: undefined,
+        field: undefined,
+        ctx: {},
+      }),
+    ).toBe(AVAILABILITY_STATUS_AVAILABLE.label)
+
+    expect(
+      formatCustomizationValue({
+        path: 'actions.0.available',
+        value: true,
+        field: undefined,
+        ctx: {},
+      }),
+    ).toBe(AVAILABILITY_STATUS_AVAILABLE.label)
+
+    expect(
+      formatCustomizationValue({
+        path: 'actions.0.available',
+        value: false,
+        field: undefined,
+        ctx: {},
+      }),
+    ).toBe(AVAILABILITY_STATUS_UNAVAILABLE.label)
+  })
+})
 
 describe('formatCustomizationValue reference labels', () => {
   it('shows content-type unavailable copy when resolveOptionLabel returns undefined', () => {

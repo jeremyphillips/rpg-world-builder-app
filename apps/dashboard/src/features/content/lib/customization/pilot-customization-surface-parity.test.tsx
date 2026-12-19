@@ -1,16 +1,7 @@
 import { loadSeedClasses } from '@rpg/catalog/classes'
-import { loadSeedMonsters } from '@rpg/catalog/monsters'
+import { getMonsterBySlug, loadSeedMonsters } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
-import {
-  emptyOverlayChangeCounts,
-  matchesContentCustomizationFilter,
-  type ContentCustomizationSummary,
-  type OverlayChangeEntry,
-} from '@rpg/contracts'
-import { PreviewRail } from '@rpg/ui'
-import { ModificationIndicator } from '@rpg/ui'
-import { cleanup, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { emptyOverlayChangeCounts, matchesContentCustomizationFilter } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { classFormDef } from '../../classes/lib/class-form-def'
@@ -30,143 +21,16 @@ import {
   pilotMonsterFormCtx,
   pilotSpellFormCtx,
 } from './__tests__/pilot-form-ctx.lib'
-import { ContentCatalogLayerBadge } from './components/content-catalog-layer-badge'
-import { CampaignChangesCard } from './components/campaign-changes-card'
-import { CampaignChangesDrawer } from './components/campaign-changes-drawer'
-import { ViewChangesAction } from './components/view-changes-action'
-import { formatCustomizationSummary } from './format-customization-summary'
-import { CUSTOMIZATION_UNOWNED_SECTION_ID, type CustomizationSection } from './customization.types'
 import { resolveCustomizationSections } from './resolve-customization-sections'
+import {
+  B8_MONSTER_RULESET_ID,
+  excludeLichDeathlyTeleportDraft,
+  excludeSkeletonShortswordDraft,
+} from './__tests__/b8-monster-availability-fixtures.lib'
+import { assertManagedSurfaceParity } from './__tests__/pilot-customization-surface-parity.lib'
 import { resolvePilotOverlayChanges } from './__tests__/pilot-overlay-resolve.lib'
 
 const monsterCtx = pilotMonsterFormCtx
-
-function previewRailCustomizationCounts(
-  sections: readonly CustomizationSection[],
-): Map<string, number> {
-  return new Map(
-    sections
-      .filter((section) => section.sectionId !== CUSTOMIZATION_UNOWNED_SECTION_ID)
-      .map((section) => [section.sectionId, section.count]),
-  )
-}
-
-function assertManagedSurfaceParity(args: {
-  def: AnyContentFormDef
-  ctx: typeof pilotMonsterFormCtx
-  summary: ContentCustomizationSummary
-  changeSet: {
-    entries: OverlayChangeEntry[]
-    diagnostics: { identityConflicts: []; orphanedSeedOverrides: [] }
-  }
-}) {
-  const sections = resolveCustomizationSections(args.def, args.ctx, args.changeSet)
-  const ownedSections = sections.filter(
-    (section) => section.sectionId !== CUSTOMIZATION_UNOWNED_SECTION_ID,
-  )
-  expect(sections.some((section) => section.sectionId === CUSTOMIZATION_UNOWNED_SECTION_ID)).toBe(
-    false,
-  )
-
-  const sectionEntryTotal = ownedSections.reduce((sum, section) => sum + section.count, 0)
-  if (args.summary.counts) {
-    expect(sectionEntryTotal).toBe(args.summary.counts.totalCount)
-    expect(formatCustomizationSummary(args.summary.counts).length).toBeGreaterThan(0)
-
-    render(<CampaignChangesCard counts={args.summary.counts} onReviewChanges={() => {}} />)
-    expect(screen.getByText('Campaign changes')).toBeInTheDocument()
-    for (const [key, count] of Object.entries(args.summary.counts)) {
-      if (key === 'totalCount' || count === 0) continue
-      const singular =
-        key === 'changedValueCount'
-          ? 'changed value'
-          : key === 'changedItemCount'
-            ? 'changed item'
-            : key === 'reorderedListCount'
-              ? 'reordered list'
-              : key === 'addedItemCount'
-                ? 'added item'
-                : 'removed item'
-      const plural = `${singular}s`
-      expect(
-        screen.getByText(new RegExp(`${count} .*(${singular}|${plural})`, 'i')),
-      ).toBeInTheDocument()
-    }
-  }
-
-  const railCounts = previewRailCustomizationCounts(sections)
-  for (const section of ownedSections) {
-    expect(railCounts.get(section.sectionId)).toBe(section.count)
-  }
-
-  if (args.summary.state === 'modified' && ownedSections.length > 0 && args.summary.counts) {
-    const drawerSections = ownedSections.filter((section) => section.entries.length > 0)
-    cleanup()
-    const drawerView = render(
-      <MemoryRouter>
-        <CampaignChangesDrawer
-          open
-          onOpenChange={() => {}}
-          entityName="Pilot fixture"
-          counts={args.summary.counts}
-          sections={drawerSections}
-        />
-      </MemoryRouter>,
-    )
-    const drawer = drawerView.getByRole('dialog')
-    const drawerScope = within(drawer)
-    for (const section of drawerSections) {
-      if (section.title) {
-        expect(
-          drawerScope.getByRole('button', { name: new RegExp(section.title, 'i') }),
-        ).toBeInTheDocument()
-      }
-      for (const entry of section.entries.slice(0, 3)) {
-        expect(entry.title).not.toMatch(/^undefined\b/)
-        expect(drawerScope.getAllByText(entry.title).length).toBeGreaterThanOrEqual(1)
-      }
-    }
-
-    cleanup()
-    const railView = render(
-      <PreviewRail>
-        <PreviewRail.Sections defaultValue={ownedSections[0]!.sectionId}>
-          {ownedSections.map((section) => (
-            <PreviewRail.Section
-              key={section.sectionId}
-              id={section.sectionId}
-              label={section.title ?? section.sectionId}
-              marker="ready"
-              status="Ready"
-              supporting={<ModificationIndicator count={section.count} size="sm" />}
-            />
-          ))}
-        </PreviewRail.Sections>
-      </PreviewRail>,
-    )
-    const railScope = within(railView.container)
-    for (const section of ownedSections) {
-      expect(railScope.getAllByText(`${section.count} modified`).length).toBeGreaterThanOrEqual(1)
-    }
-  }
-
-  const listRow = { catalogLayer: 'system' as const, customization: args.summary }
-  if (args.summary.state === 'modified') {
-    expect(matchesContentCustomizationFilter(listRow, 'modified')).toBe(true)
-    expect(matchesContentCustomizationFilter(listRow, 'unmodified')).toBe(false)
-    render(<ContentCatalogLayerBadge catalogLayer="system" modified />)
-    expect(screen.getAllByText('Modified').length).toBeGreaterThan(0)
-    render(<ViewChangesAction onClick={() => {}} />)
-    expect(screen.getByRole('button', { name: 'View Changes' })).toBeInTheDocument()
-  } else if (args.summary.state === 'unmodified') {
-    expect(matchesContentCustomizationFilter(listRow, 'unmodified')).toBe(true)
-    expect(matchesContentCustomizationFilter(listRow, 'modified')).toBe(false)
-  } else if (args.summary.state === 'unresolved') {
-    expect(matchesContentCustomizationFilter(listRow, 'all')).toBe(true)
-    expect(matchesContentCustomizationFilter(listRow, 'modified')).toBe(false)
-    expect(matchesContentCustomizationFilter(listRow, 'unmodified')).toBe(false)
-  }
-}
 
 // Drawer and PreviewRail supporting counts are mounted here for modified fixtures.
 // The B7 acceptance matrix owns exhaustive five-category (incl. union) browser fixtures.
@@ -322,6 +186,46 @@ describe('pilot customization surface parity', () => {
       summary: resolved.summary,
       changeSet: resolved.changeSet,
     })
+  })
+
+  it('monsters (skeleton): one availability exclusion agrees across managed surfaces', () => {
+    const catalog = getMonsterBySlug(B8_MONSTER_RULESET_ID, 'skeleton')
+    const catalogSeed = catalogOverlaySeed(catalog as Record<string, unknown>)
+    const draft = excludeSkeletonShortswordDraft(catalogSeed)
+    const resolved = resolvePilotOverlayChanges({
+      participantId: 'monsters',
+      catalogSeed,
+      draft,
+    })
+
+    assertManagedSurfaceParity({
+      def: monsterFormDef,
+      ctx: monsterCtx,
+      summary: resolved.summary,
+      changeSet: resolved.changeSet,
+    })
+    expect(resolved.summary.counts?.changedItemCount).toBe(1)
+    expect(resolved.summary.counts?.totalCount).toBe(1)
+  })
+
+  it('monsters (lich): one legendary availability exclusion agrees across managed surfaces', () => {
+    const catalog = getMonsterBySlug(B8_MONSTER_RULESET_ID, 'lich')
+    const catalogSeed = catalogOverlaySeed(catalog as Record<string, unknown>)
+    const draft = excludeLichDeathlyTeleportDraft(catalogSeed)
+    const resolved = resolvePilotOverlayChanges({
+      participantId: 'monsters',
+      catalogSeed,
+      draft,
+    })
+
+    assertManagedSurfaceParity({
+      def: monsterFormDef,
+      ctx: monsterCtx,
+      summary: resolved.summary,
+      changeSet: resolved.changeSet,
+    })
+    expect(resolved.summary.counts?.changedItemCount).toBe(1)
+    expect(resolved.summary.counts?.totalCount).toBe(1)
   })
 
   it('unresolved overlays match only the customization All filter', () => {

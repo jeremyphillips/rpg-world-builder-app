@@ -1,11 +1,13 @@
+import { resolveAvailabilityStatusLabel } from '@/lib/campaign-availability/availability-status-summary.lib'
+
 import { CAMPAIGN_ACCESS_SECTION_LEGEND } from './campaign-access-labels'
 
 /** Collapsible filter label for campaign availability. */
 export const CAMPAIGN_ACCESS_TABLE_FILTER_LABEL = CAMPAIGN_ACCESS_SECTION_LEGEND
 
 /** Filter option labels. */
-export const CAMPAIGN_ACCESS_TABLE_FILTER_AVAILABLE = 'Available'
-export const CAMPAIGN_ACCESS_TABLE_FILTER_UNAVAILABLE = 'Unavailable'
+export const CAMPAIGN_ACCESS_TABLE_FILTER_AVAILABLE = resolveAvailabilityStatusLabel(true)
+export const CAMPAIGN_ACCESS_TABLE_FILTER_UNAVAILABLE = resolveAvailabilityStatusLabel(false)
 export const CAMPAIGN_ACCESS_TABLE_FILTER_ALL = 'All'
 
 /** Row-action popover labels. */

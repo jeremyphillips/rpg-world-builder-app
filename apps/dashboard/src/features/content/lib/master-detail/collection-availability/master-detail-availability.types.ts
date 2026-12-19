@@ -1,11 +1,13 @@
+import type { AvailabilityBroadStatusLabel } from '@/lib/campaign-availability/availability-status-summary.lib'
+
 import { resolveBroadAvailabilityPresentation } from '../../campaign-access/broad-availability-summary.lib'
 
 export type MasterDetailAvailabilityPresentation = {
   /** Stable identity for filter/pin — domain id or RHF field id. */
   rowId: string
   isAvailable: boolean
-  /** Broad header: "Available" | "Unavailable". */
-  statusLabel: 'Available' | 'Unavailable'
+  /** Broad header: shared Available / Unavailable copy. */
+  statusLabel: AvailabilityBroadStatusLabel
 }
 
 export function buildMasterDetailAvailabilityPresentation(

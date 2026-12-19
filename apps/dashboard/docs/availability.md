@@ -7,6 +7,13 @@ form toggle state, and feature-specific producers.
 Generic status chrome lives in `@rpg/ui` (`Alert`, status tokens). Dashboard
 shared lib: [`apps/dashboard/src/lib/availability/`](../src/lib/availability/).
 
+Broad **Available** / **Unavailable** labels, tones, and indicators for body
+rows, master-detail headers, vocabulary availability, customization comparisons,
+and campaign-access table filters are owned by
+[`availability-status-summary.lib.ts`](../src/lib/campaign-availability/availability-status-summary.lib.ts)
+(`AVAILABILITY_STATUS_*`, `selectAvailabilityStatus`, `resolveAvailabilityStatusLabel`).
+Feature modules import that owner — do not duplicate the literal strings.
+
 ## Model
 
 ```ts

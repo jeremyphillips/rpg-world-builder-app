@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  AVAILABILITY_STATUS_AVAILABLE,
+  AVAILABILITY_STATUS_UNAVAILABLE,
+} from '@/lib/campaign-availability/availability-status-summary.lib'
+
+import {
   mapBodyRowAvailableFromForm,
   mapBodyRowAvailableToForm,
   resolveBodyRowAvailabilitySummaryFromForm,
@@ -8,15 +13,17 @@ import {
 
 describe('body-row-availability-form.lib', () => {
   it('maps omitted availability to Available in summaries', () => {
-    expect(resolveBodyRowAvailabilitySummaryFromForm({}).status?.label).toBe('Available')
+    expect(resolveBodyRowAvailabilitySummaryFromForm({}).status?.label).toBe(
+      AVAILABILITY_STATUS_AVAILABLE.label,
+    )
     expect(resolveBodyRowAvailabilitySummaryFromForm({ available: undefined }).status?.label).toBe(
-      'Available',
+      AVAILABILITY_STATUS_AVAILABLE.label,
     )
   })
 
   it('maps explicit false to Unavailable in summaries', () => {
     expect(resolveBodyRowAvailabilitySummaryFromForm({ available: false }).status?.label).toBe(
-      'Unavailable',
+      AVAILABILITY_STATUS_UNAVAILABLE.label,
     )
   })
 

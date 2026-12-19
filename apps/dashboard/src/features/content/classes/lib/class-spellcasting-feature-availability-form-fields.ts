@@ -7,7 +7,7 @@ import {
   CAMPAIGN_ACCESS_SECTION_LEGEND,
 } from '../../lib/campaign-access/campaign-access-labels'
 import { CampaignAvailabilityChangeAffordance } from '@/lib/campaign-availability/campaign-availability-change-affordance'
-import { resolveVocabularyAvailabilitySummary } from '@/lib/campaign-availability/campaign-availability-form-fields'
+import { resolveBodyRowAvailabilitySummaryFromForm } from '../../lib/campaign-access/body-row-availability-form.lib'
 import { ClassSpellcastingFeatureAvailabilityField } from '../components/class-spellcasting-feature-availability-field'
 
 export function buildSpellcastingFeatureAvailabilityFormFields(
@@ -27,7 +27,7 @@ export function buildSpellcastingFeatureAvailabilityFormFields(
         info: CAMPAIGN_ACCESS_SECTION_TOOLTIP,
         dialogHeadline: CAMPAIGN_ACCESS_SECTION_LEGEND,
         summaryDependsOn: ['available'],
-        resolveSummary: (values) => resolveVocabularyAvailabilitySummary(Boolean(values.available)),
+        resolveSummary: resolveBodyRowAvailabilitySummaryFromForm,
       },
       fields: [
         {

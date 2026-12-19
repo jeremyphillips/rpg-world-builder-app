@@ -2,9 +2,11 @@
 
 import { useCallback, useMemo, useState, type RefObject } from 'react'
 import { FormProvider, useForm, useFormContext } from 'react-hook-form'
+import { contentCampaignAccessPatchSchema } from '@rpg/contracts'
 import { Button, Modal } from '@rpg/ui'
 import { FormItems, type FormItem } from '@rpg/ui/form'
 
+import { toCampaignAccessPatch } from '../../../../lib/campaign-access/campaign-access-state'
 import { CAMPAIGN_ACCESS_SECTION_LEGEND } from '../../../../lib/campaign-access/campaign-access-labels'
 
 function readRowValues(
@@ -18,6 +20,17 @@ function readRowValues(
 
 function draftsEqual(left: Record<string, unknown>, right: Record<string, unknown>): boolean {
   return JSON.stringify(left) === JSON.stringify(right)
+}
+
+function isStagedCampaignAccessDraftValid(values: Record<string, unknown>): boolean {
+  if (!('visibilityMode' in values) || !('participantIds' in values)) return true
+  const patch = toCampaignAccessPatch({
+    available: values.available as boolean | undefined,
+    visibilityMode: values.visibilityMode as never,
+    participantIds: (values.participantIds as string[] | undefined) ?? [],
+  })
+  if (patch.available === false) return true
+  return contentCampaignAccessPatchSchema.safeParse(patch).success
 }
 
 export type MasterDetailStagedAccessDialogProps = {
@@ -66,6 +79,11 @@ export function MasterDetailStagedAccessDialog({
     () => draftsEqual(draftValues as Record<string, unknown>, initialDraft),
     [draftValues, initialDraft],
   )
+  const draftValid = useMemo(
+    () => isStagedCampaignAccessDraftValid(draftValues as Record<string, unknown>),
+    [draftValues],
+  )
+  const applyDisabled = unchanged || !draftValid
 
   const apply = useCallback(() => {
     parent.setValue(namePrefix, draftForm.getValues(), {
@@ -107,7 +125,7 @@ export function MasterDetailStagedAccessDialog({
               <Button type="button" variant="secondary" onClick={discard}>
                 Cancel
               </Button>
-              <Button type="button" onClick={apply} disabled={unchanged}>
+              <Button type="button" onClick={apply} disabled={applyDisabled}>
                 Apply
               </Button>
             </Modal.FooterActions>

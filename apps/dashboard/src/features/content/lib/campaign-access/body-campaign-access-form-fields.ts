@@ -24,6 +24,7 @@ import {
   CAMPAIGN_ACCESS_PARTICIPANTS_TOOLTIP,
   CAMPAIGN_ACCESS_PLAYER_ACCESS_LABEL,
   CAMPAIGN_ACCESS_PLAYER_ACCESS_TOOLTIP,
+  CAMPAIGN_ACCESS_SECTION_LEGEND,
 } from './campaign-access-labels'
 import { buildCampaignAccessVisibilityOptions } from './campaign-access-options.lib'
 import { parentNarrowedVisibilityOptionAvailability } from './campaign-access-parent-narrowing.lib'

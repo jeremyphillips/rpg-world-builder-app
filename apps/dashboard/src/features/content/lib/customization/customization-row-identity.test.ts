@@ -122,6 +122,29 @@ describe('customization row identity', () => {
     expect(availability?.comparison.campaignText).not.toBe(PREVIEW_RAIL_EMPTY_TEXT)
   })
 
+  it('treats omitted and true body-row availability as equivalent in overlay changes', () => {
+    const catalog = getMonsterBySlug(RULESET_ID, 'skeleton')
+    const catalogSeed = catalogOverlaySeed(catalog as Record<string, unknown>)
+    const draftExplicitTrue = {
+      ...catalogSeed,
+      actions: catalogSeed.actions.map((row: Record<string, unknown>) =>
+        row.id === 'shortsword' ? { ...row, available: true } : row,
+      ),
+    }
+
+    const resolved = resolvePilotOverlayChanges({
+      participantId: 'monsters',
+      catalogSeed,
+      draft: draftExplicitTrue,
+    })
+
+    const rowEntry = resolved.changeSet.entries.find(
+      (entry) => entry.unit === 'row' && entry.rowId === 'shortsword',
+    )
+    const availabilityChange = rowEntry?.fieldChanges?.find((change) => change.path === 'available')
+    expect(availabilityChange).toBeUndefined()
+  })
+
   it('uses seed titles for removed rows and campaign titles for additions', () => {
     const catalogSeed = { ...minimalMonsterTraitSeed }
     const policy = overlayPolicyForParticipant('monsters', 'publish')
@@ -230,6 +253,61 @@ describe('customization row identity', () => {
       .find((e) => e.orderedListComparison)
     expect(described?.orderedListComparison?.seedLines[0]).toContain('Alpha')
     expect(described?.orderedListComparison?.campaignLines[0]).toContain('Beta')
+  })
+
+  it('resolves the same row id under different parent collections independently', () => {
+    const catalogSeed = {
+      name: 'Dual sections',
+      actions: [{ id: 'shared-id', name: 'Action title', kind: 'custom', description: '' }],
+      traits: [{ id: 'shared-id', name: 'Trait title' }],
+    }
+    const draft = {
+      ...catalogSeed,
+      actions: [
+        {
+          id: 'shared-id',
+          name: 'Action renamed',
+          kind: 'custom',
+          description: '',
+        },
+      ],
+      traits: [{ id: 'shared-id', name: 'Trait renamed' }],
+    }
+    const resolved = resolvePilotOverlayChanges({
+      participantId: 'monsters',
+      catalogSeed,
+      draft,
+    })
+
+    const rowEntries = resolved.changeSet.entries.filter(
+      (entry) => entry.unit === 'row' && entry.rowId === 'shared-id',
+    )
+    expect(rowEntries).toHaveLength(2)
+    expect(rowEntries.map((entry) => entry.path).sort()).toEqual(['actions', 'traits'])
+
+    const actionEntry = rowEntries.find((entry) => entry.path === 'actions')
+    const traitEntry = rowEntries.find((entry) => entry.path === 'traits')
+    expect(actionEntry).toBeDefined()
+    expect(traitEntry).toBeDefined()
+
+    const ctx = monsterCtxWithEquipment()
+    const fields = tabFields(monsterFormDef, buildMonsterTabs, ctx, 'actions')
+    const described = describeCustomizationEntryWithFields({
+      fields,
+      entry: actionEntry!,
+      ctx,
+      identityContext: resolved.changeSet.identityContext,
+    })
+    expect(described.title).toBe('Action renamed')
+    expect(
+      resolved.changeSet.identityContext?.collections.actions?.rows['shared-id']?.seed?.name,
+    ).toBe('Action title')
+    expect(
+      resolved.changeSet.identityContext?.collections.traits?.rows['shared-id']?.seed?.name,
+    ).toBe('Trait title')
+    expect(
+      resolved.changeSet.identityContext?.collections.traits?.rows['shared-id']?.campaign?.name,
+    ).toBe('Trait renamed')
   })
 
   it('reserves untitled copy for genuinely unnamed rows', () => {
