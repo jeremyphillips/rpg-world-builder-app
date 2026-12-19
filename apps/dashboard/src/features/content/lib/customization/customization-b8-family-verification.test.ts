@@ -36,17 +36,14 @@ function monsterCtxWithEquipment() {
   })
 }
 
-function expectUnavailableRowOmittedFromDraftFacing(input: {
+function expectUnavailableSelectedRowResolvesFacing(input: {
   values: MonsterFormValues
   ctx: ReturnType<typeof monsterCtxWithEquipment>
   actionId: string
   section: 'actions' | 'legendaryActions'
 }) {
   const outcome = resolveActionStatBlockRulesFacingForForm(input)
-  expect(outcome.status).toBe('incomplete')
-  if (outcome.status === 'incomplete') {
-    expect(outcome.reason).toEqual({ code: 'missing-rules-text' })
-  }
+  expect(outcome.status).toBe('ready')
 }
 
 describe('B8 family verification — skeleton shortsword', () => {
@@ -151,13 +148,13 @@ describe('B8 family verification — lich deathly teleport', () => {
 })
 
 describe('B8 family verification — preview facing after parent draft availability', () => {
-  it('omits skeleton shortsword and lich deathly teleport from draft stat-block facing when unavailable', () => {
+  it('resolves draft stat-block facing for unavailable selected skeleton shortsword and lich deathly teleport', () => {
     const skeleton = getMonsterBySlug(B8_MONSTER_RULESET_ID, 'skeleton')
     const skeletonSeed = catalogOverlaySeed(skeleton as Record<string, unknown>)
     const skeletonExcluded = excludeSkeletonShortswordDraft(skeletonSeed)
     const skeletonCtx = monsterCtxWithEquipment()
 
-    expectUnavailableRowOmittedFromDraftFacing({
+    expectUnavailableSelectedRowResolvesFacing({
       values: skeletonExcluded as MonsterFormValues,
       ctx: skeletonCtx,
       actionId: 'shortsword',
@@ -176,7 +173,7 @@ describe('B8 family verification — preview facing after parent draft availabil
     const lichSeed = catalogOverlaySeed(lich as Record<string, unknown>)
     const lichExcluded = excludeLichDeathlyTeleportDraft(lichSeed)
 
-    expectUnavailableRowOmittedFromDraftFacing({
+    expectUnavailableSelectedRowResolvesFacing({
       values: lichExcluded as MonsterFormValues,
       ctx: pilotMonsterFormCtx,
       actionId: 'deathly-teleport',
