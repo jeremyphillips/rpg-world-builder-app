@@ -41,6 +41,7 @@ function defaultAvailabilitySwitchField(pending: boolean): FormItem {
     labelPosition: 'settings',
     width: 'full',
     disabled: pending,
+    omitImplicitDefault: true,
   }
 }
 

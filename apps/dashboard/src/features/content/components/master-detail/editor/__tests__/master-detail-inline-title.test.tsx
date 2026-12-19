@@ -5,6 +5,7 @@ import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
 import { defineMasterDetailItemNoun } from '../../../../lib/master-detail/master-detail-item-noun'
+import { masterDetailEditorIdentityWithoutAvailability } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import { MasterDetailEditorShell } from '../master-detail-editor-shell'
 
 const itemNoun = defineMasterDetailItemNoun({ label: 'Action', singular: 'action' })
@@ -40,7 +41,7 @@ function Harness({
         itemNoun={itemNoun}
         namePrefix="actions.0"
         selectedFieldId={fieldId}
-        selectedIdentity={{
+        selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
           title: name || fallback,
           rowKey: fieldId,
           meta: {
@@ -58,7 +59,7 @@ function Harness({
             ...(initialEdit ? { initialEdit: true } : {}),
             ...(resetLabel ? { resetLabel } : {}),
           },
-        }}
+        })}
         onAcquisitionEditApplied={onAcquisitionEditApplied}
       />
     </FormProvider>
@@ -211,7 +212,7 @@ describe('master detail inline title', () => {
             itemNoun={itemNoun}
             namePrefix="actions.0"
             selectedFieldId="field-1"
-            selectedIdentity={{
+            selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
               title: 'Unnamed Action',
               rowKey: 'field-1',
               meta: { provenance: 'homebrew', persistence: 'new' },
@@ -222,7 +223,7 @@ describe('master detail inline title', () => {
                 placeholder: 'Attack',
                 ...(!initialEditConsumed ? { initialEdit: true } : {}),
               },
-            }}
+            })}
             onAcquisitionEditApplied={handleAcquisitionEditApplied}
           />
         </FormProvider>
@@ -259,7 +260,7 @@ describe('master detail inline title', () => {
             itemNoun={itemNoun}
             namePrefix={`actions.${index}`}
             selectedFieldId={`field-${index}`}
-            selectedIdentity={{
+            selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
               title: index === 0 ? 'Unnamed Action' : 'Two',
               rowKey: `field-${index}`,
               meta: { provenance: 'homebrew', persistence: 'new' },
@@ -270,7 +271,7 @@ describe('master detail inline title', () => {
                 placeholder: 'Attack',
                 ...(index === 0 && !initialEditConsumed ? { initialEdit: true } : {}),
               },
-            }}
+            })}
             onAcquisitionEditApplied={index === 0 ? onAcquisitionEditApplied : undefined}
           />
         </FormProvider>
@@ -324,7 +325,7 @@ describe('master detail inline title', () => {
             itemNoun={itemNoun}
             namePrefix={`actions.${index}`}
             selectedFieldId={`field-${index}`}
-            selectedIdentity={{
+            selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
               title: index === 0 ? 'One' : 'Two',
               rowKey: `field-${index}`,
               inlineTitle: {
@@ -333,7 +334,7 @@ describe('master detail inline title', () => {
                 fallback: 'Attack',
                 placeholder: 'Attack',
               },
-            }}
+            })}
           />
         </FormProvider>
       )

@@ -7,7 +7,7 @@ import { AvailabilityAlert, resolveAvailability } from '@/lib/availability'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { campaignRulesFromCtx } from '../../lib/form-options/content-campaign-rules'
 import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
-import { openCampaignAvailabilityDialog } from '../../lib/campaign-access/open-campaign-availability-dialog.lib'
+import type { SubclassAvailabilityControl } from '../lib/subclasses/subclass-campaign-access.lib'
 import {
   MasterDetailDeleteDialog,
   NestedResourceMasterDetailEditor,
@@ -102,6 +102,9 @@ function ClassSubclassesTabBody({
   const [switchTargetId, setSwitchTargetId] = useState<string | null>(null)
   const [accessOverrides, setAccessOverrides] = useState<Record<string, boolean>>({})
   const campaignAccessDialogRef = useRef<HTMLDivElement>(null)
+  const accessDialogEnableIntentRef = useRef(false)
+  const availabilityControlRef = useRef<SubclassAvailabilityControl | null>(null)
+  const [availabilityControlEpoch, setAvailabilityControlEpoch] = useState(0)
 
   const availabilityItems = useMemo(
     () =>
@@ -141,29 +144,24 @@ function ClassSubclassesTabBody({
     [editor.listItems, editor.selectedId],
   )
 
-  const handleSelectedAvailabilityChange = useCallback(() => {
-    openCampaignAvailabilityDialog(campaignAccessDialogRef.current)
-  }, [])
-
   const selectedIdentity = useMemo(() => {
-    const identity = buildSubclassSelectedIdentity({
+    return buildSubclassSelectedIdentity({
       selectedId: editor.selectedId,
       selectedValues: editor.selectedValues,
       selectedListItem,
       selectedEntity: editor.selectedEntity,
       selectedAvailability,
       modifiedIds: editor.modifiedIds,
+      availabilityControl: availabilityControlRef.current,
     })
-    if (!identity) return undefined
-    return { ...identity, onAvailabilityChange: handleSelectedAvailabilityChange }
   }, [
     editor.modifiedIds,
     editor.selectedEntity,
     editor.selectedId,
     editor.selectedValues,
-    handleSelectedAvailabilityChange,
     selectedAvailability,
     selectedListItem,
+    availabilityControlEpoch,
   ])
 
   const handleAvailabilityChange = useCallback((subclassId: string, isAvailable: boolean) => {
@@ -268,7 +266,14 @@ function ClassSubclassesTabBody({
                 savePending={savePending}
                 isBodyDirty={isBodyDirty}
                 isAccessDirty={isAccessDirty}
+                isRowCampaignExcluded={selectedAvailability?.isAvailable === false}
+                rowTitle={selectedListItem?.name}
                 campaignAccessDialogRef={campaignAccessDialogRef}
+                accessDialogEnableIntentRef={accessDialogEnableIntentRef}
+                availabilityControlRef={availabilityControlRef}
+                onAvailabilityControlChange={() =>
+                  setAvailabilityControlEpoch((epoch) => epoch + 1)
+                }
                 onValuesChange={editor.handleValuesChange}
                 onAvailabilityChange={handleAvailabilityChange}
                 onSave={handleSave}

@@ -1,4 +1,8 @@
-import type { OverlayChangeEntry, OverlayFieldChange } from '@rpg/contracts'
+import type {
+  OverlayChangeEntry,
+  OverlayChangeSetIdentityContext,
+  OverlayFieldChange,
+} from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import {
@@ -24,11 +28,16 @@ import type {
 import type { AnyContentFormDef } from '../forms/registry/content-form-registry'
 import type { FormItem } from '@rpg/ui/form'
 import { resolveFieldConfigPrimaryName } from '@rpg/ui/form'
+import {
+  resolveCustomizationRowTitle,
+  resolveCustomizationRowTitleForOrder,
+} from './resolve-customization-row-title.lib'
 
 export type DescribeCustomizationEntryInput = {
   def: Pick<AnyContentFormDef, 'buildFields' | 'buildTabs' | 'nameField' | 'customization'>
   ctx: ContentFormCtx
   entry: OverlayChangeEntry
+  identityContext?: OverlayChangeSetIdentityContext
   /** Pre-built index when describing batches (optional). */
   fieldIndex?: CustomizationFieldIndex
 }
@@ -234,11 +243,23 @@ function formatOrderRowLine(
   ctx: ContentFormCtx,
   customization: ContentFormCustomizationConfig | undefined,
   collectionLabel: string,
+  side: 'seed' | 'campaign',
+  identityContext?: OverlayChangeSetIdentityContext,
 ): string {
   const custom =
     customization?.formatValue?.(`${collectionPath}.__orderRow__`, rowId, ctx) ??
     customization?.formatValue?.(collectionPath, rowId, ctx)
-  const label = custom ?? formatUntitledRowTitle(collectionLabel)
+  const resolved =
+    resolveCustomizationRowTitleForOrder({
+      collectionPath,
+      rowId,
+      side,
+      identityContext,
+      ctx,
+      customization,
+      collectionLabel,
+    }) ?? custom
+  const label = resolved ?? formatUntitledRowTitle(collectionLabel)
   return `${index + 1}. ${label}`
 }
 
@@ -247,14 +268,33 @@ function describeOrderEntry(
   fieldIndex: CustomizationFieldIndex,
   ctx: ContentFormCtx,
   customization?: ContentFormCustomizationConfig,
+  identityContext?: OverlayChangeSetIdentityContext,
 ): DescribedCustomizationEntry {
   const title = resolveSafeTopLevelFieldLabel(fieldIndex, entry.path)
   const collectionLabel = fieldIndex.arrays.get(entry.path)?.label ?? title
   const seedLines = entry.seedOrder.map((id, index) =>
-    formatOrderRowLine(entry.path, id, index, ctx, customization, collectionLabel),
+    formatOrderRowLine(
+      entry.path,
+      id,
+      index,
+      ctx,
+      customization,
+      collectionLabel,
+      'seed',
+      identityContext,
+    ),
   )
   const campaignLines = entry.campaignOrder.map((id, index) =>
-    formatOrderRowLine(entry.path, id, index, ctx, customization, collectionLabel),
+    formatOrderRowLine(
+      entry.path,
+      id,
+      index,
+      ctx,
+      customization,
+      collectionLabel,
+      'campaign',
+      identityContext,
+    ),
   )
 
   return {
@@ -273,19 +313,30 @@ function describeRowEntry(
   fieldIndex: CustomizationFieldIndex,
   ctx: ContentFormCtx,
   customization?: ContentFormCustomizationConfig,
+  identityContext?: OverlayChangeSetIdentityContext,
 ): DescribedCustomizationEntry {
   const collectionPath = entry.path
   const collectionLabel = resolveSafeCollectionFieldLabel(fieldIndex, collectionPath)
 
+  const identityTitle = resolveCustomizationRowTitle({
+    collectionPath,
+    rowId: entry.rowId,
+    kind: entry.kind,
+    identityContext,
+    ctx,
+    customization,
+    collectionLabel,
+  })
+
   if (entry.kind === 'added' || entry.kind === 'removed') {
     return {
-      title: formatUntitledRowTitle(collectionLabel),
+      title: identityTitle ?? formatUntitledRowTitle(collectionLabel),
       kind: entry.kind,
     }
   }
 
   const explicitTitle = readRowTitleValue(entry.fieldChanges)
-  const title = explicitTitle ?? formatUntitledRowTitle(collectionLabel)
+  const title = explicitTitle ?? identityTitle ?? formatUntitledRowTitle(collectionLabel)
   const caption = readRowCaption(entry.fieldChanges, fieldIndex, collectionPath)
 
   const fieldComparisons =
@@ -316,14 +367,15 @@ export function describeCustomizationEntry(
 ): DescribedCustomizationEntry {
   const fieldIndex = input.fieldIndex ?? buildIndex(input.def, input.ctx)
   const customization = input.def.customization
+  const identityContext = input.identityContext
 
   if (input.entry.unit === 'value') {
     return describeValueEntry(input.entry, fieldIndex, input.ctx, customization)
   }
   if (input.entry.unit === 'order') {
-    return describeOrderEntry(input.entry, fieldIndex, input.ctx, customization)
+    return describeOrderEntry(input.entry, fieldIndex, input.ctx, customization, identityContext)
   }
-  return describeRowEntry(input.entry, fieldIndex, input.ctx, customization)
+  return describeRowEntry(input.entry, fieldIndex, input.ctx, customization, identityContext)
 }
 
 /** Test helper: describe with an explicit field tree instead of a registry def. */
@@ -332,6 +384,7 @@ export function describeCustomizationEntryWithFields(input: {
   entry: OverlayChangeEntry
   ctx?: ContentFormCtx
   customization?: ContentFormCustomizationConfig
+  identityContext?: OverlayChangeSetIdentityContext
 }): DescribedCustomizationEntry {
   const fieldIndex = buildCustomizationFieldIndex(input.fields)
   const ctx = input.ctx ?? {}
@@ -339,7 +392,13 @@ export function describeCustomizationEntryWithFields(input: {
     return describeValueEntry(input.entry, fieldIndex, ctx, input.customization)
   }
   if (input.entry.unit === 'order') {
-    return describeOrderEntry(input.entry, fieldIndex, ctx, input.customization)
+    return describeOrderEntry(
+      input.entry,
+      fieldIndex,
+      ctx,
+      input.customization,
+      input.identityContext,
+    )
   }
-  return describeRowEntry(input.entry, fieldIndex, ctx, input.customization)
+  return describeRowEntry(input.entry, fieldIndex, ctx, input.customization, input.identityContext)
 }

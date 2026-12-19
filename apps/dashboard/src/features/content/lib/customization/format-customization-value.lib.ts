@@ -1,7 +1,10 @@
-import { singularizeLabel } from '@rpg/contracts'
+import { effectiveBodyRowAvailable, singularizeLabel } from '@rpg/contracts'
 import type { FieldConfig } from '@rpg/ui/form'
 import { looksLikeRichTextHtml, PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
 
+import { resolveVocabularyAvailabilitySummary } from '@/lib/campaign-availability/availability-status-summary.lib'
+
+import { isBodyRowAvailabilityFieldPath } from './customization-field-index.lib'
 import { formatContentReferenceUnavailable } from '../content-type-labels'
 import { spellReferencePresentationFromCtx } from '../form-options/content-field-option.lib'
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -19,6 +22,10 @@ function isEmptyValue(value: unknown): boolean {
 
 export function formatCustomizationEmptyValue(): string {
   return PREVIEW_RAIL_EMPTY_TEXT
+}
+
+function formatBodyRowAvailabilityValue(value: unknown): string {
+  return resolveVocabularyAvailabilitySummary(effectiveBodyRowAvailable(value)).status.label
 }
 
 function formatScalar(value: unknown): string {
@@ -171,6 +178,9 @@ export function formatCustomizationValue(input: {
   ctx: ContentFormCtx
   customization?: ContentFormCustomizationConfig
 }): string {
+  if (isBodyRowAvailabilityFieldPath(input.path)) {
+    return formatBodyRowAvailabilityValue(input.value)
+  }
   return formatFieldValue(input.field, input.value, input.path, input.ctx, input.customization)
 }
 

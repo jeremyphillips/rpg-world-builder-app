@@ -29,6 +29,11 @@ export {
   DropdownMenuItemContent,
   type DropdownMenuItemContentProps,
 } from './dropdown-menu-item-content'
+export { MenuToggleLayout, type MenuToggleLayoutProps } from './menu-toggle-layout.client'
+export {
+  DropdownMenuToggleItem,
+  type DropdownMenuToggleItemProps,
+} from './dropdown-menu-toggle-item.client'
 export {
   dropdownMenuChoiceContentClasses,
   dropdownMenuChoiceItemVariants,

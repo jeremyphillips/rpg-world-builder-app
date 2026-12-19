@@ -29,6 +29,7 @@ import {
 } from '../list/master-detail-list-panel'
 import type { FacingHostConfig } from '../../../facing/facing-host-config.types'
 import type { MasterDetailItemFieldSections } from '../../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
+import type { MasterDetailAvailabilityDialogHost } from '../../../lib/master-detail/availability/master-detail-availability-dialog-host.types'
 import type { MasterDetailEditorIdentity } from '../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 
 export type { FormEmbeddedMasterDetailMapListItemContext }
@@ -116,6 +117,7 @@ function embeddedCampaignAccessDialog(input: {
   idPrefix: string
   selectedRow: EmbeddedMasterDetailRow | undefined
   dialogRef: RefObject<HTMLDivElement | null>
+  enableIntentRef?: RefObject<boolean>
 }): ReactNode {
   if (input.access?.kind !== 'campaignAccess' || !input.selectedRow) return null
   return (
@@ -126,6 +128,7 @@ function embeddedCampaignAccessDialog(input: {
       idPrefix={input.idPrefix}
       selectedRow={input.selectedRow}
       dialogRef={input.dialogRef}
+      enableIntentRef={input.enableIntentRef}
     />
   )
 }
@@ -148,6 +151,7 @@ function FormEmbeddedMasterDetailEditorBody<TRow = Record<string, unknown>>({
     idPrefix: body.idPrefix,
     selectedRow: body.rows.selectedRow,
     dialogRef: body.rows.availabilityDialogRef,
+    enableIntentRef: body.rows.accessDialogEnableIntentRef,
   })
 
   return (
@@ -172,8 +176,7 @@ function FormEmbeddedMasterDetailEditorBody<TRow = Record<string, unknown>>({
       selectedIdentity={body.selectedIdentity}
       campaignId={body.formCtx.campaignId}
       rowAvailability={body.rows.selectedRowAvailability}
-      availabilityFormItems={body.rows.availabilityFormItems}
-      availabilityNamePrefix={body.rows.availabilityNamePrefix}
+      availabilityDialogHost={body.rows.availabilityDialogHost}
       availabilityDialogRef={body.rows.availabilityDialogRef}
       onDuplicate={body.rows.selectedRow ? body.handleDuplicate : undefined}
       onListMove={body.onListMove}
@@ -214,8 +217,7 @@ function EmbeddedMasterDetailLayout({
   selectedIdentity,
   campaignId,
   rowAvailability,
-  availabilityFormItems,
-  availabilityNamePrefix,
+  availabilityDialogHost,
   availabilityDialogRef,
   onDuplicate,
   onListMove,
@@ -247,8 +249,7 @@ function EmbeddedMasterDetailLayout({
   selectedIdentity?: MasterDetailEditorIdentity
   campaignId?: string
   rowAvailability?: Availability
-  availabilityFormItems?: FormItem[]
-  availabilityNamePrefix?: string
+  availabilityDialogHost?: MasterDetailAvailabilityDialogHost
   availabilityDialogRef?: RefObject<HTMLDivElement | null>
   onDuplicate?: () => void
   onListMove?: (from: number, to: number) => void
@@ -281,8 +282,7 @@ function EmbeddedMasterDetailLayout({
         selectedIdentity={selectedIdentity}
         campaignId={campaignId}
         rowAvailability={rowAvailability}
-        availabilityFormItems={availabilityFormItems}
-        availabilityNamePrefix={availabilityNamePrefix}
+        availabilityDialogHost={availabilityDialogHost}
         availabilityDialogRef={availabilityDialogRef}
         onDuplicate={onDuplicate}
         facing={facing}

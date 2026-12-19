@@ -135,6 +135,7 @@ export function buildBodyCampaignAccessFormFields(ctx: BodyCampaignAccessFormCtx
       info: CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP,
       labelPosition: 'settings',
       width: 'full',
+      omitImplicitDefault: true,
     },
   })[0] as GroupConfig
 
@@ -147,5 +148,33 @@ export function buildBodyCampaignAccessFormFields(ctx: BodyCampaignAccessFormCtx
     ],
   }
 
+  return [group]
+}
+
+/** Flat campaign access fields for master-detail staged modal editing (no disclosure chrome). */
+export function buildBodyCampaignAccessStagedFieldItems(
+  ctx: BodyCampaignAccessFormCtx,
+): FormItem[] {
+  const participantOptions = filterParticipantOptions(ctx.participantOptions, ctx.parentAccess)
+  const group: GroupConfig = {
+    kind: 'group',
+    id: ctx.groupId,
+    heading: { label: CAMPAIGN_ACCESS_SECTION_LEGEND },
+    density: 'compact',
+    ...(ctx.inheritedRestrictionHint ? { description: ctx.inheritedRestrictionHint } : {}),
+    fields: [
+      {
+        type: 'switch',
+        name: 'available',
+        label: CAMPAIGN_ACCESS_AVAILABLE_LABEL,
+        hint: CAMPAIGN_ACCESS_AVAILABLE_HINT,
+        info: CAMPAIGN_ACCESS_AVAILABLE_TOOLTIP,
+        labelPosition: 'settings',
+        width: 'full',
+        omitImplicitDefault: true,
+      },
+      buildBodyPlayerAccessField(ctx, participantOptions),
+    ],
+  }
   return [group]
 }

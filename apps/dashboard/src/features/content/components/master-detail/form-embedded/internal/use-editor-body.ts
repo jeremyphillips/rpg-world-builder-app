@@ -53,6 +53,7 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
   const rows = useEmbeddedMasterDetailRows<TRow>({
     formCtx,
     fieldName,
+    idPrefix,
     editor,
     itemFields,
     itemNoun,

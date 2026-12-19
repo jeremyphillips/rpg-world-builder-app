@@ -14,10 +14,12 @@ import {
 import { buildSelectedMasterDetailIdentity } from './build-selected-master-detail-identity'
 import {
   buildEmbeddedFieldArrayRowSnapshot,
-  resolveEmbeddedAvailabilityFormItems,
+  isEmbeddedFieldArrayRowReady,
 } from './resolve-embedded-field-array-row'
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
-import { buildMasterDetailAvailabilityFormFields } from './master-detail-availability-form-fields'
+import { createMasterDetailAvailabilityDialogHost } from '../availability/master-detail-availability-dialog-host.types'
+import { buildSpellcastingStagedAvailabilityFormItems } from '../availability/master-detail-staged-access-form-items.lib'
+import { resolveEmbeddedMasterDetailAvailabilityCapability } from '../availability/resolve-master-detail-availability-capability'
 import { useMasterDetailRowValidation } from '../master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from '../field-array/use-master-detail-array'
@@ -36,6 +38,8 @@ export interface FormEmbeddedMasterDetailMapListItemContext {
 interface UseEmbeddedMasterDetailRowsBase {
   formCtx: ContentFormCtx
   fieldName: string
+  /** Detail FormItems id prefix — required when access-settings hosts mount. */
+  idPrefix?: string
   editor: UseMasterDetailArrayResult
   itemFields: FormItem[] | EmbeddedArrayResolverFieldInput
   itemNoun: MasterDetailItemNounTerm
@@ -63,6 +67,7 @@ export type UseEmbeddedMasterDetailRowsParams<TRow = Record<string, unknown>> =
 export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   formCtx,
   fieldName,
+  idPrefix,
   editor,
   itemFields,
   itemNoun,
@@ -73,7 +78,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   resolveRowIssueCount,
   showDelete = true,
 }: UseEmbeddedMasterDetailRowsParams<TRow>) {
-  const { getValues } = useFormContext()
+  const { getValues, setValue } = useFormContext()
   const watched = useWatch({ name: fieldName }) as unknown[] | undefined
   const fieldCount = editor.fields.length
   // Live rows are read during render. `useWatch` refreshes this render; `getValues`
@@ -86,6 +91,7 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     watched,
   )
   const availabilityDialogRef = useRef<HTMLDivElement>(null)
+  const accessDialogEnableIntentRef = useRef(false)
   const persistedRowIds = useMemo(() => {
     const ids = formCtx.persistedIdentityRowIdsByPath?.[fieldName]
     return ids?.length ? new Set(ids) : undefined
@@ -167,11 +173,61 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     if (dialog) openCampaignAvailabilityDialog(dialog)
   }, [])
 
-  const availabilityDialogOpener = openAvailabilityDialogForSelectedRow
+  const openAvailabilityDialogForEnable = useCallback(() => {
+    accessDialogEnableIntentRef.current = true
+    openAvailabilityDialogForSelectedRow()
+  }, [openAvailabilityDialogForSelectedRow])
+
   const lastAddedFieldId = editor.lastAddedFieldId
 
+  const selectedRowNamePrefix = selectedRow ? `${fieldName}.${selectedRow.formIndex}` : undefined
+
+  const selectedRowUsesSpecializedAvailabilityDialog = useMemo(() => {
+    if (
+      !access ||
+      access.kind !== 'availability' ||
+      !resolveAvailabilityFormItems ||
+      !selectedRow ||
+      !selectedRowNamePrefix
+    ) {
+      return false
+    }
+    const row = liveRows[selectedRow.formIndex]
+    if (!isEmbeddedFieldArrayRowReady(row)) return false
+    return (
+      resolveAvailabilityFormItems({
+        row,
+        fieldId: selectedRow.fieldId,
+        namePrefix: selectedRowNamePrefix,
+      }) !== undefined
+    )
+  }, [access, liveRows, resolveAvailabilityFormItems, selectedRow, selectedRowNamePrefix])
+
+  const specializedAvailabilityFormItems = useMemo((): FormItem[] | undefined => {
+    if (
+      !selectedRowUsesSpecializedAvailabilityDialog ||
+      !resolveAvailabilityFormItems ||
+      !selectedRow ||
+      !selectedRowNamePrefix
+    ) {
+      return undefined
+    }
+    const row = liveRows[selectedRow.formIndex]
+    return resolveAvailabilityFormItems({
+      row,
+      fieldId: selectedRow.fieldId,
+      namePrefix: selectedRowNamePrefix,
+    })
+  }, [
+    liveRows,
+    resolveAvailabilityFormItems,
+    selectedRow,
+    selectedRowNamePrefix,
+    selectedRowUsesSpecializedAvailabilityDialog,
+  ])
+
   const selectedIdentity = ((): MasterDetailEditorIdentity | undefined => {
-    if (!selectedRow) return undefined
+    if (!selectedRow || !selectedRowNamePrefix) return undefined
     const row = liveRows[selectedRow.formIndex]
     const listDisplay = resolveListDisplay({
       field: { id: selectedRow.fieldId },
@@ -180,6 +236,17 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       entityCatalogLayer: formCtx.entityCatalogLayer,
       getRowIssueCount,
     })
+    const availabilityCapability = resolveEmbeddedMasterDetailAvailabilityCapability({
+      access,
+      formCtx,
+      presentation: access ? selectedRow.availability : undefined,
+      namePrefix: selectedRowNamePrefix,
+      usesSpecializedAccessDialog: selectedRowUsesSpecializedAvailabilityDialog,
+      openAccessDialog: openAvailabilityDialogForSelectedRow,
+      openAccessDialogForEnable: openAvailabilityDialogForEnable,
+      getValues,
+      setValue,
+    })
     // eslint-disable-next-line react-hooks/refs -- availability opens from a user gesture, not during render.
     return buildSelectedMasterDetailIdentity({
       selectedRow,
@@ -187,33 +254,39 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       listDisplay,
       issueCount: showRowBadges ? (selectedRow.item.issueCount ?? 0) : 0,
       headerIssues: getRowHeaderIssues(selectedRow.formIndex),
-      availability: access ? selectedRow.availability : undefined,
-      onAvailabilityChange: access ? availabilityDialogOpener : undefined,
+      availabilityCapability,
       lastAddedFieldId,
     })
   })()
 
-  const availabilityFormItems = ((): FormItem[] | undefined => {
-    if (!access || !selectedRow || access.kind !== 'availability') return undefined
-    const namePrefix = `${fieldName}.${selectedRow.formIndex}`
-    const row = liveRows[selectedRow.formIndex]
-    return resolveEmbeddedAvailabilityFormItems({
-      hasSpecializer: resolveAvailabilityFormItems != null,
-      row,
-      specialize: () =>
-        resolveAvailabilityFormItems?.({
-          row,
-          fieldId: selectedRow.fieldId,
-          namePrefix,
-        }),
-      generic: () => buildMasterDetailAvailabilityFormFields(selectedRow.fieldId),
+  const availabilityDialogHost = useMemo(() => {
+    if (
+      !selectedRow ||
+      !selectedRowNamePrefix ||
+      selectedIdentity?.availabilityCapability.kind !== 'access-settings' ||
+      !specializedAvailabilityFormItems?.length
+    ) {
+      return undefined
+    }
+    if (!idPrefix) return undefined
+    return createMasterDetailAvailabilityDialogHost({
+      formItems: specializedAvailabilityFormItems,
+      stagedFormItems: buildSpellcastingStagedAvailabilityFormItems(
+        selectedRow.fieldId,
+        selectedRowNamePrefix,
+      ),
+      namePrefix: selectedRowNamePrefix,
+      fieldId: selectedRow.fieldId,
+      idPrefix,
+      rowTitle: selectedRow.item.title,
     })
-  })()
-
-  const availabilityNamePrefix = useMemo(() => {
-    if (!access || !selectedRow || access.kind !== 'availability') return undefined
-    return `${fieldName}.${selectedRow.formIndex}`
-  }, [access, fieldName, selectedRow])
+  }, [
+    idPrefix,
+    selectedIdentity?.availabilityCapability.kind,
+    selectedRow,
+    selectedRowNamePrefix,
+    specializedAvailabilityFormItems,
+  ])
 
   const deleteName = useMemo(() => {
     if (editor.deleteIndex === null) return ''
@@ -245,9 +318,9 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     selectedDomainId,
     selectedIdentity,
     selectedRowAvailability,
-    availabilityFormItems,
-    availabilityNamePrefix,
+    availabilityDialogHost,
     availabilityDialogRef,
+    accessDialogEnableIntentRef,
     deleteName,
     showRowBadges,
   }

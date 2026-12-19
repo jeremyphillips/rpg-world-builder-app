@@ -10,6 +10,7 @@ import {
   type ContentOverlayResetResult,
   type ContentUsageBlocker,
   type OverlayChangeEntry,
+  type OverlayChangeSetIdentityContext,
   type OverlayReadDiagnostics,
 } from '@rpg/contracts'
 
@@ -22,6 +23,7 @@ export type ContentCustomizationChangeSetResponse = {
   summary: ContentCustomizationSummary
   changes?: OverlayChangeEntry[]
   diagnostics?: OverlayReadDiagnostics
+  identityContext?: OverlayChangeSetIdentityContext
   failure?: CatalogOverlayListFailure
 }
 
@@ -51,6 +53,7 @@ export function parseContentCustomizationResponse(
     changeSet: {
       entries: body.changes ?? [],
       diagnostics: body.diagnostics ?? { identityConflicts: [], orphanedSeedOverrides: [] },
+      identityContext: body.identityContext,
     },
   }
 }

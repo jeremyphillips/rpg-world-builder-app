@@ -5,6 +5,7 @@ import type { StoredOverlay } from '../stored'
 import { createCollectingSink, createCountingSink } from './sinks'
 import { buildCustomizationSummary, hasOverlayReadDiagnostics } from './summarize'
 import type { ContentCustomizationSummary, OverlayChangeSet, WalkTouchedOption } from './types'
+import { buildOverlayChangeSetIdentityContext } from './identity-context'
 import { walkOverlayChanges } from './walk'
 
 export function storedOverlayHasPatch(stored: StoredOverlay | null | undefined): boolean {
@@ -67,6 +68,12 @@ export function resolveSystemOverlayChanges(
   const changeSet: OverlayChangeSet = {
     entries,
     diagnostics: input.diagnostics,
+    identityContext: buildOverlayChangeSetIdentityContext({
+      participantId: input.participantId,
+      seed: input.seed,
+      effective: input.effective,
+      entries,
+    }),
   }
   return {
     ok: true,

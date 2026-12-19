@@ -702,6 +702,42 @@ const dashboardMasterDetailDomainImportGuard = masterDetailBoundaries.buildInsid
   },
 })
 
+const masterDetailAvailabilityDialogHostFactoryMessage =
+  'createMasterDetailAvailabilityDialogHost is sealed — construct dialog hosts only in use-embedded-master-detail-rows.ts'
+
+const dashboardMasterDetailAvailabilityDialogHostImportGuard = {
+  files: ['src/features/content/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/lib/master-detail/embedded/use-embedded-master-detail-rows.ts',
+    'src/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types.ts',
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      {
+        paths: [
+          {
+            name: '@/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types',
+            importNames: ['createMasterDetailAvailabilityDialogHost'],
+            message: masterDetailAvailabilityDialogHostFactoryMessage,
+          },
+        ],
+        patterns: [
+          {
+            group: [
+              '**/master-detail/availability/master-detail-availability-dialog-host.types',
+              '**/master-detail-availability-dialog-host.types',
+            ],
+            importNames: ['createMasterDetailAvailabilityDialogHost'],
+            message: masterDetailAvailabilityDialogHostFactoryMessage,
+          },
+        ],
+      },
+    ],
+  },
+}
+
 const characterBuilderBarrelPatternGroup = [
   ...characterBuilderBoundaries.barrelAliasPatterns,
   characterBuilderBoundaries.subsystemGlob,
@@ -1562,6 +1598,7 @@ export default [
   dashboardCampaignSubsystemImportGuard,
   dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
+  dashboardMasterDetailAvailabilityDialogHostImportGuard,
   dashboardCharacterBuilderShellStepWiringGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,
   dashboardCharacterBuilderCardRecipesImportGuard,

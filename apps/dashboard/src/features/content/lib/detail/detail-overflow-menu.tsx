@@ -7,12 +7,14 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuToggleItem,
   DropdownMenuTrigger,
   DropdownMenuItemContent,
 } from '@rpg/ui'
 
 import {
   isDetailOverflowActionGroup,
+  isDetailOverflowMenuToggleEntry,
   type DetailOverflowAction,
   type DetailOverflowMenuEntry,
 } from './detail-overflow-actions'
@@ -66,6 +68,14 @@ export function DetailOverflowMenu({
                 ))}
               </DropdownMenuGroup>
             ) : null
+          ) : isDetailOverflowMenuToggleEntry(entry) ? (
+            <DropdownMenuToggleItem
+              key={entry.id}
+              label={entry.label}
+              checked={entry.checked}
+              disabled={entry.disabled}
+              onCheckedChange={entry.onCheckedChange}
+            />
           ) : (
             <div key={entry.id}>
               {entry.separatorBefore ? <DropdownMenuSeparator /> : null}

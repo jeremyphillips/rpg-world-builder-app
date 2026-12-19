@@ -1,8 +1,9 @@
 import type { RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { Button } from '@rpg/ui'
+import { Button, Text } from '@rpg/ui'
 import {
   FormItems,
+  FormRhythmStack,
   FormSessionBaselineProvider,
   FormUiProvider,
   useFormBodyUnsaved,
@@ -10,11 +11,13 @@ import {
 import type { ContentCampaignAccessPatch, ResolvedSubclass } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import { MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE } from '../../../lib/master-detail/availability/master-detail-availability-copy'
+import { disableMasterDetailDetailFields } from '../../../lib/master-detail/detail-body/disable-master-detail-detail-fields'
 import { wrapMasterDetailDetailFields } from '../../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 import { useSubclassDetailEditor } from '../../hooks/use-subclass-detail-editor'
 import type { SubclassFormValues } from '../../lib/subclasses/subclass-form-fields'
-import { isDraftSubclassId } from '../../lib/subclasses/subclass-editor-constants'
-import { SubclassEditorCampaignAccessField } from './subclass-editor-campaign-access-field'
+import type { SubclassAvailabilityControl } from '../../lib/subclasses/subclass-campaign-access.lib'
+import { SubclassStagedCampaignAccessDialog } from './subclass-editor-campaign-access-field'
 import { SubclassUsageReferencesSection } from './subclass-usage-references-section'
 import { useReportSubclassUnsavedEdits } from '../../hooks/use-subclass-unsaved-edits'
 
@@ -35,7 +38,12 @@ export interface SubclassDetailEditorProps {
   savePending?: boolean
   isBodyDirty?: boolean
   isAccessDirty?: boolean
+  isRowCampaignExcluded?: boolean
+  rowTitle?: string
   campaignAccessDialogRef: RefObject<HTMLDivElement | null>
+  accessDialogEnableIntentRef?: RefObject<boolean>
+  availabilityControlRef?: RefObject<SubclassAvailabilityControl | null>
+  onAvailabilityControlChange?: () => void
   onValuesChange: (values: SubclassFormValues) => void
   onAvailabilityChange: (subclassId: string, isAvailable: boolean) => void
   onSave: (
@@ -46,33 +54,60 @@ export interface SubclassDetailEditorProps {
 }
 
 export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
-  const { subclassId, classId, campaignId, savePending = false, campaignAccessDialogRef } = props
-  const panel = useSubclassDetailEditor(props)
+  const {
+    subclassId,
+    classId,
+    campaignId,
+    savePending = false,
+    campaignAccessDialogRef,
+    accessDialogEnableIntentRef,
+    availabilityControlRef,
+    rowTitle,
+    formCtx,
+    isRowCampaignExcluded = false,
+  } = props
+  const panel = useSubclassDetailEditor({
+    ...props,
+    campaignId,
+    campaignAccessDialogRef,
+    accessDialogEnableIntentRef,
+    availabilityControlRef,
+    rowTitle,
+  })
 
   const { ProducerBoundary } = panel
 
   const otherSubclassEdits = props.otherSubclassEdits ?? false
+  const detailFields = isRowCampaignExcluded
+    ? disableMasterDetailDetailFields(panel.fields)
+    : panel.fields
 
   return (
     <FormProvider {...panel.form}>
       <FormSessionBaselineProvider value={panel.sessionBaseline}>
         <FormUiProvider fields={panel.fields} uiStateKey={`subclass-editor-${subclassId}`}>
           <ProducerBoundary>
-            <SubclassEditorCampaignAccessField
+            <SubclassStagedCampaignAccessDialog
               dialogRef={campaignAccessDialogRef}
               campaignId={campaignId}
               classId={classId}
               subclassId={subclassId}
-              isDraft={isDraftSubclassId(subclassId)}
-              campaignAccess={panel.campaignAccess}
-              onDraftChange={panel.handleCampaignAccessDraft}
-              onPersistedChange={panel.handleCampaignAccessPersisted}
+              enableIntentRef={accessDialogEnableIntentRef}
+              rowTitle={rowTitle}
+              formCtx={formCtx}
             />
 
-            <FormItems
-              items={wrapMasterDetailDetailFields(panel.fields)}
-              idPrefix={`subclass-editor-${subclassId}`}
-            />
+            <FormRhythmStack>
+              {isRowCampaignExcluded ? (
+                <Text as="p" variant="supporting">
+                  {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
+                </Text>
+              ) : null}
+              <FormItems
+                items={wrapMasterDetailDetailFields(detailFields)}
+                idPrefix={`subclass-editor-${subclassId}`}
+              />
+            </FormRhythmStack>
             <SubclassLeaveDirtyReporter otherSubclassEdits={otherSubclassEdits} />
 
             <SubclassUsageReferencesSection

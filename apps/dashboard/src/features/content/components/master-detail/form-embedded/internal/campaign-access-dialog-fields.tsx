@@ -1,13 +1,13 @@
 import { useMemo, type RefObject } from 'react'
-import { FormItems } from '@rpg/ui/form'
 
-import { buildBodyCampaignAccessFormFields } from '../../../../lib/campaign-access/body-campaign-access-form-fields'
+import { buildBodyCampaignAccessStagedFieldItems } from '../../../../lib/campaign-access/body-campaign-access-form-fields'
 import { formatCampaignAccessParticipantOptionLabel } from '../../../../lib/campaign-access/campaign-access-labels'
 import { useCampaignAccessParticipantRoster } from '../../../../lib/campaign-access/use-campaign-access-participant-roster'
 import type { FormEmbeddedMasterDetailAccessConfig } from '../../../../lib/master-detail/embedded/master-detail-access.types'
 import { resolveMasterDetailInheritedRestrictionHint } from '../../../../lib/master-detail/embedded/master-detail-effective-access.lib'
 import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
+import { MasterDetailStagedAccessDialog } from '../../editor/internal/master-detail-staged-access-dialog.client'
 
 type MasterDetailBodyCampaignAccessDialogFieldsProps = {
   access: Extract<FormEmbeddedMasterDetailAccessConfig, { kind: 'campaignAccess' }>
@@ -16,6 +16,7 @@ type MasterDetailBodyCampaignAccessDialogFieldsProps = {
   idPrefix: string
   selectedRow: EmbeddedMasterDetailRow
   dialogRef: RefObject<HTMLDivElement | null>
+  enableIntentRef?: RefObject<boolean>
 }
 
 export function MasterDetailBodyCampaignAccessDialogFields({
@@ -25,6 +26,7 @@ export function MasterDetailBodyCampaignAccessDialogFields({
   idPrefix,
   selectedRow,
   dialogRef,
+  enableIntentRef,
 }: MasterDetailBodyCampaignAccessDialogFieldsProps) {
   const { data: participantRoster = [] } = useCampaignAccessParticipantRoster(formCtx.campaignId)
   const participantOptions = useMemo(
@@ -46,22 +48,25 @@ export function MasterDetailBodyCampaignAccessDialogFields({
       ? resolveMasterDetailInheritedRestrictionHint(parentAccess, localAccess)
       : undefined
 
-  const formItems = buildBodyCampaignAccessFormFields({
+  const formItems = buildBodyCampaignAccessStagedFieldItems({
     targetType: 'species',
     groupId: `md-campaign-access-${selectedRow.fieldId}`,
     parentAccess,
     participantOptions,
-    presentation: 'dialog',
     inheritedRestrictionHint,
   })
 
+  const namePrefix = `${fieldName}.${selectedRow.formIndex}.${access.fieldName}`
+
   return (
-    <div ref={dialogRef} className="sr-only" aria-hidden={false}>
-      <FormItems
-        items={formItems}
-        idPrefix={`${idPrefix}-${selectedRow.fieldId}-availability`}
-        namePrefix={`${fieldName}.${selectedRow.formIndex}.${access.fieldName}`}
-      />
-    </div>
+    <MasterDetailStagedAccessDialog
+      dialogRef={dialogRef}
+      namePrefix={namePrefix}
+      idPrefix={idPrefix}
+      fieldId={selectedRow.fieldId}
+      formItems={formItems}
+      rowTitle={selectedRow.item.title}
+      enableIntentRef={enableIntentRef}
+    />
   )
 }

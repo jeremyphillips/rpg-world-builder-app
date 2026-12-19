@@ -84,7 +84,13 @@ export function resolveCustomizationSections(
 
   if (!rawTabs) {
     const entries = changeSet.entries.map((entry) =>
-      describeCustomizationEntry({ def, ctx, entry, fieldIndex }),
+      describeCustomizationEntry({
+        def,
+        ctx,
+        entry,
+        fieldIndex,
+        identityContext: changeSet.identityContext,
+      }),
     )
     return entries.length > 0
       ? [
@@ -105,7 +111,13 @@ export function resolveCustomizationSections(
   for (const entry of changeSet.entries) {
     const path = entryPathForOwnership(entry)
     const sectionId = resolveCustomizationOwningSectionId(path, tabs, pathOwners)
-    const described = describeCustomizationEntry({ def, ctx, entry, fieldIndex })
+    const described = describeCustomizationEntry({
+      def,
+      ctx,
+      entry,
+      fieldIndex,
+      identityContext: changeSet.identityContext,
+    })
 
     if (!sectionId) {
       console.error(UNOWNED_INVARIANT_TAG, { routeKey: def.routeKey, path })

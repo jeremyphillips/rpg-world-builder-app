@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
-import type { DetailOverflowMenuEntry } from '../../../lib/detail/detail-overflow-actions'
 import { MasterDetailDetailFormScope } from '../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
+import { MASTER_DETAIL_ROW_MENU_EXTENSIONS_NONE } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
+import type { MasterDetailRowMenuExtensions } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
 import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import {
   MasterDetailEditorShell,
@@ -29,7 +30,7 @@ export interface NestedResourceMasterDetailEditorProps {
   selectedIdentity?: MasterDetailEditorIdentity
   onDelete?: () => void
   onDuplicate?: () => void
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
   invalidItemCount?: number
   renderDetail: (ctx: { rowId: string }) => ReactNode
   deleteDialog?: ReactNode
@@ -53,7 +54,7 @@ export function NestedResourceMasterDetailEditor({
   selectedIdentity,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions = MASTER_DETAIL_ROW_MENU_EXTENSIONS_NONE,
   invalidItemCount,
   renderDetail,
   deleteDialog,
@@ -65,7 +66,7 @@ export function NestedResourceMasterDetailEditor({
         selectedIdentity={selectedIdentity}
         onDelete={onDelete}
         onDuplicate={onDuplicate}
-        overflowActions={overflowActions}
+        rowMenuExtensions={rowMenuExtensions}
       >
         <MasterDetailDetailFormScope>
           {renderDetail({ rowId: selectedRowId })}

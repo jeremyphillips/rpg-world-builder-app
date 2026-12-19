@@ -4,6 +4,7 @@ import type {
   ContentUsageBlocker,
   OverlayChangeCounts,
   OverlayChangeSet,
+  OverlayChangeSetIdentityContext,
 } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../forms/registry/content-form-registry'
@@ -16,11 +17,31 @@ export type ContentCustomizationFormatValue = (
   ctx: ContentFormCtx,
 ) => string | undefined
 
+export type CustomizationRowTitleSide = 'seed' | 'campaign'
+
+export type ResolveCustomizationRowTitleInput = {
+  collectionPath: string
+  row: unknown
+  rowId: string
+  siblingRows: readonly unknown[]
+  rowIndex: number
+  ctx: ContentFormCtx
+  side: CustomizationRowTitleSide
+  identityContext?: OverlayChangeSetIdentityContext
+  collectionLabel: string
+}
+
+export type ResolveCustomizationRowTitle = (
+  input: ResolveCustomizationRowTitleInput,
+) => string | undefined
+
 export type ContentFormCustomizationConfig = {
   /** Maps top-level or nested path prefixes to tab ids for section grouping. */
   pathOwners?: ContentCustomizationPathOwners
   /** Optional per-path value presenter; return undefined to fall back to default formatting. */
   formatValue?: ContentCustomizationFormatValue
+  /** Optional row title resolver for array overlay entries. */
+  resolveRowTitle?: ResolveCustomizationRowTitle
 }
 
 export type ContentCustomizationQueryData =

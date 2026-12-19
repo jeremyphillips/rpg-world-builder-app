@@ -4,6 +4,7 @@ import { Text } from '@rpg/ui'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../../classes/lib/class-feature-form-labels'
 import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
+import { masterDetailEditorIdentityWithoutAvailability } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
 
 const stubItems: MasterDetailListItem[] = [
@@ -65,11 +66,11 @@ function EditorStory({
       }
       selectedIdentity={
         selectedItem
-          ? {
+          ? masterDetailEditorIdentityWithoutAvailability({
               title: selectedItem.title,
               meta: selectedItem.meta,
               deletable: selectedItem.deletable,
-            }
+            })
           : undefined
       }
       onDelete={() => undefined}

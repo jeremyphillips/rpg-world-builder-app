@@ -1,6 +1,8 @@
 import type { FieldConfig, FormItem } from '@rpg/ui/form'
 import { isContainer, resolveFieldConfigPrimaryName } from '@rpg/ui/form'
 
+import { CAMPAIGN_ACCESS_SECTION_LEGEND } from '../campaign-access/campaign-access-labels'
+
 export type CustomizationArrayMeta = {
   label: string
   rowFields: Map<string, FieldConfig>
@@ -153,6 +155,15 @@ export function resolveTopLevelFieldLabel(
   return index.topLevelFields.get(parent)?.label ?? index.arrays.get(parent)?.label
 }
 
+const BODY_ROW_AVAILABLE_FIELD = 'available'
+
+export function isBodyRowAvailabilityFieldPath(relativePath: string): boolean {
+  return (
+    relativePath === BODY_ROW_AVAILABLE_FIELD ||
+    relativePath.endsWith(`.${BODY_ROW_AVAILABLE_FIELD}`)
+  )
+}
+
 export function resolveRowFieldLabel(
   index: CustomizationFieldIndex,
   collectionPath: string,
@@ -175,6 +186,9 @@ export function resolveSafeRowFieldLabel(
   collectionPath: string,
   relativePath: string,
 ): string {
+  if (isBodyRowAvailabilityFieldPath(relativePath)) {
+    return CAMPAIGN_ACCESS_SECTION_LEGEND
+  }
   return (
     resolveRowFieldLabel(index, collectionPath, relativePath) ?? CUSTOMIZATION_FALLBACK_FIELD_LABEL
   )

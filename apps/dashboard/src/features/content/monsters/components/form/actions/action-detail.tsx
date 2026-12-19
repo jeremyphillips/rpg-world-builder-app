@@ -221,12 +221,13 @@ export function MonsterActionDetail({
       }
       campaignId={ctx.campaignId}
       rowAvailability={rows.selectedRowAvailability}
-      availabilityFormItems={rows.availabilityFormItems}
-      availabilityNamePrefix={rows.availabilityNamePrefix}
+      availabilityDialogHost={rows.availabilityDialogHost}
       availabilityDialogRef={rows.availabilityDialogRef}
       onDelete={located ? () => sections.requestDelete(located.action.id) : undefined}
       onDuplicate={located ? sections.duplicateSelected : undefined}
-      overflowActions={moveOverflowActions(located, sections.requestMove)}
+      rowMenuExtensions={{
+        moveGroup: moveOverflowActions(located, sections.requestMove)?.[0],
+      }}
       contextNotice={contextNotice}
       facing={facing}
       spellPicker={spellPicker}

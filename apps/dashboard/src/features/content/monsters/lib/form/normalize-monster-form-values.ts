@@ -19,6 +19,7 @@ import {
   type MovementSpeeds,
 } from '@rpg/contracts'
 
+import { mapBodyRowAvailableFromForm } from '../../../lib/campaign-access/body-row-availability-form.lib'
 import { canonicalizeMonsterFormSizes } from './monster-form-values'
 import { normalizeLimitedUse } from '../../../lib/forms/mechanics/effects/limited-use/normalize-limited-use'
 import {
@@ -454,6 +455,16 @@ function migrateMonsterSaveDcSourceToMethod(cleaned: Record<string, unknown>): v
   }
 }
 
+function persistBodyRowAvailableOnNormalizedAction(stable: unknown): unknown {
+  if (!isRecord(stable)) return stable
+  if (!Object.prototype.hasOwnProperty.call(stable, 'available')) return stable
+  const persisted = mapBodyRowAvailableFromForm(stable.available as boolean | undefined)
+  const next = { ...stable }
+  if (persisted === undefined) delete next.available
+  else next.available = persisted
+  return next
+}
+
 function normalizeAction(
   action: unknown,
   section: 'actions' | 'bonusActions' | 'reactions' | 'legendaryActions',
@@ -488,7 +499,9 @@ function normalizeAction(
   const keys =
     typeof cleaned.kind === 'string' ? monsterActionActiveKeys(cleaned.kind, section) : []
   const active = keys.length > 0 ? pickKeys(cleaned, keys) : cleaned
-  return stabilizeDraftActionKeys(active, draftSchemaForSection(section))
+  return persistBodyRowAvailableOnNormalizedAction(
+    stabilizeDraftActionKeys(active, draftSchemaForSection(section)),
+  )
 }
 
 function normalizeArmorClass(

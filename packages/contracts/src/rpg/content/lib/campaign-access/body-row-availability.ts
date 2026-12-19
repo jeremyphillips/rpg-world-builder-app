@@ -7,3 +7,22 @@ export function isBodyRowAvailable(row: { available?: boolean }): boolean {
 export function availableBodyRows<T extends { available?: boolean }>(rows: readonly T[]): T[] {
   return rows.filter(isBodyRowAvailable)
 }
+
+function readStoredBodyRowAvailable(value: unknown): boolean | undefined {
+  if (value === undefined || value === null) return undefined
+  if (typeof value === 'boolean') return value
+  return undefined
+}
+
+/** Effective availability for overlay comparison (omitted and true are equivalent). */
+export function effectiveBodyRowAvailable(value: unknown): boolean {
+  return isBodyRowAvailable({ available: readStoredBodyRowAvailable(value) })
+}
+
+/** Whether persisted/campaign availability values differ for overlay change detection. */
+export function overlayBodyRowAvailabilityValuesDiffer(
+  seedValue: unknown,
+  campaignValue: unknown,
+): boolean {
+  return effectiveBodyRowAvailable(seedValue) !== effectiveBodyRowAvailable(campaignValue)
+}

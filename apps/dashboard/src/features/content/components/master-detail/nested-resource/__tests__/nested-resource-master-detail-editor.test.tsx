@@ -9,6 +9,7 @@ import {
   masterDetailEmptySelectionHeading,
 } from '../../../../lib/master-detail/master-detail-constants'
 import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
+import { MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY } from '../../../../lib/master-detail/availability/master-detail-availability-capability.types'
 import type { MasterDetailEditorIdentity } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
 
@@ -50,12 +51,14 @@ function EditorHarness({
           title: 'Alpha',
           meta: { provenance: 'system', persistence: 'persisted' },
           deletable: true,
+          availabilityCapability: MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
         }
       : selectedRowId === 'row-b'
         ? {
             title: 'Beta',
             meta: { provenance: 'homebrew', persistence: 'persisted' },
             deletable: false,
+            availabilityCapability: MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
           }
         : undefined
 
