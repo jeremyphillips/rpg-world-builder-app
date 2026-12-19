@@ -38,7 +38,7 @@ export function MasterDetailEditorStatusRow({
     <div className="flex flex-wrap items-center gap-x-6 pt-0.5 text-style-caption">
       {inactiveLabel ? (
         <span className="inline-flex flex-wrap items-center gap-1">
-          <InlineInactiveStatus label={inactiveLabel} />
+          <InlineInactiveStatus label={inactiveLabel} size="sm" />
           {recovery ? (
             <>
               <span className="text-muted-foreground" aria-hidden>

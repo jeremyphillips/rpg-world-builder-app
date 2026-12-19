@@ -186,7 +186,7 @@ describe('FieldGroup inline disclosure', () => {
     expect(chromeShell).not.toHaveClass('bg-warning-subtle')
 
     const unavailableLabel = screen.getByText('Unavailable')
-    expect(unavailableLabel.closest('.text-semantic-warning')).toBeTruthy()
+    expect(unavailableLabel.closest('.ui-status-label--inactive')).toBeTruthy()
 
     const secondary = screen.getByText('Hidden from discovery and selection in this campaign.')
     expect(secondary).toHaveClass('text-style-caption')

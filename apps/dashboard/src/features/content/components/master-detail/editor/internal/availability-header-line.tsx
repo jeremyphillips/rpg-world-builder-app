@@ -12,5 +12,5 @@ export function MasterDetailAvailabilityHeaderLine({
 }: MasterDetailAvailabilityHeaderLineProps) {
   if (availability.isAvailable) return null
 
-  return <InlineInactiveStatus label={availability.statusLabel} />
+  return <InlineInactiveStatus label={availability.statusLabel} size="sm" />
 }

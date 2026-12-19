@@ -9,6 +9,7 @@ export const MIGRATED_SEMANTIC_CONTROL_VARIANT_FILES = [
   'packages/ui/src/components/card/card.variants.ts',
   'packages/ui/src/components/choice/choice-control.variants.ts',
   'packages/ui/src/components/status/chip.variants.ts',
+  'packages/ui/src/components/status/inline-inactive-status.variants.ts',
   'packages/ui/src/components/drag-drop/drag-handle.variants.ts',
   'packages/ui/src/components/popover/dropdown-menu-choice.variants.ts',
   'packages/ui/src/components/panel/empty-panel.variants.ts',

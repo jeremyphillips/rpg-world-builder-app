@@ -1,4 +1,3 @@
-import { Icon } from '../../icon/icon'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 import { cn } from '../../../lib/utils'
@@ -11,7 +10,6 @@ import {
   fieldGroupSummaryStatusLineVariants,
 } from './field-group-summary-disclosure.variants'
 import {
-  fieldGroupSummaryStatusIndicatorVariants,
   fieldGroupSummaryStatusLabelVariants,
   fieldGroupSummaryStatusSecondaryClasses,
 } from './field-group-summary-disclosure-collapsed.variants'
@@ -25,6 +23,7 @@ import {
   fieldGroupSummaryTriggerTypographyClasses,
 } from './field-group-summary-trigger.variants'
 import { InlineMetadata } from '../../typography/inline-metadata'
+import { InlineInactiveStatus } from '../../status/inline-inactive-status.client'
 import { StatusDot } from '../../status/status-dot'
 import { Text } from '../../typography/text'
 
@@ -109,15 +108,8 @@ function FieldGroupSummaryStatusRow({
         </InlineMetadata.Item>
       ) : null}
       {status.indicator === 'inactive' ? (
-        <InlineMetadata.Item className={fieldGroupSummaryStatusLabelItemClasses(tone)}>
-          <span className="inline-flex items-center gap-1.5">
-            <Icon
-              name="circle-slash"
-              size="md"
-              className={fieldGroupSummaryStatusIndicatorVariants({ indicator: 'inactive', tone })}
-            />
-            <span>{status.label}</span>
-          </span>
+        <InlineMetadata.Item>
+          <InlineInactiveStatus label={status.label} size="sm" />
         </InlineMetadata.Item>
       ) : null}
       {status.indicator == null ? (

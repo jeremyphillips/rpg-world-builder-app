@@ -1,6 +1,7 @@
 export {
   InlineInactiveStatus,
   type InlineInactiveStatusProps,
+  type InlineInactiveStatusSize,
 } from './inline-inactive-status.client'
 export type { ChipSize } from './chip.lib'
 export {

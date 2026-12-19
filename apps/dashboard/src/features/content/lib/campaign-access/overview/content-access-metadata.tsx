@@ -1,5 +1,5 @@
 import { type PlayerContentVisibility, type ResolvedContentCampaignAccess } from '@rpg/contracts'
-import { Icon, InlineMetadata, InfoTooltip } from '@rpg/ui'
+import { Icon, InlineInactiveStatus, InlineMetadata, InfoTooltip } from '@rpg/ui'
 
 import { resolveCampaignAccessDetail } from '../campaign-access-summary'
 import {
@@ -19,7 +19,7 @@ function formatSelectedPlayersCount(count: number): string {
 }
 
 type MetadataContent = {
-  icon: React.ReactNode
+  icon: React.ReactNode | null
   primary: React.ReactNode
   secondary?: string
   tooltip?: string
@@ -32,8 +32,8 @@ function resolveManagerAccessMetadata(
   if (!campaignAccess.available) {
     const detail = resolveCampaignAccessDetail(campaignAccess)
     return {
-      icon: <Icon name="circle-slash" size="inline" className="shrink-0 text-semantic-warning" />,
-      primary: <span className="text-semantic-warning">Unavailable</span>,
+      icon: null,
+      primary: <InlineInactiveStatus label="Unavailable" size="xs" />,
       secondary: detail,
       tooltip: CAMPAIGN_ACCESS_TABLE_UNAVAILABLE_TOOLTIP,
       tooltipLabel: 'About unavailable campaign access',
@@ -106,7 +106,7 @@ export function ContentAccessMetadata({
 
   return (
     <div className="ml-auto flex items-center gap-1 text-style-caption">
-      {content.icon}
+      {content.icon ? content.icon : null}
       <span className="inline-flex items-center gap-1">
         <InlineMetadata role="supporting" density="compact" wrap={false}>
           <InlineMetadata.Item>{content.primary}</InlineMetadata.Item>

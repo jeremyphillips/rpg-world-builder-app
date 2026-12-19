@@ -1,4 +1,4 @@
-import { Icon } from '@rpg/ui'
+import { InlineInactiveStatus } from '@rpg/ui'
 import type { VocabularyOptionStatus } from '@rpg/contracts'
 
 type VocabularyAvailabilityMetadataProps = {
@@ -12,9 +12,8 @@ export function VocabularyAvailabilityMetadata({ status }: VocabularyAvailabilit
   }
 
   return (
-    <div className="ml-auto flex items-center gap-1 leading-4 text-style-caption">
-      <Icon name="circle-slash" size="inline" className="shrink-0 text-semantic-warning" />
-      <span className="text-semantic-warning">Unavailable</span>
+    <div className="ml-auto text-style-caption">
+      <InlineInactiveStatus label="Unavailable" size="xs" />
     </div>
   )
 }

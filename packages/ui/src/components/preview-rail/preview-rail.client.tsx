@@ -22,6 +22,7 @@ import { Eyebrow } from '../typography/eyebrow'
 import { Heading } from '../typography/heading'
 import { Text } from '../typography/text'
 import { SemanticText } from '../typography/semantic-text/semantic-text'
+import { InlineInactiveStatus } from '../status/inline-inactive-status.client'
 import { StatusDot } from '../status/status-dot'
 import { StatusIcon } from '../status/status-icon.client'
 import type { StatusIconVariant } from '../status/status-icon.variants'
@@ -160,13 +161,15 @@ function PreviewRailAvailabilityLine({
 }: PreviewRailAvailabilityLineProps) {
   return (
     <Text as="p" variant="caption" className="mt-1 flex min-w-0 items-center gap-1.5">
-      {available ? (
-        <StatusDot tone="success" size="sm" />
-      ) : (
-        <Icon name="circle-slash" size="md" className="shrink-0 text-semantic-warning" />
-      )}
+      {available ? <StatusDot tone="success" size="sm" /> : null}
       <InlineMetadata role="supporting" density="compact" wrap={false} className="min-w-0 flex-1">
-        <InlineMetadata.Item className="font-medium">{statusLabel}</InlineMetadata.Item>
+        {available ? (
+          <InlineMetadata.Item className="font-medium">{statusLabel}</InlineMetadata.Item>
+        ) : (
+          <InlineMetadata.Item>
+            <InlineInactiveStatus label={statusLabel} size="sm" />
+          </InlineMetadata.Item>
+        )}
         {detail ? (
           <InlineMetadata.Item truncate className="truncate">
             {detail}
