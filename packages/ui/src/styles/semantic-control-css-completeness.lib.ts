@@ -221,6 +221,11 @@ const pillCssPath = path.join(stylesDir, '../components/status/pill.css')
 
 const badgeCssPath = path.join(stylesDir, '../components/status/badge.css')
 
+const inlineInactiveStatusCssPath = path.join(
+  stylesDir,
+  '../components/status/inline-inactive-status.css',
+)
+
 const chipCssPath = path.join(stylesDir, '../components/status/chip.css')
 
 const cardCssPath = path.join(stylesDir, '../components/card/card.css')
@@ -835,6 +840,19 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
           'border-color',
         ] as const,
       },
+    ],
+  },
+  {
+    filePath: inlineInactiveStatusCssPath,
+    dimensions: [
+      {
+        modifierPrefix: 'ui-status-label--inactive',
+        requiredProperties: ['color'] as const,
+      },
+      ...(['xs', 'sm'] as const).map((name) => ({
+        modifierPrefix: `ui-status-label--${name}`,
+        requiredProperties: ['gap', 'font-size', 'line-height'] as const,
+      })),
     ],
   },
   {

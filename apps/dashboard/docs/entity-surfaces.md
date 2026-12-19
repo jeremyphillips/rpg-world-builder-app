@@ -655,6 +655,13 @@ Character builder selection rows always use `metadata` and get their items from
 
 EntitySummary owns badge presentation in the **status lane**. Those badges render through `EntityRowInlineBadge`: **compact / comfortable → `sm`**, **spacious → `md`**. The status descriptor has no `size`. Consumers must not pass a hand-built `<Badge size="…">` or local `mt-1` around entity status.
 
+**Inactive (`kind: 'inactive'`)** items render through `@rpg/ui` `InlineInactiveStatus` (semantic
+`ui-status-label--inactive`). EntitySummary always uses the component default **`sm`** — appropriate
+for card, picker, and summary rows. Dense **nav and list** surfaces that are not EntitySummary
+(master-detail rail rows, campaign-access metadata, vocabulary availability) import
+`InlineInactiveStatus` with **`size="xs"`** directly. Do not duplicate the circle-slash + warning label
+pairing. Size policy and chrome classes: [visual-vocabulary.md](../../../packages/ui/docs/visual-vocabulary.md#inactive-unavailable-label-inlineinactivestatus).
+
 Title-line badges use `IdentityRowHeadingLine` `headingBadge` with the row `density`. `headingEnd` remains for non-badge accessories. Standalone `Badge` outside these slots keeps its own `size`. See [packages/ui/docs/row-anatomy.md](../../../packages/ui/docs/row-anatomy.md#heading-accessories). Generic `Card` footer labeled actions: [ui-architecture.md](../../../packages/ui/docs/ui-architecture.md#card-footer-labeled-actions). **`headingEndValue`** numerals keep title-scale emphasis and are not badge accessories.
 
 ---

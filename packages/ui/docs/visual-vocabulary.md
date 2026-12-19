@@ -102,6 +102,24 @@ Container chrome uses `surface?: SurfaceConfig` and `tone?: SemanticSurfaceTone`
 | `status.indicator: 'inactive'`          | icon shape               | keep as **indicator**, not state vocabulary                                   |
 | `status.tone: 'positive'`               | success status           | `tone: 'success'`                                                             |
 
+## Inactive unavailable label (`InlineInactiveStatus`)
+
+Circle-slash **Unavailable** / inactive copy is owned by `@rpg/ui`
+[`InlineInactiveStatus`](../src/components/status/inline-inactive-status.client.tsx).
+Presentation uses semantic classes `ui-status-label`, `ui-status-label--inactive`, and a
+size modifier (`ui-status-label--xs` \| `ui-status-label--sm`). Do **not** hand-roll
+warning-colored `CircleSlash` + label pairs in product code.
+
+| Context                            | `size` | Examples                                                                                                   |
+| ---------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| Nav / list rails                   | `xs`   | Master-detail list rows, campaign-access metadata, vocabulary hub chips                                    |
+| Editor chrome / summary disclosure | `sm`   | Field-group summary trigger, editor header lines, preview rail, EntitySummary `kind: 'inactive'` (default) |
+
+Place the component inside a single `InlineMetadata.Item` when it shares a metadata row with
+`detail` or other segments — see [inline-metadata.md](./inline-metadata.md#status-dot--label-in-metadata-rows).
+
+Storybook: **Components/InlineInactiveStatus**.
+
 ## Reference case — campaign availability (unavailable)
 
 Collapsed summary disclosure for unavailable campaign access:
@@ -114,14 +132,14 @@ Collapsed summary disclosure for unavailable campaign access:
 }
 ```
 
+Field-group triggers map `indicator: 'inactive'` to `InlineInactiveStatus` (`size="sm"`).
 Status, detail, and the edit affordance share one line; the summary omits a `secondary`
-consequence line. Trigger copy is 12px (`text-xs`) at every field size.
+consequence line.
 
 | Element             | Treatment                                              |
 | ------------------- | ------------------------------------------------------ |
 | Left accent rail    | `resolveChromeAccentClasses` — warning faint           |
-| `CircleSlash` icon  | `text-semantic-warning`                                |
-| `Unavailable` label | `text-semantic-warning`                                |
+| `Unavailable` label | `InlineInactiveStatus` — not raw semantic text classes |
 | Edit affordance     | `aria-hidden` pencil icon on the single trigger button |
 | `DM only` detail    | `text-muted-foreground`                                |
 | Section legend      | `Text variant="muted"`                                 |
