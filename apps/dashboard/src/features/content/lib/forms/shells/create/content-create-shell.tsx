@@ -267,11 +267,9 @@ function ContentCreateFormBody({
           producerBoundary={ProducerBoundary}
           formHeaderPrefix={
             <>
-              {layout.previewEnabled ? (
-                <Heading variant="page" as="h1">
-                  {heading}
-                </Heading>
-              ) : null}
+              <Heading variant="page" as="h1">
+                {heading}
+              </Heading>
               {formHeaderPrefix}
               <ArmorClassAuthoringNotice />
             </>
@@ -366,16 +364,7 @@ export function ContentCreateShell({
 
   return (
     <ContentFormPageShell scrollMode={layout.scrollMode} pageWidth={layout.pageWidth}>
-      {layout.previewEnabled ? (
-        formContent
-      ) : (
-        <>
-          <Heading variant="page" as="h1">
-            {heading}
-          </Heading>
-          {formContent}
-        </>
-      )}
+      {formContent}
     </ContentFormPageShell>
   )
 }

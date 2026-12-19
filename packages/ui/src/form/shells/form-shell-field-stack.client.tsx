@@ -74,21 +74,16 @@ export function FormShellFieldStack({
   const fieldContent = mainContent ?? <FormItems items={fields} idPrefix={formId} />
   const wrappedFieldContent = contentWrapper ? contentWrapper(fieldContent) : fieldContent
 
-  const stack = mainContent ? (
+  // Plain Form and TabbedForm share one rhythm owner so header notices, identity,
+  // and body/tabs get the same vertical gaps.
+  const stack = (
     <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
       {header}
       {wrappedFieldContent}
+      {!mainContent && valueSyncs && valueSyncs.length > 0 ? (
+        <FormValueSyncEffects valueSyncs={valueSyncs} />
+      ) : null}
     </FormRhythmStack>
-  ) : (
-    <>
-      {header}
-      <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
-        {wrappedFieldContent}
-        {valueSyncs && valueSyncs.length > 0 ? (
-          <FormValueSyncEffects valueSyncs={valueSyncs} />
-        ) : null}
-      </FormRhythmStack>
-    </>
   )
 
   return wrapFormShellFieldStackScroll(stack, {

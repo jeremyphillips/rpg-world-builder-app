@@ -283,8 +283,7 @@ function ContentEditEntityFormBody<
       formAccessory={formAccessory}
       formHeaderPrefix={
         <>
-          {layout.previewEnabled ? heading : null}
-
+          {heading}
           {formHeaderNotice}
         </>
       }
@@ -294,14 +293,7 @@ function ContentEditEntityFormBody<
   const formBody = (
     <ContentAuthoringGate campaignId={campaignId}>
       <ContentFormPageShell scrollMode={layout.scrollMode} pageWidth={layout.pageWidth}>
-        {layout.previewEnabled ? (
-          formLayout
-        ) : (
-          <>
-            {heading}
-            {formLayout}
-          </>
-        )}
+        {formLayout}
       </ContentFormPageShell>
 
       <ContentEditEntityFormDialogs

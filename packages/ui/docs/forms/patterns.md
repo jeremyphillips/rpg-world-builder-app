@@ -2,6 +2,12 @@
 
 Composable layouts and chrome beyond a plain `<Form>` fields list.
 
+## Form and TabbedForm header rhythm
+
+`FormShellFieldStack` always stacks the hoisted `header` with the field body or tab
+panels in one `FormRhythmStack`. Plain `<Form>` and `<TabbedForm>` share that gap
+contract so notices, identity chrome, and body content do not fork by shell kind.
+
 ## TabbedForm
 
 Settings-style multi-tab form; single Save validates merged schema. All panels stay mounted.
