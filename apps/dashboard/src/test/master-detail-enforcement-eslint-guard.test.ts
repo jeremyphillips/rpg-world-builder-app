@@ -25,6 +25,48 @@ const detailBodyPath = path.join(
   'src/features/content/components/master-detail/editor/internal/detail-body.tsx',
 )
 
+const actionSectionsPath = path.join(
+  dashboardRoot,
+  'src/features/content/monsters/components/form/actions/action-sections.tsx',
+)
+
+describe('master–detail availability visibility ESLint enforcement', () => {
+  const { expectRestrictedImport, expectRestrictedSyntax } = createDashboardEslintGuardHarness()
+
+  it.each([
+    [
+      "import { AvailabilityCountSupplementActions } from '@/features/content/lib/campaign-access/availability-count-supplement-actions'",
+      actionSectionsPath,
+      true,
+    ],
+    [
+      "import { AvailabilityVisibilitySupplement } from '@/lib/campaign-availability/availability-visibility-supplement'",
+      actionSectionsPath,
+      false,
+    ],
+  ])(
+    'availability supplement import: %s → restricted=%s',
+    async (source, filePath, expectRestricted) => {
+      await expectRestrictedImport(source, filePath, expectRestricted)
+    },
+  )
+
+  it.each([
+    ["const x = resolved.actionLabel === 'Hide'", actionSectionsPath, true],
+    ["const x = resolved.nextMode === 'available'", actionSectionsPath, false],
+  ])(
+    'availability label inference guard: %s → restricted=%s',
+    async (source, filePath, expectRestricted) => {
+      await expectRestrictedSyntax(
+        source,
+        filePath,
+        expectRestricted,
+        'do not compare action labels',
+      )
+    },
+  )
+})
+
 describe('master–detail subsystem ESLint enforcement', () => {
   const { expectRestrictedImport } = createDashboardEslintGuardHarness()
 

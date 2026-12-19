@@ -28,8 +28,12 @@ export const CAMPAIGN_ACCESS_TABLE_UNAVAILABLE_TOOLTIP =
   'Hidden from discovery and selection in this campaign.'
 
 /** Hidden-count notice action labels. */
-export const CAMPAIGN_ACCESS_TABLE_SHOW_ALL_LABEL = 'Show'
-export const CAMPAIGN_ACCESS_TABLE_HIDE_LABEL = 'Hide'
+export {
+  AVAILABILITY_VISIBILITY_HIDE_LABEL as CAMPAIGN_ACCESS_TABLE_HIDE_LABEL,
+  AVAILABILITY_VISIBILITY_SHOW_LABEL as CAMPAIGN_ACCESS_TABLE_SHOW_ALL_LABEL,
+  formatHideUnavailableAriaLabel,
+  formatShowAllCampaignAvailabilityAriaLabel,
+} from '@/lib/campaign-availability/availability-visibility-summary.lib'
 export const CAMPAIGN_ACCESS_TABLE_SHOW_UNAVAILABLE_LABEL = 'Show unavailable'
 
 export { formatAvailabilityCountSummary } from './availability-count-summary.lib'
@@ -49,14 +53,6 @@ export function formatNoAvailableMatchesLabel(pluralNoun: string): string {
 export function formatUnavailableMatchesLine(count: number, pluralNoun: string): string {
   const verb = count === 1 ? 'matches' : 'match'
   return `${count} unavailable ${pluralNoun} ${verb}.`
-}
-
-export function formatShowAllCampaignAvailabilityAriaLabel(): string {
-  return 'Show all campaign availability states'
-}
-
-export function formatHideUnavailableAriaLabel(): string {
-  return 'Hide unavailable items'
 }
 
 export function formatShowUnavailableAriaLabel(pluralNoun: string): string {

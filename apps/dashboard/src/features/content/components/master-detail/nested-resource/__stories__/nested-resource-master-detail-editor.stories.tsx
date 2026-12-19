@@ -50,20 +50,7 @@ function EditorStory({
       ariaLabel="Subclasses"
       addLabel="Add subclass"
       itemNoun={CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN}
-      countSupplement={
-        items.length > 5
-          ? {
-              scope: {
-                availableCount: items.length,
-                unavailableCount: 0,
-                visibleCount: items.length,
-              },
-              showUnavailable: false,
-              onShow: () => {},
-              onHide: () => {},
-            }
-          : undefined
-      }
+      countSupplement={undefined}
       selectedIdentity={
         selectedItem
           ? masterDetailEditorIdentityWithoutAvailability({

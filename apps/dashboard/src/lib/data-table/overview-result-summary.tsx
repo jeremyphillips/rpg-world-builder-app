@@ -6,6 +6,8 @@ export type ResultSummarySupplement = {
   action?: {
     label: string
     accessibleName?: string
+    /** Show/Hide availability actions use xs; other supplements keep sm. */
+    size?: 'xs' | 'sm'
     onClick: () => void
   }
 }
@@ -29,14 +31,14 @@ export function ResultSummary({ visibleCount, primaryLabel, supplements }: Resul
     )
     if (!supplement.action) return [labelItem]
 
-    const { label, accessibleName, onClick } = supplement.action
+    const { label, accessibleName, onClick, size = 'sm' } = supplement.action
     return [
       labelItem,
       <InlineMetadata.Item key={`action-${index}`}>
         <Button
           type="button"
           variant="text"
-          size="sm"
+          size={size}
           aria-label={accessibleName ?? label}
           onClick={onClick}
         >

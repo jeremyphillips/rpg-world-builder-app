@@ -48,6 +48,15 @@ export type CampaignAvailabilityFilter = (typeof CAMPAIGN_AVAILABILITY_FILTER_VA
 
 export const CAMPAIGN_AVAILABILITY_FILTER_DEFAULT: CampaignAvailabilityFilter = 'available'
 
+/** Master-detail collection rails — overview-only `unavailable` is excluded. */
+export const MASTER_DETAIL_CAMPAIGN_AVAILABILITY_FILTER_VALUES = [
+  'available',
+  'all',
+] as const satisfies readonly CampaignAvailabilityFilter[]
+
+export type MasterDetailCampaignAvailabilityFilter =
+  (typeof MASTER_DETAIL_CAMPAIGN_AVAILABILITY_FILTER_VALUES)[number]
+
 /** Composable list-row typing — prefer over per-entity Resolved* aliases. */
 export type WithCampaignAccess<T> = T & {
   campaignAccess: ResolvedContentCampaignAccess

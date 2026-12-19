@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import type { MasterDetailCampaignAvailabilityFilter } from '@rpg/contracts'
+import { useCallback, useMemo } from 'react'
 
 import { isMasterDetailRowVisible } from './master-detail-availability-state.lib'
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
@@ -32,25 +33,37 @@ export function useMasterDetailCollectionAvailability<
     filter.pinnedRowId,
   )
 
+  const { showUnavailable, scope, showUnavailableItems, hideUnavailableItems, ...filterRest } =
+    filter
+
+  const onModeChange = useCallback(
+    (next: MasterDetailCampaignAvailabilityFilter) => {
+      if (next === 'all') {
+        showUnavailableItems()
+        return
+      }
+      hideUnavailableItems()
+    },
+    [hideUnavailableItems, showUnavailableItems],
+  )
+
   const countSupplement = useMemo(
     () => ({
-      scope: filter.scope,
-      showUnavailable: filter.showUnavailable,
-      hiddenUnavailableCount: filter.hiddenUnavailableCount,
-      onShow: filter.showUnavailableItems,
-      onHide: filter.hideUnavailableItems,
+      scope,
+      mode: (showUnavailable
+        ? 'all'
+        : 'available') satisfies MasterDetailCampaignAvailabilityFilter,
+      onModeChange,
     }),
-    [
-      filter.hiddenUnavailableCount,
-      filter.hideUnavailableItems,
-      filter.scope,
-      filter.showUnavailable,
-      filter.showUnavailableItems,
-    ],
+    [scope, showUnavailable, onModeChange],
   )
 
   return {
-    ...filter,
+    ...filterRest,
+    showUnavailable,
+    scope,
+    showUnavailableItems,
+    hideUnavailableItems,
     isSelectedVisible,
     countSupplement,
   }

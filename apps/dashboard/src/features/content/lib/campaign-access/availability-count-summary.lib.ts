@@ -1,6 +1,6 @@
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
-import { formatUnavailableCountLabel } from '@/lib/overview/availability-summary-supplement.lib'
+import { formatUnavailableCountLabel } from '@/lib/campaign-availability/availability-visibility-summary.lib'
 
 /**
  * Master-detail count line. Overview result summaries use `ResultSummary` instead.

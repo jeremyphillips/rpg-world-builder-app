@@ -134,15 +134,14 @@ describe('NestedResourceMasterDetailEditor', () => {
     render(
       <EditorHarness
         countSupplement={{
-          scope: { availableCount: 2, unavailableCount: 0, visibleCount: 2 },
-          showUnavailable: false,
-          onShow: () => {},
-          onHide: () => {},
+          scope: { unavailableCount: 1 },
+          mode: 'available',
+          onModeChange: () => {},
         }}
       />,
     )
 
-    expect(screen.getByText('2 available')).toBeInTheDocument()
+    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
   })
 
   it('calls onDelete through the overflow menu', async () => {
