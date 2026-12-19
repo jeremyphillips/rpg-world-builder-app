@@ -66,6 +66,25 @@ export const WithUnavailableAction: Story = {
   },
 }
 
+// Reproduces initial-selection when the first action row is unavailable.
+export const UnavailableFirst: Story = {
+  render: () => {
+    const values = resolveMonsterCreateDefaultValues()
+    values.actions = [
+      {
+        id: 'tail',
+        kind: 'natural-weapon',
+        name: 'Tail',
+        mode: 'melee',
+        damageType: 'bludgeoning',
+        available: false,
+      },
+      { id: 'claw', kind: 'natural-weapon', name: 'Claw', mode: 'melee', damageType: 'slashing' },
+    ]
+    return <Host values={values} />
+  },
+}
+
 export const LegendaryActions: Story = {
   render: () => {
     const values = resolveMonsterCreateDefaultValues()
