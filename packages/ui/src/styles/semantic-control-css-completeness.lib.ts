@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { BUTTON_APPEARANCE_SPECS, BUTTON_SIZE_SPECS } from '../components/button/button.styles'
 import { semanticCustomPropertyPrefix, type SemanticClassPrefix } from './semantic-class-prefix'
 
 /** Modifier dimensions registered for the completeness guard (extended per migration phase). */
@@ -244,18 +245,15 @@ const semanticTextCssPath = path.join(
 const uiBorderCssPath = path.join(stylesDir, '../components/border-strength/ui-border.css')
 const dialogPanelCssPath = path.join(stylesDir, '../components/dialog/panel/dialog-panel.css')
 
-const BUTTON_APPEARANCE_MODIFIERS = [
-  'primary',
-  'destructive',
-  'warning',
-  'secondary',
-  'outline',
-  'ghost',
-] as const
+const BUTTON_APPEARANCE_MODIFIERS = BUTTON_APPEARANCE_SPECS.map((spec) => spec.appearance)
 
-const BUTTON_LABELED_SIZE_MODIFIERS = ['xs', 'sm', 'md', 'lg'] as const
+const BUTTON_LABELED_SIZE_MODIFIERS = BUTTON_SIZE_SPECS.filter(
+  (spec) => !spec.size.startsWith('icon-'),
+).map((spec) => spec.size)
 
-const BUTTON_ICON_SIZE_MODIFIERS = ['icon-xs', 'icon-md', 'icon-lg'] as const
+const BUTTON_ICON_SIZE_MODIFIERS = BUTTON_SIZE_SPECS.filter((spec) =>
+  spec.size.startsWith('icon-'),
+).map((spec) => spec.size)
 
 const BUTTON_APPEARANCE_REQUIRED = ['background-color', 'color'] as const
 const BUTTON_LABELED_SIZE_REQUIRED = ['height', 'gap'] as const

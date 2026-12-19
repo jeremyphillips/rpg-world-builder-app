@@ -254,7 +254,7 @@ describe('ButtonDropdown', () => {
       <ButtonDropdown
         label="Add grant"
         noun={grantSearchNoun}
-        size="default"
+        size="md"
         groups={groups}
         items={items}
         onSelectItem={vi.fn()}

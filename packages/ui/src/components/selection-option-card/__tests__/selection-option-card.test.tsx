@@ -124,9 +124,9 @@ describe('SelectionOptionCard', () => {
 
     const action = screen.getByRole('button', { name: 'Change package' })
     expect(action.className).toContain('shrink-0')
-    expect(action.className).toContain('ui-button__text--xs')
+    expect(action.className).toContain('ui-button--xs')
     expect(action.className).toContain('text-control-action-xs')
-    expect(action.className).not.toContain('ui-button__text--sm')
+    expect(action.className).not.toContain('ui-button--sm')
   })
 
   it('renders spacious-density header actions at sm control size', () => {
@@ -146,7 +146,7 @@ describe('SelectionOptionCard', () => {
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
-    expect(action.className).toContain('ui-button__text--sm')
+    expect(action.className).toContain('ui-button--sm')
     expect(action.className).toContain('text-action-standalone')
     expect(action.className).not.toContain('text-control-action-xs')
   })
@@ -169,7 +169,7 @@ describe('SelectionOptionCard', () => {
 
     const action = screen.getByRole('button', { name: 'Change package' })
     expect(action.className).toContain('text-control-action-xs')
-    expect(action.className).toContain('ui-button__text--xs')
+    expect(action.className).toContain('ui-button--xs')
     expect(action.className).not.toMatch(/\btext-sm\b/)
     expect(action.className).not.toMatch(/\btext-xs\b/)
   })

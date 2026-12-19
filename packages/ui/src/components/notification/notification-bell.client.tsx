@@ -26,7 +26,7 @@ export const NotificationBell = React.forwardRef<HTMLButtonElement, Notification
           ref={ref}
           type={type}
           variant="ghost"
-          size="icon"
+          size="icon-md"
           aria-label={resolvedAriaLabel}
           className="shrink-0 hover:bg-accent hover:text-accent-foreground"
           {...props}

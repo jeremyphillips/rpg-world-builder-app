@@ -96,7 +96,7 @@ describe('InteractiveListRow', () => {
         selected
         asChild
         trailingAction={
-          <Button type="button" variant="ghost" size="icon" aria-label="Clear" onClick={onClear}>
+          <Button type="button" variant="ghost" size="icon-md" aria-label="Clear" onClick={onClear}>
             X
           </Button>
         }

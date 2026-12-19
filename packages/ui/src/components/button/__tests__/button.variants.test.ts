@@ -4,11 +4,6 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { buttonVariants } from '../button.variants'
-import {
-  resolveTextButtonGeometryClass,
-  TEXT_BUTTON_SIZE_CLASS,
-  UI_BUTTON_TEXT_SIZE_CLASS,
-} from '../button.styles'
 import { resolveControlActionGapClass } from '../../compact-control/compact-control.styles'
 import { resolveControlActionMetricsTier } from '../../control-action/control-action.variants'
 
@@ -39,8 +34,8 @@ describe('buttonVariants matrix', () => {
       },
       {
         props: {
-          variant: 'default' as const,
-          size: 'default' as const,
+          variant: 'primary' as const,
+          size: 'md' as const,
         },
         tier: 'md' as const,
       },
@@ -52,9 +47,14 @@ describe('buttonVariants matrix', () => {
     }
   })
 
-  it('maps default chrome to ui-button--md and appearance primary', () => {
-    const classes = classesFor({ variant: 'default', size: 'default' })
+  it('maps primary md chrome to ui-button--md and appearance primary', () => {
+    const classes = classesFor({ variant: 'primary', size: 'md' })
     expect(classes).toContain('ui-button--primary')
+    expect(classes).toContain('ui-button--md')
+  })
+
+  it('defaults omitted size to md for labeled buttons', () => {
+    const classes = classesFor({ variant: 'outline' })
     expect(classes).toContain('ui-button--md')
   })
 
@@ -64,9 +64,9 @@ describe('buttonVariants matrix', () => {
     expect(classes).toContain('ui-button--outline')
   })
 
-  it('keeps every sm modifier at text-xs so text and attached do not inherit 14px', () => {
+  it('keeps sm labeled and attached compound blocks at text-xs', () => {
     const source = readFileSync(join(__dirname, '..', 'button.css'), 'utf8')
-    const modifiers = ['.ui-button--sm {', '.ui-button__text--sm {', '.ui-button--attached-sm {']
+    const modifiers = ['.ui-button--sm {', '.ui-button--attached.ui-button--sm {']
 
     for (const modifier of modifiers) {
       const start = source.indexOf(modifier)
@@ -75,50 +75,51 @@ describe('buttonVariants matrix', () => {
     }
   })
 
-  it('maps text xs to semantic text geometry', () => {
+  it('maps text xs to appearance plus labeled xs size', () => {
     const classes = classesFor({ variant: 'text', size: 'xs' })
-    expect(classes).toContain(UI_BUTTON_TEXT_SIZE_CLASS)
-    expect(classes).toContain(TEXT_BUTTON_SIZE_CLASS.xs)
+    expect(classes).toContain('ui-button--text')
+    expect(classes).toContain('ui-button--xs')
   })
 
-  it('maps text sm without lg glyph classes', () => {
+  it('maps text sm without md glyph classes', () => {
     const classes = classesFor({ variant: 'text', size: 'sm' })
-    expect(classes).toContain(TEXT_BUTTON_SIZE_CLASS.sm)
+    expect(classes).toContain('ui-button--text')
+    expect(classes).toContain('ui-button--sm')
     expect(classes).not.toContain('ui-button--md')
   })
 
-  it('maps text lg geometry', () => {
-    expect(resolveTextButtonGeometryClass('lg')).toBe('ui-button__text--lg')
+  it('maps text lg to appearance plus labeled lg size', () => {
     const classes = classesFor({ variant: 'text', size: 'lg' })
-    expect(classes).toContain('ui-button__text--lg')
+    expect(classes).toContain('ui-button--text')
+    expect(classes).toContain('ui-button--lg')
   })
 
-  it('maps text icon-xs to text chrome plus the icon-xs host', () => {
+  it('maps text icon-xs to text appearance plus the icon-xs host', () => {
     const classes = classesFor({ variant: 'text', size: 'icon-xs' })
-    expect(classes).toContain(UI_BUTTON_TEXT_SIZE_CLASS)
+    expect(classes).toContain('ui-button--text')
     expect(classes).toContain('ui-button--icon-xs')
-    expect(classes).not.toContain('ui-button__text--default')
+    expect(classes).not.toContain('ui-button--xs')
   })
 
-  it('maps text icon-sm to text chrome plus the icon-sm host', () => {
+  it('maps text icon-sm to text appearance plus the icon-sm host', () => {
     const classes = classesFor({ variant: 'text', size: 'icon-sm' })
-    expect(classes).toContain(UI_BUTTON_TEXT_SIZE_CLASS)
+    expect(classes).toContain('ui-button--text')
     expect(classes).toContain('ui-button--icon-sm')
-    expect(classes).not.toContain('ui-button__text--default')
+    expect(classes).not.toContain('ui-button--sm')
   })
 
-  it('normalizes attached xs to attached-sm size tier', () => {
+  it('maps attached sizes to appearance plus labeled size tiers', () => {
     const attachedSm = classesFor({ variant: 'attached', size: 'sm' })
     const attachedXs = classesFor({ variant: 'attached', size: 'xs' })
 
-    expect(attachedXs).toContain('ui-button--attached-xs')
-    expect(attachedSm).toContain('ui-button--attached-sm')
     expect(attachedXs).toContain('ui-button--attached')
-    expect(attachedXs).not.toContain('ui-button--xs')
+    expect(attachedXs).toContain('ui-button--xs')
+    expect(attachedSm).toContain('ui-button--attached')
+    expect(attachedSm).toContain('ui-button--sm')
   })
 
-  it('maps icon size to ui-button--icon-md', () => {
-    const classes = classesFor({ size: 'icon' })
+  it('maps icon-md size to ui-button--icon-md', () => {
+    const classes = classesFor({ size: 'icon-md' })
     expect(classes).toContain('ui-button--icon-md')
   })
 
@@ -139,14 +140,6 @@ describe('buttonVariants matrix', () => {
       '.ui-button--sm': '--icon-glyph-md',
       '.ui-button--md': '--icon-glyph-md',
       '.ui-button--lg': '--icon-glyph-lg',
-      '.ui-button__text--xs': '--icon-glyph-sm',
-      '.ui-button__text--sm': '--icon-glyph-md',
-      '.ui-button__text--default': '--icon-glyph-md',
-      '.ui-button__text--lg': '--icon-glyph-lg',
-      '.ui-button--attached-xs': '--icon-glyph-sm',
-      '.ui-button--attached-sm': '--icon-glyph-md',
-      '.ui-button--attached-md': '--icon-glyph-md',
-      '.ui-button--attached-lg': '--icon-glyph-lg',
       '.ui-button--icon-xs': '--icon-glyph-md',
       '.ui-button--icon-sm': '--icon-glyph-lg',
       '.ui-button--icon-md': '--icon-glyph-xl',

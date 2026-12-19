@@ -27,7 +27,7 @@ export function TicketCardBacklogMenu({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-md"
           className="size-7 shrink-0"
           aria-label={`Actions for ${ticket.key}`}
           disabled={isPending}

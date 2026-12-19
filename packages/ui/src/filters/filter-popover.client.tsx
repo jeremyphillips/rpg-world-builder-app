@@ -32,8 +32,8 @@ export type FilterPopoverProps = {
   secondaryColumnClassName?: string
 }
 
-function resolveFilterPopoverTriggerSize(triggerSize: 'sm' | 'md'): 'sm' | 'default' {
-  return triggerSize === 'md' ? 'default' : 'sm'
+function resolveFilterPopoverTriggerSize(triggerSize: 'sm' | 'md'): 'sm' | 'md' {
+  return triggerSize === 'md' ? 'md' : 'sm'
 }
 
 export function FilterPopover({

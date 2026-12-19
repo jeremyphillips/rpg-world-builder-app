@@ -54,7 +54,7 @@ export function NameGeneratorResultRow({ result, rowKey }: NameGeneratorResultRo
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-md"
           aria-label={`Copy ${result.value}`}
           onClick={() => {
             void handleCopy()

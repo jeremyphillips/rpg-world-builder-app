@@ -89,7 +89,7 @@ function RichTextFormatButtons({
     <Button
       key={label}
       variant="ghost"
-      size="icon"
+      size="icon-md"
       className={cn('h-7 w-7', editor && isActive(editor) && 'bg-accent text-accent-foreground')}
       aria-label={label}
       aria-pressed={editor ? isActive(editor) : false}
@@ -140,7 +140,7 @@ export function RichTextEditorToolbar({
       {tables ? (
         <Button
           variant="ghost"
-          size="icon"
+          size="icon-md"
           className="h-7 w-7"
           aria-label="Table"
           disabled={disabled || !editor}
@@ -168,7 +168,7 @@ export function RichTextEditorToolbar({
           trigger={
             <Button
               variant="ghost"
-              size="icon"
+              size="icon-md"
               className={cn(
                 'h-7 w-7',
                 editor?.isActive('link') && 'bg-accent text-accent-foreground',

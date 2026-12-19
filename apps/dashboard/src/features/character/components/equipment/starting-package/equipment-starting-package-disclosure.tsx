@@ -177,7 +177,7 @@ export function EquipmentStartingPackageDisclosure({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-md"
               aria-label={open ? 'Collapse starting package' : 'Expand starting package'}
             >
               <DisclosureIndicator size="owner" className="size-4 shrink-0" />

@@ -43,7 +43,7 @@ describe('BuilderStepChooseClassPrompt', () => {
       'text-action-standalone',
       'text-primary',
       'ui-button--text',
-      'ui-button__text--default',
+      'ui-button--md',
     )
 
     await user.click(action)

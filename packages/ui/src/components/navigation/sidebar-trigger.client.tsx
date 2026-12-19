@@ -11,7 +11,7 @@ export function SidebarTrigger({ isOpen = false, ...props }: SidebarTriggerProps
   return (
     <Button
       variant="ghost"
-      size="icon"
+      size="icon-md"
       aria-label={isOpen ? 'Close sidebar' : 'Open sidebar'}
       aria-expanded={isOpen}
       {...props}

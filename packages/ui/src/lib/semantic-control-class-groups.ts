@@ -19,7 +19,6 @@ export { UI_BADGE_APPEARANCE_CLASSES } from '../components/status/badge-appearan
 export {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
-  UI_BUTTON_TEXT_GEOMETRY_CLASSES,
 } from '../components/button/button.styles'
 export { UI_BORDER_STRENGTH_CLASSES } from '../components/border-strength/border-strength'
 /** Inlined — `dialog-panel.variants` imports `cn()` and must not participate in the utils graph. */

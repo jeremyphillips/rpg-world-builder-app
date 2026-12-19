@@ -15,8 +15,8 @@ const meta = {
   },
   args: {
     children: 'Continue',
-    variant: 'default',
-    size: 'default',
+    variant: 'primary',
+    size: 'md',
   },
 } satisfies Meta<typeof ButtonLink>
 

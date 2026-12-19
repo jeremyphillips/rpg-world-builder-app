@@ -8,7 +8,7 @@ describe('resolveSurfaceActionButtonSize', () => {
     expect(resolveSurfaceActionButtonSize('comfortable')).toBe('sm')
   })
 
-  it('uses default (md tier) for spacious density', () => {
-    expect(resolveSurfaceActionButtonSize('spacious')).toBe('default')
+  it('uses md for spacious density', () => {
+    expect(resolveSurfaceActionButtonSize('spacious')).toBe('md')
   })
 })

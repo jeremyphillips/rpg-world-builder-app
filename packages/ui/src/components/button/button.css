@@ -1,6 +1,6 @@
 /*
  * Button — semantic control presentation (@layer components).
- * Source order: base block → appearance → labeled/icon sizes → text geometry → attached → split.
+ * Source order: base block → appearance → labeled/icon sizes → text compounds → attached → split.
  */
 @layer components {
   .ui-button {
@@ -202,6 +202,7 @@
     width: fit-content;
     padding-inline: 0;
     background-color: transparent;
+    color: inherit;
     box-shadow: none;
   }
 
@@ -228,32 +229,12 @@
     width: var(--control-height-lg);
   }
 
-  .ui-button__text--default {
-    height: var(--control-height-sm);
-    gap: var(--control-gap-md);
-    --icon-size: var(--icon-glyph-md);
-  }
-
-  .ui-button__text--sm {
-    height: var(--control-height-sm);
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-    gap: var(--control-gap-sm);
-    --icon-size: var(--icon-glyph-md);
-  }
-
-  .ui-button__text--xs {
-    height: var(--control-height-compact);
-    font-size: var(--text-fine-sm);
-    line-height: var(--text-fine-sm--line-height);
-    gap: var(--control-gap-xs);
-    --icon-size: var(--icon-glyph-sm);
-  }
-
-  .ui-button__text--lg {
-    height: var(--control-height-sm);
-    gap: var(--control-gap-md);
-    --icon-size: var(--icon-glyph-lg);
+  /* Text + labeled size: share the labeled scale; zero block padding on inline actions. */
+  .ui-button--text.ui-button--xs,
+  .ui-button--text.ui-button--sm,
+  .ui-button--text.ui-button--md,
+  .ui-button--text.ui-button--lg {
+    padding-block: 0;
   }
 
   /* --- Attached family (grouped field trailing segment) --- */
@@ -267,6 +248,7 @@
     border-radius: 0;
     border-width: 0;
     background-color: transparent;
+    color: inherit;
     box-shadow: none;
     --tw-ring-offset-width: 0;
     --tw-ring-width: 0;
@@ -285,26 +267,26 @@
     box-shadow: none;
   }
 
-  .ui-button--attached-xs {
+  .ui-button--attached.ui-button--xs {
     gap: var(--control-gap-xs);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     --icon-size: var(--icon-glyph-sm);
   }
 
-  .ui-button--attached-sm {
+  .ui-button--attached.ui-button--sm {
     gap: var(--control-gap-sm);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     --icon-size: var(--icon-glyph-md);
   }
 
-  .ui-button--attached-md {
+  .ui-button--attached.ui-button--md {
     gap: var(--control-gap-md);
     --icon-size: var(--icon-glyph-md);
   }
 
-  .ui-button--attached-lg {
+  .ui-button--attached.ui-button--lg {
     gap: var(--control-gap-md);
     --icon-size: var(--icon-glyph-lg);
   }

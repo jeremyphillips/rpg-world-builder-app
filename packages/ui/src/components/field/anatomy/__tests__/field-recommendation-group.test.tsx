@@ -244,7 +244,7 @@ describe('FieldRecommendationInline parity', () => {
     )
 
     const addButton = screen.getByRole('button', { name: 'Add Draconic' })
-    expect(addButton).toHaveClass('ui-button__text--xs', 'text-primary')
+    expect(addButton).toHaveClass('ui-button--xs', 'text-primary')
     expect(screen.getByText(/Recommended for this creature type/)).toBeInTheDocument()
   })
 })

@@ -20,7 +20,7 @@ describe('OptionalDisclosureAction', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Add note' })
-    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button__text--sm')
+    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button--sm')
     expect(button).not.toHaveClass('hover:bg-accent')
   })
 
@@ -40,7 +40,7 @@ describe('OptionalDisclosureAction', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Remove note' })
-    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button__text--xs')
+    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button--xs')
     await user.click(button)
     expect(onClick).toHaveBeenCalledOnce()
   })

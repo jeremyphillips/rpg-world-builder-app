@@ -12,7 +12,7 @@ describe('NewCampaignLink', () => {
   it('renders the create route with the requested button variant and size', () => {
     const { rerender } = render(
       <MemoryRouter>
-        <NewCampaignLink variant="default" size="sm" />
+        <NewCampaignLink variant="primary" size="sm" />
       </MemoryRouter>,
     )
 

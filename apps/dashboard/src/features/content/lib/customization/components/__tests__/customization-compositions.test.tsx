@@ -255,8 +255,8 @@ describe('CampaignChangesCard', () => {
     expect(card?.querySelector('.ui-card__footer')).toBeNull()
 
     const review = screen.getByRole('button', { name: 'Review changes' })
-    expect(review.className).toContain('ui-button__text--xs')
-    expect(review.className).not.toContain('ui-button__text--sm')
+    expect(review.className).toContain('ui-button--xs')
+    expect(review.className).not.toContain('ui-button--sm')
     expect(review.className).not.toContain('ui-button--sm')
     expect(review.closest('.ui-card__header')).toBeTruthy()
 

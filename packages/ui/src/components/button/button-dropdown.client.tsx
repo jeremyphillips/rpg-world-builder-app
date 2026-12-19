@@ -520,7 +520,7 @@ export function ButtonDropdown({
         ) : (
           <Button
             type="button"
-            variant={variant ?? 'default'}
+            variant={variant ?? 'primary'}
             size={size}
             className={cn(width === 'fit' && 'w-fit shrink-0', className)}
             aria-haspopup="menu"

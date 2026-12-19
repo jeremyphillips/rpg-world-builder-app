@@ -114,7 +114,7 @@ export function CharacterConnectionsSection({
                                       <ActionButton
                                         action="edit"
                                         variant="ghost"
-                                        size="icon"
+                                        size="icon-md"
                                         aria-label={`${editCopy.editLabel} for ${presentation.heading}`}
                                         onClick={() => sheet.setEditingRow(row)}
                                       />

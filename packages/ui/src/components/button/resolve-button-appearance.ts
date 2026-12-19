@@ -24,12 +24,12 @@ type ResolveButtonAppearanceInput = ButtonAppearanceShared & {
 
 /** Full Button chrome class list — shared by `Button` and `ButtonLink`. */
 export function resolveButtonAppearance({
-  variant = 'default',
+  variant = 'primary',
   size,
   tone,
   className,
 }: ResolveButtonAppearanceInput = {}): string {
-  const resolvedVariant = variant ?? 'default'
+  const resolvedVariant = variant ?? 'primary'
 
   return cn(
     buttonVariants({ variant: resolvedVariant, size }),

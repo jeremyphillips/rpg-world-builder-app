@@ -133,7 +133,7 @@ describe('InputActionGroup', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Generate' })
-    expect(button.className).toContain('ui-button--attached-md')
+    expect(button.className).toContain('ui-button--md')
     expect(button.className).toContain('ui-button--attached')
     expect(button.className).not.toMatch(/\bh-9\b/)
   })
@@ -155,7 +155,7 @@ describe('InputActionGroup', () => {
       const segment = button.parentElement
 
       expect(button.className).toContain('ui-button--attached')
-      expect(button.className).toContain(`ui-button--attached-${size === 'md' ? 'md' : size}`)
+      expect(button.className).toContain(`ui-button--${size}`)
       expect(button.className).toContain('ui-field-group__segment--end')
       expect(button.className).not.toMatch(/\bh-(8|9|10|11)\b/)
 
@@ -171,7 +171,7 @@ describe('InputActionGroup', () => {
       <InputActionGroup size="md">
         <Input grouped aria-label="Name" size="md" />
         <InputActionGroup.Action>
-          <Button type="button" variant="attached" size="default">
+          <Button type="button" variant="attached" size="md">
             Generate
           </Button>
         </InputActionGroup.Action>
@@ -183,7 +183,7 @@ describe('InputActionGroup', () => {
 
     const button = screen.getByRole('button', { name: 'Generate' })
     expect(button.className).toContain('font-body-emphasis')
-    expect(button.className).toContain('ui-button--attached-md')
+    expect(button.className).toContain('ui-button--md')
     expect(button.className).not.toContain('text-md')
   })
 })

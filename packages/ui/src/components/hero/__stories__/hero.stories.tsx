@@ -75,7 +75,7 @@ export const WithMediaAndOverlapMark: Story = {
         </Heading>
       }
       actions={
-        <Button type="button" variant="outline" size="icon" aria-label="Open actions">
+        <Button type="button" variant="outline" size="icon-md" aria-label="Open actions">
           <Icon name="ellipsis" size="2xl" />
         </Button>
       }

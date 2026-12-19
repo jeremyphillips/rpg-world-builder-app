@@ -490,7 +490,7 @@ describe('ArrayFieldRenderer', () => {
     expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
     expect(addButton).toHaveClass(
       'ui-button--text',
-      'ui-button__text--xs',
+      'ui-button--xs',
       'text-action-standalone',
       'text-foreground',
     )
@@ -623,7 +623,7 @@ describe('ArrayFieldRenderer', () => {
         heading: { label: 'Grants' },
         addAction: {
           label: 'Add grant',
-          variant: 'default',
+          variant: 'primary',
           menu: {
             searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],

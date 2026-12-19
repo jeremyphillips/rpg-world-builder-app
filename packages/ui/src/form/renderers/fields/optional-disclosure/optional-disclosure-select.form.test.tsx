@@ -69,9 +69,7 @@ describe('FormItems select optionalDisclosure', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Pin specific spell' })).toHaveClass(
-      'ui-button__text--xs',
-    )
+    expect(screen.getByRole('button', { name: 'Pin specific spell' })).toHaveClass('ui-button--xs')
   })
 
   it('expands populated values and clears them on remove', async () => {

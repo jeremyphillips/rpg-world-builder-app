@@ -31,9 +31,7 @@ export function MasterDetailEditorStatusRow({
   if (!showUnavailable && !showIssues && headerIssues.length === 0) return null
 
   const inactiveLabel = showUnavailable
-    ? availabilityCapability.kind !== 'unsupported'
-      ? availabilityCapability.presentation.statusLabel
-      : undefined
+    ? availabilityCapability.presentation.statusLabel
     : undefined
 
   return (
@@ -48,9 +46,8 @@ export function MasterDetailEditorStatusRow({
               </span>
               <Button
                 type="button"
-                variant="link"
+                variant="text"
                 size="sm"
-                className="h-auto px-0 text-xs"
                 onClick={() => {
                   recovery.onActivate()
                   onRecoveryFocusReturn?.()

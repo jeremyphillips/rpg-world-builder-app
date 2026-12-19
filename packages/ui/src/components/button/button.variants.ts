@@ -2,17 +2,16 @@ import { cn } from '../../lib/utils'
 import { fieldGroupedSegmentEndClasses } from '../field/anatomy/field-input-chrome.variants'
 import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import {
-  BUTTON_VARIANT_TO_APPEARANCE,
+  BUTTON_DEFAULT_LABELED_SIZE,
   UI_BUTTON_BLOCK_CLASS,
-  UI_BUTTON_ATTACHED_SIZE_CLASS,
-  UI_BUTTON_TEXT_SIZE_CLASS,
-  resolveButtonChromeSizeClass,
-  resolveTextButtonGeometryClass,
-  type ButtonTextSizeKey,
+  resolveButtonAppearanceClass,
+  resolveButtonSizeClass,
+  type ButtonIconSizeKey,
+  type ButtonLabeledSizeKey,
 } from './button.styles'
 
-type ButtonVariant =
-  | 'default'
+export type ButtonVariant =
+  | 'primary'
   | 'destructive'
   | 'warning'
   | 'outline'
@@ -21,69 +20,27 @@ type ButtonVariant =
   | 'text'
   | 'attached'
 
-export type ButtonSize = 'default' | 'xs' | 'sm' | 'lg' | 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg'
+export type ButtonLabeledSize = ButtonLabeledSizeKey
+export type ButtonIconSize = ButtonIconSizeKey
+export type ButtonSize = ButtonLabeledSize | ButtonIconSize
 
-const ATTACHED_TIER_CLASS = {
-  xs: 'ui-button--attached-xs',
-  sm: 'ui-button--attached-sm',
-  default: 'ui-button--attached-md',
-  lg: 'ui-button--attached-lg',
-} as const satisfies Record<'default' | 'xs' | 'sm' | 'lg', string>
-
-function resolveAttachedSizeKey(size: ButtonSize): keyof typeof ATTACHED_TIER_CLASS {
-  if (size === 'xs' || size === 'sm' || size === 'lg') return size
-  return 'default'
-}
-
-function resolveTextSizeKey(size: ButtonSize): ButtonTextSizeKey {
-  if (size === 'xs' || size === 'sm' || size === 'lg') return size
-  return 'default'
-}
-
-function resolveLabeledSizeKey(size: ButtonSize): 'default' | 'xs' | 'sm' | 'lg' {
-  if (size === 'xs' || size === 'sm' || size === 'lg') return size
-  return 'default'
-}
-
-function isIconOnlyButtonSize(
-  size: ButtonSize,
-): size is 'icon' | 'icon-xs' | 'icon-sm' | 'icon-lg' {
-  return size === 'icon' || size === 'icon-xs' || size === 'icon-sm' || size === 'icon-lg'
+function resolveEffectiveSize(size?: ButtonSize): ButtonSize {
+  if (size != null) return size
+  return BUTTON_DEFAULT_LABELED_SIZE
 }
 
 function resolveButtonSizeClasses({
   variant,
-  size = 'default',
+  size,
 }: {
   variant: ButtonVariant
-  size?: ButtonSize
-}): string | null {
-  if (variant === 'text') {
-    if (isIconOnlyButtonSize(size)) {
-      return cn(UI_BUTTON_TEXT_SIZE_CLASS, resolveButtonChromeSizeClass(size))
-    }
-    return cn(UI_BUTTON_TEXT_SIZE_CLASS, resolveTextButtonGeometryClass(resolveTextSizeKey(size)))
-  }
-
+  size: ButtonSize
+}): string {
   if (variant === 'attached') {
-    const attachedSize = resolveAttachedSizeKey(size)
-    return cn(
-      UI_BUTTON_ATTACHED_SIZE_CLASS,
-      ATTACHED_TIER_CLASS[attachedSize],
-      fieldGroupedSegmentEndClasses,
-    )
+    return cn(resolveButtonSizeClass(size), fieldGroupedSegmentEndClasses)
   }
 
-  if (isIconOnlyButtonSize(size)) {
-    return resolveButtonChromeSizeClass(size)
-  }
-
-  return resolveButtonChromeSizeClass(resolveLabeledSizeKey(size))
-}
-
-function resolveButtonAppearanceClass(variant: ButtonVariant): string | null {
-  if (variant === 'text' || variant === 'attached') return null
-  return BUTTON_VARIANT_TO_APPEARANCE[variant]
+  return resolveButtonSizeClass(size)
 }
 
 /**
@@ -92,18 +49,20 @@ function resolveButtonAppearanceClass(variant: ButtonVariant): string | null {
  * client boundary of `button.tsx`.
  */
 export function buttonVariants({
-  variant = 'default',
-  size = 'default',
+  variant = 'primary',
+  size,
 }: {
   variant?: ButtonVariant
   size?: ButtonSize
 } = {}) {
+  const effectiveSize = resolveEffectiveSize(size)
+
   return cn(
     UI_BUTTON_BLOCK_CLASS,
     'font-body-emphasis',
     interactiveFocusVariants({ context: 'standalone' }),
     resolveButtonAppearanceClass(variant),
-    resolveButtonSizeClasses({ variant, size }),
+    resolveButtonSizeClasses({ variant, size: effectiveSize }),
   )
 }
 

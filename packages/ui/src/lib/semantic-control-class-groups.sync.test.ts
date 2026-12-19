@@ -13,11 +13,8 @@ import {
 import {
   UI_BUTTON_APPEARANCE_CLASSES,
   UI_BUTTON_SIZE_CLASSES,
-  UI_BUTTON_TEXT_GEOMETRY_CLASSES,
   BUTTON_APPEARANCE_SPECS,
   BUTTON_SIZE_SPECS,
-  TEXT_BUTTON_SIZE_CLASS,
-  UI_BUTTON_ATTACHED_SIZE_CLASS,
 } from '../components/button/button.styles'
 import {
   UI_CHOICE_CONTROL_INDICATOR_SIZE_CLASSES,
@@ -89,11 +86,6 @@ describe('semantic-control-class-groups sync', () => {
     )
     expectSameSet(classGroups.UI_BUTTON_SIZE_CLASSES, UI_BUTTON_SIZE_CLASSES, 'button size')
     expectSameSet(
-      classGroups.UI_BUTTON_TEXT_GEOMETRY_CLASSES,
-      UI_BUTTON_TEXT_GEOMETRY_CLASSES,
-      'button text geometry',
-    )
-    expectSameSet(
       classGroups.UI_FIELD_CONTROL_SIZE_CLASSES,
       UI_FIELD_CONTROL_SIZE_CLASSES,
       'field size',
@@ -113,13 +105,8 @@ describe('semantic-control-class-groups sync', () => {
     )
     expectSameSet(
       UI_BUTTON_SIZE_CLASSES,
-      [...BUTTON_SIZE_SPECS.map((spec) => spec.className), UI_BUTTON_ATTACHED_SIZE_CLASS],
+      BUTTON_SIZE_SPECS.map((spec) => spec.className),
       'button size specs',
-    )
-    expectSameSet(
-      UI_BUTTON_TEXT_GEOMETRY_CLASSES,
-      Object.values(TEXT_BUTTON_SIZE_CLASS),
-      'button text geometry map',
     )
   })
 

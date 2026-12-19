@@ -180,7 +180,7 @@ function RichTextLinkPickerForm({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-md"
           className="h-7 w-7"
           aria-label="Close link picker"
           onClick={handleCancel}
@@ -239,7 +239,7 @@ function RichTextLinkPickerForm({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon"
+                        size="icon-md"
                         className="h-7 w-7"
                         aria-label="Clear selected internal link"
                         onClick={() => setSelectedOptionId(null)}
@@ -344,7 +344,7 @@ function RichTextLinkPickerForm({
           </Button>
           <Button
             type="button"
-            variant="default"
+            variant="primary"
             size="sm"
             onClick={handleInsert}
             disabled={isInsertDisabled}

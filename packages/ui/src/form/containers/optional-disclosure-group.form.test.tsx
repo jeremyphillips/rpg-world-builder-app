@@ -144,10 +144,10 @@ describe('group optionalDisclosure', () => {
     }
     render(<MovementHarness />)
     const addButton = screen.getByRole('button', { name: 'Override movement' })
-    expect(addButton).toHaveClass('ui-button__text--xs')
+    expect(addButton).toHaveClass('ui-button--xs')
     await user.click(addButton)
     expect(screen.getByRole('group', { name: /Movement/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('ui-button__text--xs')
+    expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('ui-button--xs')
     const movementLabel = screen.getByText('Movement').closest('.ui-field-label')
     expect(movementLabel).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(movementLabel).toHaveAttribute('data-field-presentation-size', 'md')

@@ -59,7 +59,7 @@ export function RichTextTableEmbedNode({ node, deleteNode, selected }: NodeViewP
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-md"
               className={richTextTableEmbedRemoveButtonClasses}
               aria-label={`Remove table ${title}`}
               onClick={() => deleteNode()}

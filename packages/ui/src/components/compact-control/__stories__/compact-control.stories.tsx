@@ -71,7 +71,7 @@ export const ButtonIntegration: Story = {
         <Icon name="settings" size="2xl" />
         Compact
       </Button>
-      <Button size="icon" aria-label="Settings">
+      <Button size="icon-md" aria-label="Settings">
         <Icon name="settings" size="2xl" />
       </Button>
       <Button size="icon-lg" aria-label="Settings large">

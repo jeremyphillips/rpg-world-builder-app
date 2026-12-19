@@ -31,7 +31,7 @@ export const EditIconOnly: Story = {
   args: {
     action: 'edit',
     variant: 'ghost',
-    size: 'icon',
+    size: 'icon-md',
     'aria-label': 'Edit',
   },
 }
@@ -59,7 +59,7 @@ export const ActionVerbs: Story = {
           <ActionButton
             action={action}
             variant="ghost"
-            size="icon"
+            size="icon-md"
             aria-label={actionVerbAriaLabel(action)}
           />
           <span className="text-style-caption">{action}</span>
@@ -114,7 +114,7 @@ export const SizeLadder: Story = {
         </div>
         <div className="flex flex-col items-start gap-1">
           <span className="text-style-caption">icon (36px, 20px glyph)</span>
-          <ActionButton action="edit" variant="ghost" size="icon" aria-label="Edit" />
+          <ActionButton action="edit" variant="ghost" size="icon-md" aria-label="Edit" />
         </div>
         <div className="flex flex-col items-start gap-1">
           <span className="text-style-caption">icon-lg (40px, 24px glyph)</span>

@@ -33,11 +33,11 @@ Use BEM `--modifier` syntax wherever a class modifies an accompanying base class
 
 Within one dimension (size, appearance), every modifier declares the **same** property list. Source order in each `*.css` file is fixed; when two modifiers from the same dimension are present, the later rule wins. Geometry families at `(0,2,0)` (e.g. `.ui-button.ui-button--text`) win over chrome appearances as documented per file.
 
-`cn()` registers twMerge groups (`ui-button-size`, `ui-button-appearance`, …) so React composition matches DevTools. `ui-button--text` is a family treatment and is not in `ui-button-size`, so it composes with icon-only sizes. Compound rules in `button.css` (`.ui-button--text.ui-button--icon-*`) keep the square hit target.
+`cn()` registers twMerge groups (`ui-button-size`, `ui-button-appearance`) so React composition matches DevTools. `text` and `attached` are appearances; labeled and icon tiers share one size scale. Compound rules in `button.css` (`.ui-button--text.ui-button--icon-*`, `.ui-button--attached.ui-button--*`) express family-specific geometry.
 
 ### Button icon-only geometry
 
-Icon-only `Button` / `ActionButton` sizes (`icon-xs`, `icon-sm`, `icon`, `icon-lg`) publish equal `width` and `height` on `ui-button--icon-*` in `button.css`. **Size modifiers own the hit target.** Consumer `className` may use layout utilities (`shrink-0`, alignment, order) but must not override intrinsic `width` or `height` (for example `w-fit`, `w-auto`, `h-auto`, or arbitrary size utilities). Labeled buttons may use `width="fit"` on pickers; `ButtonDropdown` `triggerPresentation="addIcon"` reuses the icon-only square instead of labeled `w-fit` chrome.
+Icon-only `Button` / `ActionButton` sizes (`icon-xs`, `icon-sm`, `icon-md`, `icon-lg`) publish equal `width` and `height` on `ui-button--icon-*` in `button.css`. **Size modifiers own the hit target.** Consumer `className` may use layout utilities (`shrink-0`, alignment, order) but must not override intrinsic `width` or `height` (for example `w-fit`, `w-auto`, `h-auto`, or arbitrary size utilities). Labeled buttons may use `width="fit"` on pickers; `ButtonDropdown` `triggerPresentation="addIcon"` reuses the icon-only square instead of labeled `w-fit` chrome.
 
 ## Inspector acceptance
 

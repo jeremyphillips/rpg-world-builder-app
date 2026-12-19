@@ -28,7 +28,7 @@ export const UtilityAndOverflow: Story = {
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-md"
               aria-label="Add location to Dock Ward"
             >
               <Icon name="plus" size="owner" />

@@ -62,7 +62,7 @@ export function ConfirmDialog({
   headlineClassName,
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
-  confirmVariant = 'default',
+  confirmVariant = 'primary',
   onConfirm,
   onCancel,
   focusConfirmOnOpen = false,

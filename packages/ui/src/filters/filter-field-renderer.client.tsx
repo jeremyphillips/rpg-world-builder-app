@@ -244,7 +244,7 @@ function FilterPopoverField<TData, TState extends Record<string, unknown>>({
         <Button
           type="button"
           variant="outline"
-          size={presentation.triggerSize === 'md' ? 'default' : 'sm'}
+          size={presentation.triggerSize === 'md' ? 'md' : 'sm'}
           disabled
           aria-disabled="true"
           aria-label={popoverField.triggerAriaLabel ?? popoverField.label}

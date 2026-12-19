@@ -25,14 +25,6 @@ const BUTTON_ICON_SIZE_CLASSES = [
   'ui-button--icon-xs',
   'ui-button--icon-sm',
   'ui-button--icon-lg',
-  'ui-button__text--default',
-  'ui-button__text--sm',
-  'ui-button__text--xs',
-  'ui-button__text--lg',
-  'ui-button--attached-xs',
-  'ui-button--attached-sm',
-  'ui-button--attached-md',
-  'ui-button--attached-lg',
 ]
 
 const COMPACT_CONTROL_ICON_SIZE_CLASSES = [
@@ -78,7 +70,7 @@ function expectAtMostOne(className: string, registered: readonly string[]) {
 
 describe('icon owner class exclusivity', () => {
   const buttonVariantsInputs = [
-    'default',
+    'primary',
     'destructive',
     'outline',
     'secondary',
@@ -86,16 +78,7 @@ describe('icon owner class exclusivity', () => {
     'text',
     'attached',
   ] as const
-  const buttonSizes = [
-    'default',
-    'xs',
-    'sm',
-    'lg',
-    'icon',
-    'icon-xs',
-    'icon-sm',
-    'icon-lg',
-  ] as const
+  const buttonSizes = ['md', 'xs', 'sm', 'lg', 'icon-md', 'icon-xs', 'icon-sm', 'icon-lg'] as const
 
   it('emits at most one button icon-size class', () => {
     for (const variant of buttonVariantsInputs) {
@@ -109,18 +92,18 @@ describe('icon owner class exclusivity', () => {
     expect(matchingClasses(buttonVariants({ size: 'sm' }), BUTTON_ICON_SIZE_CLASSES)).toEqual([
       'ui-button--sm',
     ])
-    expect(matchingClasses(buttonVariants({ size: 'icon' }), BUTTON_ICON_SIZE_CLASSES)).toEqual([
+    expect(matchingClasses(buttonVariants({ size: 'icon-md' }), BUTTON_ICON_SIZE_CLASSES)).toEqual([
       'ui-button--icon-md',
     ])
     expect(
       matchingClasses(buttonVariants({ variant: 'text', size: 'xs' }), BUTTON_ICON_SIZE_CLASSES),
-    ).toEqual(['ui-button__text--xs'])
+    ).toEqual(['ui-button--xs'])
     expect(
       matchingClasses(
         buttonVariants({ variant: 'attached', size: 'lg' }),
         BUTTON_ICON_SIZE_CLASSES,
       ),
-    ).toEqual(['ui-button--attached-lg'])
+    ).toEqual(['ui-button--lg'])
   })
 
   it('emits one compact-control icon-size class per recipe', () => {

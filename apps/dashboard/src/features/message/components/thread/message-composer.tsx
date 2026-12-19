@@ -73,7 +73,7 @@ export function MessageComposer({
           <TooltipTrigger interactive asChild>
             <Button
               type="submit"
-              size="icon"
+              size="icon-md"
               aria-label={MESSAGES_ACTION_COPY.send}
               disabled={isDisabled}
             >

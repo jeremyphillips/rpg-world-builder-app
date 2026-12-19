@@ -53,7 +53,7 @@ export function DetailOverflowMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label={triggerLabel}>
+        <Button type="button" variant="ghost" size="icon-md" aria-label={triggerLabel}>
           <ActionIcon action={triggerAction} size="md" />
         </Button>
       </DropdownMenuTrigger>

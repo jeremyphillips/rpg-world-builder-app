@@ -6,7 +6,6 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { Button } from '../button.client'
 import { Spinner } from '../../spinner/spinner'
-import { UI_BUTTON_TEXT_SIZE_CLASS } from '../button.styles'
 
 describe('Button', () => {
   it('renders its children as an accessible button', () => {
@@ -85,7 +84,7 @@ describe('Button', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toHaveClass('ui-button--sm')
 
     rerender(
-      <Button size="default" variant="default" disabled>
+      <Button size="md" variant="primary" disabled>
         <Spinner size="sm" />
         <Icon name="plus" size="owner" />
         Saving
@@ -96,17 +95,16 @@ describe('Button', () => {
 
   it('attached variant fills a segment instead of using standalone button height', () => {
     render(
-      <Button variant="attached" size="default">
+      <Button variant="attached" size="md">
         Generate
       </Button>,
     )
     const button = screen.getByRole('button', { name: 'Generate' })
     expect(button).toHaveClass(
       'ui-button--attached',
-      'ui-button--attached-md',
+      'ui-button--md',
       'ui-field-group__segment--end',
     )
-    expect(button).not.toHaveClass('ui-button--md')
   })
 
   it('applies outline button appearance from semantic CSS', () => {
@@ -131,7 +129,7 @@ describe('Button', () => {
   it('applies text variant geometry and standalone neutral recipe', () => {
     render(<Button variant="text">Add relationship</Button>)
     const button = screen.getByRole('button', { name: 'Add relationship' })
-    expect(button).toHaveClass(UI_BUTTON_TEXT_SIZE_CLASS, 'ui-button__text--default')
+    expect(button).toHaveClass('ui-button--text', 'ui-button--md')
     expect(button).toHaveClass('text-action-standalone', 'text-foreground')
     expect(button).not.toHaveClass('ui-button--primary')
   })
@@ -142,7 +140,10 @@ describe('Button', () => {
         Compact text
       </Button>,
     )
-    expect(screen.getByRole('button', { name: 'Compact text' })).toHaveClass('ui-button__text--xs')
+    expect(screen.getByRole('button', { name: 'Compact text' })).toHaveClass(
+      'ui-button--text',
+      'ui-button--xs',
+    )
   })
 
   it('applies accent tone on text variant when requested', () => {
