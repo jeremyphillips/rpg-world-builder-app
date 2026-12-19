@@ -30,7 +30,10 @@ describe('InlineMetadata', () => {
     expect(container.textContent).toContain('B')
     expect(container.querySelectorAll('[data-inline-metadata-separator]')).toHaveLength(1)
     expect(container.firstElementChild).toHaveClass('flex', 'min-w-0', 'items-baseline')
-    expect(container.querySelector('[data-inline-metadata-separator]')?.textContent).toBe(' · ')
+    const separator = container.querySelector('[data-inline-metadata-separator]')
+    expect(separator?.textContent).toBe('·')
+    expect(separator).toHaveClass('inline-flex', 'items-center', 'justify-center', 'mx-1')
+    expect(separator?.className).not.toMatch(/\bpx-/)
     expect(container.querySelectorAll('.text-muted-foreground')).toHaveLength(1)
   })
 
@@ -55,6 +58,9 @@ describe('InlineMetadata', () => {
 
     expect(container.firstElementChild).toHaveClass('flex', 'min-w-0', 'items-center')
     expect(container.firstElementChild).not.toHaveClass('items-baseline')
+    const items = container.querySelectorAll(':scope > span > span')
+    expect(items[0]).toHaveClass('inline-flex', 'items-center')
+    expect(items[1]).toHaveClass('inline-flex', 'items-center')
   })
 
   it('renders heading comfortable nowrap separator spacing', () => {
@@ -64,7 +70,10 @@ describe('InlineMetadata', () => {
       wrap: false,
     })
 
-    expect(container.querySelector('[data-inline-metadata-separator]')?.textContent).toBe(' · ')
+    const separator = container.querySelector('[data-inline-metadata-separator]')
+    expect(separator?.textContent).toBe('·')
+    expect(separator).toHaveClass('mx-1.5')
+    expect(separator?.className).not.toMatch(/\bpx-/)
   })
 
   it('renders supporting compact with muted items', () => {
@@ -121,7 +130,7 @@ describe('InlineMetadata', () => {
     expect(separator).toHaveAttribute('aria-hidden', 'true')
   })
 
-  it('nowrap separator uses word spaces around the middle dot', () => {
+  it('nowrap separator uses a centered glyph with density margin only', () => {
     const { container } = renderTwoItems(
       {
         role: 'heading',
@@ -132,15 +141,16 @@ describe('InlineMetadata', () => {
     )
 
     const separator = container.querySelector('[data-inline-metadata-separator]')
-    expect(separator?.textContent).toBe(' · ')
-    expect(separator?.className).not.toMatch(/\bmx-/)
+    expect(separator?.textContent).toBe('·')
+    expect(separator).toHaveClass('inline-flex', 'items-center', 'justify-center', 'mx-1.5')
+    expect(separator?.className).not.toMatch(/\bpx-/)
 
     const secondItem = container.querySelectorAll(':scope > span > span')[1]
     expect(secondItem?.firstElementChild).toBe(separator)
     expect(secondItem?.lastChild?.textContent).toBe('(1d8+3)')
   })
 
-  it('nowrap compact and comfortable use word spaces around the middle dot', () => {
+  it('nowrap compact and comfortable use glyph-only separators with density margins', () => {
     const { container: compact } = renderTwoItems({
       role: 'heading',
       density: 'compact',
@@ -152,8 +162,12 @@ describe('InlineMetadata', () => {
       wrap: false,
     })
 
-    expect(compact.querySelector('[data-inline-metadata-separator]')?.textContent).toBe(' · ')
-    expect(comfortable.querySelector('[data-inline-metadata-separator]')?.textContent).toBe(' · ')
+    const compactSeparator = compact.querySelector('[data-inline-metadata-separator]')
+    const comfortableSeparator = comfortable.querySelector('[data-inline-metadata-separator]')
+    expect(compactSeparator?.textContent).toBe('·')
+    expect(comfortableSeparator?.textContent).toBe('·')
+    expect(compactSeparator).toHaveClass('mx-1')
+    expect(comfortableSeparator).toHaveClass('mx-1.5')
   })
 
   it('uses wrapping separator markup with nbsp glue', () => {

@@ -70,6 +70,7 @@ function InlineMetadataSeparator({
   const className = inlineMetadataSeparatorVariants({ density, wrap, size })
 
   if (wrap) {
+    // Inline flow: one spacing mechanism — nbsp glue around the glyph (no px/mx).
     return (
       <span aria-hidden="true" data-inline-metadata-separator className={className}>
         {'\u00A0'}
@@ -78,9 +79,10 @@ function InlineMetadataSeparator({
     )
   }
 
+  // Nowrap flex: glyph-only text; density owns horizontal margin; box centers the glyph.
   return (
     <span aria-hidden="true" data-inline-metadata-separator className={className}>
-      {` ${INLINE_METADATA_SEPARATOR} `}
+      {INLINE_METADATA_SEPARATOR}
     </span>
   )
 }
@@ -122,7 +124,10 @@ function InlineMetadataRoot({
         return (
           <span
             key={item.key ?? index}
-            className={cn(inlineMetadataItemVariants({ role, wrap, truncate }), itemClassName)}
+            className={cn(
+              inlineMetadataItemVariants({ role, wrap, truncate, align }),
+              itemClassName,
+            )}
           >
             {index > 0 ? (
               <InlineMetadataSeparator density={density} wrap={wrap} size={separatorSize} />

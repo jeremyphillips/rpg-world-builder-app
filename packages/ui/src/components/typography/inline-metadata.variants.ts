@@ -43,6 +43,10 @@ export const inlineMetadataItemVariants = cva('', {
       false: '',
       true: '',
     },
+    align: {
+      baseline: '',
+      center: '',
+    },
     truncate: {
       true: '',
       false: '',
@@ -57,13 +61,27 @@ export const inlineMetadataItemVariants = cva('', {
     {
       wrap: false,
       truncate: false,
-      className: 'shrink-0',
+      align: 'baseline',
+      className: 'inline-flex shrink-0 items-baseline',
+    },
+    {
+      wrap: false,
+      truncate: false,
+      align: 'center',
+      className: 'inline-flex shrink-0 items-center',
     },
   ],
+  defaultVariants: {
+    align: 'baseline',
+  },
 })
 
+/**
+ * Separator chrome. Nowrap uses margin-only spacing + a centered glyph box.
+ * Wrap uses nbsp glue in markup (no horizontal padding/margin).
+ */
 export const inlineMetadataSeparatorVariants = cva(
-  'shrink-0 px-1 font-normal text-muted-foreground',
+  'inline-flex shrink-0 items-center justify-center font-normal text-muted-foreground',
   {
     variants: {
       density: {
@@ -79,6 +97,17 @@ export const inlineMetadataSeparatorVariants = cva(
         xs: 'text-xs',
       },
     },
-    compoundVariants: [],
+    compoundVariants: [
+      {
+        wrap: false,
+        density: 'compact',
+        className: 'mx-1',
+      },
+      {
+        wrap: false,
+        density: 'comfortable',
+        className: 'mx-1.5',
+      },
+    ],
   },
 )
