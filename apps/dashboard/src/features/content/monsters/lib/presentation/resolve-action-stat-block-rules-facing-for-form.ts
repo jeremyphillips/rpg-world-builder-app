@@ -277,7 +277,8 @@ function formAttackDamageRollIsComplete(
   if (!isMonsterActionAttackKind(kind)) return true
   const row = rawFormActionRow(values, section, actionId)
   if (!row || row.kind !== kind || !('damage' in row)) return true
-  return parseAuthoringRoll(row.damage).outcome === 'complete'
+  const damage = parseAuthoringRoll(row.damage)
+  return damage.outcome === 'complete' || (row.kind === 'weapon' && damage.outcome === 'empty')
 }
 
 function unavailableActionFacing(

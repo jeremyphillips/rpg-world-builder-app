@@ -955,16 +955,35 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const ctx = baseCtx({
       equipmentCatalogById: new Map([[shortswordEquipment.id, shortswordEquipment]]),
     })
-    const outcome = resolveActionStatBlockRulesFacingForForm({
-      values: excluded as unknown as MonsterFormValues,
-      ctx,
-      actionId: 'shortsword',
-      section: 'actions',
+    const values = excluded as unknown as MonsterFormValues
+    const resolveDamage = (damage: Record<string, unknown>) =>
+      resolveActionStatBlockRulesFacingForForm({
+        values: {
+          ...values,
+          actions: values.actions?.map((action) =>
+            action.id === 'shortsword' ? { ...action, damage } : action,
+          ) as MonsterFormValues['actions'],
+        },
+        ctx,
+        actionId: 'shortsword',
+        section: 'actions',
+      })
+    const catalogDamage = resolveDamage({})
+    expect(catalogDamage.status).toBe('ready')
+    if (catalogDamage.status === 'ready') {
+      const text = joinStatBlockProseDocument(catalogDamage.facing.rulesProse ?? [])
+      expect(text).toMatch(/Melee Attack Roll/i)
+      expect(text).toMatch(/\(1d6\) Piercing damage/i)
+    }
+    expect(resolveDamage({ dice: { count: 2 } })).toMatchObject({
+      status: 'incomplete',
+      reason: { code: 'missing-attack-input', field: 'damage' },
     })
-    expect(outcome.status).toBe('ready')
-    if (outcome.status === 'ready') {
-      expect(joinStatBlockProseDocument(outcome.facing.rulesProse ?? [])).toMatch(
-        /Melee Attack Roll/i,
+    const override = resolveDamage({ dice: { count: 2, faces: 8 } })
+    expect(override.status).toBe('ready')
+    if (override.status === 'ready') {
+      expect(joinStatBlockProseDocument(override.facing.rulesProse ?? [])).toMatch(
+        /\(2d8\) Piercing damage/i,
       )
     }
     const published = buildMonsterDetailViewModel({
@@ -984,7 +1003,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const body: Monster = {
       ...monster,
       actions: [
-        { ...weapon, available: false },
+        { ...weapon, available: false, damage: {} },
         {
           id: 'combo',
           kind: 'multiattack',

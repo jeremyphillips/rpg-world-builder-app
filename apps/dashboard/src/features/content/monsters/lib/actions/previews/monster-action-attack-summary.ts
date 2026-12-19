@@ -160,7 +160,11 @@ function weaponPreviewReason(
   if (challengeBonus === undefined) {
     return { code: 'missing-attack-input', field: 'challenge-rating' }
   }
-  return { code: 'missing-attack-input', field: 'equipment' }
+  const damage = parseAuthoringRoll(action.damage)
+  if (damage.outcome === 'partial' || damage.outcome === 'malformed') {
+    return { code: 'missing-attack-input', field: 'damage' }
+  }
+  return { code: 'missing-rules-text' }
 }
 
 function naturalWeaponPreviewReason(
