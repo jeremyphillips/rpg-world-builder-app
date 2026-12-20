@@ -2,6 +2,7 @@ import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 import type { FilterFieldId } from '@rpg/ui/filters'
 
 import type { ResultSummarySupplement } from '@/lib/data-table/overview-result-summary'
+import { AvailabilityVisibilitySupplement } from '@/lib/campaign-availability/availability-visibility-supplement'
 import { resolveAvailabilityVisibilitySummary } from '@/lib/campaign-availability/availability-visibility-summary.lib'
 
 import type { CampaignAvailabilityScope } from './campaign-availability-scope.lib'
@@ -35,17 +36,17 @@ export function buildOverviewAvailabilitySupplement<TFilters>({
   if (!resolved) return null
 
   return {
-    label: resolved.countLabel,
-    action: {
-      label: resolved.actionLabel,
-      accessibleName: resolved.accessibleActionName,
-      size: 'xs',
-      onClick: () =>
-        actions.setFilterValue(
-          campaignAvailabilityFilterId,
-          resolved.nextMode as TFilters[FilterFieldId<TFilters>],
-          { history: 'push' },
-        ),
-    },
+    content: (
+      <AvailabilityVisibilitySupplement
+        summary={resolved}
+        onAction={() =>
+          actions.setFilterValue(
+            campaignAvailabilityFilterId,
+            resolved.nextMode as TFilters[FilterFieldId<TFilters>],
+            { history: 'push' },
+          )
+        }
+      />
+    ),
   }
 }

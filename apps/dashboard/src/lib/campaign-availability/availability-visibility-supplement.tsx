@@ -10,7 +10,13 @@ export function AvailabilityVisibilitySupplement({
   onAction: () => void
 }) {
   return (
-    <InlineMetadata role="supporting" density="compact">
+    <InlineMetadata
+      role="supporting"
+      density="compact"
+      wrap={false}
+      align="center"
+      className="inline-flex"
+    >
       <InlineMetadata.Item>{summary.countLabel}</InlineMetadata.Item>
       <InlineMetadata.Item>
         <Button

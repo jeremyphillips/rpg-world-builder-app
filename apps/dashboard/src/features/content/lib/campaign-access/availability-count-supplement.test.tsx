@@ -34,9 +34,9 @@ describe('buildAvailabilityCountSupplement', () => {
     )
 
     expect(screen.getByText('1 unavailable')).toBeInTheDocument()
-    expect(
-      screen.getByRole('button', { name: 'Show all campaign availability states' }),
-    ).toBeInTheDocument()
+    const showAction = screen.getByRole('button', { name: 'Show all campaign availability states' })
+    expect(showAction).toBeInTheDocument()
+    expect(showAction).toHaveClass('ui-button--xs')
   })
 
   it('renders Hide when unavailable rows are revealed', async () => {
