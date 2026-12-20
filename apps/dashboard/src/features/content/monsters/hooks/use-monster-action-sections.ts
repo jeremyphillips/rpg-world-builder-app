@@ -539,9 +539,18 @@ export function useMonsterActionSections(
     selectLocatedEditor(selectedActionId)
   }, [selectLocatedEditor, selectedActionId])
 
-  const requestDelete = useCallback((actionId: string) => {
-    setDeleteTargetId(actionId)
-  }, [])
+  const requestDelete = useCallback(
+    (actionId: string) => {
+      const located = locate(actionId)
+      if (!located) return
+      if (editors[located.section].isUntouchedNewRow(located.index)) {
+        removeAction(actionId)
+        return
+      }
+      setDeleteTargetId(actionId)
+    },
+    [editors, locate, removeAction],
+  )
 
   const cancelDelete = useCallback(() => {
     setDeleteTargetId(null)

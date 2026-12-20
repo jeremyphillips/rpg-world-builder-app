@@ -23,6 +23,7 @@ const selectedEditor: UseMasterDetailArrayResult = {
   lastAddedFieldId: null,
   acknowledgeAcquisition: () => {},
   deleteIndex: null,
+  isUntouchedNewRow: () => false,
   requestRemove: () => {},
   cancelRemove: () => {},
   confirmRemove: () => {},

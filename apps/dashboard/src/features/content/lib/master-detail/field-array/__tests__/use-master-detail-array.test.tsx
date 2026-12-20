@@ -93,8 +93,10 @@ describe('useMasterDetailArray', () => {
   })
 
   it('opens and dismisses the delete-confirmation flow without removing', () => {
-    const { result } = setup()
-    act(() => result.current.handleAdd())
+    const { Wrapper } = createFormWrapper({ features: [{ name: 'Original' }] })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
 
     act(() => result.current.requestRemove(0))
     expect(result.current.deleteIndex).toBe(0)
@@ -105,9 +107,12 @@ describe('useMasterDetailArray', () => {
   })
 
   it('removes the original field after reordering during confirmation', () => {
-    const { result } = setup()
-    act(() => result.current.handleAdd())
-    act(() => result.current.handleAdd())
+    const { Wrapper } = createFormWrapper({
+      features: [{ name: 'Original' }, { name: 'Remaining' }],
+    })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
     const remainingId = result.current.fields[1]?.id
 
     act(() => result.current.requestRemove(0))
@@ -118,8 +123,10 @@ describe('useMasterDetailArray', () => {
   })
 
   it('leaves replacement rows intact when a pending delete loses its field identity', () => {
-    const { result } = setup()
-    act(() => result.current.appendRow({ name: 'Original' }))
+    const { Wrapper } = createFormWrapper({ features: [{ name: 'Original' }] })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
     act(() => result.current.requestRemove(0))
 
     act(() => result.current.replaceRows([{ name: 'Replacement' }]))
@@ -131,9 +138,10 @@ describe('useMasterDetailArray', () => {
   })
 
   it('leaves the surviving row intact when the pending target is removed elsewhere', () => {
-    const { result } = setup()
-    act(() => result.current.appendRow({ name: 'Target' }))
-    act(() => result.current.appendRow({ name: 'Survivor' }))
+    const { Wrapper } = createFormWrapper({ features: [{ name: 'Target' }, { name: 'Survivor' }] })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
     const survivorId = result.current.fields[1]?.id
 
     act(() => result.current.requestRemove(0))
@@ -195,14 +203,45 @@ describe('useMasterDetailArray', () => {
     expect(result.current.selectedIndex).toBe(1)
   })
 
-  it('clears selection when the last row is removed', () => {
+  it('removes an untouched insertion without confirmation and clears selection', () => {
     const { result } = setup()
     act(() => result.current.handleAdd())
 
     act(() => result.current.requestRemove(0))
-    act(() => result.current.confirmRemove())
+    expect(result.current.deleteIndex).toBeNull()
     expect(result.current.fields).toHaveLength(0)
     expect(result.current.selectedIndex).toBeNull()
+  })
+
+  it('ignores blank values registered after inserting the row', () => {
+    const { Wrapper, getForm } = createFormWrapper({ features: [] as FeatureRow[] })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
+    act(() => result.current.handleAdd())
+    act(() =>
+      getForm().setValue('features.0', {
+        ...makeDefaults(),
+        usage: { kind: '' },
+        rows: [],
+      } as FeatureRow),
+    )
+    act(() => result.current.requestRemove(0))
+    expect(result.current.deleteIndex).toBeNull()
+    expect(result.current.fields).toHaveLength(0)
+  })
+
+  it('asks before deleting an edited insertion even after reordering', () => {
+    const { Wrapper, getForm } = createFormWrapper({ features: [{ name: 'Existing' }] })
+    const { result } = renderHook(() => useMasterDetailArray('features', makeDefaults), {
+      wrapper: Wrapper,
+    })
+    act(() => result.current.handleAdd())
+    act(() => getForm().setValue('features.1.name', 'Edited'))
+    act(() => result.current.move(1, 0))
+    act(() => result.current.requestRemove(0))
+    expect(result.current.deleteIndex).toBe(0)
+    expect(result.current.fields).toHaveLength(2)
   })
 
   it('reports row validation errors via hasRowError', () => {

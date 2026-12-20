@@ -205,12 +205,13 @@ export function MonsterActionDetail({
 
   return (
     <MasterDetailEditorPanel
+      key={namePrefix}
       editor={editor}
       itemFields={fields}
       fieldName={located ? monsterFormSectionRowsFieldName(located.section) : 'actions'}
       idPrefix="monster-action"
       itemNoun={MONSTER_ACTION_ITEM_NOUN}
-      showSelectedDetail={Boolean(located && action)}
+      showSelectedDetail={Boolean(located && action && editor.selectedIndex === located.index)}
       selectedIdentity={
         located && action && rows.selectedIdentity
           ? {
