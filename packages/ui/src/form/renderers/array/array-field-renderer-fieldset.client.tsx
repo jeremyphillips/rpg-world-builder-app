@@ -74,7 +74,7 @@ export function ArrayFieldRendererFieldset({
   const addControl = (
     <ArrayFieldAddControl
       showAddControl={state.showAddControl}
-      addEnabled={state.addEnabled}
+      addEnabled={!config.disabled && state.addEnabled}
       addDisabledReason={state.addDisabledReason}
       addActionLabel={state.addActionLabel}
       addActionVariant={state.addActionVariant}
@@ -91,6 +91,7 @@ export function ArrayFieldRendererFieldset({
   return (
     <fieldset
       id={config.id}
+      disabled={config.disabled}
       className={cn(
         resolveArrayFieldsetClassName({
           config,
@@ -148,7 +149,7 @@ export function ArrayFieldRendererFieldset({
               <ArrayFieldItemList
                 fields={fields as unknown as ReadonlyArray<Record<string, unknown>>}
                 keyName={config.keyName}
-                sortableEnabled={state.sortableEnabled}
+                sortableEnabled={!config.disabled && state.sortableEnabled}
                 itemConjunction={config.itemConjunction}
                 itemProps={state.itemProps}
                 onMove={onMove}

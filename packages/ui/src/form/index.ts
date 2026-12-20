@@ -639,3 +639,5 @@ export {
   useStandaloneFormBaseline,
   type FormSessionBaselineContextValue,
 } from './session/form-session-baseline.client'
+
+export { disableFormItems } from './config/disable-form-items.lib'

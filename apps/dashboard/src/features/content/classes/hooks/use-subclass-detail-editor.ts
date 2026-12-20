@@ -126,7 +126,8 @@ export function useSubclassDetailEditor({
   const valuesWithAccess = useMemo(
     (): SubclassFormValues => ({
       ...defaultValues,
-      campaignAccess: resolvedToCampaignAccessPatch(persistedAccess),
+      campaignAccess:
+        defaultValues.campaignAccess ?? resolvedToCampaignAccessPatch(persistedAccess),
     }),
     [defaultValues, persistedAccess],
   )

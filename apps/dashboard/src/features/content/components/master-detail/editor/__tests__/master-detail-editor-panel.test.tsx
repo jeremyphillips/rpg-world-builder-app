@@ -38,6 +38,7 @@ function makeEditor(
     lastAddedFieldId: null,
     acknowledgeAcquisition: vi.fn(),
     deleteIndex: null,
+    isUntouchedNewRow: () => false,
     requestRemove: vi.fn(),
     cancelRemove: vi.fn(),
     confirmRemove: vi.fn(),
@@ -284,7 +285,7 @@ describe('MasterDetailEditorPanel', () => {
       />,
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Duplicate master–detail field binding "traits.0.name" (inline title, primary)',
+      'This section could not be loaded. Refresh and try again.',
     )
   })
 

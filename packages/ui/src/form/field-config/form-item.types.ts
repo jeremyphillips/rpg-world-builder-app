@@ -517,6 +517,7 @@ export type ArrayCanAppendResult = {
 interface ArrayConfigCore {
   kind: 'array'
   name: string
+  disabled?: boolean
   /**
    * Section header presentation scale — defaults to `'field'` (field label + hint).
    */
@@ -653,6 +654,7 @@ export type ControlSlotConfig = SlotConfigCommon & {
 /** Renderer-owned group legend and rhythm; slot supplies nested `FormItem`s. */
 export type GroupSlotConfig = SlotConfigCommon & {
   composition: 'group'
+  disabled?: boolean
   heading?: GroupSlotHeading
   items: FormItem[] | ((ctx: SlotRenderContext) => FormItem[])
 }

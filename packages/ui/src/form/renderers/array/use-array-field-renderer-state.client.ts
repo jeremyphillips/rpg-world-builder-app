@@ -191,6 +191,7 @@ export function useArrayFieldRendererState({
         collapsedIds,
         onToggleCollapse: toggleCollapse,
         onRemove: () => {
+          if (config.disabled) return
           if (itemConfig.remove) {
             const qualifyPath = (path: string) =>
               resolveArrayAcquisitionPath(path, fullName, config.name)

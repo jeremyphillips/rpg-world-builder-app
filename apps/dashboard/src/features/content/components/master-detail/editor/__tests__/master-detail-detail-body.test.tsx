@@ -105,9 +105,9 @@ describe('MasterDetailDetailBody', () => {
     )
 
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
+      'This section could not be loaded. Refresh and try again.',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Editor configuration conflict')
     expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
     expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
@@ -129,7 +129,7 @@ describe('MasterDetailDetailBody', () => {
         </Shell>,
       )
       expect(screen.getByRole('alert')).toHaveTextContent(
-        /Overlapping master–detail field bindings/,
+        'This section could not be loaded. Refresh and try again.',
       )
       expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
       expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('MasterDetailDetailBody', () => {
       </Shell>,
     )
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
+      'This section could not be loaded. Refresh and try again.',
     )
     expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
@@ -216,7 +216,7 @@ describe('MasterDetailDetailBody', () => {
     expect(screen.getByTestId('form-feature-row-1-primary')).toBeInTheDocument()
     fixture.rerender(renderBody(true))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Overlapping master–detail field bindings "features.0.saved.note" and "features.0.saved"',
+      'This section could not be loaded. Refresh and try again.',
     )
     expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()
   })
@@ -283,7 +283,7 @@ describe('MasterDetailDetailBody', () => {
     expect(screen.getByTestId('form-feature-row-1-leading')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Activate both' }))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Duplicate master–detail field binding "features.0.intro" (leading, primary)',
+      'This section could not be loaded. Refresh and try again.',
     )
     expect(screen.queryByTestId('form-feature-row-1-leading')).not.toBeInTheDocument()
     expect(screen.queryByTestId('form-feature-row-1-primary')).not.toBeInTheDocument()

@@ -105,6 +105,9 @@ function ClassSubclassesTabBody({
   const accessDialogEnableIntentRef = useRef(false)
   const availabilityControlRef = useRef<SubclassAvailabilityControl | null>(null)
   const [availabilityControlEpoch, setAvailabilityControlEpoch] = useState(0)
+  const handleAvailabilityControlChange = useCallback(() => {
+    setAvailabilityControlEpoch((epoch) => epoch + 1)
+  }, [])
 
   const availabilityItems = useMemo(
     () =>
@@ -283,9 +286,7 @@ function ClassSubclassesTabBody({
                 campaignAccessDialogRef={campaignAccessDialogRef}
                 accessDialogEnableIntentRef={accessDialogEnableIntentRef}
                 availabilityControlRef={availabilityControlRef}
-                onAvailabilityControlChange={() =>
-                  setAvailabilityControlEpoch((epoch) => epoch + 1)
-                }
+                onAvailabilityControlChange={handleAvailabilityControlChange}
                 onValuesChange={editor.handleValuesChange}
                 onAvailabilityChange={handleAvailabilityChange}
                 onSave={handleSave}
@@ -307,7 +308,11 @@ function ClassSubclassesTabBody({
         cancelLabel="Keep editing"
         confirmVariant="destructive"
         onConfirm={() => {
-          if (editor.selectedId) editor.clearEditsFor(editor.selectedId)
+          const discardedId = editor.selectedId
+          if (discardedId) {
+            editor.clearEditsFor(discardedId)
+            setAccessOverrides(({ [discardedId]: _discarded, ...remaining }) => remaining)
+          }
           if (switchTargetId) editor.setSelectedId(switchTargetId)
           setSwitchTargetId(null)
         }}

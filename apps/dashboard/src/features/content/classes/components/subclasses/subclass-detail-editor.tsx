@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Button, Text } from '@rpg/ui'
 import {
+  disableFormItems,
   FormItems,
   FormRhythmStack,
   FormSessionBaselineProvider,
@@ -12,7 +13,6 @@ import type { ContentCampaignAccessPatch, ResolvedSubclass } from '@rpg/contract
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE } from '../../../lib/master-detail/availability/master-detail-availability-copy'
-import { disableMasterDetailDetailFields } from '../../../lib/master-detail/detail-body/disable-master-detail-detail-fields'
 import { wrapMasterDetailDetailFields } from '../../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 import { useSubclassDetailEditor } from '../../hooks/use-subclass-detail-editor'
 import type { SubclassFormValues } from '../../lib/subclasses/subclass-form-fields'
@@ -78,9 +78,7 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
   const { ProducerBoundary } = panel
 
   const otherSubclassEdits = props.otherSubclassEdits ?? false
-  const detailFields = isRowCampaignExcluded
-    ? disableMasterDetailDetailFields(panel.fields)
-    : panel.fields
+  const detailFields = isRowCampaignExcluded ? disableFormItems(panel.fields) : panel.fields
 
   return (
     <FormProvider {...panel.form}>
@@ -103,10 +101,12 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
                   {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
                 </Text>
               ) : null}
-              <FormItems
-                items={wrapMasterDetailDetailFields(detailFields)}
-                idPrefix={`subclass-editor-${subclassId}`}
-              />
+              <fieldset disabled={isRowCampaignExcluded} className="contents">
+                <FormItems
+                  items={wrapMasterDetailDetailFields(detailFields)}
+                  idPrefix={`subclass-editor-${subclassId}`}
+                />
+              </fieldset>
             </FormRhythmStack>
             <SubclassLeaveDirtyReporter otherSubclassEdits={otherSubclassEdits} />
 

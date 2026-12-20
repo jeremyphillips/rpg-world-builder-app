@@ -1,9 +1,11 @@
+import { useEffect } from 'react'
 import type { Spell } from '@rpg/contracts'
 import { Alert, Text } from '@rpg/ui'
 import {
   collectActiveFormItemBindings,
   findFormItemBindingConflict,
   formatFormItemBindingConflictMessage,
+  disableFormItems,
   FormItems,
   FormRhythmStack,
   type FormItem,
@@ -17,7 +19,6 @@ import { StructuredPrimaryFieldsHostPanel } from '../../../../primary-fields-hos
 import { MasterDetailDetailFormScope } from '../../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
 import type { MasterDetailInlineTitle } from '../../../../lib/master-detail/metadata/master-detail-inline-title.types'
 import type { MasterDetailItemFieldSections } from '../../../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
-import { disableMasterDetailDetailFields } from '../../../../lib/master-detail/detail-body/disable-master-detail-detail-fields'
 import { MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE } from '../../../../lib/master-detail/availability/master-detail-availability-copy'
 import { wrapMasterDetailDetailFields } from '../../../../lib/master-detail/detail-body/wrap-master-detail-detail-fields'
 
@@ -57,13 +58,20 @@ function DetailBodyFormItemsContent({
   detailFieldsDisabled?: boolean
 }) {
   if (items.length === 0) return null
-  const prepared = detailFieldsDisabled ? disableMasterDetailDetailFields(items) : items
-  return (
+  const prepared = detailFieldsDisabled ? disableFormItems(items) : items
+  const content = (
     <FormItems
       items={wrapMasterDetailDetailFields(prepared)}
       idPrefix={`${idPrefix}-${selectedFieldId}-${region}`}
       namePrefix={namePrefix}
     />
+  )
+  return detailFieldsDisabled ? (
+    <fieldset disabled className="contents">
+      {content}
+    </fieldset>
+  ) : (
+    content
   )
 }
 
@@ -168,6 +176,13 @@ export function MasterDetailDetailBody({
     inlineTitleField,
   })
 
+  const bindingDiagnostic = bindingConflict
+    ? formatFormItemBindingConflictMessage(bindingConflict, 'master-detail')
+    : undefined
+  useEffect(() => {
+    if (bindingDiagnostic) console.error(bindingDiagnostic)
+  }, [bindingDiagnostic])
+
   if (!hasLeading && !facing && !hasPrimary) {
     return null
   }
@@ -176,7 +191,7 @@ export function MasterDetailDetailBody({
     <FormRhythmStack>
       {bindingConflict ? (
         <Alert variant="destructive" role="alert">
-          {formatFormItemBindingConflictMessage(bindingConflict, 'master-detail')}
+          This section could not be loaded. Refresh and try again.
         </Alert>
       ) : null}
       {detailFieldsDisabled ? (

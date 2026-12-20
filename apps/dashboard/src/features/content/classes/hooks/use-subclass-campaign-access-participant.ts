@@ -42,6 +42,8 @@ export function useSubclassCampaignAccessParticipant({
   onPreviewAvailabilityChange,
 }: UseSubclassCampaignAccessParticipantOptions) {
   const entityIdRef = useRef(subclassId)
+  const persistedKey = campaignAccessResolvedBaselineKey(persistedAccess)
+  const lastPersistedKey = useRef(persistedKey)
   const [persistedBaseline, setPersistedBaseline] = useState<ContentCampaignAccessPatch>(() =>
     resolvedToCampaignAccessPatch(persistedAccess),
   )
@@ -53,10 +55,12 @@ export function useSubclassCampaignAccessParticipant({
   }, [subclassId])
 
   useEffect(() => {
+    if (lastPersistedKey.current === persistedKey) return
+    lastPersistedKey.current = persistedKey
     const next = resolvedToCampaignAccessPatch(persistedAccess)
     setPersistedBaseline(next)
     form.setValue(SUBCLASS_CAMPAIGN_ACCESS_FIELD, next, { shouldDirty: false })
-  }, [campaignAccessResolvedBaselineKey(persistedAccess), form])
+  }, [persistedKey, persistedAccess, form])
 
   const watchedAccess = useWatch({
     control: form.control,

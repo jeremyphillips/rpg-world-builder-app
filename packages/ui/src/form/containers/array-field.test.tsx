@@ -175,17 +175,47 @@ describe('ArrayFieldRenderer', () => {
     expect(screen.getByDisplayValue('Second')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Overlapping detail array bindings "traits.1.name" and "traits.1.name"',
+      'This section could not be loaded. Refresh and try again.',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Editor configuration conflict')
     expect(screen.queryByDisplayValue('Second')).not.toBeInTheDocument()
     fixture.unmount()
     render(<Fixture slot="undeclared" />)
     fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Missing detail slot binding declaration for "traits.1.duplicate"',
+      'This section could not be loaded. Refresh and try again.',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Editor configuration conflict')
+  })
+
+  it('disables fields selected at runtime in a disabled array', () => {
+    function Fixture() {
+      const form = useForm({ defaultValues: { traits: [{ name: 'Existing' }] } })
+      return (
+        <FormProvider {...form}>
+          <ArrayFormItemSection
+            item={{
+              kind: 'array',
+              name: 'traits',
+              disabled: true,
+              addAction: { label: 'Add trait' },
+              fields: [],
+              item: {
+                renderRowVariantFields: true,
+                resolveFields: () => [{ type: 'text', name: 'name', label: 'Trait name' }],
+              },
+            }}
+            parentContext={{ density: DEFAULT_FORM_DENSITY, depth: 0, namedGroupDepth: 0 }}
+            idPrefix="traits"
+            depth={0}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Fixture />)
+    expect(screen.getByRole('textbox', { name: 'Trait name' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add trait' })).toBeDisabled()
   })
 
   it('wraps a top-level array fieldset in one shared field container', () => {
