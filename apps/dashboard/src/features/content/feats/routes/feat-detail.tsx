@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { RichTextContent } from '@rpg/ui'
+import { RichTextContent, StatBlockLead } from '@rpg/ui'
 import type { Feat } from '@rpg/contracts'
 
 import {
@@ -41,6 +41,20 @@ export function FeatDetailContent({ feat, campaignId }: FeatDetailContentProps) 
       descriptionContent={
         viewModel.description ? (
           <RichTextContent html={viewModel.description} {...contentDetailProseProps} />
+        ) : viewModel.benefitSections?.length ? (
+          <div className="flex flex-col gap-content-prose-block">
+            {viewModel.benefitIntroHtml ? (
+              <RichTextContent html={viewModel.benefitIntroHtml} {...contentDetailProseProps} />
+            ) : null}
+            {viewModel.benefitSections.map((section) => (
+              <div key={section.id} className="flex flex-col gap-content-prose-inline">
+                <StatBlockLead treatment="inline">{section.name}</StatBlockLead>
+                {section.descriptionHtml ? (
+                  <RichTextContent html={section.descriptionHtml} {...contentDetailProseProps} />
+                ) : null}
+              </div>
+            ))}
+          </div>
         ) : undefined
       }
     >

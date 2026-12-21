@@ -17,9 +17,9 @@ import { requirementExpressionSchema } from './requirement-expression'
 import { featValidationMessages } from './feat-messages'
 
 // ---------------------------------------------------------------------------
-// Feat — prose-first catalog content. Benefit prose lives in `description` for
-// v1; structured `benefit.sections` is reserved for a future phase. Eligibility
-// uses composable RequirementExpression trees.
+// Feat catalog content. Benefit prose may live in `description` alone or in
+// structured `benefit.sections` with an optional custom introduction in
+// `description`. Eligibility uses composable RequirementExpression trees.
 // ---------------------------------------------------------------------------
 
 export const featRepeatableSchema = z
@@ -38,7 +38,7 @@ export const featRepeatableSchema = z
 
 export type FeatRepeatable = z.infer<typeof featRepeatableSchema>
 
-/** Reserved — named sub-benefits (Initiative Proficiency, etc.). v1 uses `description`. */
+/** Named sub-benefits (Initiative Proficiency, Ability Score Increase, etc.). */
 export const featBenefitSectionSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -56,7 +56,6 @@ export const featBodySchema = contentBodyBaseSchema.extend({
   category: featCategorySchema,
   prerequisite: requirementExpressionSchema.optional(),
   repeatable: featRepeatableSchema.default({ allowed: false }),
-  /** v1: omit on all records; benefit prose lives in `description`. */
   benefit: featBenefitSchema.optional(),
 })
 
@@ -101,4 +100,6 @@ export type UpdateFeatDraftInput = z.infer<typeof updateFeatDraftInputSchema>
 export const featPatchSchema = contentStoredOverlayPatchSchema
 export type FeatPatch = z.infer<typeof featPatchSchema>
 
+export * from './feat-benefit-display'
+export * from './feat-benefit-section-id'
 export * from './requirement-expression'
