@@ -30,4 +30,4 @@ export const builderFactSummaryCategoryLabelClasses = 'text-style-label text-for
 
 export const builderFactSummaryValueLabelsClasses = 'min-w-0 text-style-label text-foreground'
 
-export const builderFactSummaryRowDividerClasses = 'my-2 border-t border-border'
+export const builderFactSummaryRowDividerClasses = 'my-2 dash-builder-divider'

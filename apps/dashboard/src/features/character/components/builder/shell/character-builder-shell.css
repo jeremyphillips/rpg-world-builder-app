@@ -123,6 +123,11 @@
     transition-duration: 150ms;
   }
 
+  .dash-character-builder__step:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+
   .dash-character-builder__step:hover {
     background-color: var(--row-hover-bg);
   }
@@ -145,8 +150,13 @@
     flex-shrink: 0;
   }
 
+  .dash-character-builder__step-label {
+    min-width: 0;
+    font-weight: var(--font-weight-medium);
+  }
+
   .dash-character-builder__step--active .dash-character-builder__step-label {
-    font-weight: 600;
+    font-weight: var(--font-weight-semibold);
     color: var(--foreground);
   }
 }

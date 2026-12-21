@@ -16,9 +16,11 @@ export type SpellLevelTabsProps = {
 
 function SpellLevelTabTrigger({ tab }: { tab: SpellLevelTabModel }) {
   return (
-    <TabsTrigger value={String(tab.level)} className="spell-level-tabs__trigger ui-border--default">
-      <span className="spell-level-tabs__ordinal">{formatSpellLevelTabOrdinal(tab.level)}</span>
-      <span className="text-style-caption">{tab.activityLabel}</span>
+    <TabsTrigger value={String(tab.level)} className="dash-spell-level-tabs__trigger">
+      <span className="dash-spell-level-tabs__ordinal">
+        {formatSpellLevelTabOrdinal(tab.level)}
+      </span>
+      <span className="dash-spell-level-tabs__caption text-style-caption">{tab.activityLabel}</span>
     </TabsTrigger>
   )
 }

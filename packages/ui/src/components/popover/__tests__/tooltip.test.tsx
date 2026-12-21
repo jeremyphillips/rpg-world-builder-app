@@ -34,14 +34,18 @@ describe('InfoTooltip', () => {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger interactive asChild>
-            <Button variant="outline">Action</Button>
+            <span data-testid="interactive-trigger">
+              <Button variant="outline">Action</Button>
+            </span>
           </TooltipTrigger>
           <TooltipContent>Details</TooltipContent>
         </Tooltip>
       </TooltipProvider>,
     )
 
-    expect(screen.getByRole('button', { name: 'Action' })).toHaveClass('cursor-pointer')
+    // Cursor utility stays on the asChild host; Button owns pointer via ui-button CSS.
+    expect(screen.getByTestId('interactive-trigger')).toHaveClass('cursor-pointer')
+    expect(screen.getByRole('button', { name: 'Action' })).toBeInTheDocument()
   })
 })
 
@@ -52,7 +56,9 @@ describe('TooltipContent arrow', () => {
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger interactive asChild>
-            <Button variant="outline">Equip</Button>
+            <span>
+              <Button variant="outline">Equip</Button>
+            </span>
           </TooltipTrigger>
           <TooltipContent arrow>Unequip</TooltipContent>
         </Tooltip>

@@ -1,0 +1,104 @@
+/*
+ * Fixed-scores assignment pool and assigned score tokens.
+ */
+@layer components {
+  .dash-score-token {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .dash-score-token--pool {
+    width: 4rem;
+    min-width: 4rem;
+    height: 4rem;
+    min-height: 4rem;
+    padding: 0;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .dash-score-token--assigned {
+    width: fit-content;
+    min-width: 0;
+    min-height: 4rem;
+    padding: 0;
+  }
+
+  .dash-score-token--surface-token,
+  .dash-score-token--assigned.dash-score-token--plain.dash-score-token--interactive:hover,
+  .dash-score-token--assigned.dash-score-token--plain.dash-score-token--interactive:focus-visible {
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border);
+    background-color: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .dash-score-token--assigned.dash-score-token--surface-token,
+  .dash-score-token--assigned.dash-score-token--plain.dash-score-token--interactive:hover,
+  .dash-score-token--assigned.dash-score-token--plain.dash-score-token--interactive:focus-visible {
+    padding-inline: calc(var(--spacing) * 4);
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  .dash-score-token--plain {
+    border-width: 0;
+    border-style: none;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  .dash-score-token--placeholder {
+    cursor: default;
+    pointer-events: none;
+    text-align: center;
+    font-weight: var(--font-weight-normal);
+    color: var(--muted-foreground);
+  }
+
+  .dash-score-token--interactive {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .dash-score-token--interactive:active {
+    cursor: grabbing;
+  }
+
+  .dash-score-token--dragging {
+    opacity: 0.4;
+  }
+
+  .dash-score-token--overlay {
+    pointer-events: none;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .dash-score-token--source-hidden {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .dash-score-token--disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .dash-score-token--interactive:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+
+  .dash-score-token--surface-token.dash-score-token--interactive:focus-visible,
+  .dash-score-token--assigned.dash-score-token--plain.dash-score-token--interactive:focus-visible {
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+}
