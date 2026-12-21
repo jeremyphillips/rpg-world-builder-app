@@ -12,16 +12,3 @@ export const previewRailSectionInsetVariants = cva('', {
     chrome: 'card',
   },
 })
-
-/** Fills a viewport-bounded aside column; internal scroll owns overflow. */
-export const previewRailLayoutVariants = cva('', {
-  variants: {
-    layout: {
-      default: '',
-      fill: 'min-h-0 w-full min-w-0 flex-1 overflow-hidden',
-    },
-  },
-  defaultVariants: {
-    layout: 'default',
-  },
-})

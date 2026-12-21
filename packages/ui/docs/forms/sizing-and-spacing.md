@@ -164,7 +164,7 @@ Compact sizing modes on `SelectTrigger` (mutually exclusive):
 
 | Prop           | Use                                  | Value slot width                                 |
 | -------------- | ------------------------------------ | ------------------------------------------------ |
-| `digits`       | Numeric labels (`"30"`, `"d8"`)      | `min-w-[calc(N*1ch)]` + `tabular-nums`           |
+| `digits`       | Numeric labels (`"30"`, `"d8"`)      | `ui-select-value--digits-N` + `tabular-nums`     |
 | `sizingLabel`  | Single known reserve label           | Grid ghost span + overlaid `SelectValue`         |
 | `sizingLabels` | Option set with varying glyph widths | Overlapping hidden ghosts for every option label |
 | neither        | Prose / enum selects                 | `flex-1 min-w-0` + truncate                      |

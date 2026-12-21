@@ -101,7 +101,9 @@ describe('JoinedPair', () => {
     const trigger = screen.getByRole('combobox', { name: 'Speed value' })
     expect(trigger).toHaveClass('ui-field-control--trigger-fit')
     expect(trigger).toHaveClass('ui-field-group__segment')
-    expect(trigger.querySelector('[data-select-value-slot]')).toHaveClass('min-w-[calc(2*1ch)]')
+    expect(trigger.querySelector('[data-select-value-slot]')).toHaveClass(
+      'ui-select-value--digits-2',
+    )
     expect(trigger.querySelector('[data-select-caret-slot]')).toHaveClass(
       'ui-field-group__caret-slot',
       'ui-field-group__caret-slot--grouped-start',

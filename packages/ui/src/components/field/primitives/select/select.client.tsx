@@ -4,7 +4,10 @@ import { Icon } from '../../../icon/icon'
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '../../../../lib/utils'
-import { establishSurfaceCurrent } from '../../../surface/surface-current.lib'
+import {
+  popoverContentMotionClasses,
+  popoverContentVariants,
+} from '../../../popover/popover-content.variants'
 import { SelectLayerPortal } from '../../../layer-portal/layer-portal-container.client'
 import type { FieldControlVariantProps } from '../../anatomy/field-control.variants'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
@@ -24,6 +27,8 @@ import {
   SELECT_VALUE_SLOT_DATA_ATTR,
 } from './select-trigger.lib'
 import { usePrimitiveControlSize } from '../../anatomy/field-primitive-control-size.client'
+
+export const SELECT_CONTENT_SCROLL_CLASS = 'ui-select-content__scroll' as const
 
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -107,7 +112,7 @@ const SelectScrollUpButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollUpButton
     ref={ref}
-    className={cn('flex cursor-pointer items-center justify-center py-1', className)}
+    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
     {...props}
   >
     <Icon name="chevron-up" size="lg" />
@@ -121,7 +126,7 @@ const SelectScrollDownButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollDownButton
     ref={ref}
-    className={cn('flex cursor-pointer items-center justify-center py-1', className)}
+    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
     {...props}
   >
     <Icon name="chevron-down" size="lg" />
@@ -138,8 +143,8 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border border-border bg-surface-lift text-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-        establishSurfaceCurrent('surface-lift'),
+        popoverContentVariants({ tone: 'select' }),
+        popoverContentMotionClasses,
         position === 'popper' &&
           'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
         className,

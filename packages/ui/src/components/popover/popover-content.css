@@ -27,6 +27,14 @@
     --surface-current: var(--surface-lift);
   }
 
+  .ui-popover-content--select {
+    min-width: 8rem;
+    max-height: 24rem;
+    background-color: var(--surface-lift);
+    padding: 0;
+    --surface-current: var(--surface-lift);
+  }
+
   .ui-popover-content--popover {
     background-color: var(--popover);
     padding: 0;

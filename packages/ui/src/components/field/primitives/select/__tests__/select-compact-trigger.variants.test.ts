@@ -5,8 +5,9 @@ import {
   groupedSelectSegmentShellClasses,
   groupedValueSlotClasses,
   selectCaretSlotClasses,
-  selectDigitValueMinWidthVariants,
   selectTriggerShellClasses,
+  selectValueSlotGhostClasses,
+  selectValueSlotOverlayClasses,
 } from '../select-compact-trigger.variants'
 
 describe('select-compact-trigger variants', () => {
@@ -42,10 +43,18 @@ describe('select-compact-trigger variants', () => {
 
   it('applies digit min-width only in the value slot', () => {
     const classes = groupedValueSlotClasses('md', { position: 'start', digits: 2 })
-    expect(classes).toContain(selectDigitValueMinWidthVariants[2])
+    expect(classes).toContain('ui-select-value--digits-2')
     expect(classes).toContain('tabular-nums')
     expect(classes).toContain('ui-field-group__value-slot--start')
     expect(classes).not.toContain('pe-1')
+  })
+
+  it('names the value-slot ghost, overlay, and sizing grid', () => {
+    expect(selectValueSlotGhostClasses('md')).toContain('ui-select-value__ghost')
+    expect(selectValueSlotOverlayClasses()).toBe('ui-select-value__overlay')
+    expect(
+      groupedValueSlotClasses('md', { position: 'end', trailing: 'slot', textSizing: true }),
+    ).toContain('ui-select-value')
   })
 
   it('uses end trailing-slot padding for grouped end selects', () => {
@@ -54,7 +63,7 @@ describe('select-compact-trigger variants', () => {
       trailing: 'slot',
       textSizing: true,
     })
-    expect(classes).toContain('grid')
+    expect(classes).toContain('ui-select-value')
     expect(classes).toContain('ui-field-group__value-slot--end-slot')
     expect(classes).not.toContain('pe-2.5')
   })

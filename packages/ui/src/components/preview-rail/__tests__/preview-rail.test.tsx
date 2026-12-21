@@ -61,15 +61,17 @@ describe('PreviewRail', () => {
     )
 
     expect(screen.getByRole('complementary')).toHaveClass(
-      'flex-1',
-      'min-h-0',
-      'min-w-0',
-      'w-full',
+      'ui-preview-rail',
       'ui-panel',
       'ui-panel--quiet',
+      'ui-panel--comfortable',
       'ui-panel--bleed',
-      'ui-border--default',
     )
+    expect(screen.getByRole('complementary')).not.toHaveClass(
+      'ui-preview-rail--fill',
+      'ui-preview-rail--card',
+    )
+    expect(screen.getByRole('complementary').className).not.toContain('flex-col')
     expect(screen.getByRole('complementary')).not.toHaveClass(
       'border-border-subtle',
       'rounded-card',
@@ -230,11 +232,11 @@ describe('PreviewRail', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('applies layout fill inside a bounded flex column aside slot', () => {
+  it('fills a bounded flex column aside slot as the base rail contract', () => {
     render(
       <div className="flex h-64 flex-col overflow-hidden">
         <div className="flex min-h-0 flex-col">
-          <PreviewRail layout="fill">
+          <PreviewRail>
             <PreviewRail.Header title="Class Preview" />
             <PreviewRail.ScrollRegion data-testid="preview-rail-scroll">
               <PreviewRail.Sections>
@@ -247,15 +249,9 @@ describe('PreviewRail', () => {
     )
 
     const rail = screen.getByRole('complementary')
-    expect(rail).toHaveClass(
-      'flex-1',
-      'min-h-0',
-      'min-w-0',
-      'w-full',
-      'flex',
-      'flex-col',
-      'overflow-hidden',
-    )
+    expect(rail).toHaveClass('ui-preview-rail', 'ui-panel')
+    expect(rail).not.toHaveClass('ui-preview-rail--fill', 'ui-preview-rail--card')
+    expect(rail.className).not.toContain('overflow-hidden')
     expect(screen.getByTestId('preview-rail-scroll')).toHaveClass('min-h-0', 'flex-1')
   })
 

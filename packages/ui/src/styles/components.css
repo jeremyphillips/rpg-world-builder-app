@@ -23,6 +23,7 @@
 @import '../components/field/anatomy/field-clear.css';
 @import '../components/field/anatomy/field-description.css';
 @import '../components/field/primitives/select/select-option-item.css';
+@import '../components/field/primitives/select/select.css';
 @import '../components/label-sizer/label-sizer.css';
 @import '../components/field/groups/field-group.css';
 @import '../components/field/groups/field-rail.css';

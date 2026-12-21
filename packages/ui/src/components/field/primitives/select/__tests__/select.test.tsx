@@ -7,6 +7,7 @@ import {
   SelectContent,
   SelectItem,
   SELECT_CARET_SLOT_DATA_ATTR,
+  SELECT_CONTENT_SCROLL_CLASS,
   SELECT_SIZING_LABEL_DATA_ATTR,
   SELECT_VALUE_SLOT_DATA_ATTR,
   SelectTrigger,
@@ -114,6 +115,31 @@ function sizingGhost(trigger: HTMLElement) {
 }
 
 describe('Select', () => {
+  it('composes select portal content from popover chrome and motion utilities', () => {
+    render(
+      <Select defaultOpen>
+        <SelectTrigger aria-label="Alignment">
+          <SelectValue placeholder="Choose…" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="lg">Lawful Good</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+
+    const content = document.querySelector('.ui-popover-content--select')
+    expect(content).not.toBeNull()
+    expect(content).toHaveClass(
+      'ui-popover-content',
+      'shadow-md',
+      'data-[state=open]:animate-in',
+      'data-[state=closed]:animate-out',
+    )
+    expect(content?.className).not.toContain('border-border')
+    expect(content?.className).not.toContain('bg-surface-lift')
+    expect(SELECT_CONTENT_SCROLL_CLASS).toBe('ui-select-content__scroll')
+  })
+
   it('renders the trigger with its placeholder', () => {
     renderSelect()
     const trigger = screen.getByLabelText('Alignment')
@@ -138,7 +164,7 @@ describe('Select', () => {
     const slot = valueSlot(trigger)
     expect(slot).toHaveClass(
       'ui-field-group__value-slot--standalone-slot',
-      'min-w-[calc(2*1ch)]',
+      'ui-select-value--digits-2',
       'tabular-nums',
     )
     expect(slot).toHaveTextContent('8')
@@ -200,7 +226,7 @@ describe('Select', () => {
     expect(trigger).toHaveTextContent('GP')
     expect(sizingGhost(trigger)).toHaveTextContent('GP')
     expect(sizingGhost(trigger)).toHaveAttribute('aria-hidden', 'true')
-    expect(valueSlot(trigger)).toHaveClass('grid')
+    expect(valueSlot(trigger)).toHaveClass('ui-select-value')
   })
 
   it('uses sizingLabel in the hidden ghost even when the selected value is shorter', () => {
@@ -209,7 +235,7 @@ describe('Select', () => {
     const trigger = screen.getByLabelText('Currency')
     expect(trigger).toHaveTextContent('GP')
     expect(sizingGhost(trigger)).toHaveTextContent('Platinum')
-    expect(sizingGhost(trigger)).toHaveClass('invisible', 'pointer-events-none')
+    expect(sizingGhost(trigger)).toHaveClass('ui-select-value__ghost')
   })
 
   it('updates the sizing ghost when sizingLabel changes without changing caret slot classes', () => {
@@ -335,7 +361,10 @@ describe('Select', () => {
 
     const trigger = screen.getByLabelText('Currency')
     expect(trigger).toHaveClass('ui-field-control--trigger-fit', 'ui-field-group__segment--end')
-    expect(valueSlot(trigger)).toHaveClass('grid', 'ui-field-group__value-slot--end-slot')
+    expect(valueSlot(trigger)).toHaveClass(
+      'ui-select-value',
+      'ui-field-group__value-slot--end-slot',
+    )
     expect(caretSlot(trigger)).toHaveClass('ui-field-group__caret-slot')
     expect(trigger).toHaveTextContent('GP')
   })

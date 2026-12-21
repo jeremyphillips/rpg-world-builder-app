@@ -18,20 +18,9 @@ import {
   type GroupedValueSlotTrailing,
 } from '../../groups/grouped-segment.variants'
 
-export const selectDigitValueMinWidthVariants = {
-  1: 'min-w-[calc(1*1ch)]',
-  2: 'min-w-[calc(2*1ch)]',
-  3: 'min-w-[calc(3*1ch)]',
-  4: 'min-w-[calc(4*1ch)]',
-  5: 'min-w-[calc(5*1ch)]',
-} as const satisfies Record<FieldDigits, string>
-
-const selectValueSlotGridClasses = 'grid items-center'
-
-const SELECT_VALUE_SLOT_GHOST =
-  'invisible col-start-1 row-start-1 whitespace-nowrap pointer-events-none select-none'
-
-const SELECT_VALUE_SLOT_OVERLAY = 'col-start-1 row-start-1 min-w-0 truncate text-left'
+function selectValueDigitsClass(digits: FieldDigits): string {
+  return `ui-select-value--digits-${digits}`
+}
 
 export type { GroupedValueSlotPosition, GroupedValueSlotTrailing }
 
@@ -89,12 +78,12 @@ export function groupedValueSlotClasses(
     return cn(
       'flex shrink-0 items-center text-left tabular-nums',
       padding,
-      selectDigitValueMinWidthVariants[options.digits],
+      selectValueDigitsClass(options.digits),
     )
   }
 
   if (options.textSizing) {
-    return cn(padding, selectValueSlotGridClasses, 'shrink-0 items-center')
+    return cn(padding, 'ui-select-value', 'shrink-0')
   }
 
   return cn(
@@ -105,11 +94,11 @@ export function groupedValueSlotClasses(
 }
 
 export function selectValueSlotGhostClasses(size: FieldSize): string {
-  return cn(SELECT_VALUE_SLOT_GHOST, fieldSizeTypographyClasses[size])
+  return cn('ui-select-value__ghost', fieldSizeTypographyClasses[size])
 }
 
 export function selectValueSlotOverlayClasses(): string {
-  return SELECT_VALUE_SLOT_OVERLAY
+  return 'ui-select-value__overlay'
 }
 
 export function selectCaretSlotClasses(

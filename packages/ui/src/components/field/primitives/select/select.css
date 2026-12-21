@@ -1,0 +1,56 @@
+/*
+ * Native select portal content helpers and compact value-slot measurement grid.
+ */
+@layer components {
+  .ui-select-content__scroll {
+    display: flex;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding-block: calc(var(--spacing) * 1);
+  }
+
+  .ui-select-value {
+    display: grid;
+    align-items: center;
+  }
+
+  .ui-select-value__ghost {
+    grid-column: 1;
+    grid-row: 1;
+    visibility: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .ui-select-value__overlay {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: start;
+  }
+
+  .ui-select-value--digits-1 {
+    min-width: calc(1 * 1ch);
+  }
+
+  .ui-select-value--digits-2 {
+    min-width: calc(2 * 1ch);
+  }
+
+  .ui-select-value--digits-3 {
+    min-width: calc(3 * 1ch);
+  }
+
+  .ui-select-value--digits-4 {
+    min-width: calc(4 * 1ch);
+  }
+
+  .ui-select-value--digits-5 {
+    min-width: calc(5 * 1ch);
+  }
+}

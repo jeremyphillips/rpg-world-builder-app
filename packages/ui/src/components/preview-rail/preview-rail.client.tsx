@@ -38,7 +38,7 @@ import type {
   PreviewRailStatusPanelVariant,
   PreviewRailStatusTone,
 } from './preview-rail.types'
-import { previewRailLayoutVariants, previewRailSectionInsetVariants } from './preview-rail.variants'
+import { previewRailSectionInsetVariants } from './preview-rail.variants'
 
 const PreviewRailContext = React.createContext<PreviewRailChrome>('card')
 
@@ -53,17 +53,13 @@ export type PreviewRailProps = React.ComponentPropsWithoutRef<'aside'> & {
 
 function PreviewRailRoot({
   chrome = 'card',
-  layout = 'default',
+  // Retained for callers; fill is the base `.ui-preview-rail` contract, not a modifier.
+  layout: _layout = 'default',
   className,
   children,
   ...props
 }: PreviewRailProps) {
-  const classes = cn(
-    'ui-preview-rail flex min-w-0 w-full flex-col',
-    previewRailLayoutVariants({ layout }),
-    chrome === 'card' && 'text-card-foreground',
-    className,
-  )
+  const classes = cn('ui-preview-rail', className)
 
   return (
     <PreviewRailContext.Provider value={chrome}>
