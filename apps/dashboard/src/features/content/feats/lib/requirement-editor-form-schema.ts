@@ -11,7 +11,12 @@ export type RequirementLeafDraftForm = {
 
 export type RequirementLeafTypedForm =
   | { id: string; type: 'minLevel'; level: number }
-  | { id: string; type: 'abilityMinimum'; ability: z.infer<typeof abilitySchema>; minimum: number }
+  | {
+      id: string
+      type: 'abilityMinimum'
+      ability?: z.infer<typeof abilitySchema>
+      minimum: number
+    }
   | { id: string; type: 'spellcasting' }
 
 export type RequirementLeafForm = RequirementLeafDraftForm | RequirementLeafTypedForm
@@ -78,7 +83,7 @@ export function newRequirementLeaf(type: RequirementLeafType): RequirementLeafTy
     case 'minLevel':
       return { id, type, level: 1 }
     case 'abilityMinimum':
-      return { id, type, ability: 'str', minimum: ABILITY_SCORE_MIN }
+      return { id, type, minimum: ABILITY_SCORE_MIN }
     case 'spellcasting':
       return { id, type }
   }

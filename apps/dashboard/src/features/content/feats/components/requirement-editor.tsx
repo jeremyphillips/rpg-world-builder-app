@@ -19,6 +19,7 @@ import {
   fieldInlineSentenceClasses,
   fieldLabelVariants,
   fieldWidthVariants,
+  inlineSentenceSelectTriggerWidthClasses,
   type FieldSize,
 } from '@rpg/ui'
 import {
@@ -33,12 +34,14 @@ import { ABILITY_SCORE_MAX, ABILITY_SCORE_MIN, MAX_CHARACTER_LEVEL } from '@rpg/
 import {
   ABILITY_FIELD_LABEL,
   ABILITY_MINIMUM_OF_CONNECTOR,
+  ABILITY_PLACEHOLDER,
   ADD_CONDITION_LABEL,
   ADD_CONDITION_SET_LABEL,
   REQUIREMENT_FIELD_ARRAY_KEY,
   CONDITION_SETS_HEADING,
   CONDITION_TYPE_LABEL,
   CONDITION_TYPE_PLACEHOLDER,
+  CONDITION_TYPE_SELECT_SIZING_LABELS,
   EMPTY_CONDITION_SETS_HINT,
   LOGIC_CONNECTOR_LABELS,
   MATCH_RULE_LABEL,
@@ -46,6 +49,7 @@ import {
   MINIMUM_SCORE_FIELD_LABEL,
   MIN_LEVEL_FIELD_LABEL,
   REQUIREMENT_ABILITY_OPTIONS,
+  REQUIREMENT_ABILITY_SELECT_SIZING_LABELS,
   REQUIREMENT_LEAF_TYPE_OPTIONS,
   SENTENCE_OPERATOR_LABELS,
   SPELLCASTING_SENTENCE_LABEL,
@@ -95,6 +99,11 @@ function parseNumberInput(raw: string): number | '' {
   if (raw === '') return ''
   const parsed = Number(raw)
   return Number.isNaN(parsed) ? '' : parsed
+}
+
+function sentenceSelectValue(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined
+  return String(value)
 }
 
 function replaceLeafType(
@@ -199,7 +208,7 @@ function AbilityMinimumSegments({ idPrefix, leafPath, size }: AbilityMinimumSegm
       </span>
       <Field.Root
         id={`${idPrefix}-ability`}
-        width="sm"
+        width="auto"
         size={size}
         required
         className={SENTENCE_FIELD_STACK}
@@ -207,13 +216,18 @@ function AbilityMinimumSegments({ idPrefix, leafPath, size }: AbilityMinimumSegm
       >
         <Field.Label className="sr-only">{ABILITY_FIELD_LABEL}</Field.Label>
         <Select
-          value={abilityField.value ?? ''}
+          value={sentenceSelectValue(abilityField.value)}
           onValueChange={abilityField.onChange}
           name={abilityField.name}
         >
           <Field.Control>
-            <SelectTrigger size={size} onBlur={abilityField.onBlur}>
-              <SelectValue />
+            <SelectTrigger
+              size={size}
+              onBlur={abilityField.onBlur}
+              sizingLabels={REQUIREMENT_ABILITY_SELECT_SIZING_LABELS}
+              className={inlineSentenceSelectTriggerWidthClasses('auto')}
+            >
+              <SelectValue placeholder={ABILITY_PLACEHOLDER} />
             </SelectTrigger>
           </Field.Control>
           <SelectContent>
@@ -323,7 +337,7 @@ function ConditionSentenceRow({
       <div className={fieldInlineSentenceClasses}>
         <Field.Root
           id={typeControlId}
-          width="md"
+          width="auto"
           size={size}
           required
           className={SENTENCE_FIELD_STACK}
@@ -336,6 +350,8 @@ function ConditionSentenceRow({
                 size={size}
                 onBlur={typeField.onBlur}
                 aria-labelledby={`${typeControlId}-label`}
+                sizingLabels={CONDITION_TYPE_SELECT_SIZING_LABELS}
+                className={inlineSentenceSelectTriggerWidthClasses('auto')}
               >
                 <SelectValue placeholder={CONDITION_TYPE_PLACEHOLDER} />
               </SelectTrigger>

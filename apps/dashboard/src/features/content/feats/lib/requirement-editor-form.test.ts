@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { loadSeedFeats } from '@rpg/catalog/feats'
-import { formatRequirementExpression, type RequirementExpression } from '@rpg/contracts'
+import {
+  formatFieldMessage,
+  formatRequirementExpression,
+  type RequirementExpression,
+} from '@rpg/contracts'
 
 import {
   formatRequirementEditorPreview,
   createPrerequisiteEditorSchema,
 } from './requirement-editor-form'
+import { requirementEditorValidationMessages } from './requirement-editor-form-messages'
 import {
   newRequirementGroup,
   newRequirementLeaf,
@@ -220,6 +225,20 @@ describe('formatRequirementEditorPreview', () => {
     ).toBe('No prerequisites')
   })
 
+  it('skips ability minimum leaves with unset ability during preview', () => {
+    expect(
+      formatRequirementEditorPreview({
+        groups: [
+          {
+            id: 'g1',
+            kind: 'all',
+            requirements: [{ id: 'l1', type: 'abilityMinimum', minimum: 13 }],
+          },
+        ],
+      }),
+    ).toBe('No prerequisites')
+  })
+
   it('previews extended campaign levels above the default cap', () => {
     expect(
       formatRequirementEditorPreview(
@@ -248,6 +267,10 @@ describe('newRequirementLeaf and newRequirementGroup', () => {
     expect(leaf).toMatchObject({ type: 'minLevel', level: 1 })
     expect(leaf.id.length).toBeGreaterThan(0)
 
+    const abilityLeaf = newRequirementLeaf('abilityMinimum')
+    expect(abilityLeaf).toMatchObject({ type: 'abilityMinimum', minimum: 1 })
+    expect(abilityLeaf).not.toHaveProperty('ability')
+
     const group = newRequirementGroup('any')
     expect(group).toMatchObject({ kind: 'any' })
     expect(group.requirements).toHaveLength(1)
@@ -272,6 +295,25 @@ describe('prerequisiteEditorSchema', () => {
     expect(
       result.error?.issues.some((issue) => issue.path.join('.') === 'groups.0.requirements.0.type'),
     ).toBe(true)
+  })
+
+  it('requires ability when ability minimum leaf has no ability', () => {
+    const result = createPrerequisiteEditorSchema().safeParse({
+      groups: [
+        {
+          ...newRequirementGroup(),
+          requirements: [newRequirementLeaf('abilityMinimum')],
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    const abilityIssue = result.error?.issues.find(
+      (issue) => issue.path.join('.') === 'groups.0.requirements.0.ability',
+    )
+    expect(abilityIssue).toBeDefined()
+    expect(formatFieldMessage(abilityIssue!.message)).toBe(
+      formatFieldMessage(requirementEditorValidationMessages.abilityRequired()),
+    )
   })
 
   it('accepts a typed leaf through createPrerequisiteEditorSchema', () => {

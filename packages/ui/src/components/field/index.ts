@@ -214,6 +214,7 @@ export {
   type FieldStackLayout,
   type FieldRhythm,
 } from './anatomy/field.variants'
+export { inlineSentenceSelectTriggerWidthClasses } from './inline-sentence-field/inline-sentence-field.lib'
 export {
   fieldControlBandVariants,
   fieldRowVariants,

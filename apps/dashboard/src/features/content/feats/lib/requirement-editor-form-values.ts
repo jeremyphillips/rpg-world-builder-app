@@ -156,7 +156,7 @@ export function leafToExpression(
     case 'abilityMinimum':
       return {
         kind: 'abilityMinimum',
-        ability: leaf.ability,
+        ability: abilitySchema.parse(leaf.ability),
         minimum: leaf.minimum,
       }
     case 'spellcasting':

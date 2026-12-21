@@ -12,6 +12,7 @@ export const CONDITION_SETS_HEADING = 'Condition sets'
 export const MATCH_RULE_LABEL = 'Match rule'
 export const CONDITION_TYPE_LABEL = requirementConditionTypeLabel
 export const CONDITION_TYPE_PLACEHOLDER = 'Choose condition'
+export const ABILITY_PLACEHOLDER = 'Choose ability'
 
 export const MATCH_RULE_OPTIONS = [
   { value: 'all', label: 'All of these must be true' },
@@ -47,6 +48,16 @@ export const REQUIREMENT_ABILITY_OPTIONS = ABILITY_IDS.map((id) => ({
   value: id,
   label: ABILITY_ENTRIES[id].label,
 }))
+
+export const CONDITION_TYPE_SELECT_SIZING_LABELS = [
+  CONDITION_TYPE_PLACEHOLDER,
+  ...REQUIREMENT_LEAF_TYPE_OPTIONS.map((option) => option.label),
+] as const
+
+export const REQUIREMENT_ABILITY_SELECT_SIZING_LABELS = [
+  ABILITY_PLACEHOLDER,
+  ...REQUIREMENT_ABILITY_OPTIONS.map((option) => option.label),
+] as const
 
 export const EMPTY_CONDITION_SETS_HINT = 'Define requirements by adding a condition set.'
 
