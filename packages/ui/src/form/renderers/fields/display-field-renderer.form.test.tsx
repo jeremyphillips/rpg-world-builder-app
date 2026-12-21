@@ -93,6 +93,35 @@ describe('DisplayFieldRenderer', () => {
     },
   )
 
+  it('passes live polite from rulesPreview blocks to RulesPreview', () => {
+    const fields: FormItem[] = [
+      {
+        kind: 'display',
+        id: 'rules-live',
+        content: {
+          variant: 'rulesPreview',
+          live: 'polite',
+          preview: { content: { kind: 'guidance', message: 'Configure values.' } },
+        },
+      },
+    ]
+
+    render(
+      <Form<Values>
+        schema={schema}
+        fields={fields}
+        defaultValues={{ level: 1, note: '' }}
+        onSubmit={vi.fn()}
+        footer={<button type="submit">Save</button>}
+      />,
+    )
+
+    expect(screen.getByText('Configure values.').closest('.ui-panel')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+  })
+
   it('renders advisory notice without aria-live', () => {
     const fields: FormItem[] = [
       {

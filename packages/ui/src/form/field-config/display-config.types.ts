@@ -26,6 +26,7 @@ export type FormDisplayNoticeBlock = {
 
 export type FormDisplayRulesPreviewBlock = {
   variant: 'rulesPreview'
+  live?: 'polite'
   preview: Omit<RulesPreviewProps, 'content'> & { content: FormDisplayRulesContent }
 }
 

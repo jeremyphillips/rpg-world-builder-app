@@ -8,7 +8,6 @@ export const REQUIREMENT_FIELD_ARRAY_KEY = 'fieldKey' as const
 
 export const ADD_CONDITION_SET_LABEL = 'Add condition set'
 export const ADD_CONDITION_LABEL = 'Add condition'
-export const PREVIEW_LABEL = 'Prerequisites preview'
 export const CONDITION_SETS_HEADING = 'Condition sets'
 export const MATCH_RULE_LABEL = 'Match rule'
 export const CONDITION_TYPE_LABEL = requirementConditionTypeLabel

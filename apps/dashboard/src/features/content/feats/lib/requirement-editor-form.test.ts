@@ -182,13 +182,11 @@ describe('formatRequirementEditorPreview', () => {
     expect(formatRequirementEditorPreview(requirementEditorDefaultValue())).toBe('No prerequisites')
   })
 
-  it('prefixes formatted expression with Requires', () => {
+  it('returns the formatted expression without a Requires prefix', () => {
     const grappler = SRD_FEATS.find((feat) => feat.slug === 'grappler')!
     const editor = requirementExpressionToEditor(grappler.prerequisite)
     const expression = requirementEditorToExpression(editor)!
-    expect(formatRequirementEditorPreview(editor)).toBe(
-      `Requires ${formatRequirementExpression(expression)}`,
-    )
+    expect(formatRequirementEditorPreview(editor)).toBe(formatRequirementExpression(expression))
   })
 
   it('tolerates transient field-array holes while editing', () => {
@@ -205,7 +203,7 @@ describe('formatRequirementEditorPreview', () => {
           },
         ],
       }),
-    ).toBe('Requires Level 4+')
+    ).toBe('Level 4+')
   })
 
   it('skips incomplete leaves instead of throwing during preview', () => {
@@ -236,7 +234,7 @@ describe('formatRequirementEditorPreview', () => {
         },
         25,
       ),
-    ).toBe('Requires Level 21+')
+    ).toBe('Level 21+')
   })
 
   it('returns no prerequisites for undefined editor state', () => {

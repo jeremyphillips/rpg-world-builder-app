@@ -145,6 +145,23 @@ describe('RulesPreview', () => {
     )
   })
 
+  it('sets aria-live polite on the panel when requested', () => {
+    render(
+      <RulesPreview
+        live="polite"
+        content={{
+          kind: 'prose',
+          text: 'Live body.',
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Live body.').closest('.ui-panel')).toHaveAttribute(
+      'aria-live',
+      'polite',
+    )
+  })
+
   it('renders guidance as neutral 12px copy inside the panel', () => {
     render(
       <RulesPreview

@@ -1,11 +1,5 @@
 import { Fragment, useCallback, useEffect } from 'react'
-import {
-  useController,
-  useFieldArray,
-  useFormContext,
-  useFormState,
-  useWatch,
-} from 'react-hook-form'
+import { useController, useFieldArray, useFormContext, useFormState } from 'react-hook-form'
 import {
   ActionButton,
   Badge,
@@ -51,7 +45,6 @@ import {
   MATCH_RULE_OPTIONS,
   MINIMUM_SCORE_FIELD_LABEL,
   MIN_LEVEL_FIELD_LABEL,
-  PREVIEW_LABEL,
   REQUIREMENT_ABILITY_OPTIONS,
   REQUIREMENT_LEAF_TYPE_OPTIONS,
   SENTENCE_OPERATOR_LABELS,
@@ -60,14 +53,12 @@ import {
   removeConditionLabel,
   removeConditionSetLabel,
 } from '../lib/requirement-editor-constants'
-import { formatRequirementEditorPreview } from '../lib/requirement-editor-form'
 import {
   newRequirementDraftLeaf,
   newRequirementGroup,
   newRequirementGroupId,
   newRequirementLeaf,
   newRequirementLeafId,
-  type PrerequisiteEditorValue,
   type RequirementLeafForm,
   type RequirementLeafType,
   type RequirementLeafTypedForm,
@@ -512,46 +503,36 @@ export function RequirementEditor({
     name: groupsPath,
     keyName: REQUIREMENT_FIELD_ARRAY_KEY,
   })
-  const editorValue = useWatch({ name }) as PrerequisiteEditorValue | undefined
-  const preview = formatRequirementEditorPreview(editorValue ?? { groups: [] }, maxCharacterLevel)
-
   return (
-    <div className="space-y-6">
-      <div aria-live="polite" className="rounded-md bg-surface-strong px-4 py-4">
-        <span className="sr-only">{PREVIEW_LABEL}</span>
-        <Text variant="lead">{preview}</Text>
-      </div>
+    <FieldGroup legend={CONDITION_SETS_HEADING} headingScale="field">
+      {fields.length === 0 ? (
+        <Text variant="supporting">{EMPTY_CONDITION_SETS_HINT}</Text>
+      ) : (
+        <div className="space-y-2">
+          {fields.map((field, setIndex) => (
+            <Fragment key={field[REQUIREMENT_FIELD_ARRAY_KEY]}>
+              {setIndex > 0 ? <LogicConnectorChip operator="AND" /> : null}
+              <ConditionSetEditor
+                idPrefix={`requirement-editor-set-${setIndex}`}
+                setPath={`${groupsPath}.${setIndex}`}
+                setIndex={setIndex}
+                maxCharacterLevel={maxCharacterLevel}
+                size={size}
+                onRemove={() => remove(setIndex)}
+              />
+            </Fragment>
+          ))}
+        </div>
+      )}
 
-      <FieldGroup legend={CONDITION_SETS_HEADING} headingScale="field">
-        {fields.length === 0 ? (
-          <Text variant="supporting">{EMPTY_CONDITION_SETS_HINT}</Text>
-        ) : (
-          <div className="space-y-2">
-            {fields.map((field, setIndex) => (
-              <Fragment key={field[REQUIREMENT_FIELD_ARRAY_KEY]}>
-                {setIndex > 0 ? <LogicConnectorChip operator="AND" /> : null}
-                <ConditionSetEditor
-                  idPrefix={`requirement-editor-set-${setIndex}`}
-                  setPath={`${groupsPath}.${setIndex}`}
-                  setIndex={setIndex}
-                  maxCharacterLevel={maxCharacterLevel}
-                  size={size}
-                  onRemove={() => remove(setIndex)}
-                />
-              </Fragment>
-            ))}
-          </div>
-        )}
-
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => append(newRequirementGroup())}
-        >
-          {ADD_CONDITION_SET_LABEL}
-        </Button>
-      </FieldGroup>
-    </div>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => append(newRequirementGroup())}
+      >
+        {ADD_CONDITION_SET_LABEL}
+      </Button>
+    </FieldGroup>
   )
 }

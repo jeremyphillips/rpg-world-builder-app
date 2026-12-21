@@ -18,5 +18,5 @@ export function formatRequirementEditorPreview(
   if (!expression) {
     return 'No prerequisites'
   }
-  return `Requires ${formatRequirementExpression(expression)}`
+  return formatRequirementExpression(expression)
 }

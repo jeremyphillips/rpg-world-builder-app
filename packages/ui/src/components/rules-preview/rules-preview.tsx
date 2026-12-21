@@ -41,6 +41,7 @@ export type RulesPreviewProps = {
   title?: string
   context?: string
   content: RulesPreviewContent
+  live?: 'polite'
 }
 
 function metadataValue(row: RulesPreviewMetadataRow) {
@@ -117,11 +118,16 @@ export function RulesPreview({
   title,
   context,
   content,
+  live,
 }: RulesPreviewProps) {
   if (!rulesPreviewHasContent(content)) return null
 
   return (
-    <Panel tone="subtle" density="compact">
+    <Panel
+      tone="subtle"
+      density="compact"
+      {...(live === 'polite' ? { 'aria-live': 'polite' } : {})}
+    >
       <div className="flex items-baseline justify-between gap-3 mb-1">
         <Eyebrow size="sm">{label}</Eyebrow>
         {context ? <RulesPreviewShellContext>{context}</RulesPreviewShellContext> : null}
