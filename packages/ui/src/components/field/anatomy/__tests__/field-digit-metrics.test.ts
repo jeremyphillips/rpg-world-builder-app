@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { fieldDigitWidthVariants, resolveDigitInlineSizeClasses } from '../field-digit-metrics'
+import { fieldControlSizeClasses, fieldDigitSizeClasses } from '../field-sizing.variants'
 import {
-  fieldControlSizeClasses,
-  fieldDigitSizeClasses,
-  fieldDigitTrailingColumnClasses,
-  fieldDigitTrailingPaddingClasses,
-} from '../field-sizing.variants'
-import { resolveFieldGroupInputSegmentClasses } from '../../groups/field-group.styles'
+  resolveFieldGroupInputSegmentClasses,
+  resolveFieldGroupInputSegmentDigitsTrailingClass,
+} from '../../groups/field-group.styles'
 
 describe('fieldDigitWidthVariants', () => {
   it('uses literal N*1ch calc classes for every size and digit slot', () => {
@@ -27,8 +25,9 @@ describe('fieldDigitWidthVariants', () => {
     expect(fieldControlSizeClasses.md).toBe('ui-field-control--md')
     expect(resolveFieldGroupInputSegmentClasses('md')).toContain('ui-field-group__input-segment')
     expect(resolveFieldGroupInputSegmentClasses('md')).toContain('ui-field-group--md')
-    expect(fieldDigitTrailingPaddingClasses.md).toBe('pe-6')
+    expect(resolveFieldGroupInputSegmentDigitsTrailingClass('md')).toBe(
+      'ui-field-group__input-segment--digits-md',
+    )
     expect(fieldDigitSizeClasses.md).toBe('ui-field-control--digits-md')
-    expect(fieldDigitTrailingColumnClasses.md).toBe('w-5')
   })
 })

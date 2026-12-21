@@ -43,8 +43,6 @@ export {
 export {
   fieldControlSizeClasses,
   fieldDigitSizeClasses,
-  fieldDigitTrailingColumnClasses,
-  fieldDigitTrailingPaddingClasses,
   buttonTextSizeToComboboxFieldSize,
   COMBOBOX_SEARCH_FIELD_SIZE_FOR_ICON_BUTTON,
   resolveComboboxSearchFieldSizeForButtonSize,

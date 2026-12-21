@@ -5,9 +5,11 @@ import { fieldControlVariants } from '../../anatomy/field-control.variants'
 import { resolveFieldControlDigitsSizeClass } from '../../anatomy/field-control.styles'
 import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import { fieldDigitWidthVariants } from '../../anatomy/field-digit-metrics'
-import { fieldDigitTrailingPaddingClasses } from '../../anatomy/field-sizing.variants'
 import { fieldGroupedSegmentStartClasses } from '../../anatomy/field-input-chrome.variants'
-import { resolveFieldGroupInputSegmentClasses } from '../../groups/field-group.styles'
+import {
+  resolveFieldGroupInputSegmentClasses,
+  resolveFieldGroupInputSegmentDigitsTrailingClass,
+} from '../../groups/field-group.styles'
 
 export const numberInputRootVariants = 'group relative inline-flex'
 
@@ -21,22 +23,22 @@ export const numberInputCompositeShellFieldClasses = 'rounded-l-md rounded-r-non
 const groupedNumberInputFieldSizeClasses = {
   xs: cn(
     resolveFieldGroupInputSegmentClasses('xs'),
-    fieldDigitTrailingPaddingClasses.xs,
+    resolveFieldGroupInputSegmentDigitsTrailingClass('xs'),
     UI_FIELD_CONTROL_NUMERIC_CLASS,
   ),
   sm: cn(
     resolveFieldGroupInputSegmentClasses('sm'),
-    fieldDigitTrailingPaddingClasses.sm,
+    resolveFieldGroupInputSegmentDigitsTrailingClass('sm'),
     UI_FIELD_CONTROL_NUMERIC_CLASS,
   ),
   md: cn(
     resolveFieldGroupInputSegmentClasses('md'),
-    fieldDigitTrailingPaddingClasses.md,
+    resolveFieldGroupInputSegmentDigitsTrailingClass('md'),
     UI_FIELD_CONTROL_NUMERIC_CLASS,
   ),
   lg: cn(
     resolveFieldGroupInputSegmentClasses('lg'),
-    fieldDigitTrailingPaddingClasses.lg,
+    resolveFieldGroupInputSegmentDigitsTrailingClass('lg'),
     UI_FIELD_CONTROL_NUMERIC_CLASS,
   ),
 } as const

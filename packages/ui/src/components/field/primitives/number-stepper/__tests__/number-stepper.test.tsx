@@ -150,18 +150,16 @@ describe('NumberStepper', () => {
     render(<Harness initial={12} />)
     const input = screen.getByLabelText('Quantity')
     expect(input).toHaveValue(12)
-    expect(input).toHaveClass('text-foreground')
+    expect(input).toHaveClass('ui-number-stepper__value')
     expect(input).toHaveClass('w-[36px]')
-    expect(input).toHaveClass('border-x')
-    expect(input).toHaveClass('border-y-0')
-    expect(input).toHaveClass('ui-border--subtle')
+    expect(input).not.toHaveClass('ui-border--subtle')
     expect(input).not.toHaveClass('ui-field-control')
   })
 
   it('uses the field perimeter on the shell and keeps segment separators inside', () => {
     const { container } = render(<Harness />)
     const root = container.firstElementChild
-    expect(root).toHaveClass('rounded-full', 'ui-number-stepper--bordered')
+    expect(root).toHaveClass('ui-number-stepper', 'ui-number-stepper--bordered')
     expect(root).not.toHaveClass('border-input')
     expect(root).not.toHaveClass('ui-border--default')
     expect(root).not.toHaveClass('ui-border--subtle')
@@ -188,7 +186,7 @@ describe('NumberStepper', () => {
 
   it('defaults to md height outside form context', () => {
     const { container } = render(<Harness />)
-    expect(container.firstElementChild).toHaveClass('h-9')
+    expect(container.firstElementChild).toHaveClass('ui-number-stepper--md')
   })
 
   it('defaults to md height under compact form density without a field root', () => {
@@ -198,7 +196,7 @@ describe('NumberStepper', () => {
         <Harness />
       </FormSectionProvider>,
     )
-    expect(container.firstElementChild).toHaveClass('h-9')
+    expect(container.firstElementChild).toHaveClass('ui-number-stepper--md')
   })
 
   it('keeps xs when explicitly requested', () => {
@@ -214,26 +212,17 @@ describe('NumberStepper', () => {
         />
       </FormSectionProvider>,
     )
-    expect(container.firstElementChild).toHaveClass('h-6')
+    expect(container.firstElementChild).toHaveClass('ui-number-stepper--xs')
   })
 
-  it('uses global input fill on stepper buttons with background hover', () => {
+  it('uses semantic stepper button appearance modifiers', () => {
     render(<Harness />)
 
     const decreaseButton = screen.getByLabelText('Decrease Quantity')
-    expect(decreaseButton).toHaveClass('bg-input')
-    expect(decreaseButton).toHaveClass('hover:bg-background')
-    expect(decreaseButton).toHaveClass('hover:text-primary')
-    expect(decreaseButton).toHaveClass('active:text-primary')
-  })
-
-  it('styles a single disabled stepper button with sunken fill and disabled icon tone', () => {
-    render(<Harness initial={10} max={10} />)
-
-    const increaseButton = screen.getByLabelText('Increase Quantity')
-    expect(increaseButton).toBeDisabled()
-    expect(increaseButton).toHaveClass('disabled:bg-sunken')
-    expect(increaseButton).toHaveClass('disabled:[&_svg]:text-input-disabled')
+    expect(decreaseButton).toHaveClass(
+      'ui-number-stepper__button',
+      'ui-number-stepper__button--appearance-default',
+    )
   })
 
   it('does not focus the value input when the stepper is disabled', async () => {
@@ -266,8 +255,8 @@ describe('NumberStepper', () => {
       <NumberStepper aria-label="Quantity" value={3} min={3} max={3} onChange={() => undefined} />,
     )
 
-    expect(container.firstElementChild).toHaveClass('bg-sunken')
-    expect(screen.getByLabelText('Quantity')).toHaveClass('text-input-disabled')
+    expect(container.firstElementChild).toHaveClass('ui-number-stepper--locked')
+    expect(screen.getByLabelText('Quantity')).toHaveClass('ui-number-stepper__value--locked')
     expect(screen.getByLabelText('Decrease Quantity')).toBeDisabled()
     expect(screen.getByLabelText('Increase Quantity')).toBeDisabled()
   })
@@ -349,7 +338,7 @@ describe('NumberStepper', () => {
 
       const removeButton = screen.getByLabelText('Remove item')
       expect(removeButton).toBeEnabled()
-      expect(removeButton).toHaveClass('hover:text-destructive')
+      expect(removeButton).toHaveClass('ui-number-stepper__button--remove')
       expect(screen.getByLabelText('Increase Quantity')).toBeDisabled()
       await user.click(removeButton)
       expect(onRemove).toHaveBeenCalledTimes(1)

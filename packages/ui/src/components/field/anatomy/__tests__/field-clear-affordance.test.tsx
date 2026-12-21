@@ -17,6 +17,7 @@ describe('FieldClearAffordanceButton', () => {
 
     const button = screen.getByRole('button', { name: 'Clear selection' })
     expect(button.className).toContain(UI_FIELD_GROUP_CARET_SLOT_CLASS)
+    expect(button.className).toContain('ui-field-clear')
     expect(button.className).toEqual(fieldClearAffordanceGroupedClasses('md'))
   })
 
@@ -31,7 +32,7 @@ describe('FieldClearAffordanceButton', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Clear search' })
-    expect(button.className).toContain('inset-y-0')
+    expect(button.className).toContain('ui-field-clear--inset')
     expect(button.className).toContain(UI_FIELD_GROUP_CARET_SLOT_CLASS)
     expect(button.className).toEqual(fieldClearAffordanceInsetVariants({ size: 'sm' }))
   })

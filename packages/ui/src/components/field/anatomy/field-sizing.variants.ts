@@ -40,28 +40,12 @@ export const fieldTextareaSizeClasses = {
   lg: resolveFieldControlMultilineSizeClass('lg'),
 } as const satisfies Record<FieldSizeToken, string>
 
-/** Trailing reserve for digit controls with a stepper/caret column (logical). */
-export const fieldDigitTrailingPaddingClasses = {
-  xs: 'pe-5',
-  sm: 'pe-6',
-  md: 'pe-6',
-  lg: 'pe-8',
-} as const satisfies Record<FieldSizeToken, string>
-
 /** Start + trailing padding for digit-sized controls (logical). */
 export const fieldDigitSizeClasses = {
   xs: resolveFieldControlDigitsSizeClass('xs'),
   sm: resolveFieldControlDigitsSizeClass('sm'),
   md: resolveFieldControlDigitsSizeClass('md'),
   lg: resolveFieldControlDigitsSizeClass('lg'),
-} as const satisfies Record<FieldSizeToken, string>
-
-/** Width of the trailing stepper/caret column on digit-sized controls. */
-export const fieldDigitTrailingColumnClasses = {
-  xs: 'w-5',
-  sm: 'w-5',
-  md: 'w-5',
-  lg: 'w-7',
 } as const satisfies Record<FieldSizeToken, string>
 
 export const fieldSizeToAttachedButtonSize = {

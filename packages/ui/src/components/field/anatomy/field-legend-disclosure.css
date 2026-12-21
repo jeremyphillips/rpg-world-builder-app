@@ -1,0 +1,34 @@
+/*
+ * Field group legend-row disclosure trigger (collapsible subgroup title).
+ */
+@layer components {
+  .ui-field-legend-disclosure {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0%;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    text-align: left;
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .ui-field-legend-disclosure:hover {
+    color: color-mix(in oklch, var(--foreground) 80%, transparent);
+  }
+
+  .ui-field-legend-disclosure:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+
+  .ui-field-legend-disclosure--rhythm-comfortable {
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  .ui-field-legend-disclosure--rhythm-compact {
+    padding-block: 0;
+  }
+}

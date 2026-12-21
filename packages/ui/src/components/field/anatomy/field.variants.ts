@@ -417,24 +417,17 @@ export type FieldGroupLegendSize = 'section' | 'subsection'
  * Legend-row disclosure trigger inside `<FieldGroupLegend>`.
  * Title scale is on the label span inside the trigger, not on `<legend>`.
  */
-export const fieldGroupLegendDisclosureTriggerVariants = cva(
-  cn(
-    'flex min-w-0 flex-1 items-center justify-between gap-2 text-left transition-all',
-    'hover:text-foreground/80',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-  ),
-  {
-    variants: {
-      rhythm: {
-        comfortable: 'py-2',
-        compact: 'py-0',
-      },
-    },
-    defaultVariants: {
-      rhythm: 'comfortable',
+export const fieldGroupLegendDisclosureTriggerVariants = cva('ui-field-legend-disclosure', {
+  variants: {
+    rhythm: {
+      comfortable: 'ui-field-legend-disclosure--rhythm-comfortable',
+      compact: 'ui-field-legend-disclosure--rhythm-compact',
     },
   },
-)
+  defaultVariants: {
+    rhythm: 'comfortable',
+  },
+})
 
 /** Collapsible panel for legend disclosure — animation only; spacing comes from the field stack. */
 export const fieldGroupLegendDisclosureContentVariants =

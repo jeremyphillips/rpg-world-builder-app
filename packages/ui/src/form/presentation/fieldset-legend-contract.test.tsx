@@ -186,7 +186,10 @@ describe('fieldset legend contract verification matrix', () => {
       const legend = fieldset.querySelector('legend')
 
       expect(toggle).toHaveAttribute('aria-expanded', 'false')
-      expect(toggle).toHaveClass('focus-visible:ring-2')
+      expect(toggle).toHaveClass(
+        'ui-field-legend-disclosure',
+        'ui-field-legend-disclosure--rhythm-comfortable',
+      )
       expect(hint.closest('button')).toBeNull()
       expect(legend).not.toContainElement(toggle)
       expect(legend).not.toContainElement(hint)
