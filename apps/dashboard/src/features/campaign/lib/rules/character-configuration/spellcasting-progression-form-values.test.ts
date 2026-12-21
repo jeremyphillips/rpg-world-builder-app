@@ -38,6 +38,22 @@ describe('buildSpellcastingProgressionPatchInput', () => {
     expect(patch?.slotProgressions?.[0]?.label).toBe('Custom full caster label')
   })
 
+  it('returns empty patch again after reverting the only slot override to seed', () => {
+    const state = resolveSpellcastingProgressionFormState(undefined)
+    const customized = state.slotProgressions.map((entry) =>
+      entry.id === 'full-caster' ? { ...entry, label: 'Renamed full caster' } : entry,
+    )
+
+    expect(
+      buildSpellcastingProgressionPatchInput({ slotProgressions: customized }).slotProgressions,
+    ).toHaveLength(1)
+
+    const reverted = state.slotProgressions
+    expect(buildSpellcastingProgressionPatchInput({ slotProgressions: reverted })).toEqual(
+      EMPTY_SPELLCASTING_PROGRESSION_PATCH,
+    )
+  })
+
   it('round-trips slot recovery edits in sparse patch input', () => {
     const state = resolveSpellcastingProgressionFormState(undefined)
     const updated = state.slotProgressions.map((entry) =>

@@ -7,6 +7,7 @@ import {
   slotProgressionsStructurallyEqual,
 } from '@rpg/contracts'
 
+import { resolveSpellcastingProgressionFormState } from './spellcasting-progression-form-values'
 import {
   allocateCustomSlotProgressionId,
   applySlotProgressionDraft,
@@ -365,6 +366,20 @@ describe('formatSlotProgressionCoverageCaption', () => {
     expect(formatSlotProgressionCoverageCaption(progression, 20)).toBe('Levels 6–20 use level 5')
   })
 
+  it('describes zero-extension tail coverage and empty authorship', () => {
+    const zeroExtension = {
+      ...createCustomSlotProgression({ id: 'custom:zero', label: 'Zero', kind: 'leveled' }),
+      extension: 'zero' as const,
+      rows: [{ level: 4, slots: [2] }],
+    }
+    expect(formatSlotProgressionCoverageCaption(zeroExtension, 20)).toBe(
+      'Levels 5–20 have no slots',
+    )
+    expect(formatSlotProgressionCoverageCaption({ ...zeroExtension, rows: [] }, 20)).toBe(
+      'Levels 1–20 have no slots',
+    )
+  })
+
   it('describes explicit tail coverage and empty authorship', () => {
     const explicit = {
       ...createCustomSlotProgression({ id: 'custom:ex', label: 'Ex', kind: 'leveled' }),
@@ -379,6 +394,12 @@ describe('formatSlotProgressionCoverageCaption', () => {
 })
 
 describe('slotProgressionsStructurallyEqual', () => {
+  it('supports no-op parent writes when lists are unchanged', () => {
+    const left = resolveSpellcastingProgressionFormState(undefined).slotProgressions
+    const right = [...left]
+    expect(slotProgressionsStructurallyEqual(left, right)).toBe(true)
+  })
+
   it('reports equal when slot progression lists match', () => {
     const left = [createCustomSlotProgression({ id: 'custom:a', label: 'A', kind: 'leveled' })]
     const right = [createCustomSlotProgression({ id: 'custom:a', label: 'A', kind: 'leveled' })]

@@ -1,13 +1,33 @@
 import { describe, expect, it } from 'vitest'
 
+import type { SlotProgression } from '@rpg/contracts'
+
 import type { ClassFormValues } from './class-form-fields'
 import { featureToFormRow } from './class-feature-form-fields'
 import { createSpellcastingFeature } from './class-spellcasting-features'
+import { srdSpellcastingProgressionFixture } from './fixtures/spellcasting-progression-fixture'
 import {
   findSpellcastingFeatureIndex,
+  reconcileSpellcastingGrantingFeatureForSlotProgression,
   reconcileSpellcastingOnEnable,
   removeSpellcastingFromFormValues,
 } from './class-spellcasting-lifecycle'
+
+const CUSTOM_PACT: SlotProgression = {
+  id: 'custom:pact-track',
+  label: 'Custom pact track',
+  kind: 'pact',
+  extension: 'carryForward',
+  recovery: { minimumRest: 'short' },
+  rows: [{ level: 1, slotCount: 1, slotLevel: 1 }],
+}
+
+function spellcastingProgressionWithCustomPact() {
+  const base = srdSpellcastingProgressionFixture()
+  const slotProgressions = new Map(base.slotProgressions)
+  slotProgressions.set(CUSTOM_PACT.id, CUSTOM_PACT)
+  return { slotProgressions }
+}
 
 function baseFormValues(overrides: Partial<ClassFormValues> = {}): ClassFormValues {
   return {
@@ -64,7 +84,7 @@ describe('class spellcasting lifecycle', () => {
       }),
     )
     expect(next.features).toHaveLength(1)
-    expect(next.features?.[0]?.level).toBe(3)
+    expect(next.features?.[0]?.level).toBe('3')
     expect(next.spellcasting?.slotProgressionId).toBe('pact-magic')
   })
 
@@ -79,6 +99,43 @@ describe('class spellcasting lifecycle', () => {
     })
     const next = reconcileSpellcastingOnEnable(values)
     expect(next.features).toHaveLength(1)
+  })
+
+  it('defaults pact magic slot progression when enabling with a custom pact record', () => {
+    const progression = spellcastingProgressionWithCustomPact()
+    const next = reconcileSpellcastingOnEnable(
+      baseFormValues({
+        hasSpellcasting: true,
+        spellcasting: {
+          slotProgressionId: CUSTOM_PACT.id,
+          ability: 'cha',
+        },
+      }),
+      { spellcastingProgression: progression },
+    )
+    expect(next.spellcasting?.slotProgressionId).toBe(CUSTOM_PACT.id)
+    expect(next.features?.[0]?.id).toBe('pact-magic')
+  })
+
+  it('creates a pact-magic granting feature when enabling without config but custom pact is selected later', () => {
+    const progression = spellcastingProgressionWithCustomPact()
+    const enabled = reconcileSpellcastingOnEnable(baseFormValues({ hasSpellcasting: true }), {
+      spellcastingProgression: progression,
+    })
+    const withPact = reconcileSpellcastingGrantingFeatureForSlotProgression(
+      {
+        ...baseFormValues({
+          hasSpellcasting: true,
+          features: enabled.features,
+          spellcasting: {
+            slotProgressionId: CUSTOM_PACT.id,
+            ability: 'cha',
+          },
+        }),
+      },
+      { spellcastingProgression: progression },
+    )
+    expect(withPact?.features?.[0]?.id).toBe('pact-magic')
   })
 
   it('remove helper clears config and the dedicated granting feature', () => {

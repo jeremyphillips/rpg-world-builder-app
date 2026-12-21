@@ -1,13 +1,25 @@
 import type { FormValueSync } from '@rpg/ui/form'
 
+import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { ClassFormValues } from './class-form-fields'
 import {
   findSpellcastingFeatureIndex,
+  reconcileSpellcastingGrantingFeatureForSlotProgression,
   reconcileSpellcastingOnEnable,
   removeSpellcastingFromFormValues,
+  type SpellcastingLifecycleContext,
 } from './class-spellcasting-lifecycle'
 
-export function buildClassSpellcastingValueSyncs(): FormValueSync[] {
+function spellcastingLifecycleContext(
+  ctx?: ContentFormCtx,
+): SpellcastingLifecycleContext | undefined {
+  if (!ctx?.spellcastingProgression) return undefined
+  return { spellcastingProgression: ctx.spellcastingProgression }
+}
+
+export function buildClassSpellcastingValueSyncs(ctx?: ContentFormCtx): FormValueSync[] {
+  const lifecycleContext = spellcastingLifecycleContext(ctx)
+
   return [
     {
       dependsOn: ['hasSpellcasting'],
@@ -15,9 +27,19 @@ export function buildClassSpellcastingValueSyncs(): FormValueSync[] {
         if (!changedKeys.includes('hasSpellcasting')) return undefined
         const formValues = values as ClassFormValues
         if (formValues.hasSpellcasting) {
-          return reconcileSpellcastingOnEnable(formValues)
+          return reconcileSpellcastingOnEnable(formValues, lifecycleContext)
         }
         return removeSpellcastingFromFormValues(formValues)
+      },
+    },
+    {
+      dependsOn: ['spellcasting.slotProgressionId'],
+      apply: (values, changedKeys) => {
+        if (!changedKeys.includes('spellcasting.slotProgressionId')) return undefined
+        return reconcileSpellcastingGrantingFeatureForSlotProgression(
+          values as ClassFormValues,
+          lifecycleContext,
+        )
       },
     },
     {

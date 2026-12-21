@@ -4,7 +4,9 @@ import {
   DEFAULT_CHARACTER_ALLOWED_CREATURE_TYPES,
   MAX_CHARACTER_LEVEL,
 } from '@rpg/contracts'
+import { loadSpellcastingProgressionSeed } from '@rpg/catalog/spellcasting-progressions'
 
+import { createCustomSlotProgression } from './slot-progression-field.lib'
 import {
   buildRulesConfigLayoutFields,
   buildRulesFieldsForSurface,
@@ -88,6 +90,34 @@ describe('character-configuration-form-fields', () => {
       })
 
       expect(invalidExtended.success).toBe(false)
+    })
+
+    it('rejects explicit slot progressions with unresolved tail levels', () => {
+      const seedSlots = loadSpellcastingProgressionSeed('srd-cc-5.2.1').slotProgressions
+      const explicitPartial = {
+        ...createCustomSlotProgression({
+          id: 'custom:explicit-tail',
+          label: 'Explicit tail',
+          kind: 'leveled',
+        }),
+        extension: 'explicit' as const,
+        rows: [{ level: 2, slots: [1] }],
+      }
+
+      const result = buildRulesSchemaForSurface('config').safeParse({
+        startingLevel: 1,
+        maxCharacterLevel: 20,
+        extendedProgressionEnabled: false,
+        importedCharactersPolicy: 'disabled',
+        allowedCharacterCreatureTypes: ['humanoid'],
+        slotProgressions: [...seedSlots, explicitPartial],
+      })
+
+      expect(result.success).toBe(false)
+      if (!result.success) {
+        const tailIssue = result.error.issues.find((issue) => issue.path[0] === 'slotProgressions')
+        expect(tailIssue?.path).toEqual(['slotProgressions', seedSlots.length])
+      }
     })
 
     it('rejects starting level above absolute max on config surface', () => {
