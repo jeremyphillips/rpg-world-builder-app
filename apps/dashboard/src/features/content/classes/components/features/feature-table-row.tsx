@@ -1,6 +1,9 @@
 import { isValidElement, type ReactNode } from 'react'
 
-import type { EntityAnatomyTrailing } from '@/features/content/lib/entity/anatomy/entity-anatomy-trailing.types'
+import type {
+  EntityAnatomyTrailing,
+  EntityAnatomyTrailingAction,
+} from '@/features/content/lib/entity/anatomy/entity-anatomy-trailing.types'
 import { EntityCard } from '@/features/content/lib/entity/surfaces/cards/content/entity-card'
 import { Icon, IconContainer } from '@rpg/ui'
 
@@ -15,16 +18,22 @@ export type FeatureTableRowModel = {
 
 export type FeatureTableRowProps = FeatureTableRowModel & {
   editLabel?: string
+  editVariant?: EntityAnatomyTrailingAction['variant']
+  editAriaLabel?: string
   onEdit?: () => void
   overflowActions?: ReactNode
 }
 
 function resolveTrailing({
   editLabel,
+  editVariant,
+  editAriaLabel,
   onEdit,
   overflowActions,
 }: {
   editLabel: string
+  editVariant: EntityAnatomyTrailingAction['variant']
+  editAriaLabel: string | undefined
   onEdit?: () => void
   overflowActions: ReactNode | undefined
 }): EntityAnatomyTrailing | undefined {
@@ -33,8 +42,9 @@ function resolveTrailing({
       kind: 'action',
       label: editLabel,
       onClick: onEdit,
-      variant: 'outline',
+      variant: editVariant,
       action: 'edit',
+      ariaLabel: editAriaLabel,
       utility: isValidElement(overflowActions) ? (
         overflowActions
       ) : (
@@ -44,7 +54,14 @@ function resolveTrailing({
   }
 
   if (onEdit) {
-    return { kind: 'action', label: editLabel, onClick: onEdit, variant: 'outline', action: 'edit' }
+    return {
+      kind: 'action',
+      label: editLabel,
+      onClick: onEdit,
+      variant: editVariant,
+      action: 'edit',
+      ariaLabel: editAriaLabel,
+    }
   }
 
   if (isValidElement(overflowActions)) {
@@ -67,6 +84,8 @@ export function FeatureTableRow({
   description,
   typeLabel,
   editLabel = 'Edit',
+  editVariant = 'outline',
+  editAriaLabel,
   onEdit,
   overflowActions,
 }: FeatureTableRowProps) {
@@ -86,7 +105,13 @@ export function FeatureTableRow({
           ? [{ kind: 'badge', label: typeLabel, appearance: 'soft', tone: 'info' }]
           : undefined,
       }}
-      trailing={resolveTrailing({ editLabel, onEdit, overflowActions })}
+      trailing={resolveTrailing({
+        editLabel,
+        editVariant,
+        editAriaLabel,
+        onEdit,
+        overflowActions,
+      })}
     />
   )
 }

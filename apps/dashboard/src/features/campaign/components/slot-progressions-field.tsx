@@ -15,7 +15,8 @@ import { DetailOverflowMenu, FeatureTableRow } from '@/features/content'
 
 import {
   applySlotProgressionRecovery,
-  formatSlotProgressionMetadata,
+  formatSlotProgressionCoverageCaption,
+  formatSlotProgressionFormatLabel,
   resolveSlotProgressionBuilderCapContext,
   SLOT_PROGRESSION_RECOVERY_OPTIONS,
   SLOT_PROGRESSION_SECTION_CAPTION,
@@ -35,6 +36,39 @@ type SpellcastingRulesFormSlice = SpellcastingProgressionFormState & {
   extendedProgressionEnabled: boolean
   extendedMaxLevel?: number
   extendedTierName?: string
+}
+
+function SlotProgressionRecoverySelect({
+  progressionId,
+  value,
+  onValueChange,
+  layout,
+}: {
+  progressionId: string
+  value: RestKind
+  onValueChange: (minimumRest: RestKind) => void
+  layout: 'inline' | 'stacked'
+}) {
+  const idSuffix = layout === 'inline' ? 'recovery-md' : 'recovery'
+  const shared = {
+    id: `${progressionId}-${idSuffix}`,
+    label: 'Slot recovery',
+    size: 'sm' as const,
+    width: 'auto' as const,
+    value,
+    options: [...SLOT_PROGRESSION_RECOVERY_OPTIONS],
+    onValueChange: (next: string) => {
+      if (next === 'short' || next === 'long') {
+        onValueChange(next)
+      }
+    },
+  }
+
+  if (layout === 'inline') {
+    return <SelectField {...shared} labelPosition="inline" />
+  }
+
+  return <SelectField {...shared} />
 }
 
 export function SlotProgressionsField() {
@@ -150,50 +184,71 @@ export function SlotProgressionsField() {
           </Text>
         ) : null}
         <div className="flex flex-col gap-2">
-          {slotProgressions.map((progression) => (
-            <FeatureTableRow
-              key={progression.id}
-              title={progression.label}
-              metadata={formatSlotProgressionMetadata(progression, effectiveMaxLevel)}
-              typeLabel={progression.kind === 'pact' ? 'Pact' : 'Leveled'}
-              editLabel="Edit table"
-              onEdit={() => {
-                if (capContext.ok) {
-                  setDialogState({ mode: 'edit', progressionId: progression.id })
+          {slotProgressions.map((progression) => {
+            const coverageCaption = formatSlotProgressionCoverageCaption(
+              progression,
+              effectiveMaxLevel,
+            )
+
+            return (
+              <FeatureTableRow
+                key={progression.id}
+                title={progression.label}
+                typeLabel={formatSlotProgressionFormatLabel(progression.kind)}
+                editLabel="Edit table"
+                editVariant="ghost"
+                editAriaLabel={`Edit table for ${progression.label}`}
+                onEdit={() => {
+                  if (capContext.ok) {
+                    setDialogState({ mode: 'edit', progressionId: progression.id })
+                  }
+                }}
+                description={
+                  <div className="flex flex-col gap-1">
+                    <div className="hidden md:block">
+                      <SlotProgressionRecoverySelect
+                        progressionId={progression.id}
+                        layout="inline"
+                        value={progression.recovery.minimumRest}
+                        onValueChange={(minimumRest) =>
+                          updateProgressionRecovery(progression.id, minimumRest)
+                        }
+                      />
+                    </div>
+                    <div className="md:hidden">
+                      <SlotProgressionRecoverySelect
+                        progressionId={progression.id}
+                        layout="stacked"
+                        value={progression.recovery.minimumRest}
+                        onValueChange={(minimumRest) =>
+                          updateProgressionRecovery(progression.id, minimumRest)
+                        }
+                      />
+                    </div>
+                    {coverageCaption !== undefined ? (
+                      <p className="text-style-caption">{coverageCaption}</p>
+                    ) : null}
+                  </div>
                 }
-              }}
-              description={
-                <SelectField
-                  id={`${progression.id}-recovery`}
-                  label="Slot recovery"
-                  size="sm"
-                  value={progression.recovery.minimumRest}
-                  options={[...SLOT_PROGRESSION_RECOVERY_OPTIONS]}
-                  onValueChange={(value) => {
-                    if (value === 'short' || value === 'long') {
-                      updateProgressionRecovery(progression.id, value)
-                    }
-                  }}
-                />
-              }
-              overflowActions={
-                isSeedSlotProgressionId(progression.id) ? undefined : (
-                  <DetailOverflowMenu
-                    triggerSize="icon-xs"
-                    triggerLabel={`Actions for ${progression.label}`}
-                    actions={[
-                      {
-                        id: 'delete',
-                        label: 'Delete progression',
-                        destructive: true,
-                        onSelect: () => setConfirmDeleteId(progression.id),
-                      },
-                    ]}
-                  />
-                )
-              }
-            />
-          ))}
+                overflowActions={
+                  isSeedSlotProgressionId(progression.id) ? undefined : (
+                    <DetailOverflowMenu
+                      triggerSize="icon-xs"
+                      triggerLabel={`Actions for ${progression.label}`}
+                      actions={[
+                        {
+                          id: 'delete',
+                          label: 'Delete progression',
+                          destructive: true,
+                          onSelect: () => setConfirmDeleteId(progression.id),
+                        },
+                      ]}
+                    />
+                  )
+                }
+              />
+            )
+          })}
         </div>
       </section>
 

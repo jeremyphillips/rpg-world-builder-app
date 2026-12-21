@@ -350,6 +350,32 @@ function validateAuthoredCellDrafts(
   return { valid: false, errors }
 }
 
+function validateExplicitTailCoverage(
+  session: SlotProgressionBuilderSession,
+  authoredRows: readonly LeveledSlotRow[] | readonly PactSlotRow[],
+): TableBuilderDraftValidationResult {
+  if (session.progression.extension !== 'explicit') return { valid: true }
+
+  const authoredMax = authoredRows.reduce((max, row) => Math.max(max, row.level), 0)
+  if (authoredMax >= session.frozenEffectiveMaxLevel) return { valid: true }
+
+  const start = authoredMax === 0 ? 1 : authoredMax + 1
+
+  return {
+    valid: false,
+    errors: [
+      {
+        path: 'rows.0.level',
+        message: spellcastingProgressionValidationMessages.slotProgressionTailNeedsSlots({
+          label: session.progression.label,
+          start,
+          cap: session.frozenEffectiveMaxLevel,
+        }),
+      },
+    ],
+  }
+}
+
 function validatePositiveGrantRequirement(
   session: SlotProgressionBuilderSession,
   authoredRows: readonly LeveledSlotRow[] | readonly PactSlotRow[],
@@ -401,6 +427,9 @@ export function validateSlotProgressionDraft(
     mergedRows,
     frozenCap: session.frozenEffectiveMaxLevel,
   })
+
+  const explicitTailValidation = validateExplicitTailCoverage(session, authoredRows)
+  if (!explicitTailValidation.valid) return explicitTailValidation
 
   if (!mergedValidation.valid) {
     if (mergedValidation.hiddenLevel !== undefined) {

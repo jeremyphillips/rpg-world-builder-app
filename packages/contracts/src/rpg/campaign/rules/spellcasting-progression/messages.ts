@@ -54,6 +54,15 @@ export const spellcastingProgressionValidationMessages = {
     'validation.spellcastingProgression.newProgressionRequiresGrant',
     () => 'Add at least one level with a positive slot grant before saving.',
   ),
+  slotProgressionTailNeedsSlots: defineMessage<{
+    label: string
+    start: number
+    cap: number
+  }>(
+    'validation.spellcastingProgression.slotProgressionTailNeedsSlots',
+    ({ label, start, cap }) =>
+      `"${label}" needs slots for levels ${start}–${cap}. Edit the table to add them.`,
+  ),
   gainRequiresPersistentDestination: defineMessage<{ destination: string }>(
     'validation.spellcastingProgression.gainRequiresPersistentDestination',
     ({ destination }) =>

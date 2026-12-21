@@ -1,10 +1,12 @@
+import { z } from 'zod'
 import {
+  addCustomRefinementIssue,
   formatRestRecoveryLabel,
+  spellcastingProgressionValidationMessages,
   type RestKind,
   type RestRecovery,
   type SlotProgression,
 } from '@rpg/contracts'
-import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
 import {
   createFixedLevelsTableBuilderDraft,
@@ -90,19 +92,67 @@ export function slotProgressionDraftHasAuthoredTableWork(draft: TableBuilderForm
   return false
 }
 
-export function formatSlotProgressionMetadata(
+export function resolveSlotProgressionAuthoredMaxLevel(progression: SlotProgression): number {
+  return progression.rows.reduce((max, row) => Math.max(max, row.level), 0)
+}
+
+export function formatSlotProgressionCoverageCaption(
   progression: SlotProgression,
   effectiveMaxLevel: number,
-): string {
-  const authoredMaxLevel = progression.rows.reduce((max, row) => Math.max(max, row.level), 0)
-  const derivedCount = Math.max(0, effectiveMaxLevel - authoredMaxLevel)
-  const kindLabel = progression.kind === 'pact' ? 'Pact' : 'Leveled'
-  const parts = [`${effectiveMaxLevel} levels`]
-  if (derivedCount > 0) {
-    parts.push(`${derivedCount} level${derivedCount === 1 ? '' : 's'} derived`)
+): string | undefined {
+  const authoredMax = resolveSlotProgressionAuthoredMaxLevel(progression)
+  if (authoredMax >= effectiveMaxLevel) return undefined
+
+  const start = authoredMax + 1
+  const cap = effectiveMaxLevel
+
+  if (progression.extension === 'carryForward') {
+    if (authoredMax === 0) {
+      return `Levels 1–${cap} have no slots`
+    }
+    return `Levels ${start}–${cap} use level ${authoredMax}`
   }
-  parts.push(kindLabel)
-  return joinInlineMetadata(parts)
+
+  if (progression.extension === 'zero') {
+    return `Levels ${start}–${cap} have no slots`
+  }
+
+  if (authoredMax === 0) {
+    return `Levels 1–${cap} need slots`
+  }
+
+  return `Levels ${start}–${cap} need slots`
+}
+
+export function slotProgressionExplicitTailNeedsSlots(
+  progression: SlotProgression,
+  effectiveMaxLevel: number,
+): boolean {
+  if (progression.extension !== 'explicit') return false
+  return resolveSlotProgressionAuthoredMaxLevel(progression) < effectiveMaxLevel
+}
+
+export function refineSlotProgressionExplicitTailCoverage(
+  progressions: readonly SlotProgression[],
+  effectiveMaxLevel: number,
+  ctx: z.RefinementCtx,
+): void {
+  progressions.forEach((progression, index) => {
+    if (!slotProgressionExplicitTailNeedsSlots(progression, effectiveMaxLevel)) return
+
+    const authoredMax = resolveSlotProgressionAuthoredMaxLevel(progression)
+    const start = authoredMax === 0 ? 1 : authoredMax + 1
+
+    addCustomRefinementIssue(
+      ctx,
+      spellcastingProgressionValidationMessages.slotProgressionTailNeedsSlots({
+        label: progression.label,
+        start,
+        cap: effectiveMaxLevel,
+      }),
+      ['slotProgressions', index],
+    )
+  })
 }
 
 export function createEmptySlotProgressionTableDraft(input: {

@@ -17,6 +17,7 @@ import {
   createCustomSlotProgression,
   createSlotProgressionBuilderSession,
   defaultSlotProgressionRecovery,
+  formatSlotProgressionCoverageCaption,
   mapLeveledSlotProgressionDraftToRows,
   mapSlotProgressionDraftToRows,
   resolveLeveledSlotFixedColumns,
@@ -343,6 +344,37 @@ describe('buildSlotProgressionHostConfig', () => {
       draftValue: '',
     })
     expect(presentation).toEqual({ readOnly: true, placeholder: '2' })
+  })
+})
+
+describe('formatSlotProgressionCoverageCaption', () => {
+  it('omits caption when authored rows reach the effective cap', () => {
+    expect(
+      formatSlotProgressionCoverageCaption(
+        { ...FULL_CASTER!, rows: [{ level: 20, slots: [4] }] },
+        20,
+      ),
+    ).toBeUndefined()
+  })
+
+  it('describes carry-forward tail coverage', () => {
+    const progression = {
+      ...createCustomSlotProgression({ id: 'custom:cf', label: 'CF', kind: 'leveled' }),
+      rows: [{ level: 5, slots: [4, 3] }],
+    }
+    expect(formatSlotProgressionCoverageCaption(progression, 20)).toBe('Levels 6–20 use level 5')
+  })
+
+  it('describes explicit tail coverage and empty authorship', () => {
+    const explicit = {
+      ...createCustomSlotProgression({ id: 'custom:ex', label: 'Ex', kind: 'leveled' }),
+      extension: 'explicit' as const,
+      rows: [{ level: 2, slots: [1] }],
+    }
+    expect(formatSlotProgressionCoverageCaption(explicit, 10)).toBe('Levels 3–10 need slots')
+    expect(formatSlotProgressionCoverageCaption({ ...explicit, rows: [] }, 10)).toBe(
+      'Levels 1–10 need slots',
+    )
   })
 })
 
