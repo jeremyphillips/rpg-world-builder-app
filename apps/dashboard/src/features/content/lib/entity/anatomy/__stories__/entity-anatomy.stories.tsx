@@ -33,11 +33,8 @@ export const EmbeddedWithAction: Story = {
         density="compact"
         trailing={{
           kind: 'action',
-          content: (
-            <button type="button" className="text-sm text-link">
-              Select
-            </button>
-          ),
+          label: 'Select',
+          onClick: () => undefined,
         }}
       />
     </div>

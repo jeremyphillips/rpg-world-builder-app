@@ -119,27 +119,36 @@ export const PackageCustomizationEmbedded: Story = {
     density: 'compact',
     showChangePackage: false,
     description: heavyArmorSummary.description,
-    titleAdornment: <SelectionOptionCardTitleMeta>Customized</SelectionOptionCardTitleMeta>,
-    headerAction: {
-      label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
-      onClick: () => undefined,
-    },
-    embeddedTone: 'panel',
-    embedded: (
-      <QuickNpcPackageCustomizationPanel
-        packageLabel={heavyArmorSummary.label}
-        rows={packageCustomizationRows}
-        wealthLabel="4 GP"
-        draftQuantities={{ javelin: 6, flail: 0 }}
-        submittedQuantities={{}}
-        showLockMessage={false}
-        onChangeQuantity={() => undefined}
-        onRemove={() => undefined}
-        onRestore={() => undefined}
-        onRestoreAll={() => undefined}
-        onCancel={() => undefined}
-        onSave={() => undefined}
-      />
-    ),
   },
+  render: (args) => (
+    <StartingEquipmentOptionSummaryCard
+      {...args}
+      titleAdornment={<SelectionOptionCardTitleMeta>Customized</SelectionOptionCardTitleMeta>}
+      headerAction={{
+        label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
+        onClick: () => undefined,
+      }}
+      headerMenu={{
+        triggerLabel: 'Package actions',
+        items: [{ kind: 'action', id: 'reset', label: 'Reset package', onSelect: () => undefined }],
+      }}
+      embeddedTone="panel"
+      embedded={
+        <QuickNpcPackageCustomizationPanel
+          packageLabel={heavyArmorSummary.label}
+          rows={packageCustomizationRows}
+          wealthLabel="4 GP"
+          draftQuantities={{ javelin: 6, flail: 0 }}
+          submittedQuantities={{}}
+          showLockMessage={false}
+          onChangeQuantity={() => undefined}
+          onRemove={() => undefined}
+          onRestore={() => undefined}
+          onRestoreAll={() => undefined}
+          onCancel={() => undefined}
+          onSave={() => undefined}
+        />
+      }
+    />
+  ),
 }

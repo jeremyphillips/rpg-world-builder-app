@@ -95,14 +95,15 @@ describe('EntityCardDisclosureRenderer', () => {
       },
       {
         id: 'add',
-        trailing: { kind: 'action' as const, content: <button type="button">Add</button> },
+        trailing: { kind: 'action' as const, label: 'Add', onClick: () => undefined },
         label: 'Body add',
       },
       {
         id: 'wide',
         trailing: {
           kind: 'action' as const,
-          content: <button type="button">Add to inventory · 105 GP</button>,
+          label: 'Add to inventory · 105 GP',
+          onClick: () => undefined,
         },
         label: 'Body wide',
       },

@@ -16,7 +16,11 @@ import { entityCardFrameClassName } from '../entity-card-frame.lib'
 
 const button = () => createElement('button', { type: 'button' })
 const utilityTrailing: EntityAnatomyTrailing = { kind: 'utility', content: button() }
-const actionTrailing: EntityAnatomyTrailing = { kind: 'action', content: button() }
+const actionTrailing: EntityAnatomyTrailing = {
+  kind: 'action',
+  label: 'Action',
+  onClick: () => undefined,
+}
 const groupTrailing: EntityAnatomyTrailing = {
   kind: 'group',
   primary: button(),

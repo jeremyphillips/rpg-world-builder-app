@@ -1,5 +1,3 @@
-import { CatalogPickerRowAction } from '@rpg/ui'
-
 import { ContentMediaFallback, ContentMediaImage } from '@/features/media'
 
 import type { EntityAnatomyTrailing } from '../anatomy/entity-anatomy-trailing.types'
@@ -51,19 +49,15 @@ export function buildEntitySurfaceInlineActionTrailing(
 ): EntityAnatomyTrailing {
   return {
     kind: 'action',
-    content: (
-      <CatalogPickerRowAction
-        intent={action.intent ?? 'add'}
-        actionLabel={action.label}
-        pendingLabel={action.pendingLabel}
-        pending={action.loading}
-        disabled={action.disabled || action.loading}
-        failed={action.failed}
-        entityKey={action.entityKey}
-        tooltip={action.tooltip}
-        onClick={action.onClick}
-      />
-    ),
+    label: action.label,
+    onClick: action.onClick,
+    intent: action.intent ?? 'add',
+    pendingLabel: action.pendingLabel,
+    loading: action.loading,
+    disabled: action.disabled || action.loading,
+    failed: action.failed,
+    entityKey: action.entityKey,
+    tooltip: action.tooltip,
   }
 }
 

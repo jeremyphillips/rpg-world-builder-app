@@ -13,7 +13,6 @@ import {
   type EquipmentInventoryQuantityTarget,
   type EquipmentInventoryRemoveTarget,
 } from '../../../../lib/equipment/equipment-step.lib'
-import { EquipmentInventorySourceActionButton } from '../equipment-inventory-source-action-button'
 import { EquipmentInventoryManagePanelBody } from '../manage/equipment-inventory-manage-panel'
 import {
   groupEquipmentInventoryRowsForDisplay,
@@ -69,19 +68,14 @@ function GrantOnlyReleaseRow({
       trailing={{
         kind: 'action',
         meta: entry.provenanceLabel,
-        content: (
-          <EquipmentInventorySourceActionButton
-            onClick={() =>
-              onReleaseGrant({
-                allowanceId: removeTarget.allowanceId,
-                equipmentId: removeTarget.equipmentId,
-                quantity: 1,
-              })
-            }
-          >
-            {releaseLabel}
-          </EquipmentInventorySourceActionButton>
-        ),
+        label: releaseLabel,
+        variant: 'ghost',
+        onClick: () =>
+          onReleaseGrant({
+            allowanceId: removeTarget.allowanceId,
+            equipmentId: removeTarget.equipmentId,
+            quantity: 1,
+          }),
       }}
       density="compact"
     />

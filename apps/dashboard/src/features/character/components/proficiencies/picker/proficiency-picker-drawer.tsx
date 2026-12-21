@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { PICKER_DISABLED_REASON_SELECTION_FULL } from '@rpg/contracts'
-import { CatalogPickerSelectionActions, resolveCatalogPickerRowActionPhase } from '@rpg/ui'
+import { resolveCatalogPickerRowActionPhase } from '@rpg/ui'
 
 import {
   CatalogEntityPickerSheet,
@@ -155,31 +155,34 @@ export function ProficiencyPickerDrawer({
             ...(status.length > 0 ? { status, statusComposition: 'metadata' as const } : {}),
           }
         },
-        buildTrailing: (item) => ({
-          kind: 'action',
-          content: (
-            <CatalogPickerSelectionActions
-              phase={resolveCatalogPickerRowActionPhase({
-                isSelected: item.state.isAlreadySelected,
-              })}
-              canSelect={item.state.canSelect}
-              addLabel={genericSelection.acquire}
-              removeLabel={genericSelection.release}
-              pendingDirection={item.state.isAlreadySelected ? 'release' : 'acquire'}
-              pendingLabel={
-                item.state.isAlreadySelected ? releasePendingLabel : acquirePendingLabel
-              }
-              entityKey={item.optionId}
-              tooltip={
-                getProficiencyPickerDisabledNote(item) === PICKER_DISABLED_REASON_SELECTION_FULL
-                  ? capacityTooltip
-                  : undefined
-              }
-              onAdd={() => onSelectOption(item.optionId)}
-              onRemove={() => onRemoveOption(item.optionId)}
-            />
-          ),
-        }),
+        buildTrailing: (item) => {
+          const pendingDirection = item.state.isAlreadySelected ? 'release' : 'acquire'
+          const phase = resolveCatalogPickerRowActionPhase({
+            isSelected: item.state.isAlreadySelected,
+          })
+          const pending = phase === 'pending'
+          const releasing = phase === 'remove' || (pending && pendingDirection === 'release')
+          const actionLabel = releasing ? genericSelection.release : genericSelection.acquire
+          const inactive = pending || (!releasing && !item.state.canSelect)
+          const disabledNote = getProficiencyPickerDisabledNote(item)
+
+          return {
+            kind: 'action',
+            label: actionLabel,
+            intent: releasing ? 'remove' : 'add',
+            onClick: releasing
+              ? () => onRemoveOption(item.optionId)
+              : () => onSelectOption(item.optionId),
+            pendingLabel: item.state.isAlreadySelected ? releasePendingLabel : acquirePendingLabel,
+            loading: pending,
+            disabled: inactive,
+            entityKey: item.optionId,
+            tooltip:
+              inactive && !pending && disabledNote === PICKER_DISABLED_REASON_SELECTION_FULL
+                ? capacityTooltip
+                : undefined,
+          }
+        },
       })}
       renderItemDetails={
         isSkillChoiceSet

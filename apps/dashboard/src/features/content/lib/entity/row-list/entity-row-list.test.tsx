@@ -117,7 +117,7 @@ describe('EntityRowList layout mechanics', () => {
         <EntityRowList.Group itemCount={1}>
           <EntityRowList.Row
             heading="Connection"
-            trailing={{ kind: 'action', content: <button type="button">Edit</button> }}
+            trailing={{ kind: 'action', label: 'Edit', onClick: () => undefined }}
           />
         </EntityRowList.Group>
       </EntityRowList.Root>,

@@ -31,7 +31,7 @@ describe('CatalogCard', () => {
         domIds={domIds}
         collapsible
         entity={{ heading: 'Rope' }}
-        trailing={{ kind: 'action', content: <button type="button">Add</button> }}
+        trailing={{ kind: 'action', label: 'Add', onClick: () => undefined }}
         details={<p>Item details</p>}
       />,
     )
@@ -69,7 +69,7 @@ describe('CatalogCard', () => {
         toolbarLabel="The Foos"
         domIds={domIds}
         entity={{ heading: 'The Foos', classification: 'Government' }}
-        trailing={{ kind: 'action', content: <button type="button">Select</button> }}
+        trailing={{ kind: 'action', label: 'Select', onClick: () => undefined }}
       />,
     )
 

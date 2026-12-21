@@ -1,8 +1,8 @@
-import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { isValidElement, type ReactNode } from 'react'
 
 import type { EntityAnatomyTrailing } from '@/features/content/lib/entity/anatomy/entity-anatomy-trailing.types'
 import { EntityCard } from '@/features/content/lib/entity/surfaces/cards/content/entity-card'
-import { ActionButton, Icon, IconContainer } from '@rpg/ui'
+import { Icon, IconContainer } from '@rpg/ui'
 
 import { DetailEntityRowActions } from '../../../lib/detail/row/entity/detail-entity-row-actions'
 
@@ -19,24 +19,32 @@ export type FeatureTableRowProps = FeatureTableRowModel & {
   overflowActions?: ReactNode
 }
 
-function resolveTrailing(
-  edit: ReactElement | null,
-  overflowActions: ReactNode | undefined,
-): EntityAnatomyTrailing | undefined {
-  if (edit && overflowActions) {
+function resolveTrailing({
+  editLabel,
+  onEdit,
+  overflowActions,
+}: {
+  editLabel: string
+  onEdit?: () => void
+  overflowActions: ReactNode | undefined
+}): EntityAnatomyTrailing | undefined {
+  if (onEdit && overflowActions) {
     return {
       kind: 'action',
-      content: (
-        <DetailEntityRowActions>
-          {edit}
-          {overflowActions}
-        </DetailEntityRowActions>
+      label: editLabel,
+      onClick: onEdit,
+      variant: 'outline',
+      action: 'edit',
+      utility: isValidElement(overflowActions) ? (
+        overflowActions
+      ) : (
+        <DetailEntityRowActions>{overflowActions}</DetailEntityRowActions>
       ),
     }
   }
 
-  if (edit) {
-    return { kind: 'action', content: edit }
+  if (onEdit) {
+    return { kind: 'action', label: editLabel, onClick: onEdit, variant: 'outline', action: 'edit' }
   }
 
   if (isValidElement(overflowActions)) {
@@ -62,12 +70,6 @@ export function FeatureTableRow({
   onEdit,
   overflowActions,
 }: FeatureTableRowProps) {
-  const edit = onEdit ? (
-    <ActionButton action="edit" variant="outline" size="sm" onClick={onEdit}>
-      {editLabel}
-    </ActionButton>
-  ) : null
-
   return (
     <EntityCard
       density="compact"
@@ -84,7 +86,7 @@ export function FeatureTableRow({
           ? [{ kind: 'badge', label: typeLabel, appearance: 'soft', tone: 'info' }]
           : undefined,
       }}
-      trailing={resolveTrailing(edit, overflowActions)}
+      trailing={resolveTrailing({ editLabel, onEdit, overflowActions })}
     />
   )
 }

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
-import { Button, Text } from '@rpg/ui'
+import { Text } from '@rpg/ui'
 
 import { CatalogCard } from '../catalog-card'
 import { CatalogEntityPickerSheet } from '../catalog-entity-picker-sheet'
@@ -29,11 +29,8 @@ export const FlatAndDisclosureRhythm: Story = {
         entity={{ heading: 'City Guard', classification: 'Government' }}
         trailing={{
           kind: 'action',
-          content: (
-            <Button variant="primary" type="button" size="xs">
-              Select
-            </Button>
-          ),
+          label: 'Select',
+          onClick: () => undefined,
         }}
       />
       <CatalogCard
@@ -47,11 +44,9 @@ export const FlatAndDisclosureRhythm: Story = {
         }}
         trailing={{
           kind: 'action',
-          content: (
-            <Button variant="primary" type="button" size="xs">
-              Add
-            </Button>
-          ),
+          label: 'Add',
+          intent: 'add',
+          onClick: () => undefined,
         }}
         details={<Text variant="supporting">Spellcasting focus</Text>}
       />
@@ -97,11 +92,10 @@ export const LocationPickerDrawerContext: Story = {
         }),
         buildTrailing: (item) => ({
           kind: 'action',
-          content: (
-            <Button type="button" size="sm" variant="outline" disabled={Boolean(item.note)}>
-              Select
-            </Button>
-          ),
+          label: 'Select',
+          intent: 'add',
+          onClick: () => undefined,
+          disabled: Boolean(item.note),
         }),
       })}
       headerBelowDescription={
@@ -141,11 +135,9 @@ export const DisclosureToggle: Story = {
           }}
           trailing={{
             kind: 'action',
-            content: (
-              <Button variant="primary" type="button" size="xs">
-                Add
-              </Button>
-            ),
+            label: 'Add',
+            intent: 'add',
+            onClick: () => undefined,
           }}
           details={<Text variant="supporting">Spellcasting focus</Text>}
         />
@@ -226,11 +218,9 @@ export const MetadataStatusComposition: Story = {
           }}
           trailing={{
             kind: 'action',
-            content: (
-              <Button variant="primary" type="button" size="xs">
-                Add
-              </Button>
-            ),
+            label: 'Add',
+            intent: 'add',
+            onClick: () => undefined,
           }}
         />
       ))}

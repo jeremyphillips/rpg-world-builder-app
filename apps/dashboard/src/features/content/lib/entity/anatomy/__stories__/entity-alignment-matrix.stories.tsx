@@ -68,11 +68,8 @@ const TRAILING_CASES: readonly TrailingCase[] = [
     id: 'action',
     build: () => ({
       kind: 'action',
-      content: (
-        <button type="button" className="text-sm text-link">
-          Select
-        </button>
-      ),
+      label: 'Select',
+      onClick: () => undefined,
     }),
   },
   {
@@ -105,11 +102,8 @@ const TRAILING_CASES: readonly TrailingCase[] = [
     build: () => ({
       kind: 'action',
       meta: '1 Common choice',
-      content: (
-        <button type="button" className="text-sm text-link">
-          Release
-        </button>
-      ),
+      label: 'Release',
+      onClick: () => undefined,
     }),
   },
   {

@@ -6,7 +6,6 @@ import {
   type EntitySummaryStatusItem,
 } from '@/features/content'
 import {
-  Button,
   DividedStack,
   Panel,
   Icon,
@@ -56,11 +55,9 @@ function resolveTrailingAction(
   if (!action) return undefined
   return {
     kind: 'action',
-    content: (
-      <Button type="button" variant={action.variant} size="sm" onClick={action.onClick}>
-        {action.label}
-      </Button>
-    ),
+    label: action.label,
+    onClick: action.onClick,
+    variant: action.variant ?? 'outline',
   }
 }
 

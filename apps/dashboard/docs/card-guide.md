@@ -60,7 +60,7 @@ import { EntityCard } from '@/features/content'
   <CardContent>…</CardContent>
 </Card>
 
-<EntityCard entity={model} density="compact" trailing={{ kind: 'action', content: … }} />
+<EntityCard entity={model} density="compact" trailing={{ kind: 'action', label: 'Select', onClick }} />
 
 <EntityCard entity={model} link={<Link to={href} />} />
 

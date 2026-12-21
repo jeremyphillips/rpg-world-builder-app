@@ -88,12 +88,22 @@ export const SelectedWithEmbedded: Story = {
   },
 }
 
+/** Compact selected package with Change + overflow menu (Quick NPC–style). */
 export const SelectedSummaryCompact: Story = {
   args: {
     density: 'compact',
     headerEyebrow: 'Selected package',
     headerAction: { label: 'Change package', onClick: () => undefined },
   },
+  render: (args) => (
+    <SelectionOptionCard
+      {...args}
+      headerMenu={{
+        triggerLabel: 'Package actions',
+        items: [{ kind: 'action', id: 'reset', label: 'Reset package', onSelect: () => undefined }],
+      }}
+    />
+  ),
 }
 
 export const VisualParityComparison: Story = {

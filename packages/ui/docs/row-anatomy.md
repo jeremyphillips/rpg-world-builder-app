@@ -186,7 +186,7 @@ Title-line **icon actions** use a separate ladder. `resolveEntityRowInlineIconAc
 
 `RadioOptionCard` details uses this map (`ActionButton` `action="details"`). The resolver stays inside `@rpg/ui` until another package needs it.
 
-**Header-end labeled actions** on `SelectionOptionCard` and declarative `Card` `header.action` use a third ladder: `resolveSelectionOptionCardHeaderActionSize` (`compact` and `comfortable` → `xs`, `spacious` → `sm`). Optional `headerMenu` on `SelectionOptionCard` sizes its ellipsis trigger with the same map as title-line icons (`compact` / `comfortable` → `icon-xs`, `spacious` → `icon-sm`). `md` is not a valid header-end text or trailing-icon size on compact or comfortable cards.
+**Header-end labeled actions** on `SelectionOptionCard`, declarative `Card` `header.action`, and entity anatomy trailing `kind: 'action'` labels share one ladder: `resolveSelectionOptionCardHeaderActionSize` (`compact` and `comfortable` → `xs`, `spacious` → `sm`). Picker `intent` rows still render `CatalogPickerRowAction` at hardcoded `xs`. Optional `headerMenu` on `SelectionOptionCard` sizes its ellipsis trigger with the same map as title-line icons (`compact` / `comfortable` → `icon-xs`, `spacious` → `icon-sm`). `md` is not a valid header-end text, entity trailing label, or trailing-icon size on compact or comfortable cards.
 
 `IdentityRowHeadingLine` uses `items-center` on the outer flex row (title cluster vs the end slot) and
 `items-baseline` inside the cluster for title + classification via `InlineMetadata`.

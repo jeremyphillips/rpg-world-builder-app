@@ -38,5 +38,5 @@ export function CharacterRelationshipApiTrailingControl({
     () => undefined,
   )
 
-  return trailing?.kind === 'action' ? trailing.content : null
+  return trailing?.kind === 'utility' ? trailing.content : null
 }
