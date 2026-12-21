@@ -3,7 +3,9 @@ export { MarkdownContent, type MarkdownContentProps } from './markdown-content'
 export {
   richTextContentVariants,
   richTextEditorProseClasses,
+  richTextProseBase,
   richTextProseSizeClasses,
+  UI_RICH_TEXT_CLASS,
   type RichTextContentVariantProps,
 } from './rich-text-content.variants'
 export {

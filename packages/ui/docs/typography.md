@@ -2,10 +2,10 @@
 
 Copy is split into two layers. Pick the right one before adding classes inline.
 
-| Layer          | Use                                                               | API                         |
-| -------------- | ----------------------------------------------------------------- | --------------------------- |
-| **App chrome** | Page titles, section headings, plain descriptions, hints, errors  | `Heading`, `Text`           |
-| **Rich HTML**  | TipTap / CMS output (paragraphs, lists, links inside stored HTML) | `RichTextContent` + `prose` |
+| Layer          | Use                                                               | API                                |
+| -------------- | ----------------------------------------------------------------- | ---------------------------------- |
+| **App chrome** | Page titles, section headings, plain descriptions, hints, errors  | `Heading`, `Text`                  |
+| **Rich HTML**  | TipTap / CMS output (paragraphs, lists, links inside stored HTML) | `RichTextContent` (`ui-rich-text`) |
 
 Do **not** wrap whole pages in `prose`. The typography plugin resets margins, link
 styles, and list behavior on all descendants and fights layout utilities
@@ -145,11 +145,11 @@ field typography — do not re-add `text-sm text-muted-foreground` on those surf
 Always use this instead of raw `dangerouslySetInnerHTML`. Sanitization via
 `sanitizeHtml` is built in.
 
-| Prop   | Values                 | Default   | Notes                                                                 |
-| ------ | ---------------------- | --------- | --------------------------------------------------------------------- |
-| `html` | `string`               | required  | Sanitized before render                                               |
-| `size` | `sm` \| `md` \| `base` | `base`    | `md` → `prose-md` (15px) for catalog detail; `sm` → `prose-sm` (14px) |
-| `tone` | `default` \| `muted`   | `default` | `muted` maps prose tokens to muted foreground                         |
+| Prop   | Values                 | Default   | Notes                                                                                 |
+| ------ | ---------------------- | --------- | ------------------------------------------------------------------------------------- |
+| `html` | `string`               | required  | Sanitized before render                                                               |
+| `size` | `sm` \| `md` \| `base` | `base`    | `md` → `ui-rich-text--md` (15px) for catalog detail; `sm` → `ui-rich-text--sm` (14px) |
+| `tone` | `default` \| `muted`   | `default` | `muted` → `ui-rich-text--muted` (prose color tokens → muted foreground)               |
 
 ```tsx
 import { RichTextContent } from '@rpg/ui'
@@ -164,10 +164,13 @@ prose config.
 
 The `@tailwindcss/typography` plugin is registered once in
 [`styles/globals.css`](../src/styles/globals.css) (after the utility partial imports).
-Token overrides on `@utility prose` live in
-[`styles/prose.utilities.css`](../src/styles/prose.utilities.css); unlayered
-`.prose.prose-sm` / `.prose.prose-md` size overrides are in the same file. Together
-they map `--tw-prose-*` variables to design tokens (`--color-foreground`,
+Hosts emit **`ui-rich-text`** plus BEM modifiers (`ui-rich-text--sm`, `ui-rich-text--md`,
+`ui-rich-text--muted`). Presentation lives in
+[`rich-text.css`](../src/components/rich-text/rich-text.css) (`@apply prose max-w-none` on the
+block). Token overrides on `@utility prose` live in
+[`styles/prose.utilities.css`](../src/styles/prose.utilities.css). Unlayered
+`.ui-rich-text.ui-rich-text--sm` / `.ui-rich-text--md` size overrides beat typography utilities on
+the same node. Together they map `--tw-prose-*` variables to design tokens (`--color-foreground`,
 `--color-primary`, `--color-muted-foreground`, …).
 
 Light and dark themes share the same class names — switching the `dark` class on
@@ -181,15 +184,15 @@ At 16px root, **`--text-md` is 15px** — one step between compact UI (`text-sm`
 
 | Surface                                             | Size                                            |
 | --------------------------------------------------- | ----------------------------------------------- |
-| `RichTextContent` `size="md"` (`prose-md`)          | 15px via `.prose.prose-md`                      |
-| `RichTextContent` `size="sm"` (`prose-sm`)          | 14px via `.prose.prose-sm`                      |
-| `RichTextContent` `size="base"` (`prose`)           | 16px — primary body                             |
+| `RichTextContent` `size="md"` (`ui-rich-text--md`)  | 15px via `.ui-rich-text.ui-rich-text--md`       |
+| `RichTextContent` `size="sm"` (`ui-rich-text--sm`)  | 14px via `.ui-rich-text.ui-rich-text--sm`       |
+| `RichTextContent` `size="base"`                     | 16px — primary body (`@utility prose` default)  |
 | `Text` `emphasis`                                   | `text-md`                                       |
 | Checkbox / `RadioGroupField` option labels          | `text-style-option--sm` (13px) or `--md` (15px) |
 | `Text` `option` (static demos)                      | `text-style-option--md` default                 |
 | Generic `Card` `ui-card__description` (comfortable) | 14px (`text-sm` via shell var)                  |
-| Rich-text editor (`size="md"`)                      | `prose-md` (matches catalog read)               |
-| Rich-text editor (`size="sm"`)                      | `prose-sm`                                      |
+| Rich-text editor (`size="md"`)                      | `ui-rich-text--md` (matches catalog read)       |
+| Rich-text editor (`size="sm"`)                      | `ui-rich-text--sm`                              |
 | Form fields (`size="md"`)                           | `text-md` labels + controls                     |
 | Form fields (`size="lg"`)                           | `text-base` labels + controls                   |
 

@@ -15,23 +15,6 @@
         "count": 2
       }
     },
-    "packages/ui/src/components/rich-text/rich-text-content.variants.ts": {
-      "--tw-prose-body": {
-        "category": "plugin-api",
-        "reason": "Overrides @tailwindcss/typography prose color variables.",
-        "count": 1
-      },
-      "--tw-prose-bold": {
-        "category": "plugin-api",
-        "reason": "Overrides @tailwindcss/typography prose color variables.",
-        "count": 1
-      },
-      "--tw-prose-headings": {
-        "category": "plugin-api",
-        "reason": "Overrides @tailwindcss/typography prose color variables.",
-        "count": 1
-      }
-    },
     "packages/ui/src/components/surface/surface-current.lib.ts": {
       "--surface-current": {
         "category": "variant-resolver",

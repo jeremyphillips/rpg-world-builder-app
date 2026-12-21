@@ -53,6 +53,7 @@
 @import '../components/media/media-crop-editor.css';
 @import '../components/media/media-emblem-editor.css';
 @import '../components/copy-scale/copy-scale.css';
+@import '../components/rich-text/rich-text.css';
 @import '../components/row-anatomy/ui-row-anatomy.css';
 @import '../components/list/collapsible-list-item/ui-collapsible-list-item.css';
 @import '../form/renderers/array/item/anatomy/ui-array-item-anatomy.css';

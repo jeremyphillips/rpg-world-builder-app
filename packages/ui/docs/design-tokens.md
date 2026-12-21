@@ -319,13 +319,13 @@ regression-tested in `control-action.variants.test.ts` and `icon-ghost-control.v
 
 Inline icons use `size="inline"` and read `--icon-inline` from the nearest typography owner. `SemanticText` publishes that step from `.ui-semantic-text` (and a `text-sm` override) onto `ui-semantic-text__icon`.
 
-| Owner                      | Glyph |
-| -------------------------- | ----- |
-| `body` (default)           | md    |
-| `.text-xs`, `.text-sm`     | sm    |
-| `.text-md`, `.text-base`   | md    |
-| `prose`, `.prose.prose-md` | md    |
-| `.prose.prose-sm`          | sm    |
+| Owner                                            | Glyph |
+| ------------------------------------------------ | ----- |
+| `body` (default)                                 | md    |
+| `.text-xs`, `.text-sm`                           | sm    |
+| `.text-md`, `.text-base`                         | md    |
+| `ui-rich-text`, `.ui-rich-text.ui-rich-text--md` | md    |
+| `.ui-rich-text.ui-rich-text--sm`                 | sm    |
 
 `text-lg` and larger, heading utilities, and eyebrow type are not inline-icon owners. An inline icon inside them inherits the nearest ancestor that is an owner, often `body`. Badge and chip leading icons use `size="owner"` with `badge.css` and `chip.css`. `layout="counter"` composes with the badge size modifier on the same host for `--icon-size`; counter alert icons (`ValidationIssueCountBadge`, `ArrayItemIssueButton`, create-modal issue badges) use `size="owner"`, not `inline` or fixed glyph steps.
 

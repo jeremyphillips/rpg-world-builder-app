@@ -61,11 +61,10 @@ export const Muted: Story = {
   },
 }
 
-/** Larger prose for marketing or hero copy on the public app. */
+/** Primary-body rich text (`size="base"`). Plugin-only scales (e.g. `prose-xl`) are not `ui-rich-text` modifiers. */
 export const Large: Story = {
   args: {
     size: 'base',
     tone: 'default',
-    className: 'lg:prose-xl',
   },
 }

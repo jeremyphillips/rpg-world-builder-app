@@ -102,7 +102,7 @@ If an app loads neither, the tokens fall back to system stacks.
 ## Typography
 
 Copy uses two layers: **`Heading` / `Text`** for app chrome, **`RichTextContent`**
-for sanitized HTML. Do not wrap whole pages in `prose`.
+for sanitized HTML (`ui-rich-text`). Do not wrap whole pages in rich-text typography.
 
 Full guide — hierarchy table, `RichTextContent` contract, dark mode, and internal
 primitive rules: **[docs/typography.md](docs/typography.md)**.

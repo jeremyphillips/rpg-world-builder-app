@@ -1,0 +1,33 @@
+/*
+ * Sanitized HTML / TipTap output — composes @tailwindcss/typography via `prose` and maps
+ * tokens in prose.utilities.css. Public surface: `ui-rich-text` + BEM modifiers only.
+ */
+@layer components {
+  .ui-rich-text {
+    @apply prose max-w-none;
+
+    :where(p strong) {
+      color: var(--foreground);
+    }
+  }
+
+  .ui-rich-text--muted {
+    --tw-prose-body: var(--color-muted-foreground);
+    --tw-prose-headings: var(--color-muted-foreground);
+    --tw-prose-bold: var(--color-muted-foreground);
+    color: var(--muted-foreground);
+  }
+}
+
+/* Size beats typography utilities on the same node (same contract as legacy `.prose.prose-sm`). */
+.ui-rich-text.ui-rich-text--sm {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  --icon-inline: var(--icon-glyph-sm);
+}
+
+.ui-rich-text.ui-rich-text--md {
+  font-size: var(--text-md);
+  line-height: var(--text-md--line-height);
+  --icon-inline: var(--icon-glyph-md);
+}

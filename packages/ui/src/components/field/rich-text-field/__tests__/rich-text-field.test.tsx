@@ -27,12 +27,12 @@ describe('RichTextField', () => {
       'data-field-presentation-size',
       'sm',
     )
-    expect(screen.getByRole('textbox', { name: 'Biography' })).toHaveClass('prose-sm')
+    expect(screen.getByRole('textbox', { name: 'Biography' })).toHaveClass('ui-rich-text--sm')
   })
 
   it('defaults the editor to prose-md', () => {
     render(<RichTextField id="bio" label="Biography" />)
-    expect(screen.getByRole('textbox', { name: 'Biography' })).toHaveClass('prose-md')
+    expect(screen.getByRole('textbox', { name: 'Biography' })).toHaveClass('ui-rich-text--md')
   })
 
   it('renders the error message and keeps below-label hint visible', () => {

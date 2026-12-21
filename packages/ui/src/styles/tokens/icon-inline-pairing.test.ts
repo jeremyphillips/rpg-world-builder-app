@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const stylesDir = join(fileURLToPath(import.meta.url), '../..')
 const sharedUtilitiesPath = join(stylesDir, 'shared.utilities.css')
+const richTextCssPath = join(stylesDir, '../components/rich-text/rich-text.css')
 const proseUtilitiesPath = join(stylesDir, 'prose.utilities.css')
 const baseCssPath = join(stylesDir, 'base.css')
 const iconCssPath = join(stylesDir, '../components/icon/icon.css')
@@ -21,6 +22,7 @@ function ownersBlock(css: string): string {
 describe('inline icon pairing', () => {
   const sharedCss = readFileSync(sharedUtilitiesPath, 'utf8')
   const proseCss = readFileSync(proseUtilitiesPath, 'utf8')
+  const richTextCss = readFileSync(richTextCssPath, 'utf8')
   const baseCss = readFileSync(baseCssPath, 'utf8')
   const iconCss = readFileSync(iconCssPath, 'utf8')
 
@@ -43,9 +45,13 @@ describe('inline icon pairing', () => {
     expect(owners).not.toMatch(/font-size|line-height|\.text-lg/)
   })
 
-  it('sets the same step on prose owners', () => {
+  it('sets the same step on rich-text owners', () => {
     expect(proseCss).toMatch(/@utility prose \{\s*--icon-inline:\s*var\(--icon-glyph-md\);/)
-    expect(proseCss).toMatch(/\.prose\.prose-sm \{[^}]*--icon-inline:\s*var\(--icon-glyph-sm\);/)
-    expect(proseCss).toMatch(/\.prose\.prose-md \{[^}]*--icon-inline:\s*var\(--icon-glyph-md\);/)
+    expect(richTextCss).toMatch(
+      /\.ui-rich-text\.ui-rich-text--sm \{[^}]*--icon-inline:\s*var\(--icon-glyph-sm\);/,
+    )
+    expect(richTextCss).toMatch(
+      /\.ui-rich-text\.ui-rich-text--md \{[^}]*--icon-inline:\s*var\(--icon-glyph-md\);/,
+    )
   })
 })

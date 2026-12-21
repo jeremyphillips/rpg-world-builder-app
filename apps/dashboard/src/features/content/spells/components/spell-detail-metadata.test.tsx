@@ -14,7 +14,7 @@ describe('SpellDetailMetadata', () => {
 
     expect(screen.getByText(/^Components$/)).toBeInTheDocument()
     expect(screen.getByText(/2d8 plus your spellcasting ability modifier/i)).toBeInTheDocument()
-    expect(container.querySelector('.prose')).toHaveClass('prose-sm')
+    expect(container.querySelector('.ui-rich-text')).toHaveClass('ui-rich-text--sm')
   })
 
   itAxe('has no axe accessibility violations', async () => {
