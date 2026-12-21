@@ -16,10 +16,7 @@ import {
 } from './interactive-row.styles'
 
 /** Pointer hover for selectable rows. Hosts compose this; the wash lives in interactive-row.css. */
-export const selectableRowPointerHoverClasses = cn(
-  UI_INTERACTIVE_ROW_BLOCK_CLASS,
-  UI_INTERACTIVE_ROW_HOVER_CLASS.hover,
-)
+export const selectableRowPointerHoverClasses = UI_INTERACTIVE_ROW_BLOCK_CLASS
 
 export const selectableRowHighlightFillClasses = UI_INTERACTIVE_ROW_HIGHLIGHT_CLASS
 
@@ -51,30 +48,29 @@ export const interactiveRowVariants = cva(UI_INTERACTIVE_ROW_BLOCK_CLASS, {
       hoverable: '',
     },
     state: {
-      default: UI_INTERACTIVE_ROW_STATE_CLASS.default,
+      default: '',
       inactive: cn(UI_INTERACTIVE_ROW_STATE_CLASS.inactive, borderStrength('subtle')),
       disabled: UI_INTERACTIVE_ROW_STATE_CLASS.disabled,
     },
     selected: {
-      none: UI_INTERACTIVE_ROW_SELECTED_CLASS.none,
+      none: '',
       bordered: UI_INTERACTIVE_ROW_SELECTED_CLASS.bordered,
       fill: UI_INTERACTIVE_ROW_SELECTED_CLASS.fill,
     },
     selectedData: {
-      none: UI_INTERACTIVE_ROW_DATA_CLASS.none,
+      none: '',
       selected: UI_INTERACTIVE_ROW_DATA_CLASS.selected,
       checked: UI_INTERACTIVE_ROW_DATA_CLASS.checked,
     },
     hitTarget: {
-      none: UI_INTERACTIVE_ROW_HIT_CLASS.none,
+      none: '',
       pointer: UI_INTERACTIVE_ROW_HIT_CLASS.pointer,
     },
   },
   compoundVariants: [
     {
-      interaction: 'hoverable',
-      selected: 'none',
-      class: UI_INTERACTIVE_ROW_HOVER_CLASS.hover,
+      interaction: 'static',
+      class: UI_INTERACTIVE_ROW_HOVER_CLASS.none,
     },
   ],
   defaultVariants: {

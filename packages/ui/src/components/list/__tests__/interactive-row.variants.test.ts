@@ -8,22 +8,25 @@ import {
 
 describe('selectable row recipe constants', () => {
   it('uses semantic row classes for pointer and highlight fills', () => {
-    expect(selectableRowPointerHoverClasses).toContain('ui-interactive-row--hover')
+    expect(selectableRowPointerHoverClasses).toContain('ui-interactive-row')
     expect(selectableRowHighlightFillClasses).toBe('ui-interactive-row--highlight')
     expect(selectableRowPointerHoverClasses).not.toContain('control-hover')
   })
 })
 
 describe('interactiveRowVariants', () => {
-  it('applies shared surface hover for hoverable rows', () => {
-    expect(interactiveRowVariants({ interaction: 'hoverable' })).toContain(
-      'ui-interactive-row--hover',
-    )
+  it('resting rows omit default modifier classes', () => {
+    const classes = interactiveRowVariants()
+
+    expect(classes).toBe('ui-interactive-row')
+    expect(classes).not.toContain('ui-interactive-row--state-default')
+    expect(classes).not.toContain('ui-interactive-row--hit-none')
+    expect(classes).not.toContain('ui-interactive-row--hover')
   })
 
-  it('omits hover modifier when interaction is static', () => {
-    expect(interactiveRowVariants({ interaction: 'static' })).not.toContain(
-      'ui-interactive-row--hover',
+  it('disables pointer hover when interaction is static', () => {
+    expect(interactiveRowVariants({ interaction: 'static' })).toContain(
+      'ui-interactive-row--hover-none',
     )
   })
 
@@ -34,7 +37,7 @@ describe('interactiveRowVariants', () => {
     })
 
     expect(classes).toContain('ui-interactive-row--selected-bordered')
-    expect(classes).not.toContain('ui-interactive-row--hover')
+    expect(classes).toContain('ui-interactive-row--hover-none')
   })
 
   it('supports data-driven selection for table and radio rows', () => {
@@ -57,9 +60,8 @@ describe('interactiveRowVariants', () => {
     expect(interactiveRowVariants({ hitTarget: 'pointer' })).toContain(
       'ui-interactive-row--hit-pointer',
     )
-    expect(interactiveRowVariants({ hitTarget: 'none' })).toContain('ui-interactive-row--hit-none')
-    expect(interactiveRowVariants({ hitTarget: 'none' })).not.toContain(
-      'ui-interactive-row--hit-pointer',
+    expect(interactiveRowVariants({ hitTarget: 'pointer' })).not.toContain(
+      'ui-interactive-row--hit-pointer ui-interactive-row--hit-pointer',
     )
   })
 })

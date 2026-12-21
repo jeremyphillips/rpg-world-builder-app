@@ -154,10 +154,7 @@ export function DestinationItem(props: DestinationItemProps) {
     link,
     cn(
       'ui-destination-item__link',
-      interactiveRowVariants({
-        interaction: 'hoverable',
-        hitTarget: 'pointer',
-      }),
+      interactiveRowVariants({ hitTarget: 'pointer' }),
       interactiveFocusVariants({ context: 'embedded' }),
     ),
     interior,

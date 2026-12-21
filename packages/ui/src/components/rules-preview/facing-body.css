@@ -1,0 +1,22 @@
+@layer components {
+  .facing-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Default rhythm between prose / rules blocks (4px). */
+  .facing-body > * + * {
+    margin-top: calc(var(--spacing) * 1);
+  }
+
+  /* Tables sit fuller under preceding copy — 12px above the table. */
+  .facing-body > * + .facing-body__table {
+    margin-top: calc(var(--spacing) * 3);
+    width: 100%;
+  }
+
+  .facing-body__table {
+    width: 100%;
+    min-width: 0;
+  }
+}

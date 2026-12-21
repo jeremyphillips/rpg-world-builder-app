@@ -1,12 +1,9 @@
-export const editableGridTableVariants = 'table-fixed w-auto caption-bottom text-sm'
+/** Fixed-layout table — width comes from column cells; caption below the grid. */
+export const editableGridTableVariants = 'ui-table ui-table--fixed w-auto'
 
-/** Compact column width for level labels and numeric/select cells (~70px). */
+export const editableGridStickyHeaderVariants = 'ui-editable-grid__sticky-head'
 
-export const editableGridStickyHeaderVariants =
-  'sticky left-0 z-20 w-[70px] max-w-[70px] bg-background px-2 text-center font-semibold text-foreground shadow-[1px_0_0_0_var(--border)]'
-
-export const editableGridStickyCellVariants =
-  'sticky left-0 z-10 w-[70px] max-w-[70px] bg-background px-2 text-center font-medium text-foreground shadow-[1px_0_0_0_var(--border)] group-hover:bg-row-hover'
+export const editableGridStickyCellVariants = 'ui-editable-grid__sticky-cell'
 
 export const editableGridDataCellVariants = 'w-[70px] max-w-[70px] p-2 text-center'
 

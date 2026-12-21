@@ -42,15 +42,19 @@ describe('TableGrid', () => {
     expect(screen.getAllByRole('columnheader')).toHaveLength(3)
   })
 
-  it('renders an embedded table without the Table scroll wrapper', () => {
-    const { container } = render(
+  it('renders shell and embedded tables at full width', () => {
+    const { container: shell } = render(
+      <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" />,
+    )
+    expect(shell.querySelector('table')?.className).toMatch(/w-full/)
+
+    const { container: embedded } = render(
       <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" scrollMode="embedded" />,
     )
-
-    const table = container.querySelector('table')
+    const table = embedded.querySelector('table')
     expect(table).toBeTruthy()
     expect(table?.className).toMatch(/w-full/)
-    expect(container.querySelector('[class*="overflow-auto"] table')).toBeNull()
+    expect(embedded.querySelector('[class*="overflow-auto"] table')).toBeNull()
   })
 
   it('renders a centered empty-body message when rows are absent', () => {

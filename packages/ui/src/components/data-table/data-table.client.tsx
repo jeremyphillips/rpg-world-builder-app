@@ -957,10 +957,7 @@ export function DataTable<TData>({
               className={cn(
                 'ui-data-table__row',
                 borderStrength('subtle'),
-                interactiveRowVariants({
-                  interaction: 'hoverable',
-                  selectedData: 'selected',
-                }),
+                interactiveRowVariants(),
                 getRowClassName?.(row),
               )}
               data-state={row.getIsSelected() ? 'selected' : undefined}

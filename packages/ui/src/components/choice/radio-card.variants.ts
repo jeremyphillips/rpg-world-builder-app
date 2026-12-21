@@ -7,10 +7,7 @@ import { radioCardDecorativeControlClasses } from './choice-control.variants'
 
 const radioCardRowBase = cn(
   'group relative flex w-full cursor-pointer flex-col rounded-md border-0 bg-transparent text-left text-card-foreground',
-  interactiveRowVariants({
-    interaction: 'hoverable',
-    selectedData: 'checked',
-  }),
+  interactiveRowVariants({ selectedData: 'checked' }),
   interactiveFocusVariants({ context: 'standalone' }),
   'disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border aria-invalid:border-destructive',
 )

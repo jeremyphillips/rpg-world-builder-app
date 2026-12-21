@@ -31,7 +31,7 @@ function assertListRowRecipe(className: string) {
 }
 
 function assertEditorRowRecipe(className: string) {
-  expect(className).toMatch(/ui-interactive-row--(hover|highlight)/)
+  expect(className).toMatch(/^ui-interactive-row$|ui-interactive-row--(hover|highlight)/)
   assertNoForbiddenHoverTokens(className)
 }
 

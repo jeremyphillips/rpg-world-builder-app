@@ -11,12 +11,30 @@
     transition-property: color, background-color, border-color;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
+    /* Resting row — omit --state-default, --selected-none, --hit-none, --data-none modifiers */
+    opacity: 1;
+    pointer-events: auto;
+    --ui-row-border-style: solid;
+    --ui-row-state-border: transparent;
+    --ui-row-bg: transparent;
+    --ui-row-border: var(--ui-row-state-border, transparent);
+    cursor: inherit;
+    --ui-row-bg-data-selected: var(--ui-row-bg, transparent);
+    --ui-row-bg-data-checked: var(--ui-row-bg, transparent);
   }
 
+  .ui-interactive-row:not(.ui-interactive-row--hover-none) {
+    --ui-row-bg-hover: var(--ui-surface-hover-bg);
+  }
+
+  .ui-interactive-row:not(.ui-interactive-row--hover-none):hover,
   .ui-interactive-row--hover:hover {
     background-color: var(--ui-row-bg-hover);
   }
 
+  .ui-interactive-row:not(.ui-interactive-row--hover-none):not(
+      .ui-interactive-row--state-disabled
+    ):active,
   .ui-interactive-row--hover:not(.ui-interactive-row--state-disabled):active {
     background-color: var(--ui-surface-pressed-bg);
   }
