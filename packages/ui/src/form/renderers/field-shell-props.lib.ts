@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { createElement, type ReactNode } from 'react'
 
+import { FieldLabelActions } from '../../components/field/anatomy/field-label-actions.client'
 import type { FieldSize } from '../../components/field/anatomy/field.client'
 import {
   pickFieldChromeProps,
@@ -17,6 +18,7 @@ export type FieldShellSource = {
     label: string
     labelVisibility?: FieldLabelVisibility
     info?: ReactNode
+    labelActions?: readonly import('../field-config/field-base.types').FieldLabelActionConfig[]
     required?: boolean
     width?: FieldWidth
     disabled?: boolean
@@ -38,6 +40,7 @@ export type FieldShellOptions = {
 export type FieldShellProps = FieldLabelPresentationProps &
   FieldValidationProps &
   FieldChromeProps & {
+    labelActions?: ReactNode
     id: string
     /** Set for controls that take `aria-label` when the visible label is empty. */
     'aria-label'?: string
@@ -71,9 +74,18 @@ export function buildFieldShellProps(
         ? { size: source.presentationSize }
         : {}
 
+  const labelActions =
+    config.labelActions && config.labelActions.length > 0
+      ? createElement(FieldLabelActions, {
+          actions: config.labelActions,
+          fieldSize: source.presentationSize,
+        })
+      : undefined
+
   return {
     id: source.id,
     ...label,
+    labelActions,
     hint: source.hint,
     hintPosition: source.hintPosition,
     info: config.info,

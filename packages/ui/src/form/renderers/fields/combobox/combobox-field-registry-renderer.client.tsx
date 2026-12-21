@@ -23,9 +23,12 @@ export function renderComboboxField({
     namePrefix,
   })
 
+  const { labelActions, ...shellWithoutLabelActions } = shell
+
   return (
     <ComboboxField
-      {...shell}
+      {...shellWithoutLabelActions}
+      labelActions={labelActions}
       labelVisibility={shell.labelVisibility}
       options={model.comboboxOptions}
       multiple={model.multiple}
@@ -43,6 +46,8 @@ export function renderComboboxField({
       resolveOptionLabel={control.resolveOptionLabel}
       filter={model.filter}
       enableSearch={control.enableSearch}
+      loading={config.loading}
+      emptyMessage={config.emptyMessage}
     />
   )
 }

@@ -53,6 +53,7 @@ export {
   requireVocabularyEntryFormDefinition,
   resolveVocabularyEntrySheetHeadline,
   submitVocabularyEntrySheet,
+  type VocabularyEntrySheetSubmitResult,
 } from './lib/vocabulary-entry-sheet.lib'
 
 export {

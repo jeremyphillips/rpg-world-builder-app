@@ -15,6 +15,7 @@ import { type FieldHintPosition } from '../anatomy/field.variants'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import { resolveFieldPresentation } from '../groups/field-row-presentation.lib'
 import { FieldLabelRegion, FieldMessageRegion } from '../anatomy/field-anatomy-regions'
+import { FieldPresenceHeadingLabel } from '../../../form/renderers/presence/build-field-presence-regions'
 import { CheckboxFieldOptionLabel } from './checkbox-field-option-label'
 import {
   buildCheckboxFieldLabelNode,
@@ -45,6 +46,7 @@ export interface CheckboxFieldProps
   tone?: ChoiceTone
   /** Explicit outlined-shell scale — card density still follows the CSS cascade. */
   optionSize?: CheckboxOptionScale
+  labelActions?: React.ReactNode
 }
 
 /** A single checkbox with an inline option label, bound to the compound `Field`. */
@@ -66,6 +68,7 @@ export function CheckboxField({
   shell,
   tone,
   optionSize,
+  labelActions,
   ...checkboxProps
 }: CheckboxFieldProps) {
   const inAnatomyRow = useFieldRowParticipation()
@@ -86,7 +89,7 @@ export function CheckboxField({
   const optionLabel = (
     <CheckboxFieldOptionLabel label={label} labelVisibility={labelVisibility} required={required} />
   )
-  const labelNode = buildCheckboxFieldLabelNode({
+  const baseLabelNode = buildCheckboxFieldLabelNode({
     id,
     label,
     labelVisibility,
@@ -94,6 +97,11 @@ export function CheckboxField({
     info,
     optionLabelClassName,
   })
+  const labelNode = labelActions ? (
+    <FieldPresenceHeadingLabel size={size} nameCluster={baseLabelNode} actions={labelActions} />
+  ) : (
+    baseLabelNode
+  )
 
   const regions = (
     <>

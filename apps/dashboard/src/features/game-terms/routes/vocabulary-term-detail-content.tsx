@@ -18,10 +18,8 @@ import { useCanManageCampaign } from '@/features/campaign'
 import { UsageReferencesSection } from '@/lib/usage-references/usage-references-section'
 import { notifyVocabularyEntrySaved } from '@/lib/notify'
 
-import {
-  VocabularyEntrySheet,
-  type VocabularyEntryFormValues,
-} from '../components/vocabulary-entry-sheet'
+import { VocabularyEntrySheet } from '../components/vocabulary-entry-sheet'
+import type { VocabularyEntrySheetSubmitResult } from '@/features/vocabulary'
 import {
   getVocabularySourceLabel,
   UNKNOWN_VOCABULARY_SET_MESSAGE,
@@ -171,19 +169,17 @@ function VocabularyTermDetailLoaded({
     [entry.id, mutations.patchEntry],
   )
 
-  const handleSheetSubmit = async (values: VocabularyEntryFormValues) => {
+  const handleSheetResult = async (result: VocabularyEntrySheetSubmitResult) => {
+    if (result.kind === 'noop') {
+      setSheetOpen(false)
+      return
+    }
+    if (result.kind !== 'patch') return
     await mutations.patchEntry.mutateAsync({
       entryId: entry.id,
-      input: {
-        label: values.label,
-        description: values.description || undefined,
-        status: values.status,
-        ...(setId === CREATURE_TYPE_SET_ID
-          ? { languageAffinities: values.languageAffinities }
-          : {}),
-      },
+      input: result.patch,
     })
-    notifyVocabularyEntrySaved(values.label)
+    notifyVocabularyEntrySaved(result.patch.label ?? entry.label)
     setSheetOpen(false)
   }
 
@@ -211,7 +207,7 @@ function VocabularyTermDetailLoaded({
         createHeadline={`New ${singularLabel.toLowerCase()}`}
         entry={entry}
         isPending={mutations.patchEntry.isPending}
-        onSubmit={handleSheetSubmit}
+        onResult={handleSheetResult}
       />
     </>
   )

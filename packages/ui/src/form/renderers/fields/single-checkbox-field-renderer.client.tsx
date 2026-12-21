@@ -37,10 +37,12 @@ export function SingleCheckboxFieldRenderer({
     { error, invalid, describedBy },
     checkboxFieldShell,
   )
+  const { labelActions, ...shellWithoutLabelActions } = shell
 
   return (
     <CheckboxField
-      {...shell}
+      {...shellWithoutLabelActions}
+      labelActions={labelActions}
       shell={isBooleanConfig(config) ? config.shell : undefined}
       tone={isBooleanConfig(config) ? config.tone : undefined}
       checked={field.value === true}

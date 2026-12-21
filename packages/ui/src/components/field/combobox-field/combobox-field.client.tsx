@@ -89,6 +89,7 @@ export interface ComboboxFieldProps
   clearAccessibleName?: string
   onClear?: () => void
   triggerRef?: React.Ref<HTMLButtonElement>
+  labelActions?: React.ReactNode
 }
 
 export function ComboboxFieldControl(props: ComboboxFieldControlProps) {
@@ -239,6 +240,7 @@ export function ComboboxField({
   clearAccessibleName,
   onClear,
   triggerRef,
+  labelActions,
 }: ComboboxFieldProps) {
   const presentationSize = sizeProp ?? DEFAULT_FIELD_SIZE
   const selected = React.useMemo(() => normalizeSelected(multiple, value), [multiple, value])
@@ -261,6 +263,7 @@ export function ComboboxField({
     <FormField
       id={id}
       label={label}
+      labelActions={labelActions}
       labelVisibility={labelVisibility}
       error={error}
       invalid={invalid}

@@ -38,13 +38,17 @@ import {
   FieldPresenceFrameEffects,
   useFieldPresenceState,
 } from '../../../form/renderers/presence/use-field-presence-state.client'
-import { buildFieldPresenceRegions } from '../../../form/renderers/presence/build-field-presence-regions'
+import {
+  buildFieldPresenceRegions,
+  FieldPresenceHeadingLabel,
+} from '../../../form/renderers/presence/build-field-presence-regions'
 import { FieldControlRegionParticipationMount } from './field-control-region-participation.client'
 import type { FieldControlRegionParticipation } from './field-region-participation.lib'
 
 type FormFieldPropsShared = {
   id: string
   label: string
+  labelActions?: ReactNode
   error?: string
   invalid?: boolean
   describedBy?: string
@@ -323,9 +327,19 @@ function composeControl(
  * tooltip), a single control, and inline hint/error. Column, settings, and
  * inline rows all take region nodes from `buildFieldPresenceRegions`.
  */
+function composeFieldLabel(
+  label: ReactNode,
+  labelActions: ReactNode | undefined,
+  size: FieldSize,
+): ReactNode {
+  if (!labelActions) return label
+  return <FieldPresenceHeadingLabel size={size} nameCluster={label} actions={labelActions} />
+}
+
 export function FormField({
   id,
   label,
+  labelActions,
   error,
   invalid,
   describedBy,
@@ -359,7 +373,7 @@ export function FormField({
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
   const recommendationSummaryA11y = resolveRecommendationSummaryA11y(id, resolvedRecommendation)
   const hintInHeader = Boolean(hint) && (hintPosition ?? 'below-label') !== 'below-control'
-  const ownedLabel = labelNode(label, info, required)
+  const baseLabel = labelNode(label, info, required)
   const presenceControl =
     controlParticipation?.kind === 'absent' ||
     controlParticipation?.kind === 'copyOnly' ||
@@ -367,10 +381,11 @@ export function FormField({
       ? null
       : (children ?? null)
   const regions = buildFieldPresenceRegions({
-    label: ownedLabel,
+    label: presence.active ? baseLabel : composeFieldLabel(baseLabel, labelActions, size),
     control: presenceControl,
     presence,
     controlId: id,
+    labelActions: presence.active ? labelActions : undefined,
     presentationSize: size,
     actionSize: controlSize ?? size,
   })

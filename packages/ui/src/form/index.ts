@@ -191,6 +191,7 @@ export {
   resolveFormValueSyncApplyResult,
   type FieldAssignOnValueChange,
   type TrailingFieldActionConfig,
+  type FieldLabelActionConfig,
   type TextFieldConfig,
   type TextSuggestionsFieldConfig,
   type NumberFieldConfig,

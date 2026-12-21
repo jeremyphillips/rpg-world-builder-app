@@ -1,3 +1,4 @@
+import type { MonsterRecommendationsPatch } from '@rpg/contracts'
 import { z } from 'zod'
 import type { FormItem } from '@rpg/ui/form'
 
@@ -16,6 +17,7 @@ export type VocabularyEntryFormValues = {
   description: string
   status: VocabularyEntryStatus
   languageAffinities?: string[]
+  monsterRecommendations?: MonsterRecommendationsPatch
 }
 
 export const vocabularyEntrySheetFormSchema = z.object({

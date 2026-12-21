@@ -1,5 +1,5 @@
 import { LANGUAGE_TERM } from '@rpg/contracts'
-import type { FieldOption, FieldVisibility, FormItem } from '@rpg/ui/form'
+import type { FieldLabelActionConfig, FieldOption, FieldVisibility, FormItem } from '@rpg/ui/form'
 
 import { vocabularyComboboxFieldForTerm } from '@/features/vocabulary'
 
@@ -16,6 +16,7 @@ type LanguageComboboxFieldBase = {
 
 type LanguageMultiComboboxFieldOptions = LanguageComboboxFieldBase & {
   introText?: string
+  labelActions?: readonly FieldLabelActionConfig[]
 }
 
 function joinHint(introText: string | undefined, hint: string | undefined): string | undefined {
@@ -25,11 +26,12 @@ function joinHint(introText: string | undefined, hint: string | undefined): stri
 
 /** Searchable multi-select language combobox — selected values render as removable chips. */
 export function languageMultiComboboxField(options: LanguageMultiComboboxFieldOptions): FormItem {
-  const { introText, hint, label, ...rest } = options
+  const { introText, hint, label, labelActions, ...rest } = options
 
   return vocabularyComboboxFieldForTerm(LANGUAGE_TERM, {
     ...rest,
     label,
+    labelActions,
     multiple: true,
     enableSearch: true,
     hint: joinHint(introText, hint),

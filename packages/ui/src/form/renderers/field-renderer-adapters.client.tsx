@@ -94,9 +94,13 @@ function ChipsFieldCardinalityAdapter({
     disabled: config.disabled,
     namePrefix: args.namePrefix,
   })
+  const shell = shellFor({ config, field, ...args }, validation, bothSizes)
+  const { labelActions, ...shellWithoutLabelActions } = shell
+
   return (
     <ChipsField
-      {...shellFor({ config, field, ...args }, validation, bothSizes)}
+      {...shellWithoutLabelActions}
+      labelActions={labelActions}
       introText={config.introText}
       recommendation={recommendation}
       options={recommendationOptions}
@@ -228,9 +232,11 @@ export const fieldRenderers: {
   },
   switch: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
+    const shell = shellFor({ config, field, ...args }, validation, bothSizes)
+    const { labelActions: _labelActions, ...switchShell } = shell
     return (
       <SwitchField
-        {...shellFor({ config, field, ...args }, validation, bothSizes)}
+        {...switchShell}
         labelPosition={config.labelPosition}
         checked={field.value ?? false}
         onCheckedChange={field.onChange}

@@ -22,6 +22,7 @@ export type ContentFormDrawerProps<TFormValues extends FieldValues> = {
   pending: boolean
   submitLabel: string
   formError?: string | null
+  submitDisabled?: boolean
   extraUnsavedEdits?: boolean
   wrapForm?: (form: React.ReactNode) => React.ReactNode
   onSubmit: (values: TFormValues, form: UseFormReturn<TFormValues>) => void | Promise<void>
@@ -37,6 +38,7 @@ export function ContentFormDrawer<TFormValues extends FieldValues>({
   pending,
   submitLabel,
   formError = null,
+  submitDisabled = false,
   extraUnsavedEdits = false,
   wrapForm = (formNode) => formNode,
   onSubmit,
@@ -93,7 +95,9 @@ export function ContentFormDrawer<TFormValues extends FieldValues>({
                     Cancel
                   </Button>
                 </DrawerShell.Close>
-                <FormShellSubmitButton disabled={pending}>{submitLabel}</FormShellSubmitButton>
+                <FormShellSubmitButton disabled={pending || submitDisabled}>
+                  {submitLabel}
+                </FormShellSubmitButton>
               </>
             ),
           }}

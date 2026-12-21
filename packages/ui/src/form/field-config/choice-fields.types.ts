@@ -286,6 +286,10 @@ type ComboboxFieldConfigCore = BaseFieldConfig & {
   choiceRecommendationActionBuilder?: ChoiceRecommendationActionBuilder
   /** When false, omits the panel search row (keyboard nav targets the listbox). */
   enableSearch?: boolean
+  /** Shows the closed-state loading placeholder and caret spinner while options resolve. */
+  loading?: boolean
+  /** Overrides the panel empty-state message (for example a failed option load). */
+  emptyMessage?: string
   /** Overrides generated `Search {plural}…` panel copy. */
   searchPlaceholder?: string
   optionAvailability?: FieldOptionAvailability
