@@ -117,9 +117,10 @@ describe('FieldGroupSummaryTrigger', () => {
       />,
     )
 
-    expect(screen.getByText('Available').closest('.text-xs')).toBeTruthy()
-    expect(screen.getByText('All players').closest('.text-xs')).toBeTruthy()
-    expect(screen.getByText('Change')).toHaveClass('text-xs')
+    expect(screen.getByText('Available').closest('.ui-field-summary')).toBeTruthy()
+    expect(screen.getByText('All players').closest('.ui-field-summary')).toBeTruthy()
+    expect(screen.getByText('Change')).toHaveClass('ui-field-summary')
+    expect(screen.getByRole('button')).toHaveAttribute('data-field-presentation-size', 'md')
   })
 
   it('keeps the dirty suffix on one row with Change on the right', () => {

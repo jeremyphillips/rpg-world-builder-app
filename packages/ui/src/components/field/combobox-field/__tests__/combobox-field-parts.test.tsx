@@ -33,7 +33,7 @@ describe('ComboboxTrigger', () => {
     expect(trigger.querySelector('[data-select-caret-slot]')).toBeInTheDocument()
   })
 
-  it('maps sm trigger value text to the compact control type scale', () => {
+  it('inherits compact control type scale from the sm trigger shell', () => {
     renderComboboxTrigger({
       listboxId: 'weapon-listbox',
       open: false,
@@ -42,8 +42,12 @@ describe('ComboboxTrigger', () => {
       muted: true,
     })
 
-    const value = screen.getByRole('combobox').querySelector('[data-select-value-slot] span')
-    expect(value).toHaveClass('text-xs')
+    const trigger = screen.getByRole('combobox')
+    expect(trigger).toHaveClass('ui-field-control--sm')
+
+    const value = trigger.querySelector('[data-select-value-slot] span')
+    expect(value).toHaveClass('min-w-0', 'truncate')
+    expect(value).not.toHaveClass('text-xs', 'text-sm', 'text-md', 'text-base')
   })
 
   it('shows a spinner inside the caret slot while loading', () => {

@@ -42,8 +42,8 @@ describe('FieldRow', () => {
     const { container } = render(
       <FieldRow
         layout="anatomy-grid"
-        className="field-row-anatomy-grid"
-        style={{ '--row-cols': '1fr 1fr' } as CSSProperties}
+        className="ui-field-row"
+        style={{ '--field-row-cols': '1fr 1fr' } as CSSProperties}
         data-field-row-anatomy=""
       >
         <TextField id="first" label="First name" />
@@ -52,7 +52,7 @@ describe('FieldRow', () => {
     )
 
     expect(container.firstChild).toHaveAttribute('data-field-row-anatomy', '')
-    expect(container.firstChild).toHaveClass('field-row-anatomy-grid')
+    expect(container.firstChild).toHaveClass('ui-field-row')
     expect(container.firstChild).not.toHaveClass('flex')
   })
 

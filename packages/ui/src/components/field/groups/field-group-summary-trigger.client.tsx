@@ -3,6 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../../lib/utils'
 import { resolveChromeClasses } from '../../chrome/chrome.variants'
 import type { FieldSize } from '../anatomy/field.client'
+import { fieldPresentationSizeProps } from '../anatomy/field-presentation.lib'
 import type { FieldGroupSummary, FieldGroupSummaryStatusTone } from './field-group-disclosure.types'
 import type { StatusDotVariantProps } from '../../status/status-dot.variants'
 import {
@@ -96,11 +97,7 @@ function FieldGroupSummaryStatusRow({
       role="supporting"
       density={density}
       wrap={false}
-      className={cn(
-        fieldGroupSummaryStatusLineVariants({ size }),
-        fieldGroupSummaryTriggerTypographyClasses,
-        'min-w-0 flex-1 truncate',
-      )}
+      className={cn(fieldGroupSummaryStatusLineVariants(), 'min-w-0 flex-1 truncate')}
     >
       {status.indicator === 'dot' ? (
         <InlineMetadata.Item className={fieldGroupSummaryStatusLabelItemClasses(tone)}>
@@ -155,6 +152,7 @@ export function FieldGroupSummaryTrigger({
   return (
     <button
       type="button"
+      {...fieldPresentationSizeProps(size)}
       className={cn(
         chromeClasses
           ? cn(fieldGroupSummaryTriggerLayoutClasses, chromeClasses)
@@ -176,13 +174,7 @@ export function FieldGroupSummaryTrigger({
         {usesStatusRow ? (
           <FieldGroupSummaryStatusRow summary={summary} size={size} />
         ) : (
-          <Text
-            as="span"
-            className={cn(
-              fieldGroupSummaryPrimaryVariants({ size }),
-              fieldGroupSummaryTriggerTypographyClasses,
-            )}
-          >
+          <Text as="span" className={fieldGroupSummaryPrimaryVariants()}>
             {summary.primary}
           </Text>
         )}

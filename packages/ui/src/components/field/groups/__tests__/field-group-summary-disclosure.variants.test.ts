@@ -2,8 +2,19 @@ import { describe, expect, it } from 'vitest'
 
 import {
   fieldGroupSummaryDisclosurePanelClasses,
+  fieldGroupSummaryPrimaryVariants,
+  fieldGroupSummaryStatusLineVariants,
   resolveFieldGroupSummaryDisclosurePanelClasses,
 } from '../field-group-summary-disclosure.variants'
+
+describe('fieldGroupSummaryDisclosure copy variants', () => {
+  it('uses ui-field-summary instead of residual text scale utilities', () => {
+    expect(fieldGroupSummaryPrimaryVariants()).toBe('ui-field-summary')
+    expect(fieldGroupSummaryStatusLineVariants()).toContain('ui-field-summary')
+    expect(fieldGroupSummaryPrimaryVariants()).not.toMatch(/\btext-(xs|sm|md|base)\b/)
+    expect(fieldGroupSummaryStatusLineVariants()).not.toMatch(/\btext-(xs|sm|md|base)\b/)
+  })
+})
 
 describe('resolveFieldGroupSummaryDisclosurePanelClasses', () => {
   it('returns divider and padding classes by default', () => {

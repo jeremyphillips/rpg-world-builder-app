@@ -42,7 +42,7 @@ function ClusterHarness({ fields }: { fields: readonly JoinedPairFieldConfig[] }
         <div
           data-field-row=""
           data-field-row-anatomy=""
-          className="field-row-anatomy-grid grid min-w-0 [grid-template-rows:auto_auto_auto] grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+          className="ui-field-row grid min-w-0 [grid-template-rows:auto_auto_auto] grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
         >
           <AnatomyFieldRowCluster idPrefix="cluster" fields={fields} />
         </div>
@@ -56,7 +56,7 @@ describe('AnatomyFieldRowCluster', () => {
     const { container } = render(<ClusterHarness fields={[normal]} />)
     const cluster = container.querySelector('.row-span-3.grid-rows-subgrid')
     expect(cluster).toBeTruthy()
-    expect(cluster).toHaveClass('[grid-template-columns:var(--row-cols)]')
+    expect(cluster).toHaveClass('[grid-template-columns:var(--field-row-cols)]')
     expect(screen.getByRole('combobox', { name: 'Normal range value' })).toBeInTheDocument()
   })
 
@@ -64,14 +64,16 @@ describe('AnatomyFieldRowCluster', () => {
     const halfTracks = resolveFieldRowColumnTracks(resolveRowFieldWidths([normal, longRange]))
     const { container } = render(<ClusterHarness fields={[normal, longRange]} />)
     const cluster = container.querySelector('.row-span-3.grid-rows-subgrid') as HTMLElement
-    expect(cluster.style.getPropertyValue('--row-cols')).toBe(halfTracks.gridTemplateColumns)
+    expect(cluster.style.getPropertyValue('--field-row-cols')).toBe(halfTracks.gridTemplateColumns)
 
     const autoField = { ...normal, width: 'auto' as const }
     const longAuto = { ...longRange, width: 'auto' as const }
     const autoTracks = resolveFieldRowColumnTracks(resolveRowFieldWidths([autoField, longAuto]))
     const { container: autoContainer } = render(<ClusterHarness fields={[autoField, longAuto]} />)
     const autoCluster = autoContainer.querySelector('.row-span-3.grid-rows-subgrid') as HTMLElement
-    expect(autoCluster.style.getPropertyValue('--row-cols')).toBe(autoTracks.gridTemplateColumns)
+    expect(autoCluster.style.getPropertyValue('--field-row-cols')).toBe(
+      autoTracks.gridTemplateColumns,
+    )
     expect(autoTracks.gridTemplateColumns).toBe('max-content max-content')
   })
 })

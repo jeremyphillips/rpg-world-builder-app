@@ -237,7 +237,10 @@ describe('Form', () => {
     expect(row?.querySelector('fieldset')).toBeNull()
     expect(row?.querySelectorAll('[data-field-row-participant]')).toHaveLength(2)
     expect(row?.querySelectorAll('[data-field-label-region]')).toHaveLength(2)
-    expect(row?.querySelector('[data-field-row-divider]')).toHaveClass('border-l', 'mx-8')
+    expect(row?.querySelector('[data-field-row-divider]')).toHaveClass(
+      'ui-field-row-divider',
+      'ui-field-row-divider--comfortable',
+    )
     expect(row?.textContent).toContain('School')
     expect(row?.textContent).toContain('Level')
 
@@ -272,8 +275,8 @@ describe('Form', () => {
     const row = container.querySelector('[data-field-row]')
     expect(row).toBeTruthy()
     expect(row).toHaveAttribute('data-field-row-anatomy', '')
-    expect(row).toHaveClass('grid')
-    expect(row).toHaveClass('field-row-anatomy-grid')
+    expect(row).toHaveClass('ui-field-row', 'ui-field-row--gap-form')
+    expect(row).not.toHaveClass('grid')
     expect(row).not.toHaveClass('flex')
 
     const participants = container.querySelectorAll('[data-field-row-participant]')

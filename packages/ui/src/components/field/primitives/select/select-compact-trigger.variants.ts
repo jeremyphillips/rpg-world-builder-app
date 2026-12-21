@@ -1,7 +1,6 @@
 import { cn } from '../../../../lib/utils'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
 import type { FieldSize } from '../../anatomy/field-root.lib'
-import { fieldSizeTypographyClasses } from '../../anatomy/field-sizing.variants'
 import { fieldControlTriggerVariants } from '../../anatomy/field-control.variants'
 import {
   resolveFieldGroupCaretSlotClass,
@@ -93,8 +92,8 @@ export function groupedValueSlotClasses(
   )
 }
 
-export function selectValueSlotGhostClasses(size: FieldSize): string {
-  return cn('ui-select-value__ghost', fieldSizeTypographyClasses[size])
+export function selectValueSlotGhostClasses(_size: FieldSize): string {
+  return 'ui-select-value__ghost'
 }
 
 export function selectValueSlotOverlayClasses(): string {

@@ -330,12 +330,12 @@ const fieldSeparatorStrengthClasses = {
   strong: 'ui-field-separator--tone-strong',
 } satisfies Record<FieldSeparator, string>
 
-export const fieldSeparatorVariants = cva('border-b', {
+export const fieldSeparatorVariants = cva('ui-field-separator', {
   variants: {
     tone: fieldSeparatorStrengthClasses,
     rhythm: {
-      compact: 'pb-2',
-      comfortable: 'pb-7',
+      compact: 'ui-field-separator--rhythm-compact',
+      comfortable: 'ui-field-separator--rhythm-comfortable',
     },
   },
   defaultVariants: {

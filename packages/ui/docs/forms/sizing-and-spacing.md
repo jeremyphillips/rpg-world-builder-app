@@ -105,12 +105,11 @@ FC-P5 — use `FormRhythmStack` or `fieldStackRhythmVariants` for peer stacks an
 Single-line control **height, padding, and in-control type** come from
 `field-control.css` via `resolveFieldControlSizeClass()` (re-exported through
 `field-sizing.variants.ts` as `fieldControlSizeClasses`). Grouped composite segment geometry
-uses `field-group.css` via `field-group.styles` resolvers. Label type scale for standard
-stacked fields remains in `fieldSizeTypographyClasses` (`sm | md | lg`).
+uses `field-group.css` via `field-group.styles` resolvers. Label and summary copy scale from
+`--field-present-*` on `[data-field-presentation-size]` (`ui-field-label`, `ui-field-summary`).
 
 | Map                               | Use                                                                                                                                                         |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fieldSizeTypographyClasses`      | Label + non-floating control type scale (stacked fields)                                                                                                    |
 | `fieldControlSizeClasses`         | Single-line controls (`Input`, `Select`, …) — semantic `ui-field-control--*` modifiers                                                                      |
 | `fieldGroupedControlSizeClasses`  | One segment in grouped shells (`InputSelectField`, `InputUnitField`, `DiceFormulaField`, …)                                                                 |
 | `fieldTextareaSizeClasses`        | Multi-line controls                                                                                                                                         |
@@ -122,7 +121,7 @@ stacked fields remains in `fieldSizeTypographyClasses` (`sm | md | lg`).
 
 ### `size` — control height + type scale
 
-Labels and controls share `fieldSizeTypographyClasses`. At 16px root:
+Controls use `fieldControlSizeClasses` / `ui-field-control--*`. At 16px root:
 
 | `size` | Type scale  | px  | Control height | Use                                 |
 | ------ | ----------- | --- | -------------- | ----------------------------------- |
@@ -313,7 +312,7 @@ Reserve row `className` for one-offs; prefer `width` tokens when a layout recurs
 fields inside a parent anatomy row slot (often `width: '2/3'`). Child fields use the same
 `width` tokens as [`AnatomyFieldRow`](../presentation/anatomy-field-row.client.tsx); column
 tracks come from [`resolveFieldRowColumnTracks`](../../src/components/field/groups/field-row-column-tracks.lib.ts)
-(`--row-cols`). The parent slot caps total width; cluster children only partition that space
+(`--field-row-cols`). The parent slot caps total width; cluster children only partition that space
 (e.g. `auto` + `auto` → intrinsic `max-content` tracks with trailing free space inside the slot).
 
 ### Auto row intrinsic sizing (hints)
@@ -323,7 +322,7 @@ When a leaf field has `width: 'auto'` inside an anatomy row (`rowParticipation` 
 recommendations, derived meta, or errors. `FieldLayout` splits those spill regions behind
 `[data-field-intrinsic-spill]`; visible label chrome stays in `[data-field-intrinsic-sizing]`.
 Rules live in [`field-row-anatomy.utilities.css`](../../src/styles/field-row-anatomy.utilities.css)
-for both open-page `.field-row-anatomy-grid` and `.array-item-anatomy-grid`. Geometry fixtures:
+for both open-page `.ui-field-row` and `.array-item-anatomy-grid`. Geometry fixtures:
 Storybook `Internal/Forms/Layout/FieldRowIntrinsicSizing`.
 
 ## Array inline row spacing (chrome shells)

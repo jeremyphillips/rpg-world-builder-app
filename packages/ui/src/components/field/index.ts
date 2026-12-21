@@ -51,7 +51,6 @@ export {
   INLINE_HEADER_ACTION_BUTTON_SIZE,
   resolveArrayAddButtonSize,
   resolveAttachedButtonSize,
-  fieldSizeTypographyClasses,
   fieldTextareaSizeClasses,
   type FieldSizeToken,
 } from './anatomy/field-sizing.variants'

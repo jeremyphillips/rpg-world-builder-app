@@ -50,7 +50,8 @@ describe('select-compact-trigger variants', () => {
   })
 
   it('names the value-slot ghost, overlay, and sizing grid', () => {
-    expect(selectValueSlotGhostClasses('md')).toContain('ui-select-value__ghost')
+    expect(selectValueSlotGhostClasses('md')).toBe('ui-select-value__ghost')
+    expect(selectValueSlotGhostClasses('sm')).not.toMatch(/\btext-(xs|sm|md|base)\b/)
     expect(selectValueSlotOverlayClasses()).toBe('ui-select-value__overlay')
     expect(
       groupedValueSlotClasses('md', { position: 'end', trailing: 'slot', textSizing: true }),

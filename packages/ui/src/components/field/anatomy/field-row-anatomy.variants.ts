@@ -11,21 +11,18 @@ import type { FieldRhythm } from './field.variants'
  * Anatomy-grid row shell for schema `kind: 'row'` sections.
  * Column tracks come from {@link resolveFieldRowColumnTracks} (width-parity SSOT).
  */
-export const fieldRowAnatomyVariants = cva(
-  'field-row-anatomy-grid grid w-full max-w-full min-w-0 [grid-template-rows:auto_auto_auto] [grid-template-columns:var(--row-cols)]',
-  {
-    variants: {
-      gap: {
-        form: 'gap-x-6',
-        compact: 'gap-x-4',
-        none: 'gap-x-0',
-      },
-    },
-    defaultVariants: {
-      gap: 'form',
+export const fieldRowAnatomyVariants = cva('ui-field-row', {
+  variants: {
+    gap: {
+      form: 'ui-field-row--gap-form',
+      compact: 'ui-field-row--gap-compact',
+      none: 'ui-field-row--gap-none',
     },
   },
-)
+  defaultVariants: {
+    gap: 'form',
+  },
+})
 
 export type FieldRowAnatomyVariantProps = VariantProps<typeof fieldRowAnatomyVariants>
 
@@ -55,7 +52,7 @@ export function resolveFieldRowAnatomyPresentation(
   return {
     className: fieldRowAnatomyVariants({ gap: resolvedGap }),
     style: {
-      '--row-cols': gridTemplateColumns,
+      '--field-row-cols': gridTemplateColumns,
     } as CSSProperties,
     collapseMinWidth,
   }

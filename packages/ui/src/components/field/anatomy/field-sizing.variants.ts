@@ -17,14 +17,6 @@ export type FieldSizeToken = 'xs' | 'sm' | 'md' | 'lg'
 /** Default control scale for primitives outside any schema `Field.Root`. */
 export const DEFAULT_FIELD_SIZE = 'md' as const satisfies FieldSizeToken
 
-/** Shared type scale for labels and controls at each field size. */
-export const fieldSizeTypographyClasses = {
-  xs: 'text-xs',
-  sm: 'text-xs',
-  md: 'text-md',
-  lg: 'text-base',
-} as const satisfies Record<FieldSizeToken, string>
-
 export const fieldControlSizeClasses = {
   xs: resolveFieldControlSizeClass('xs'),
   sm: resolveFieldControlSizeClass('sm'),

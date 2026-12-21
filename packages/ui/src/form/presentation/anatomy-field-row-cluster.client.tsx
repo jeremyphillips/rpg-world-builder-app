@@ -33,10 +33,10 @@ export function AnatomyFieldRowCluster({
   return (
     <div
       className={cn(
-        'row-span-3 grid min-w-0 w-full grid-rows-subgrid [grid-template-columns:var(--row-cols)]',
+        'row-span-3 grid min-w-0 w-full grid-rows-subgrid [grid-template-columns:var(--field-row-cols)]',
         gap === 'compact' ? 'gap-x-4' : 'gap-x-6',
       )}
-      style={{ '--row-cols': gridTemplateColumns } as CSSProperties}
+      style={{ '--field-row-cols': gridTemplateColumns } as CSSProperties}
     >
       {fields.map((field) => {
         if (isRowSlotItem(field)) return null

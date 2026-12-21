@@ -3,11 +3,11 @@ import {
   interactiveListPanelVariants,
   interactiveListPopoverHostClasses,
 } from '../../list/interactive-list.variants'
-import { fieldSizeTypographyClasses, type FieldSizeToken } from '../anatomy/field-sizing.variants'
+import type { FieldSizeToken } from '../anatomy/field-sizing.variants'
 import type { FieldSize } from '../anatomy/field.client'
 /** Trigger placeholder / selected value type scale — matches single-line field controls. */
-export function comboboxTriggerValueTextClasses(size: FieldSize = 'md'): string {
-  return cn('min-w-0 truncate', fieldSizeTypographyClasses[size])
+export function comboboxTriggerValueTextClasses(_size?: FieldSize): string {
+  return 'min-w-0 truncate'
 }
 
 /** Negative `sideOffset` magnitude — matches field-control height so the panel overlaps the trigger. */

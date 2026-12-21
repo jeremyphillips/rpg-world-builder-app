@@ -224,14 +224,14 @@ describe('FieldGroup inline disclosure', () => {
     await user.click(screen.getByRole('button', { name: /Available/ }))
 
     const panel = container.querySelector('#access-panel')
-    expect(panel).toHaveClass('border-t', 'border-border', 'pt-3')
+    expect(panel).toHaveClass('ui-field-group-summary__divider', 'pt-3')
   })
 
   it('omits panel top divider when panelDivider is false', () => {
     const { container } = render(<SummaryDisclosureNoPanelDividerHarness />)
 
     const panel = container.querySelector('#access-plain-panel')
-    expect(panel).not.toHaveClass('border-t')
+    expect(panel).not.toHaveClass('ui-field-group-summary__divider')
     expect(panel).toHaveClass('pt-3')
   })
 
@@ -263,6 +263,8 @@ describe('FieldGroup inline disclosure', () => {
       'data-field-presentation-size',
       'sm',
     )
-    expect(screen.getByText('Available').closest('.text-xs')).toBeTruthy()
+    const summaryLine = screen.getByText('Available')
+    expect(summaryLine.closest('.ui-field-summary')).toBeTruthy()
+    expect(summaryLine).not.toHaveClass('text-md', 'text-base', 'text-xs')
   })
 })

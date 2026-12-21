@@ -138,6 +138,19 @@
   }
 
   /* Leaf field trailing separators (fieldSeparatorVariants) */
+  .ui-field-separator {
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+  }
+
+  .ui-field-separator--rhythm-comfortable {
+    padding-bottom: calc(var(--spacing) * 7);
+  }
+
+  .ui-field-separator--rhythm-compact {
+    padding-bottom: calc(var(--spacing) * 2);
+  }
+
   .ui-field-separator--tone-subtle {
     border-bottom-color: color-mix(
       in oklch,
@@ -163,6 +176,23 @@
   }
 
   /* In-row pipe divider (fieldRowDividerVariants) */
+  .ui-field-row-divider {
+    grid-row: span 3;
+    width: 0;
+    flex-shrink: 0;
+    align-self: stretch;
+    border-inline-start-width: 1px;
+    border-inline-start-style: solid;
+  }
+
+  .ui-field-row-divider--comfortable {
+    margin-inline: 2rem;
+  }
+
+  .ui-field-row-divider--compact {
+    margin-inline: 1.5rem;
+  }
+
   .ui-field-row-divider--tone-subtle {
     border-left-color: color-mix(
       in oklch,

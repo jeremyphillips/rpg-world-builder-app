@@ -15,12 +15,12 @@ const fieldRowDividerStrengthClasses = {
   strong: 'ui-field-row-divider--tone-strong',
 } satisfies Record<BorderStrength, string>
 
-export const fieldRowDividerVariants = cva('row-span-3 w-0 shrink-0 self-stretch border-l', {
+export const fieldRowDividerVariants = cva('ui-field-row-divider', {
   variants: {
     tone: fieldRowDividerStrengthClasses,
     rhythm: {
-      comfortable: 'mx-8',
-      compact: 'mx-6',
+      comfortable: 'ui-field-row-divider--comfortable',
+      compact: 'ui-field-row-divider--compact',
     },
   },
   defaultVariants: {
