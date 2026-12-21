@@ -12,25 +12,21 @@ import {
 import { MONSTER_SKILL_MODIFIER_UNAVAILABLE_TOOLTIP } from '../../../../../lib/statistics/monster-statistics-form-labels'
 import { MonsterCreatureDetailsSkillsSlot } from '../skills.slot'
 
+const stealthSkill = {
+  id: 'srd-cc-5.2.1:stealth',
+  slug: 'stealth',
+  name: 'Stealth',
+  description: 'Make a Dexterity (Stealth) check.',
+  ability: 'dex',
+  catalogLayer: 'system',
+} as never
+
 const mockCtx: ContentFormCtx = {
   campaignId: 'campaign-1',
   skillCatalogStatus: 'ready',
   equipmentCatalogStatus: 'ready',
   armorClassRules: systemDefaultArmorClassRules(),
-  options: {
-    skills: {
-      visible: [
-        {
-          id: 'stealth',
-          slug: 'stealth',
-          name: 'Stealth',
-          description: 'Make a Dexterity (Stealth) check.',
-          ability: 'dex',
-          catalogLayer: 'system',
-        } as never,
-      ],
-    } as never,
-  },
+  skillCatalogBySlug: new Map([['stealth', stealthSkill]]),
 }
 
 function Harness({ defaultValues }: { defaultValues: Partial<MonsterFormValues> }) {
@@ -82,6 +78,49 @@ describe('MonsterCreatureDetailsSkillsSlot', () => {
     expect(screen.getByTestId('rank')).toHaveTextContent('expertise')
     await user.click(screen.getByRole('checkbox', { name: 'Expertise' }))
     expect(screen.getByTestId('rank')).toHaveTextContent('proficient')
+  })
+
+  it('keys proficiencies by skill slug when catalog ids are qualified', () => {
+    const perceptionSkill = {
+      id: 'srd-cc-5.2.1:perception',
+      slug: 'perception',
+      name: 'Perception',
+      description: 'Wisdom (Perception) check.',
+      ability: 'wis',
+      catalogLayer: 'system',
+    } as never
+    const perceptionCtx: ContentFormCtx = {
+      ...mockCtx,
+      skillCatalogBySlug: new Map([
+        ['stealth', stealthSkill],
+        ['perception', perceptionSkill],
+      ]),
+    }
+
+    function PerceptionHarness() {
+      const form = useForm<MonsterFormValues>({
+        defaultValues: {
+          ...resolveMonsterCreateDefaultValues(),
+          abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 14, cha: 10 },
+          challengeRating: '1',
+          proficiencies: {
+            ...resolveMonsterCreateDefaultValues().proficiencies,
+            skills: [{ skill: 'perception', rank: 'proficient' }],
+          },
+        },
+      })
+      return (
+        <FormProvider {...form}>
+          <MonsterCreatureDetailsSkillsSlot ctx={perceptionCtx} />
+        </FormProvider>
+      )
+    }
+
+    render(<PerceptionHarness />)
+
+    expect(screen.getByText('Perception')).toBeInTheDocument()
+    expect(screen.getByText('+4')).toBeInTheDocument()
+    expect(screen.getByText('14')).toBeInTheDocument()
   })
 
   it('shows an em dash with tooltip hint when challenge rating is missing', () => {

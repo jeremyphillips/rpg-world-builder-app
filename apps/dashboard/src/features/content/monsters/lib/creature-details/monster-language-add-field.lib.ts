@@ -3,7 +3,7 @@ import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import { resolveMonsterLanguageAddFieldVocabulary } from './monster-language-add-field-options.lib'
-import { buildMonsterLanguageFieldRecommendation } from './monster-language-field-recommendation.lib'
+import { buildMonsterLanguageComboboxFieldState } from './monster-language-field-recommendation.lib'
 import type { MonsterFormValues } from '../form/monster-form-values'
 
 export function useMonsterLanguageAddField(ctx: ContentFormCtx) {
@@ -17,7 +17,7 @@ export function useMonsterLanguageAddField(ctx: ContentFormCtx) {
     [languageEntries],
   )
 
-  const { languageOptions, affinityIds, creatureTypeLabel } = useMemo(
+  const { languageOptions, creatureTypeLabel } = useMemo(
     () => resolveMonsterLanguageAddFieldVocabulary(ctx, creatureType, selected),
     [ctx, creatureType, selected],
   )
@@ -38,29 +38,21 @@ export function useMonsterLanguageAddField(ctx: ContentFormCtx) {
     [form, values],
   )
 
-  const recommendation = useMemo(
-    () =>
-      buildMonsterLanguageFieldRecommendation({
-        affinityLanguageIds: affinityIds,
-        selectableLanguageIds: languageOptions.map((option) => option.value),
-        selectedLanguageIds: [...selected],
-        languageLabelById: ctx.languageVocabulary?.labelById ?? {},
-        creatureTypeLabel,
-        onAddLanguage: appendMonsterLanguage,
-      }),
-    [
-      affinityIds,
-      appendMonsterLanguage,
+  const { languageOptions: resolvedLanguageOptions, recommendation } = useMemo(() => {
+    const state = buildMonsterLanguageComboboxFieldState({
+      ctx,
+      creatureTypeId: creatureType,
       creatureTypeLabel,
-      ctx.languageVocabulary?.labelById,
       languageOptions,
-      selected,
-    ],
-  )
+      selectedLanguageIds: [...selected],
+      onAddLanguage: appendMonsterLanguage,
+    })
+    return { languageOptions: state.options, recommendation: state.recommendation }
+  }, [appendMonsterLanguage, creatureType, creatureTypeLabel, ctx, languageOptions, selected])
 
   return {
     proficienciesReady: Boolean(values?.proficiencies),
-    languageOptions,
+    languageOptions: resolvedLanguageOptions,
     addLanguageKey,
     appendMonsterLanguage,
     recommendation,

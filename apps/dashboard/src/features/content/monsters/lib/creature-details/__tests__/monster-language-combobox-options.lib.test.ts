@@ -9,24 +9,21 @@ describe('prepareMonsterLanguageComboboxOptions', () => {
     { value: 'infernal', label: 'Infernal' },
   ]
 
-  it('orders unselected affinity languages first with recommendation metadata', () => {
+  it('orders unselected affinity languages first', () => {
     const prepared = prepareMonsterLanguageComboboxOptions({
       activeLanguageOptions: options,
       selectedLanguageIds: new Set(),
       affinityLanguageIds: ['draconic'],
-      creatureTypeLabel: 'Dragon',
     })
 
     expect(prepared.map((option) => option.value)).toEqual(['draconic', 'common', 'infernal'])
-    expect(prepared[0]?.metadata).toBe('Recommended by Dragon')
   })
 
-  it('skips selected languages and does not attach recommendation metadata to them', () => {
+  it('skips selected languages', () => {
     const prepared = prepareMonsterLanguageComboboxOptions({
       activeLanguageOptions: options,
       selectedLanguageIds: new Set(['draconic']),
       affinityLanguageIds: ['draconic'],
-      creatureTypeLabel: 'Dragon',
     })
 
     expect(prepared.map((option) => option.value)).toEqual(['common', 'infernal'])
@@ -37,17 +34,16 @@ describe('prepareMonsterLanguageComboboxOptions', () => {
       activeLanguageOptions: [{ value: 'draconic', label: 'Draconic', metadata: 'Rare' }],
       selectedLanguageIds: new Set(),
       affinityLanguageIds: ['draconic'],
-      creatureTypeLabel: 'Dragon',
     })
 
     expect(prepared[0]?.metadata).toBe('Rare')
   })
 
-  it('returns the base order when no creature type label is provided', () => {
+  it('returns the base order when no affinities are configured', () => {
     const prepared = prepareMonsterLanguageComboboxOptions({
       activeLanguageOptions: options,
       selectedLanguageIds: new Set(),
-      affinityLanguageIds: ['draconic'],
+      affinityLanguageIds: [],
     })
 
     expect(prepared).toEqual(options)

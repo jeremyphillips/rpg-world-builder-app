@@ -228,6 +228,7 @@ function MonsterCreatureDetailsSkillsSlotView({
   addSkillKey,
   addSkill,
   passivePerception,
+  skillRecommendation,
 }: MonsterCreatureDetailsSkillsSlotState) {
   return (
     <div className="flex flex-col gap-2">
@@ -239,6 +240,7 @@ function MonsterCreatureDetailsSkillsSlotView({
           label={MONSTER_ADD_SKILL_LABEL}
           labelVisibility="srOnly"
           options={addOptions}
+          recommendation={skillRecommendation}
           multiple={false}
           enableSearch
           noun={proficiencyDomainFieldNoun('skill')}
@@ -255,7 +257,7 @@ function MonsterCreatureDetailsSkillsSlotView({
               key={row.skill}
               row={row}
               index={index}
-              skill={skillOptions.find((option) => option.id === row.skill)}
+              skill={skillOptions.find((option) => option.slug === row.skill)}
               derived={derived}
               proficiencyBonus={proficiencyBonus}
               values={values}

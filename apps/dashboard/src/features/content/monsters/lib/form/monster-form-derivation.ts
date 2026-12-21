@@ -24,8 +24,7 @@ export function monsterMagicPropertyProvider(ctx: ContentFormCtx): MagicProperty
 }
 
 export function monsterSkillCatalog(ctx: ContentFormCtx): Map<string, SkillProficiency> {
-  const skills = ctx.options?.skills?.visible ?? []
-  return new Map(skills.map((skill) => [skill.id, skill]))
+  return ctx.skillCatalogBySlug ?? new Map()
 }
 
 export function monsterEquipmentCatalog(ctx: ContentFormCtx): ReadonlyMap<string, Equipment> {

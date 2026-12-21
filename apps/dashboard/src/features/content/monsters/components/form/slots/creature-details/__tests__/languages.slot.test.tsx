@@ -28,6 +28,7 @@ const languageCtx: ContentFormCtx = {
     activeIds: new Set(['dragon']),
     labelById: { dragon: 'Dragon' },
     languageAffinitiesById: { dragon: ['draconic'] },
+    monsterRecommendationsById: {},
   },
 }
 
@@ -98,6 +99,21 @@ describe('MonsterCreatureDetailsLanguagesSlot fluency chips', () => {
   })
 })
 
+const fiendLanguageCtx: ContentFormCtx = {
+  ...languageCtx,
+  languageVocabulary: {
+    activeIds: new Set(['abyssal', 'infernal', 'common']),
+    labelById: { abyssal: 'Abyssal', infernal: 'Infernal', common: 'Common' },
+    categoryById: {},
+  },
+  creatureTypeVocabulary: {
+    activeIds: new Set(['fiend']),
+    labelById: { fiend: 'Fiend' },
+    languageAffinitiesById: { fiend: ['abyssal', 'infernal'] },
+    monsterRecommendationsById: {},
+  },
+}
+
 describe('MonsterCreatureDetailsLanguagesSlot recommendation', () => {
   it('shows recommendation for dragon with no selected languages', () => {
     render(
@@ -116,8 +132,7 @@ describe('MonsterCreatureDetailsLanguagesSlot recommendation', () => {
 
     expect(screen.getByText(MONSTER_LANGUAGES_FIELD_LABEL)).toBeInTheDocument()
     expect(screen.getByText(MONSTER_LANGUAGES_FIELD_HINT)).toBeInTheDocument()
-    expect(screen.getByText(/Recommended for this creature type:/)).toBeInTheDocument()
-    expect(screen.getByText('Dragon')).toBeInTheDocument()
+    expect(screen.getByText('Recommended for Dragon — Draconic')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add Draconic' })).toBeInTheDocument()
     const addLanguageControl = screen.getByRole('combobox', {
       name: MONSTER_LANGUAGES_FIELD_LABEL,
@@ -168,6 +183,27 @@ describe('MonsterCreatureDetailsLanguagesSlot recommendation', () => {
     render(<HarnessWithSpy />)
     await user.click(screen.getByRole('button', { name: 'Add Draconic' }))
     expect(screen.getByTestId('language-count')).toHaveTextContent('1')
+  })
+
+  it('shows a recommendation group for fiend with two affinities', () => {
+    render(
+      <Harness
+        ctx={fiendLanguageCtx}
+        defaultValues={{
+          creatureType: 'fiend',
+          proficiencies: {
+            savingThrows: [],
+            skills: [],
+            languages: [],
+            weapons: { categories: [], items: [] },
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Recommended for Fiend')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Abyssal' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Infernal' })).toBeInTheDocument()
   })
 
   it('does not show duplicate field labels', () => {

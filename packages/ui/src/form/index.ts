@@ -328,6 +328,7 @@ export {
 } from './form-authoring'
 export { isRowSlotItem } from './field-config'
 export {
+  decorateFieldOptionsWithComboboxAnnotations,
   projectChoiceRecommendation,
   type ChoiceRecommendationProjection,
   type ChoiceRecommendationActionBuilder,

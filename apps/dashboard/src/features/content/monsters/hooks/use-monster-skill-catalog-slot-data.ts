@@ -1,15 +1,22 @@
 import { useMemo } from 'react'
+import type { SkillProficiency } from '@rpg/contracts'
 
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { deriveMonsterFormDraft } from '../lib/form/monster-form-derivation'
 import type { MonsterFormValues } from '../lib/form/monster-form-values'
+
+function visibleMonsterSkillProficiencies(ctx: ContentFormCtx): SkillProficiency[] {
+  if (ctx.skillCatalogStatus !== 'ready' || !ctx.skillCatalogBySlug) return []
+  return [...ctx.skillCatalogBySlug.values()]
+}
 
 export function useMonsterSkillCatalogSlotData(
   ctx: ContentFormCtx,
   values: MonsterFormValues | undefined,
 ) {
   const skillsReady = ctx.skillCatalogStatus === 'ready'
-  const skillOptions = ctx.options?.skills?.visible ?? []
+  const skillOptions = visibleMonsterSkillProficiencies(ctx)
+  const skillBySlug = ctx.skillCatalogBySlug
   const skillRows = values?.proficiencies?.skills ?? []
   const selected = useMemo(() => new Set(skillRows.map((row) => row.skill)), [skillRows])
 
@@ -20,9 +27,9 @@ export function useMonsterSkillCatalogSlotData(
   const addOptions = useMemo(
     () =>
       skillOptions
-        .filter((skill) => !selected.has(skill.id))
+        .filter((skill) => !selected.has(skill.slug))
         .map((skill) => ({
-          value: skill.id,
+          value: skill.slug,
           label: skill.name,
           description: skill.description,
         })),
@@ -37,6 +44,7 @@ export function useMonsterSkillCatalogSlotData(
   return {
     skillsReady,
     skillOptions,
+    skillBySlug,
     derived,
     proficiencyBonus,
     addOptions,

@@ -14,14 +14,22 @@ const ctx = {
 } as ContentFormCtx
 
 describe('monsterFormSizesOverrideGroup', () => {
-  const group = monsterFormSizesOverrideGroup(ctx) as FormItem & {
+  const group = monsterFormSizesOverrideGroup(ctx)
+  const sizesField = group.kind === 'group' ? group.fields[0] : undefined
+
+  const groupWithDisclosure = group as FormItem & {
     optionalDisclosure?: {
       summary?: { dependsOn?: string[]; resolve?: (values: unknown) => string }
       sourcePreview?: { dependsOn?: string[]; resolve?: (values: unknown) => string }
       seedWhen?: (values: unknown) => unknown
     }
   }
-  const disclosure = group.optionalDisclosure
+  const disclosure = groupWithDisclosure.optionalDisclosure
+
+  it('does not wire creature-type choice recommendations on the override field', () => {
+    expect(sizesField && 'name' in sizesField && sizesField.name).toBe('overrides.sizes')
+    expect(sizesField && 'choiceRecommendationResolve' in sizesField).toBe(false)
+  })
 
   it('depends on root sizes via three parent hops from a defined-form row', () => {
     expect(disclosure?.summary?.dependsOn).toEqual(['../../../sizes'])
