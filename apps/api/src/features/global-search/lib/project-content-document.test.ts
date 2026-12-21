@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import { getEquipmentBySlug } from '@rpg/catalog/equipment'
-import { buildingClassificationSchema, DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '@rpg/contracts'
+import {
+  buildingClassificationSchema,
+  createFeatBenefitSectionId,
+  DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+} from '@rpg/contracts'
 
 import { projectContentEntity } from './project-content-document'
 
@@ -21,6 +25,38 @@ describe('projectContentEntity', () => {
     } as never)
 
     expect(document.campaignAvailable).toBe(false)
+  })
+
+  it('indexes feat benefit section text via the shared contracts helper', () => {
+    const document = projectContentEntity('feats', {
+      id: 'feat-benefits',
+      name: 'Dual Benefit',
+      slug: 'dual-benefit',
+      catalogLayer: 'homebrew',
+      status: 'published',
+      category: 'general',
+      repeatable: { allowed: false },
+      benefit: {
+        sections: [
+          {
+            id: createFeatBenefitSectionId(() => '55555555-5555-5555-5555-555555555555'),
+            name: 'Keen Senses',
+            description: '<p>You notice hidden creatures.</p>',
+          },
+          {
+            id: createFeatBenefitSectionId(() => '66666666-6666-6666-6666-666666666666'),
+            name: 'Alertness',
+            description: '<p>You stay watchful.</p>',
+          },
+        ],
+      },
+      campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+    } as never)
+
+    const descriptionField = document.fields.find((field) => field.role === 'description')
+    expect(descriptionField?.text).toContain('You gain the following benefits')
+    expect(descriptionField?.text).toContain('Keen Senses')
+    expect(descriptionField?.text).toContain('hidden creatures')
   })
 
   it('omits campaignAvailable when catalog access is available', () => {

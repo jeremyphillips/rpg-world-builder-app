@@ -12,7 +12,7 @@ import {
 import { describe, expect, it } from 'vitest'
 
 import { buildFeatFields, createFeatFormSchema } from './feat-form-fields'
-import { newRequirementGroup } from './requirement-editor-form-schema'
+import { newRequirementGroup, newRequirementLeaf } from './requirement-editor-form-schema'
 import { featCreateDefaultValues } from './feat-form-values'
 
 describe('feat prerequisite editor validation integration', () => {
@@ -65,6 +65,61 @@ describe('feat prerequisite editor validation integration', () => {
     await waitFor(() => {
       expect(screen.getByTestId('error-probe').textContent).toBe('Choose condition type.')
       expect(screen.getAllByText('Choose condition type.')).toHaveLength(2)
+    })
+  })
+
+  it('shows ability copy on publish submit when ability minimum has no ability', async () => {
+    const user = userEvent.setup()
+    const ctx = { campaignId: 'campaign-1', mode: 'create' as const, options: {} }
+    const abilityPath = 'prerequisiteEditor.groups.0.requirements.0.ability'
+
+    render(
+      <Form
+        schema={createFeatFormSchema()}
+        fields={buildFeatFields(ctx)}
+        defaultValues={{
+          ...featCreateDefaultValues,
+          name: 'Test Feat',
+          category: 'general',
+          prerequisiteEditor: {
+            groups: [
+              {
+                ...newRequirementGroup(),
+                requirements: [newRequirementLeaf('abilityMinimum')],
+              },
+            ],
+          },
+        }}
+        onSubmit={() => undefined}
+        footer={(form) => {
+          const parsed = safeParseWithFieldErrors(
+            createFeatFormSchema(),
+            form.getValues(),
+            buildFeatFields(ctx),
+          )
+          return (
+            <>
+              <div data-testid="error-probe">
+                {resolveFieldErrorMessage(
+                  resolveNestedFieldErrorMessage(form.formState.errors, abilityPath),
+                ) ?? 'none'}
+              </div>
+              <button type="submit" data-testid="submit">
+                Publish
+              </button>
+              <span data-testid="parse-issues">
+                {parsed.success ? 'ok' : parsed.error.issues.length.toString()}
+              </span>
+            </>
+          )
+        }}
+      />,
+    )
+
+    await user.click(screen.getByTestId('submit'))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('error-probe').textContent).toBe('Choose ability.')
     })
   })
 })

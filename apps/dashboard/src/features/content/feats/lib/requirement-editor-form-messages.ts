@@ -1,6 +1,9 @@
 import { betweenCopy, defineMessage } from '@rpg/contracts'
 
-import { requirementConditionTypeRequiredSelectMessage } from './requirement-editor-field-terms'
+import {
+  requirementAbilityRequiredSelectMessage,
+  requirementConditionTypeRequiredSelectMessage,
+} from './requirement-editor-field-terms'
 
 /** Prerequisite editor validation messages (tier 3 form overrides). */
 export const requirementEditorValidationMessages = {
@@ -18,6 +21,11 @@ export const requirementEditorValidationMessages = {
     'validation.requirementEditor.minLevelRequired',
     () => 'Minimum character level is required.',
     () => 'Missing level',
+  ),
+  abilityRequired: defineMessage(
+    'validation.requirementEditor.abilityRequired',
+    () => requirementAbilityRequiredSelectMessage(),
+    () => 'Missing ability',
   ),
   abilityMinimumRange: defineMessage<{ min: number; max: number }>(
     'validation.requirementEditor.abilityMinimumRange',

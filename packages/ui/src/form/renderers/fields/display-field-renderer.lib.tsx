@@ -23,7 +23,7 @@ export function FormDisplayBlockView({ block }: { block: FormDisplayBlock }) {
     case 'notice':
       return <AdvisoryAlert {...block.notice} />
     case 'rulesPreview':
-      return <RulesPreview {...block.preview} />
+      return <RulesPreview {...block.preview} live={block.live ?? block.preview.live} />
     case 'featureTableRow':
       return (
         <FormDisplayFeatureTableRow

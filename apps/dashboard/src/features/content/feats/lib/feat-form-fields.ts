@@ -4,6 +4,7 @@ import {
   MAX_CHARACTER_LEVEL,
   addCustomRefinementIssue,
   featValidationMessages,
+  fieldValidationMessages,
   slugSchema,
 } from '@rpg/contracts'
 
@@ -11,6 +12,41 @@ import { draftOptionalSelect } from '../../lib/forms/validation/draft-form-schem
 import { createPrerequisiteEditorSchema } from './requirement-editor-form-refine'
 
 export { buildFeatFields } from './feat-form-field-items'
+
+const featBenefitSectionFormSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  description: z.string().optional(),
+})
+
+export type FeatBenefitSectionFormValues = z.infer<typeof featBenefitSectionFormSchema>
+
+function refineFeatBenefitSectionsForPublish(
+  values: { benefitSections?: FeatBenefitSectionFormValues[] },
+  ctx: z.RefinementCtx,
+): void {
+  if (!values.benefitSections?.length) return
+  values.benefitSections.forEach((row, index) => {
+    if (!row.name.trim()) {
+      addCustomRefinementIssue(ctx, fieldValidationMessages.requiredText({ label: 'Title' }), [
+        'benefitSections',
+        index,
+        'name',
+      ])
+    }
+  })
+}
+
+function refineFeatRepeatableNotes(
+  values: { repeatableAllowed: boolean; repeatableNotes?: string },
+  ctx: z.RefinementCtx,
+): void {
+  if (!values.repeatableAllowed && values.repeatableNotes?.trim()) {
+    addCustomRefinementIssue(ctx, featValidationMessages.repeatableNotesOnlyWhenAllowed(), [
+      'repeatableNotes',
+    ])
+  }
+}
 
 export function createFeatFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
   return z
@@ -22,13 +58,11 @@ export function createFeatFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
       prerequisiteEditor: createPrerequisiteEditorSchema(maxLevel),
       repeatableAllowed: z.boolean(),
       repeatableNotes: z.string().optional(),
+      benefitSections: z.array(featBenefitSectionFormSchema).default([]),
     })
     .superRefine((values, ctx) => {
-      if (!values.repeatableAllowed && values.repeatableNotes?.trim()) {
-        addCustomRefinementIssue(ctx, featValidationMessages.repeatableNotesOnlyWhenAllowed(), [
-          'repeatableNotes',
-        ])
-      }
+      refineFeatRepeatableNotes(values, ctx)
+      refineFeatBenefitSectionsForPublish(values, ctx)
     })
 }
 
@@ -42,14 +76,9 @@ export function createFeatDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL
       prerequisiteEditor: createPrerequisiteEditorSchema(maxLevel),
       repeatableAllowed: z.boolean(),
       repeatableNotes: z.string().optional(),
+      benefitSections: z.array(featBenefitSectionFormSchema).default([]),
     })
-    .superRefine((values, ctx) => {
-      if (!values.repeatableAllowed && values.repeatableNotes?.trim()) {
-        addCustomRefinementIssue(ctx, featValidationMessages.repeatableNotesOnlyWhenAllowed(), [
-          'repeatableNotes',
-        ])
-      }
-    })
+    .superRefine(refineFeatRepeatableNotes)
 }
 
 export const featFormSchema = createFeatFormSchema()

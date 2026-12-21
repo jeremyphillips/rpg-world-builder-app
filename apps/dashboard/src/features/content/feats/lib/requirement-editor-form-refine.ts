@@ -1,6 +1,7 @@
 import {
   ABILITY_SCORE_MAX,
   ABILITY_SCORE_MIN,
+  abilitySchema,
   addCustomRefinementIssue,
   campaignLevelSchema,
   MAX_CHARACTER_LEVEL,
@@ -48,6 +49,13 @@ function validateLeaf(
       }
       return
     case 'abilityMinimum':
+      if (!abilitySchema.safeParse(leaf.ability).success) {
+        addCustomIssue(
+          ctx,
+          [...path, 'ability'],
+          requirementEditorValidationMessages.abilityRequired(),
+        )
+      }
       if (leaf.minimum < ABILITY_SCORE_MIN || leaf.minimum > ABILITY_SCORE_MAX) {
         addCustomIssue(
           ctx,

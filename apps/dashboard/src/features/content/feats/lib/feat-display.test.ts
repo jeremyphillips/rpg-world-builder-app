@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import { FEAT_BENEFIT_STOCK_INTRO_HTML, type Feat } from '@rpg/contracts'
+
 import { pickFeat } from '@/test/fixtures/pick'
 
 import {
@@ -27,6 +29,30 @@ describe('buildFeatDetailViewModel', () => {
   it('surfaces repeatable notes when present', () => {
     const repeatableFeat = pickFeat('alert')
     expect(buildFeatDetailViewModel(repeatableFeat).repeatableNotes).toBeUndefined()
+  })
+
+  it('keeps description-only feats on the description field', () => {
+    const alert = pickFeat('alert')
+    const viewModel = buildFeatDetailViewModel(alert)
+    expect(viewModel.description).toBeTruthy()
+    expect(viewModel.benefitSections).toBeUndefined()
+  })
+
+  it('renders structured benefit sections with stock intro when appropriate', () => {
+    const feat = {
+      ...pickFeat('alert'),
+      description: undefined,
+      benefit: {
+        sections: [
+          { id: 'a', name: 'Initiative Proficiency', description: '<p>Roll initiative.</p>' },
+          { id: 'b', name: 'Ability Score Increase', description: '<p>+1 to a score.</p>' },
+        ],
+      },
+    } satisfies Feat
+    const viewModel = buildFeatDetailViewModel(feat)
+    expect(viewModel.description).toBeUndefined()
+    expect(viewModel.benefitIntroHtml).toBe(FEAT_BENEFIT_STOCK_INTRO_HTML)
+    expect(viewModel.benefitSections).toHaveLength(2)
   })
 })
 

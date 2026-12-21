@@ -15,7 +15,6 @@ import {
   CONDITION_TYPE_LABEL,
   CONDITION_TYPE_PLACEHOLDER,
 } from '../lib/requirement-editor-constants'
-import { formatRequirementEditorPreview } from '../lib/requirement-editor-form'
 import {
   newRequirementGroup,
   requirementEditorDefaultValue,
@@ -62,21 +61,11 @@ function EditorShell({
 }
 
 describe('RequirementEditor', () => {
-  it('renders an empty state with add condition set control and preview', () => {
+  it('renders an empty state with add condition set control', () => {
     render(<EditorShell />)
 
     expect(screen.getByRole('button', { name: ADD_CONDITION_SET_LABEL })).toBeInTheDocument()
-    expect(screen.getByText('No prerequisites')).toBeInTheDocument()
     expect(screen.getByRole('group', { name: CONDITION_SETS_HEADING })).toBeInTheDocument()
-  })
-
-  it('renders preview before condition sets heading in DOM order', () => {
-    const editor = requirementExpressionToEditor(GRAPPLER.prerequisite)
-    render(<EditorShell prerequisiteEditor={editor} />)
-
-    const preview = screen.getByText(formatRequirementEditorPreview(editor))
-    const heading = screen.getByText(CONDITION_SETS_HEADING)
-    expect(preview.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('adds a condition set with an empty condition row', async () => {
@@ -126,13 +115,6 @@ describe('RequirementEditor', () => {
     })
   })
 
-  it('shows the live preview for Grappler', () => {
-    const editor = requirementExpressionToEditor(GRAPPLER.prerequisite)
-    render(<EditorShell prerequisiteEditor={editor} />)
-
-    expect(screen.getByText(formatRequirementEditorPreview(editor))).toBeInTheDocument()
-  })
-
   it('populates condition type selects when editing Grappler', () => {
     render(
       <EditorShell prerequisiteEditor={requirementExpressionToEditor(GRAPPLER.prerequisite)} />,
@@ -176,20 +158,6 @@ describe('RequirementEditor', () => {
     expect(screen.queryByText('OR')).not.toBeInTheDocument()
   })
 
-  it('updates preview when match rule radio changes', async () => {
-    const user = userEvent.setup()
-    render(
-      <EditorShell prerequisiteEditor={requirementExpressionToEditor(GRAPPLER.prerequisite)} />,
-    )
-
-    const allRadios = screen.getAllByRole('radio', { name: /All of these must be true/i })
-    await user.click(allRadios[1]!)
-
-    await waitFor(() => {
-      expect(screen.getByText('Requires Level 4+, Strength 13+, Dexterity 13+')).toBeInTheDocument()
-    })
-  })
-
   it('removes a condition set', async () => {
     const user = userEvent.setup()
     render(
@@ -199,7 +167,9 @@ describe('RequirementEditor', () => {
     await user.click(screen.getByRole('button', { name: /Remove condition set 2/i }))
 
     await waitFor(() => {
-      expect(screen.queryByRole('group', { name: 'Condition set 2' })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /Remove condition set 2/i }),
+      ).not.toBeInTheDocument()
     })
   })
 

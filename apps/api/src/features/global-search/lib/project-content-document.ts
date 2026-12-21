@@ -28,6 +28,7 @@ import {
   getContentTypeTerm,
   formatCreatureSizeList,
   resolveLocationClassificationDisplay,
+  buildFeatBenefitSearchText,
   getFeatCategoryLabel,
   getOrganizationDomainLabel,
   getOrganizationClassificationDiscoveryText,
@@ -130,7 +131,9 @@ function buildFeatFields(feat: Feat): GlobalSearchField[] {
   return [
     labelField(feat.name),
     keywordField(feat.slug),
-    descriptionField(stripHtmlTags(feat.description ?? '')),
+    descriptionField(
+      buildFeatBenefitSearchText({ description: feat.description, benefit: feat.benefit }),
+    ),
   ]
 }
 

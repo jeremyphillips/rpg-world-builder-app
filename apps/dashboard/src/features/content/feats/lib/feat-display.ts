@@ -1,16 +1,27 @@
 import type { Feat } from '@rpg/contracts'
 import {
+  activeFeatBenefitSections,
   FEAT_PART_ENTRIES,
   formatRequirementExpression,
   getFeatCategoryEntry,
   getFeatCategoryLabel,
+  resolveFeatBenefitIntroHtml,
 } from '@rpg/contracts'
 
 import type { ContentStatRowData } from '../../lib/detail/metadata/content-stat-rows'
 
+export type FeatBenefitSectionDetail = {
+  id: string
+  name: string
+  descriptionHtml?: string
+}
+
 export type FeatDetailViewModel = {
   statRows: ContentStatRowData[]
+  /** Description-only benefit prose when no structured sections are stored. */
   description?: string
+  benefitIntroHtml?: string
+  benefitSections?: FeatBenefitSectionDetail[]
   repeatableNotes?: string
 }
 
@@ -42,11 +53,27 @@ function buildFeatStatRows(feat: Feat): ContentStatRowData[] {
 }
 
 export function buildFeatDetailViewModel(feat: Feat): FeatDetailViewModel {
+  const sections = activeFeatBenefitSections(feat.benefit)
+  const repeatableNotes =
+    feat.repeatable.allowed && feat.repeatable.notes ? feat.repeatable.notes : undefined
+
+  if (sections.length === 0) {
+    return {
+      statRows: buildFeatStatRows(feat),
+      description: feat.description || undefined,
+      repeatableNotes,
+    }
+  }
+
   return {
     statRows: buildFeatStatRows(feat),
-    description: feat.description || undefined,
-    repeatableNotes:
-      feat.repeatable.allowed && feat.repeatable.notes ? feat.repeatable.notes : undefined,
+    benefitIntroHtml: resolveFeatBenefitIntroHtml(feat),
+    benefitSections: sections.map((section) => ({
+      id: section.id,
+      name: section.name,
+      descriptionHtml: section.description || undefined,
+    })),
+    repeatableNotes,
   }
 }
 

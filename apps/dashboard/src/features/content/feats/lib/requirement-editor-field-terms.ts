@@ -18,3 +18,12 @@ export function requirementConditionTypeRequiredSelectMessage(): string {
     }),
   )
 }
+
+/** Tier-1 required single-select message for the ability score field. */
+export function requirementAbilityRequiredSelectMessage(): string {
+  return formatFieldMessage(
+    fieldValidationMessages.requiredSelectPhrase({
+      phrase: 'ability',
+    }),
+  )
+}

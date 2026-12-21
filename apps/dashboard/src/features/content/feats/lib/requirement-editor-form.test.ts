@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import { loadSeedFeats } from '@rpg/catalog/feats'
-import { formatRequirementExpression, type RequirementExpression } from '@rpg/contracts'
+import {
+  formatFieldMessage,
+  formatRequirementExpression,
+  type RequirementExpression,
+} from '@rpg/contracts'
 
 import {
+  formatRequirementConditionSetSummary,
+  formatRequirementConditionSetTitle,
   formatRequirementEditorPreview,
   createPrerequisiteEditorSchema,
 } from './requirement-editor-form'
+import { requirementEditorValidationMessages } from './requirement-editor-form-messages'
 import {
   newRequirementGroup,
   newRequirementLeaf,
@@ -177,18 +184,65 @@ describe('SRD feat prerequisite round-trips', () => {
   }
 })
 
+describe('formatRequirementConditionSetTitle', () => {
+  it('falls back to the set index when no typed leaves exist', () => {
+    expect(
+      formatRequirementConditionSetTitle(
+        { id: 'g1', kind: 'all', requirements: [{ id: 'l1' }] },
+        0,
+      ),
+    ).toBe('Condition set 1')
+  })
+
+  it('deduplicates leaf types in first-seen order and appends condition', () => {
+    expect(
+      formatRequirementConditionSetTitle(
+        {
+          id: 'g1',
+          kind: 'any',
+          requirements: [
+            { id: 'l1', type: 'abilityMinimum', ability: 'str', minimum: 13 },
+            { id: 'l2', type: 'minLevel', level: 4 },
+            { id: 'l3', type: 'abilityMinimum', ability: 'dex', minimum: 13 },
+          ],
+        },
+        1,
+      ),
+    ).toBe('Ability score and Character level condition')
+  })
+})
+
+describe('formatRequirementConditionSetSummary', () => {
+  it('formats preview expression for the set only', () => {
+    const group = {
+      id: 'g1',
+      kind: 'all' as const,
+      requirements: [{ id: 'l1', type: 'minLevel' as const, level: 4 }],
+    }
+    expect(formatRequirementConditionSetSummary(group)).toBe('Level 4+')
+  })
+
+  it('returns undefined when nothing in the set is previewable', () => {
+    expect(
+      formatRequirementConditionSetSummary({
+        id: 'g1',
+        kind: 'all',
+        requirements: [{ id: 'l1' }],
+      }),
+    ).toBeUndefined()
+  })
+})
+
 describe('formatRequirementEditorPreview', () => {
   it('returns no prerequisites for empty editor state', () => {
     expect(formatRequirementEditorPreview(requirementEditorDefaultValue())).toBe('No prerequisites')
   })
 
-  it('prefixes formatted expression with Requires', () => {
+  it('returns the formatted expression without a Requires prefix', () => {
     const grappler = SRD_FEATS.find((feat) => feat.slug === 'grappler')!
     const editor = requirementExpressionToEditor(grappler.prerequisite)
     const expression = requirementEditorToExpression(editor)!
-    expect(formatRequirementEditorPreview(editor)).toBe(
-      `Requires ${formatRequirementExpression(expression)}`,
-    )
+    expect(formatRequirementEditorPreview(editor)).toBe(formatRequirementExpression(expression))
   })
 
   it('tolerates transient field-array holes while editing', () => {
@@ -205,7 +259,7 @@ describe('formatRequirementEditorPreview', () => {
           },
         ],
       }),
-    ).toBe('Requires Level 4+')
+    ).toBe('Level 4+')
   })
 
   it('skips incomplete leaves instead of throwing during preview', () => {
@@ -216,6 +270,20 @@ describe('formatRequirementEditorPreview', () => {
             id: 'g1',
             kind: 'all',
             requirements: [{ id: 'l1', type: 'minLevel', level: undefined as unknown as number }],
+          },
+        ],
+      }),
+    ).toBe('No prerequisites')
+  })
+
+  it('skips ability minimum leaves with unset ability during preview', () => {
+    expect(
+      formatRequirementEditorPreview({
+        groups: [
+          {
+            id: 'g1',
+            kind: 'all',
+            requirements: [{ id: 'l1', type: 'abilityMinimum', minimum: 13 }],
           },
         ],
       }),
@@ -236,7 +304,7 @@ describe('formatRequirementEditorPreview', () => {
         },
         25,
       ),
-    ).toBe('Requires Level 21+')
+    ).toBe('Level 21+')
   })
 
   it('returns no prerequisites for undefined editor state', () => {
@@ -249,6 +317,10 @@ describe('newRequirementLeaf and newRequirementGroup', () => {
     const leaf = newRequirementLeaf('minLevel')
     expect(leaf).toMatchObject({ type: 'minLevel', level: 1 })
     expect(leaf.id.length).toBeGreaterThan(0)
+
+    const abilityLeaf = newRequirementLeaf('abilityMinimum')
+    expect(abilityLeaf).toMatchObject({ type: 'abilityMinimum', minimum: 1 })
+    expect(abilityLeaf).not.toHaveProperty('ability')
 
     const group = newRequirementGroup('any')
     expect(group).toMatchObject({ kind: 'any' })
@@ -274,6 +346,25 @@ describe('prerequisiteEditorSchema', () => {
     expect(
       result.error?.issues.some((issue) => issue.path.join('.') === 'groups.0.requirements.0.type'),
     ).toBe(true)
+  })
+
+  it('requires ability when ability minimum leaf has no ability', () => {
+    const result = createPrerequisiteEditorSchema().safeParse({
+      groups: [
+        {
+          ...newRequirementGroup(),
+          requirements: [newRequirementLeaf('abilityMinimum')],
+        },
+      ],
+    })
+    expect(result.success).toBe(false)
+    const abilityIssue = result.error?.issues.find(
+      (issue) => issue.path.join('.') === 'groups.0.requirements.0.ability',
+    )
+    expect(abilityIssue).toBeDefined()
+    expect(formatFieldMessage(abilityIssue!.message)).toBe(
+      formatFieldMessage(requirementEditorValidationMessages.abilityRequired()),
+    )
   })
 
   it('accepts a typed leaf through createPrerequisiteEditorSchema', () => {
