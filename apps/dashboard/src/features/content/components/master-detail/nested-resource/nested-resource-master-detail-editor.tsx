@@ -32,7 +32,7 @@ export interface NestedResourceMasterDetailEditorProps {
   onDuplicate?: () => void
   rowMenuExtensions?: MasterDetailRowMenuExtensions
   invalidItemCount?: number
-  renderDetail: (ctx: { rowId: string }) => ReactNode
+  renderDetail: (ctx: { rowId: string; renderShell: (body: ReactNode) => ReactNode }) => ReactNode
   deleteDialog?: ReactNode
 }
 
@@ -61,17 +61,22 @@ export function NestedResourceMasterDetailEditor({
 }: NestedResourceMasterDetailEditorProps) {
   const detailColumn =
     selectedRowId && selectedIdentity ? (
-      <MasterDetailEditorShell
-        itemNoun={itemNoun}
-        selectedIdentity={selectedIdentity}
-        onDelete={onDelete}
-        onDuplicate={onDuplicate}
-        rowMenuExtensions={rowMenuExtensions}
-      >
-        <MasterDetailDetailFormScope>
-          {renderDetail({ rowId: selectedRowId })}
-        </MasterDetailDetailFormScope>
-      </MasterDetailEditorShell>
+      renderDetail({
+        rowId: selectedRowId,
+        renderShell: (body) => (
+          <MasterDetailEditorShell
+            itemNoun={itemNoun}
+            selectedIdentity={selectedIdentity}
+            namePrefix=""
+            selectedFieldId={selectedRowId}
+            onDelete={onDelete}
+            onDuplicate={onDuplicate}
+            rowMenuExtensions={rowMenuExtensions}
+          >
+            <MasterDetailDetailFormScope>{body}</MasterDetailDetailFormScope>
+          </MasterDetailEditorShell>
+        ),
+      })
     ) : (
       <MasterDetailEditorShell itemNoun={itemNoun} />
     )

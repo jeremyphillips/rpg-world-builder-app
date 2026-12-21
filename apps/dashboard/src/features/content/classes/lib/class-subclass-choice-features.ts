@@ -16,17 +16,15 @@ export function isSubclassChoiceFeatureRow(row: { kind?: string } | undefined): 
 /** Creates the explicit feature row that marks when a class chooses a subclass. */
 export function createSubclassChoiceFeature({
   classSlug,
-  className,
   level = DEFAULT_SUBCLASS_CHOICE_LEVEL,
 }: {
   classSlug: string
-  className: string
   level?: number
 }): ClassFeature {
   return {
     kind: SUBCLASS_CHOICE_FEATURE_KIND,
     id: subclassChoiceFeatureId(classSlug),
-    name: subclassChoiceFeatureLabel(className),
+    name: subclassChoiceFeatureLabel(),
     level,
   }
 }

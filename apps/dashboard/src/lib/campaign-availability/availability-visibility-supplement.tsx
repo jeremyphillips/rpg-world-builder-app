@@ -5,9 +5,11 @@ import type { AvailabilityVisibilitySummary } from './availability-visibility-su
 export function AvailabilityVisibilitySupplement({
   summary,
   onAction,
+  compactCount = false,
 }: {
   summary: AvailabilityVisibilitySummary
   onAction: () => void
+  compactCount?: boolean
 }) {
   return (
     <InlineMetadata
@@ -17,7 +19,9 @@ export function AvailabilityVisibilitySupplement({
       align="center"
       className="inline-flex"
     >
-      <InlineMetadata.Item>{summary.countLabel}</InlineMetadata.Item>
+      <InlineMetadata.Item className={compactCount ? 'text-fine-sm' : undefined}>
+        {summary.countLabel}
+      </InlineMetadata.Item>
       <InlineMetadata.Item>
         <Button
           type="button"

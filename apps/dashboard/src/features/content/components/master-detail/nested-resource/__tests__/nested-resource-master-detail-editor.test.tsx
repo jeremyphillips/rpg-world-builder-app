@@ -75,7 +75,9 @@ function EditorHarness({
       countSupplement={countSupplement}
       selectedIdentity={selectedIdentity}
       onDelete={onDelete}
-      renderDetail={({ rowId }) => <div data-testid={`detail-${rowId}`}>Detail for {rowId}</div>}
+      renderDetail={({ rowId, renderShell }) =>
+        renderShell(<div data-testid={`detail-${rowId}`}>Detail for {rowId}</div>)
+      }
     />
   )
 }

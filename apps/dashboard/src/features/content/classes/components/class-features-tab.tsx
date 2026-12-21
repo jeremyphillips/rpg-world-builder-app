@@ -326,7 +326,6 @@ export function ClassFeaturesTab({ formCtx }: ClassFeaturesTabProps) {
         editor={editor}
         acquisition={buildClassFeatureAcquisition({
           features,
-          className: className ?? '',
           classSlug: classSlug ?? '',
           onAddRows: handleAddFeatureRows,
         })}

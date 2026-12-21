@@ -4,7 +4,11 @@
  * Mounted class TabbedForm + real ClassSubclassesTab / SubclassDetailEditor:
  * subclass-session validation stays isolated from parent producer, tab badges, and Review.
  */
-import { type CharacterClass } from '@rpg/contracts'
+import {
+  SYSTEM_OVERLAY_INTENT_FIELD,
+  type CharacterClass,
+  type ResolvedSubclass,
+} from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -34,6 +38,8 @@ import { classFormDef } from './class-form-def'
 import type * as UseSubclassesModule from '../hooks/use-subclasses'
 import type * as CampaignAccessFormStateModule from '../../lib/campaign-access/campaign-access-form-state'
 
+import { SUBCLASSES_FOR_FIGHTER } from '../fixtures'
+import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
 import { SubclassDetailEditor } from '../components/subclasses/subclass-detail-editor'
 import type { SubclassFormValues } from './subclasses/subclass-form-fields'
 import { evaluateSubclassFormDocument } from './subclasses/subclass-form-document-evaluate.lib'
@@ -43,7 +49,7 @@ const RULESET_ID = 'srd-cc-5.2.1'
 
 const subclassesListResult = vi.hoisted(() =>
   vi.fn((_campaignId?: string, _classId?: string) => ({
-    data: { subclasses: [], overlayFailures: [] },
+    data: { subclasses: [] as ResolvedSubclass[], overlayFailures: [] },
     isPending: false,
     isError: false,
   })),
@@ -252,37 +258,40 @@ describe('subclass session tab isolation (mounted)', () => {
     render(
       <MemoryRouter>
         <QueryWrapper>
-          <SubclassDetailEditor
-            subclassId="existing-subclass"
-            isBodyDirty
-            classId={classId}
-            campaignId={TEST_CAMPAIGN_ID}
-            defaultValues={{
-              name: 'Example subclass',
-              tagline: 'Original tagline',
-              description: '',
-              features: [
-                {
-                  id: 'example-feature',
-                  kind: 'custom',
-                  name: 'Example feature',
-                  level: 3,
-                  grantGroups,
-                },
-              ],
-            }}
-            formCtx={{}}
-            campaignAccessDialogRef={{ current: null }}
-            onValuesChange={() => undefined}
-            onAvailabilityChange={() => undefined}
-            onSave={async (values) => {
-              await onSave(values)
-            }}
-          />
+          <CampaignAccessFormProvider>
+            <SubclassDetailEditor
+              renderShell={(body) => body}
+              subclassId="existing-subclass"
+              isBodyDirty
+              classId={classId}
+              campaignId={TEST_CAMPAIGN_ID}
+              defaultValues={{
+                name: 'Example subclass',
+                tagline: 'Original tagline',
+                description: '',
+                features: [
+                  {
+                    id: 'example-feature',
+                    kind: 'custom',
+                    name: 'Example feature',
+                    level: 3,
+                    grantGroups,
+                  },
+                ],
+              }}
+              formCtx={{}}
+              campaignAccessDialogRef={{ current: null }}
+              onValuesChange={() => undefined}
+              onAvailabilityChange={() => undefined}
+              onSave={async (values) => {
+                await onSave(values)
+              }}
+            />
+          </CampaignAccessFormProvider>
         </QueryWrapper>
       </MemoryRouter>,
     )
-    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grant groups' })).toBeInTheDocument()
     await user.type(screen.getByLabelText(/tagline/i), ' edited')
     await user.click(screen.getByRole('button', { name: 'Save subclass' }))
     await waitFor(() => expect(onSave).toHaveBeenCalled())
@@ -291,6 +300,81 @@ describe('subclass session tab isolation (mounted)', () => {
       tagline: 'Original tagline edited',
     })
   })
+
+  it('saves a draft name entered in the shared header', async () => {
+    const user = userEvent.setup()
+    createSubclass.mockClear()
+    renderMountedClassForm()
+
+    await user.click(tabSections().getByRole('button', { name: /^Subclasses/i }))
+    await user.click(screen.getByRole('button', { name: /Add subclass/i }))
+
+    const title = screen.getByRole('textbox', { name: /^name$/i })
+    expect(title.closest('[data-master-detail-title-row]')).not.toBeNull()
+    await user.type(title, 'Rune Knight{Enter}')
+
+    expect(screen.getByRole('navigation', { name: 'Subclasses' })).toHaveTextContent('Rune Knight')
+    expect(screen.queryByRole('textbox', { name: /^name$/i })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Save subclass' }))
+
+    await waitFor(() =>
+      expect(createSubclass).toHaveBeenCalledWith(expect.objectContaining({ name: 'Rune Knight' })),
+    )
+  })
+
+  it.each(['homebrew', 'system'] as const)(
+    'writes a %s subclass rename from the header',
+    async (catalogLayer) => {
+      const user = userEvent.setup()
+      const champion = SUBCLASSES_FOR_FIGHTER.find((subclass) => subclass.slug === 'champion')
+      if (!champion) throw new Error('Missing Champion fixture')
+      updateSubclass.mockClear()
+      subclassesListResult.mockReturnValue({
+        data: {
+          subclasses: [
+            {
+              ...champion,
+              catalogLayer,
+              seedRowIdsByPath: { features: champion.features.map((feature) => feature.id) },
+            },
+          ],
+          overlayFailures: [],
+        },
+        isPending: false,
+        isError: false,
+      })
+
+      try {
+        const { formKey } = renderMountedClassForm()
+        await user.click(tabSections().getByRole('button', { name: /^Subclasses/i }))
+        const panel = document.getElementById(`${formKey}-panel-subclasses`)
+        if (!panel) throw new Error('Missing Subclasses panel')
+        const subclass = within(panel)
+        await user.click(await subclass.findByRole('button', { name: 'Edit name' }))
+        const title = subclass.getByRole('textbox', { name: /^name$/i })
+        await user.clear(title)
+        await user.type(title, 'Arena Champion{Enter}')
+        await user.click(screen.getByRole('button', { name: 'Save subclass' }))
+
+        const input =
+          catalogLayer === 'system'
+            ? { [SYSTEM_OVERLAY_INTENT_FIELD]: { set: { name: 'Arena Champion' } } }
+            : { name: 'Arena Champion' }
+        await waitFor(() =>
+          expect(updateSubclass).toHaveBeenCalledWith({
+            subclassId: champion.id,
+            input: expect.objectContaining(input),
+          }),
+        )
+      } finally {
+        subclassesListResult.mockReturnValue({
+          data: { subclasses: [], overlayFailures: [] },
+          isPending: false,
+          isError: false,
+        })
+      }
+    },
+  )
 
   it('blocks subclass persist without parenting producer badges, tab chrome, or Review', async () => {
     const user = userEvent.setup()
@@ -316,7 +400,7 @@ describe('subclass session tab isolation (mounted)', () => {
     expect(basicsPanel).not.toBeNull()
     expect(subclassesPanel).not.toBeNull()
 
-    expect(subclassName.id.startsWith('subclass-editor-')).toBe(true)
+    expect(subclassName.closest('[data-master-detail-title-row]')).not.toBeNull()
 
     const saveSubclass = screen.getByRole('button', { name: 'Save subclass' })
     expect(subclassesPanel?.contains(saveSubclass)).toBe(true)

@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
 import { Button, Text } from '@rpg/ui'
 import {
@@ -28,6 +28,7 @@ function SubclassLeaveDirtyReporter({ otherSubclassEdits }: { otherSubclassEdits
 }
 
 export interface SubclassDetailEditorProps {
+  renderShell: (body: ReactNode) => ReactNode
   subclassId: string
   classId: string
   campaignId: string
@@ -78,55 +79,55 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
   const { ProducerBoundary } = panel
 
   const otherSubclassEdits = props.otherSubclassEdits ?? false
-  const detailFields = isRowCampaignExcluded ? disableFormItems(panel.fields) : panel.fields
+  const bodyFields = panel.fields.filter((field) => !('name' in field && field.name === 'name'))
+  const detailFields = isRowCampaignExcluded ? disableFormItems(bodyFields) : bodyFields
+
+  const body = (
+    <>
+      <SubclassStagedCampaignAccessDialog
+        dialogRef={campaignAccessDialogRef}
+        campaignId={campaignId}
+        classId={classId}
+        subclassId={subclassId}
+        enableIntentRef={accessDialogEnableIntentRef}
+        rowTitle={rowTitle}
+        formCtx={formCtx}
+      />
+
+      <FormRhythmStack>
+        {isRowCampaignExcluded ? (
+          <Text as="p" variant="supporting">
+            {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
+          </Text>
+        ) : null}
+        <fieldset disabled={isRowCampaignExcluded} className="contents">
+          <FormItems
+            items={wrapMasterDetailDetailFields(detailFields)}
+            idPrefix={`subclass-editor-${subclassId}`}
+          />
+        </fieldset>
+      </FormRhythmStack>
+      <SubclassLeaveDirtyReporter otherSubclassEdits={otherSubclassEdits} />
+
+      <SubclassUsageReferencesSection
+        campaignId={campaignId}
+        classId={classId}
+        subclassId={subclassId}
+      />
+
+      <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
+        <Button variant="primary" type="button" disabled={savePending} onClick={panel.handleSave}>
+          Save subclass
+        </Button>
+      </div>
+    </>
+  )
 
   return (
     <FormProvider {...panel.form}>
       <FormSessionBaselineProvider value={panel.sessionBaseline}>
         <FormUiProvider fields={panel.fields} uiStateKey={`subclass-editor-${subclassId}`}>
-          <ProducerBoundary>
-            <SubclassStagedCampaignAccessDialog
-              dialogRef={campaignAccessDialogRef}
-              campaignId={campaignId}
-              classId={classId}
-              subclassId={subclassId}
-              enableIntentRef={accessDialogEnableIntentRef}
-              rowTitle={rowTitle}
-              formCtx={formCtx}
-            />
-
-            <FormRhythmStack>
-              {isRowCampaignExcluded ? (
-                <Text as="p" variant="supporting">
-                  {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
-                </Text>
-              ) : null}
-              <fieldset disabled={isRowCampaignExcluded} className="contents">
-                <FormItems
-                  items={wrapMasterDetailDetailFields(detailFields)}
-                  idPrefix={`subclass-editor-${subclassId}`}
-                />
-              </fieldset>
-            </FormRhythmStack>
-            <SubclassLeaveDirtyReporter otherSubclassEdits={otherSubclassEdits} />
-
-            <SubclassUsageReferencesSection
-              campaignId={campaignId}
-              classId={classId}
-              subclassId={subclassId}
-            />
-
-            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-4">
-              <Button
-                variant="primary"
-                type="button"
-                disabled={savePending}
-                onClick={panel.handleSave}
-              >
-                Save subclass
-              </Button>
-            </div>
-          </ProducerBoundary>
+          <ProducerBoundary>{props.renderShell(body)}</ProducerBoundary>
         </FormUiProvider>
       </FormSessionBaselineProvider>
     </FormProvider>

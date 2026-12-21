@@ -92,7 +92,7 @@ describe('ClassProgressionTable', () => {
     renderProgressionTable({ characterClass: pickClass('bard') })
 
     const level3Row = screen.getAllByRole('row')[3]
-    expect(level3Row?.textContent).toContain('Bard Subclass')
+    expect(level3Row?.textContent).toContain('Subclass Choice')
   })
 
   it('hides subclass-choice features when subclassing is disabled', () => {
@@ -106,7 +106,7 @@ describe('ClassProgressionTable', () => {
 
     const level3Row = screen.getAllByRole('row')[3]
     expect(level3Row?.textContent).toMatch(/^3\+2/)
-    expect(level3Row?.textContent).not.toContain('Bard Subclass')
+    expect(level3Row?.textContent).not.toContain('Subclass Choice')
   })
 
   it('derives Spellcasting in the features column from the spellcasting block', () => {

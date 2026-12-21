@@ -15,7 +15,7 @@ const subclassChoiceRow: FeatureRowForm = {
   kind: 'subclass-choice',
   id: 'fighter-subclass',
   name: 'Fighter Subclass',
-  level: 3,
+  level: '3',
   description: '',
   grantGroups: [],
   tables: [],
@@ -31,7 +31,6 @@ describe('ClassFeatureAddMenu', () => {
     const transport = classValidationMessages.subclassChoiceFeatureDuplicate()
 
     const descriptor = buildClassFeatureAcquisition({
-      className: 'Fighter',
       classSlug: 'fighter',
       features: [subclassChoiceRow],
       onAddRows: vi.fn(),

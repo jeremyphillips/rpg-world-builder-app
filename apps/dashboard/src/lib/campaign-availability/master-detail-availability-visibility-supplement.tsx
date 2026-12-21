@@ -25,6 +25,7 @@ export function buildMasterDetailAvailabilityVisibilitySupplement(
 
   return (
     <AvailabilityVisibilitySupplement
+      compactCount
       summary={resolved}
       onAction={() => input.onModeChange(resolved.nextMode)}
     />

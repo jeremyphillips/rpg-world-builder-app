@@ -27,7 +27,7 @@ export type { MasterDetailEditorIdentity, MasterDetailInlineTitle }
 export interface MasterDetailEditorShellProps {
   itemNoun: MasterDetailItemNounTerm
   selectedIdentity?: MasterDetailEditorIdentity
-  /** RHF prefix for the selected row, required when `inlineTitle` is set. */
+  /** RHF prefix for the selected row. An empty prefix binds to a standalone form. */
   namePrefix?: string
   onDelete?: () => void
   /** Copies the selected row as a new homebrew row. */
@@ -230,7 +230,7 @@ function MasterDetailEditorIdentityHeader({
     identity.availabilityCapability.kind !== 'unsupported' &&
     !identity.availabilityCapability.presentation.isAvailable
 
-  if (identity.inlineTitle && namePrefix && selectedFieldId && !rowExcluded) {
+  if (identity.inlineTitle && namePrefix !== undefined && selectedFieldId && !rowExcluded) {
     return (
       <MasterDetailEditableIdentityHeader
         identity={identity}

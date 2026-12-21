@@ -150,7 +150,8 @@ describe('ClassSubclassesTab', () => {
 
     const excludedRow = await screen.findByRole('button', { name: 'Champion Unavailable' })
     await user.click(excludedRow)
-    expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Tagline' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Add feature' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Actions for Champion' })).toBeEnabled()
   })

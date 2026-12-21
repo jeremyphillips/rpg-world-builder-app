@@ -61,8 +61,14 @@ function EditorStory({
           : undefined
       }
       onDelete={() => undefined}
-      renderDetail={
-        renderDetail ?? (({ rowId }) => <Text variant="supporting">Detail body for {rowId}</Text>)
+      renderDetail={({ rowId, renderShell }) =>
+        renderShell(
+          renderDetail ? (
+            renderDetail({ rowId })
+          ) : (
+            <Text variant="supporting">Detail body for {rowId}</Text>
+          ),
+        )
       }
     />
   )

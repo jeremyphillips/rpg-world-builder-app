@@ -207,7 +207,7 @@
     {
       "kind": "subclass-choice",
       "id": "rogue-subclass",
-      "name": "Rogue Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

@@ -76,6 +76,15 @@ export function buildSubclassSelectedIdentity({
       selectedListItem.catalogLayer,
       modifiedIds.has(selectedId),
     ),
+    ...(!selectedListItem.overlayResolveFailure && {
+      inlineTitle: {
+        field: 'name',
+        mode: 'authored',
+        fallback: UNNAMED_SUBCLASS_LABEL,
+        placeholder: 'Enter a subclass name',
+        initialEdit: isDraftSubclassId(selectedId) && !selectedValues.name.trim(),
+      },
+    }),
     deletable: isSubclassDeletable(source, selectedId),
     availabilityCapability: resolveNestedResourceAvailabilityCapability({
       presentation: selectedAvailability,

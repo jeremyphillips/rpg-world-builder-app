@@ -17,12 +17,10 @@ const ADD_MENU_KINDS = CLASS_FEATURE_KINDS.filter(featureRowShowsInAddMenu)
 
 export function buildClassFeatureAcquisition({
   features,
-  className,
   classSlug,
   onAddRows,
 }: {
   features: FeatureRowForm[] | undefined
-  className: string
   classSlug: string
   onAddRows: (rows: FeatureRowForm[]) => void
 }): AcquisitionMenuDescriptor & { onSelectItem: (itemId: string) => void } {
@@ -65,7 +63,6 @@ export function buildClassFeatureAcquisition({
           featureToFormRow(
             createSubclassChoiceFeature({
               classSlug: classSlug || 'new-class',
-              className: className || 'New Class',
             }),
           ),
         ])

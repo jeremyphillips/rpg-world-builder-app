@@ -166,7 +166,7 @@ describe('MasterDetailListPanel', () => {
 
     expect(screen.getAllByText('Level 1')).toHaveLength(2)
     expect(screen.getByText('Custom')).toBeInTheDocument()
-    expect(screen.getByText('Subclass')).toBeInTheDocument()
+    expect(screen.getByText('Subclass Choice')).toBeInTheDocument()
   })
 
   it('renders campaign-unavailable metadata below the title', () => {

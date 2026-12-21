@@ -87,6 +87,8 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   const persistingRef = useRef(0)
   const persistValuesSnapshotRef = useRef<string | null>(null)
   const persistSupersededRef = useRef(false)
+  const commitPipelineActiveRef = useRef(false)
+  const commitPipelineValuesSnapshotRef = useRef<Record<string, unknown> | null>(null)
   const uiRef = useRef<Pick<
     FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
@@ -136,32 +138,42 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
         formId,
       }
 
-      const result = await runContentFormCommitAttempt({
-        values,
-        form,
-        publishSchema: schema,
-        resolverFields: presentation.resolverFields,
-        producerSlot,
-        commitValidationIntent: 'draft',
-        prepareCommitValues,
-        attempt,
-        readCurrent,
-        invalidPresentation: presentation,
-        ui: uiRef.current,
-        producerSession,
-        persistSupersededRef,
-        persist: async (wireValues, persistForm) => {
-          persistingRef.current += 1
-          persistSupersededRef.current = false
-          persistValuesSnapshotRef.current = JSON.stringify(persistForm.getValues())
-          try {
-            await persist(wireValues, persistForm)
-          } finally {
-            persistingRef.current -= 1
-            persistValuesSnapshotRef.current = null
-          }
-        },
-      })
+      commitPipelineActiveRef.current = true
+      commitPipelineValuesSnapshotRef.current = { ...values, ...form.getValues() }
+      let result: Awaited<ReturnType<typeof runContentFormCommitAttempt<TValues>>>
+      try {
+        result = await runContentFormCommitAttempt({
+          values,
+          form,
+          publishSchema: schema,
+          resolverFields: presentation.resolverFields,
+          producerSlot,
+          commitValidationIntent: 'draft',
+          prepareCommitValues,
+          attempt,
+          readCurrent,
+          invalidPresentation: presentation,
+          ui: uiRef.current,
+          producerSession,
+          persistSupersededRef,
+          persist: async (wireValues, persistForm) => {
+            commitPipelineActiveRef.current = false
+            commitPipelineValuesSnapshotRef.current = null
+            persistingRef.current += 1
+            persistSupersededRef.current = false
+            persistValuesSnapshotRef.current = JSON.stringify(persistForm.getValues())
+            try {
+              await persist(wireValues, persistForm)
+            } finally {
+              persistingRef.current -= 1
+              persistValuesSnapshotRef.current = null
+            }
+          },
+        })
+      } finally {
+        commitPipelineActiveRef.current = false
+        commitPipelineValuesSnapshotRef.current = null
+      }
 
       if (result.kind === 'superseded') throw new ContentFormSubmitSuperseded()
       setProducerSession(
@@ -193,6 +205,8 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
     persistingRef,
     persistValuesSnapshotRef,
     persistSupersededRef,
+    commitPipelineActiveRef,
+    commitPipelineValuesSnapshotRef,
     uiRef,
     setSnapshotStamp,
   })

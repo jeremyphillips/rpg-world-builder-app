@@ -99,13 +99,13 @@ export function useSubclassDetailEditor({
       return
     }
     overlayBaselineRef.current = subclassFormDef.normalizeOverlayBody!(
-      evaluateSubclassFormDocument(defaultValues, formCtx),
+      evaluateSubclassFormDocument(subclassFormDef.toFormValues(entity), formCtx),
       classId,
       {
         entity,
       },
     )
-  }, [classId, defaultValues, entity, formCtx, overlayBaselineRef])
+  }, [classId, entity, formCtx, overlayBaselineRef])
 
   const onSaveRef = useRef(onSave)
   const onValuesChangeRef = useRef(onValuesChange)

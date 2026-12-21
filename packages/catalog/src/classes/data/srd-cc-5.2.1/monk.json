@@ -326,7 +326,7 @@
     {
       "kind": "subclass-choice",
       "id": "monk-subclass",
-      "name": "Monk Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

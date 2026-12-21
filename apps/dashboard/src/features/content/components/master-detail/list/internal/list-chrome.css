@@ -24,7 +24,7 @@
     align-items: center;
     gap: calc(var(--spacing) * 2);
     padding-inline: calc(var(--spacing) * 3);
-    padding-block: calc(var(--spacing) * 1.5);
+    block-size: var(--control-action-compact-height);
     border-bottom-width: 1px;
     border-bottom-style: solid;
     border-bottom-color: var(--ui-border-color);

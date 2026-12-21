@@ -259,7 +259,7 @@
     {
       "kind": "subclass-choice",
       "id": "fighter-subclass",
-      "name": "Fighter Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

@@ -259,18 +259,19 @@ function ClassSubclassesTabBody({
           countSupplement={countSupplement}
           selectedIdentity={isSelectedVisible ? selectedIdentity : undefined}
           onDelete={editor.selectedId ? () => handleDeleteRequest(editor.selectedId!) : undefined}
-          renderDetail={({ rowId }) => {
+          renderDetail={({ rowId, renderShell }) => {
             const listItem = editor.listItems.find((item) => item.id === rowId)
             if (listItem?.overlayResolveFailure) {
-              return (
+              return renderShell(
                 <Alert variant="destructive" role="alert">
                   {listItem.overlayResolveFailure.message}
-                </Alert>
+                </Alert>,
               )
             }
             return editor.selectedValues ? (
               <SubclassDetailEditor
                 key={rowId}
+                renderShell={renderShell}
                 subclassId={rowId}
                 classId={classId}
                 campaignId={campaignId}

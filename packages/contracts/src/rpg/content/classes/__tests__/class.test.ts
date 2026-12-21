@@ -387,8 +387,8 @@ describe('resolvedSubclassSchema', () => {
 })
 
 describe('subclassChoiceFeatureLabel', () => {
-  it('formats the class name with a Subclass suffix', () => {
-    expect(subclassChoiceFeatureLabel('Bard')).toBe('Bard Subclass')
+  it('uses a class-independent milestone label', () => {
+    expect(subclassChoiceFeatureLabel()).toBe('Subclass Choice')
   })
 
   it('formats the stable feature id from the class slug', () => {
