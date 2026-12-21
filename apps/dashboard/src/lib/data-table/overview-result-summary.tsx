@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react'
+import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from 'react'
 import { Button, InlineMetadata } from '@rpg/ui'
 
 import { formatResultCount } from './format-result-count.lib'
+
 export type ResultSummarySupplement =
   | { content: ReactNode }
+  | { items: ReactNode }
   | {
       label: string
       action?: {
@@ -23,10 +25,24 @@ export type ResultSummaryProps = ResultSummaryModel & {
   primaryLabel?: string
 }
 
+function spliceSupplementItems(items: ReactNode, supplementIndex: number): ReactNode[] {
+  return Children.toArray(items).map((child, childIndex) => {
+    if (isValidElement(child)) {
+      return cloneElement(child as ReactElement, {
+        key: child.key ?? `items-${supplementIndex}-${childIndex}`,
+      })
+    }
+    return child
+  })
+}
+
 /** Shared result count with optional domain visibility supplements. */
 export function ResultSummary({ visibleCount, primaryLabel, supplements }: ResultSummaryProps) {
   const countLabel = primaryLabel ?? formatResultCount(visibleCount)
   const supplementItems = (supplements ?? []).flatMap((supplement, index) => {
+    if ('items' in supplement) {
+      return spliceSupplementItems(supplement.items, index)
+    }
     if ('content' in supplement) {
       return (
         <InlineMetadata.Item key={`content-${index}`}>{supplement.content}</InlineMetadata.Item>
@@ -44,7 +60,7 @@ export function ResultSummary({ visibleCount, primaryLabel, supplements }: Resul
         <Button
           type="button"
           variant="text"
-          size="sm"
+          size="xs"
           aria-label={accessibleName ?? label}
           onClick={onClick}
         >

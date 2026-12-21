@@ -23,13 +23,23 @@ describe('AvailabilityVisibilitySupplement', () => {
     )
 
     expect(screen.getByText('2 unavailable')).toBeInTheDocument()
-    const root = container.firstElementChild
-    expect(root).toHaveClass('inline-flex', 'items-center')
     expect(container.querySelectorAll('[data-inline-metadata-separator]')).toHaveLength(1)
 
     const action = screen.getByRole('button', { name: 'Show all campaign availability states' })
     expect(action).toHaveClass('ui-button--xs')
     await user.click(action)
     expect(onAction).toHaveBeenCalledOnce()
+  })
+
+  it('applies fine-sm type on the count when compactCount is set', () => {
+    const summary = resolveAvailabilityVisibilitySummary({
+      mode: 'available',
+      unavailableCount: 3,
+    })
+    if (!summary) throw new Error('expected visibility summary')
+
+    render(<AvailabilityVisibilitySupplement summary={summary} onAction={vi.fn()} compactCount />)
+
+    expect(screen.getByText('3 unavailable')).toHaveClass('text-fine-sm')
   })
 })

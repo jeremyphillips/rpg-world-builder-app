@@ -14,7 +14,8 @@ describe('Tabs', () => {
     )
 
     const tablist = screen.getByRole('tablist', { name: 'Sections' })
-    expect(tablist).toHaveClass('ui-tabs__list', 'ui-tabs__list--line', 'ui-border--default')
+    expect(tablist).toHaveClass('ui-tabs__list', 'ui-tabs__list--line')
+    expect(tablist).not.toHaveClass('ui-border--default')
 
     const tab = screen.getByRole('tab', { name: 'A' })
     expect(tab).toHaveClass('ui-tabs__trigger', 'ui-tabs__trigger--line')

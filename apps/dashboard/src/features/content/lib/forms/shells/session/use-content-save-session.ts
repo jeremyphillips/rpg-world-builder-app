@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
 import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
 
+import { getErrorMessage } from '@rpg/contracts'
+
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
@@ -150,7 +152,12 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
         }
         onSavedRef.current?.(result.saved)
       } else if (result.accessSaved) {
-        const detail = result.status === 'body_invalid' ? result.message : undefined
+        const detail =
+          result.status === 'body_invalid'
+            ? result.message
+            : result.status === 'body_failed'
+              ? getErrorMessage(result.error, 'Could not save.')
+              : undefined
         setSaveNotice(
           detail
             ? `Campaign access was saved. Content changes are still unsaved. ${detail}`
@@ -158,6 +165,8 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
         )
       } else if (result.status === 'body_invalid') {
         setSaveNotice(result.message ?? 'Review the validation issues before saving your changes.')
+      } else if (result.status === 'body_failed') {
+        setSaveNotice(getErrorMessage(result.error, 'Could not save.'))
       } else if (result.status === 'access_blocked' || result.status === 'access_invalid') {
         setSaveNotice('Review Campaign availability before saving your changes.')
       }

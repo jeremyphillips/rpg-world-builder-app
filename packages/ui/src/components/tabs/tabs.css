@@ -8,8 +8,14 @@
     align-items: center;
     width: 100%;
     gap: 0;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
     border-bottom-width: 1px;
     border-bottom-style: solid;
+    border-bottom-color: var(--ui-border-color);
     color: var(--muted-foreground);
   }
 

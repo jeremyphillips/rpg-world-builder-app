@@ -1,9 +1,9 @@
 import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 import type { FilterFieldId } from '@rpg/ui/filters'
 
-import type { ResultSummarySupplement } from '@/lib/data-table/overview-result-summary'
-import { AvailabilityVisibilitySupplement } from '@/lib/campaign-availability/availability-visibility-supplement'
+import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/availability-visibility-supplement'
 import { resolveAvailabilityVisibilitySummary } from '@/lib/campaign-availability/availability-visibility-summary.lib'
+import type { ResultSummarySupplement } from '@/lib/data-table/overview-result-summary'
 
 import type { CampaignAvailabilityScope } from './campaign-availability-scope.lib'
 /** Filter field id for the shared campaign availability equals filter. */
@@ -36,17 +36,15 @@ export function buildOverviewAvailabilitySupplement<TFilters>({
   if (!resolved) return null
 
   return {
-    content: (
-      <AvailabilityVisibilitySupplement
-        summary={resolved}
-        onAction={() =>
-          actions.setFilterValue(
-            campaignAvailabilityFilterId,
-            resolved.nextMode as TFilters[FilterFieldId<TFilters>],
-            { history: 'push' },
-          )
-        }
-      />
-    ),
+    items: createAvailabilityVisibilityItems({
+      compactCount: true,
+      summary: resolved,
+      onAction: () =>
+        actions.setFilterValue(
+          campaignAvailabilityFilterId,
+          resolved.nextMode as TFilters[FilterFieldId<TFilters>],
+          { history: 'push' },
+        ),
+    }),
   }
 }

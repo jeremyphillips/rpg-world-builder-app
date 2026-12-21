@@ -19,7 +19,7 @@ export const UI_TABS_TRIGGER_APPEARANCE_CLASSES = [
 export const tabsListVariants = cva('ui-tabs__list', {
   variants: {
     variant: {
-      line: 'ui-tabs__list--line ui-border--default',
+      line: 'ui-tabs__list--line',
       pill: 'ui-tabs__list--pill',
       none: '',
     },

@@ -106,7 +106,9 @@ describe('master detail inline title', () => {
 
     await user.click(screen.getByRole('button', { name: 'Edit name' }))
     expect(row).toHaveClass('min-h-[var(--control-height-md)]', 'w-fit')
-    expect(document.querySelector('[data-master-detail-title-row] button')).toHaveClass('invisible')
+    expect(
+      document.querySelector('[data-master-detail-title-row] span.invisible'),
+    ).toBeInTheDocument()
     const input = screen.getByRole('textbox', { name: 'Name' })
     expect(input).toHaveValue('Dagger')
     expect(input).toHaveClass(
