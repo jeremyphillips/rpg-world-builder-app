@@ -191,7 +191,7 @@ function TableBuilderModalContent({
               {showDelete ? (
                 <ActionButton
                   action="delete"
-                  variant="ghost"
+                  variant="destructive"
                   className={tableBuilderModalDeleteButtonClasses}
                   onClick={() => setConfirmingDelete(true)}
                 >
