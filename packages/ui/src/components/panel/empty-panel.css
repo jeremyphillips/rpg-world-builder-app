@@ -13,5 +13,11 @@
     font-style: italic;
     box-shadow: var(--shadow-surface-sunken);
     --surface-current: var(--sunken);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 }

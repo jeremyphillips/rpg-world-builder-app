@@ -33,8 +33,10 @@ describe('badgeAppearanceToneClasses', () => {
     expect(badgeAppearanceToneClasses('strong', 'info')).toBe('ui-badge--strong-info')
   })
 
-  it('adds the surface-relative border only for neutral tones', () => {
-    expect(badgeSurfaceClasses('soft', 'neutral')).toBe('ui-badge--soft-neutral ui-border--default')
+  it('returns the appearance modifier alone; neutral borders live in badge.css', () => {
+    expect(badgeSurfaceClasses('soft', 'neutral')).toBe('ui-badge--soft-neutral')
     expect(badgeSurfaceClasses('soft', 'info')).toBe('ui-badge--soft-info')
+    expect(badgeSurfaceClasses('outline', 'neutral')).toBe('ui-badge--outline-neutral')
+    expect(badgeSurfaceClasses('strong', 'neutral')).toBe('ui-badge--strong-neutral')
   })
 })

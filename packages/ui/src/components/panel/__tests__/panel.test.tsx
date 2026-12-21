@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 
 import { Button } from '../../button/button.client'
 import { Panel } from '../panel'
+import { panelVariants } from '../panel.variants'
 
 const panelCss = readFileSync(
   join(dirname(fileURLToPath(import.meta.url)), '..', 'panel.css'),
@@ -60,11 +61,30 @@ describe('Panel', () => {
   })
 })
 
+describe('panelVariants', () => {
+  it('emits tone modifiers without border-strength companions', () => {
+    const defaults = panelVariants()
+    expect(defaults).toContain('ui-panel--transparent')
+    expect(defaults).not.toMatch(/ui-border--/)
+  })
+
+  it('emits filled tone modifiers without border companions', () => {
+    expect(panelVariants({ tone: 'subtle' })).toBe(
+      'ui-panel ui-panel--subtle ui-panel--comfortable',
+    )
+    expect(panelVariants({ tone: 'subtle' })).not.toMatch(/ui-border--/)
+  })
+})
+
 describe('panel.css', () => {
   it('keeps a subtle border and md radius on the transparent tone', () => {
     expect(panelCss).toMatch(/\.ui-panel\s*\{[^}]*border-radius:\s*var\(--radius-md\)/)
+    expect(panelCss).toMatch(
+      /\.ui-panel--transparent\s*\{[^}]*--mix-border-subtle[^}]*border-color:\s*var\(--ui-border-color\)/,
+    )
     render(<Panel>Transparent</Panel>)
-    expect(screen.getByText('Transparent')).toHaveClass('ui-border--subtle')
+    const transparent = screen.getByText('Transparent')
+    expect(transparent).not.toHaveClass('ui-border--subtle', 'ui-border--default')
     expect(panelCss).not.toMatch(/--radius-card/)
   })
 

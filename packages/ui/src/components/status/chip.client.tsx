@@ -69,7 +69,7 @@ function SelectableChip({
         'ui-pill',
         'ui-chip',
         resolveChipSizeClassName(size),
-        'ui-chip--interactive ui-focus-ring',
+        'ui-chip--interactive',
         selected && 'ui-chip--selected',
         className,
       )}
@@ -99,7 +99,6 @@ function RemovableChip({
         'ui-pill',
         'ui-chip',
         'ui-chip--removable',
-        'ui-border--default',
         resolveChipSizeClassName(size, true),
         className,
       )}

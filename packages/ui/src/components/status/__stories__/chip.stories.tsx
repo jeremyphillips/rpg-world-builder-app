@@ -9,19 +9,19 @@ import { ChipGroup } from '../chip-group.client'
 const CHIP_CLASS_SPECS = [
   {
     key: 'chip / selectable / unselected / md',
-    className: 'ui-pill ui-chip--interactive ui-focus-ring',
+    className: 'ui-pill ui-chip--interactive',
     keyValues: 'interactive base; hover uses control-hover',
     useCase: 'ChipsField toggle (off)',
   },
   {
     key: 'chip / selectable / selected / md',
-    className: 'ui-pill ui-chip--interactive ui-chip--selected ui-focus-ring',
+    className: 'ui-pill ui-chip--interactive ui-chip--selected',
     keyValues: 'selected-control fill',
     useCase: 'ChipsField toggle (on)',
   },
   {
     key: 'chip / removable / neutral soft / md',
-    className: 'ui-pill ui-chip--removable ui-border--default',
+    className: 'ui-pill ui-chip--removable',
     keyValues: 'removable padding-end; dismiss is __remove',
     useCase: 'Combobox selected value',
   },
