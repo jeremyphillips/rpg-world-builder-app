@@ -1,21 +1,27 @@
 import { Fragment, useCallback, useEffect } from 'react'
-import { useController, useFieldArray, useFormContext, useFormState } from 'react-hook-form'
+import {
+  useController,
+  useFieldArray,
+  useFormContext,
+  useFormState,
+  useWatch,
+} from 'react-hook-form'
 import {
   ActionButton,
   Badge,
-  Button,
-  cn,
+  CollapsibleListItem,
+  CollectionAddControl,
   Field,
   FieldGroup,
   Input,
   RadioGroupField,
+  resolveArrayAddButtonSize,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
   Text,
-  fieldArrayItemVariants,
   fieldInlineSentenceClasses,
   fieldLabelVariants,
   fieldWidthVariants,
@@ -23,6 +29,8 @@ import {
   type FieldSize,
 } from '@rpg/ui'
 import {
+  ArrayItemActionsRail,
+  FormSectionProvider,
   useFieldErrorPresentation,
   useFieldPresentationSize,
   resolveFieldErrorMessage,
@@ -58,11 +66,16 @@ import {
   removeConditionSetLabel,
 } from '../lib/requirement-editor-constants'
 import {
+  formatRequirementConditionSetSummary,
+  formatRequirementConditionSetTitle,
+} from '../lib/requirement-editor-form'
+import {
   newRequirementDraftLeaf,
   newRequirementGroup,
   newRequirementGroupId,
   newRequirementLeaf,
   newRequirementLeafId,
+  type RequirementGroupForm,
   type RequirementLeafForm,
   type RequirementLeafType,
   type RequirementLeafTypedForm,
@@ -78,6 +91,9 @@ export interface RequirementEditorProps {
 /** Flat field stack keeps sentence operands on one baseline inside the inline row. */
 const SENTENCE_FIELD_STACK = 'space-y-0'
 const SENTENCE_OPERATOR_CLASS = 'text-style-supporting'
+
+const CONDITION_SET_TITLE_CLASSES = 'text-style-label'
+const CONDITION_SET_SUMMARY_CLASSES = 'leading-snug text-style-caption'
 
 function useRequirementFieldValidation(fieldPath: string, fieldStateMessage?: string) {
   const { errors } = useFormState()
@@ -401,8 +417,10 @@ interface ConditionSetEditorProps {
   idPrefix: string
   setPath: string
   setIndex: number
+  fieldKey: string
   maxCharacterLevel: number
   size: FieldSize
+  addConditionSize: ReturnType<typeof resolveArrayAddButtonSize>
   onRemove: () => void
 }
 
@@ -410,11 +428,14 @@ function ConditionSetEditor({
   idPrefix,
   setPath,
   setIndex,
+  fieldKey,
   maxCharacterLevel,
   size,
+  addConditionSize,
   onRemove,
 }: ConditionSetEditorProps) {
   const { setValue, getValues } = useFormContext()
+  const group = useWatch({ name: setPath }) as RequirementGroupForm | undefined
   const requirementsPath = `${setPath}.requirements`
   const idPath = `${setPath}.id`
   useController({ name: idPath })
@@ -444,64 +465,76 @@ function ConditionSetEditor({
     }
   }, [getValues, setPath, setValue])
 
+  const normalizedGroup = group ?? { id: fieldKey, kind: 'all' as const, requirements: [] }
+  const title = formatRequirementConditionSetTitle(normalizedGroup, setIndex)
+  const summary = formatRequirementConditionSetSummary(normalizedGroup, maxCharacterLevel)
+
   return (
-    <fieldset
-      aria-label={conditionSetAriaLabel(setIndex)}
-      className={cn(fieldArrayItemVariants(), 'space-y-4')}
-    >
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <RadioGroupField
-            id={`${idPrefix}-match-rule`}
-            name={kindField.name}
-            label={MATCH_RULE_LABEL}
-            options={[...MATCH_RULE_OPTIONS]}
-            value={kindField.value}
-            onValueChange={kindField.onChange}
-            onBlur={kindField.onBlur}
-            error={kindValidation.error}
-            size={size}
-          />
-        </div>
-        <ActionButton
-          action="remove"
-          variant="ghost"
-          size="icon-md"
-          className="shrink-0"
-          aria-label={removeConditionSetLabel(setIndex)}
-          onClick={onRemove}
+    <CollapsibleListItem
+      itemId={`${idPrefix}-${fieldKey}`}
+      toolbarAriaLabel={conditionSetAriaLabel(setIndex)}
+      collapsible
+      defaultCollapsed={false}
+      header={<span className={CONDITION_SET_TITLE_CLASSES}>{title}</span>}
+      summary={summary ? <p className={CONDITION_SET_SUMMARY_CLASSES}>{summary}</p> : undefined}
+      actions={
+        <ArrayItemActionsRail
+          removeAriaLabel={removeConditionSetLabel(setIndex)}
+          canRemove
+          onRemove={onRemove}
         />
-      </div>
-
-      <div className="space-y-2">
-        {fields.map((field, conditionIndex) => (
-          <Fragment key={field[REQUIREMENT_FIELD_ARRAY_KEY]}>
-            {conditionIndex > 0 ? (
-              <LogicConnectorChip operator={groupKind === 'any' ? 'OR' : 'AND'} align="start" />
-            ) : null}
-            <ConditionSentenceRow
-              idPrefix={`${idPrefix}-condition-${conditionIndex}`}
-              leafPath={`${setPath}.requirements.${conditionIndex}`}
-              setIndex={setIndex}
-              conditionIndex={conditionIndex}
-              canRemove={fields.length > 1}
-              maxCharacterLevel={maxCharacterLevel}
+      }
+      body={
+        <FormSectionProvider density="compact">
+          <div className="space-y-4">
+            <RadioGroupField
+              id={`${idPrefix}-match-rule`}
+              name={kindField.name}
+              label={MATCH_RULE_LABEL}
+              options={[...MATCH_RULE_OPTIONS]}
+              value={kindField.value}
+              onValueChange={kindField.onChange}
+              onBlur={kindField.onBlur}
+              error={kindValidation.error}
               size={size}
-              onRemove={() => remove(conditionIndex)}
             />
-          </Fragment>
-        ))}
-      </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => append(newRequirementDraftLeaf())}
-      >
-        {ADD_CONDITION_LABEL}
-      </Button>
-    </fieldset>
+            <div className="space-y-2">
+              {fields.map((field, conditionIndex) => (
+                <Fragment key={field[REQUIREMENT_FIELD_ARRAY_KEY]}>
+                  {conditionIndex > 0 ? (
+                    <LogicConnectorChip
+                      operator={groupKind === 'any' ? 'OR' : 'AND'}
+                      align="start"
+                    />
+                  ) : null}
+                  <ConditionSentenceRow
+                    idPrefix={`${idPrefix}-condition-${conditionIndex}`}
+                    leafPath={`${setPath}.requirements.${conditionIndex}`}
+                    setIndex={setIndex}
+                    conditionIndex={conditionIndex}
+                    canRemove={fields.length > 1}
+                    maxCharacterLevel={maxCharacterLevel}
+                    size={size}
+                    onRemove={() => remove(conditionIndex)}
+                  />
+                </Fragment>
+              ))}
+            </div>
+
+            <CollectionAddControl
+              label={ADD_CONDITION_LABEL}
+              enabled
+              variant="text"
+              size={addConditionSize}
+              showIcon
+              className="self-start"
+              onClick={() => append(newRequirementDraftLeaf())}
+            />
+          </div>
+        </FormSectionProvider>
+      }
+    />
   )
 }
 
@@ -513,14 +546,30 @@ export function RequirementEditor({
   name,
   maxCharacterLevel = MAX_CHARACTER_LEVEL,
 }: RequirementEditorProps) {
-  const size = useFieldPresentationSize()
+  const presentationSize = useFieldPresentationSize()
+  const addButtonSize = resolveArrayAddButtonSize(presentationSize, undefined, 'inline', 'text')
+  const size = presentationSize
   const groupsPath = `${name}.groups`
   const { fields, append, remove } = useFieldArray({
     name: groupsPath,
     keyName: REQUIREMENT_FIELD_ARRAY_KEY,
   })
+
   return (
-    <FieldGroup legend={CONDITION_SETS_HEADING} headingScale="field">
+    <FieldGroup
+      legend={CONDITION_SETS_HEADING}
+      headingScale="field"
+      legendAction={
+        <CollectionAddControl
+          label={ADD_CONDITION_SET_LABEL}
+          enabled
+          variant="text"
+          size={addButtonSize}
+          showIcon
+          onClick={() => append(newRequirementGroup())}
+        />
+      }
+    >
       {fields.length === 0 ? (
         <Text variant="supporting">{EMPTY_CONDITION_SETS_HINT}</Text>
       ) : (
@@ -532,23 +581,16 @@ export function RequirementEditor({
                 idPrefix={`requirement-editor-set-${setIndex}`}
                 setPath={`${groupsPath}.${setIndex}`}
                 setIndex={setIndex}
+                fieldKey={String(field[REQUIREMENT_FIELD_ARRAY_KEY])}
                 maxCharacterLevel={maxCharacterLevel}
                 size={size}
+                addConditionSize={addButtonSize}
                 onRemove={() => remove(setIndex)}
               />
             </Fragment>
           ))}
         </div>
       )}
-
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => append(newRequirementGroup())}
-      >
-        {ADD_CONDITION_SET_LABEL}
-      </Button>
     </FieldGroup>
   )
 }

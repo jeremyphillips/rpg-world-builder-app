@@ -7,6 +7,8 @@ import {
 } from '@rpg/contracts'
 
 import {
+  formatRequirementConditionSetSummary,
+  formatRequirementConditionSetTitle,
   formatRequirementEditorPreview,
   createPrerequisiteEditorSchema,
 } from './requirement-editor-form'
@@ -180,6 +182,55 @@ describe('SRD feat prerequisite round-trips', () => {
       expect(roundTripped).toEqual(feat.prerequisite)
     })
   }
+})
+
+describe('formatRequirementConditionSetTitle', () => {
+  it('falls back to the set index when no typed leaves exist', () => {
+    expect(
+      formatRequirementConditionSetTitle(
+        { id: 'g1', kind: 'all', requirements: [{ id: 'l1' }] },
+        0,
+      ),
+    ).toBe('Condition set 1')
+  })
+
+  it('deduplicates leaf types in first-seen order and appends condition', () => {
+    expect(
+      formatRequirementConditionSetTitle(
+        {
+          id: 'g1',
+          kind: 'any',
+          requirements: [
+            { id: 'l1', type: 'abilityMinimum', ability: 'str', minimum: 13 },
+            { id: 'l2', type: 'minLevel', level: 4 },
+            { id: 'l3', type: 'abilityMinimum', ability: 'dex', minimum: 13 },
+          ],
+        },
+        1,
+      ),
+    ).toBe('Ability score and Character level condition')
+  })
+})
+
+describe('formatRequirementConditionSetSummary', () => {
+  it('formats preview expression for the set only', () => {
+    const group = {
+      id: 'g1',
+      kind: 'all' as const,
+      requirements: [{ id: 'l1', type: 'minLevel' as const, level: 4 }],
+    }
+    expect(formatRequirementConditionSetSummary(group)).toBe('Level 4+')
+  })
+
+  it('returns undefined when nothing in the set is previewable', () => {
+    expect(
+      formatRequirementConditionSetSummary({
+        id: 'g1',
+        kind: 'all',
+        requirements: [{ id: 'l1' }],
+      }),
+    ).toBeUndefined()
+  })
 })
 
 describe('formatRequirementEditorPreview', () => {

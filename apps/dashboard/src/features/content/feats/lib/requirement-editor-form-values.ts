@@ -220,7 +220,8 @@ function groupToExpression(
   return { kind: 'all', requirements }
 }
 
-function groupToPreviewExpression(
+/** Best-effort preview expression for one condition set while the author is editing. */
+export function requirementGroupToPreviewExpression(
   group: RequirementGroupForm,
   maxLevel: number = MAX_CHARACTER_LEVEL,
 ): RequirementExpression | undefined {
@@ -247,7 +248,7 @@ export function requirementEditorToPreviewExpression(
   maxLevel: number = MAX_CHARACTER_LEVEL,
 ): RequirementExpression | undefined {
   const groupExpressions = normalizeEditorValue(value)
-    .groups.map((group) => groupToPreviewExpression(group, maxLevel))
+    .groups.map((group) => requirementGroupToPreviewExpression(group, maxLevel))
     .filter((expr): expr is RequirementExpression => expr != null)
 
   if (groupExpressions.length === 0) return undefined

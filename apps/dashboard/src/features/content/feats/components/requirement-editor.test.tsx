@@ -167,7 +167,9 @@ describe('RequirementEditor', () => {
     await user.click(screen.getByRole('button', { name: /Remove condition set 2/i }))
 
     await waitFor(() => {
-      expect(screen.queryByRole('group', { name: 'Condition set 2' })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /Remove condition set 2/i }),
+      ).not.toBeInTheDocument()
     })
   })
 
