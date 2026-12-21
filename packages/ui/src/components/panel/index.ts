@@ -14,6 +14,7 @@ export {
 export { DividedStack, type DividedStackProps } from './divided-stack'
 export { Panel, type PanelElement, type PanelProps } from './panel'
 export {
+  PANEL_CLASS_SPECS,
   PANEL_DENSITIES,
   PANEL_TONES,
   panelVariants,

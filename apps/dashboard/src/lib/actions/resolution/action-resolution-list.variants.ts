@@ -4,7 +4,7 @@ import { buildActionResolutionIssueRowVariantMap } from './action-resolution-row
 
 /** Scrollable resolution list inside action dialogs. Rows own their inset. */
 export const actionResolutionListVariants =
-  'ui-panel ui-panel--subtle ui-border--default ui-panel--comfortable ui-panel--bleed max-h-[min(50vh,18rem)] overflow-y-auto'
+  'ui-panel ui-panel--subtle ui-panel--comfortable ui-panel--bleed max-h-[min(50vh,18rem)] overflow-y-auto'
 
 export const actionResolutionRowVariants = cva('flex items-start gap-3 px-3 py-2.5 text-sm', {
   variants: {

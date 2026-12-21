@@ -25,6 +25,7 @@ function expectSurfaceRelativeNeutralBorderMix(block: string): void {
 describe('pill and badge surfaces', () => {
   const pillCss = readFileSync(join(statusDir, 'pill.css'), 'utf8')
   const badgeCss = readFileSync(join(statusDir, 'badge.css'), 'utf8')
+  const chipCss = readFileSync(join(statusDir, 'chip.css'), 'utf8')
   const uiBorderCss = readFileSync(join(statusDir, '../border-strength/ui-border.css'), 'utf8')
   const surfaceUtilitiesCss = readFileSync(
     join(stylesDir, 'surface-relative-chrome.utilities.css'),
@@ -75,5 +76,19 @@ describe('pill and badge surfaces', () => {
       )
       expect(individualBlock, modifier).toBeDefined()
     }
+  })
+
+  it('folds removable chip border mix and standalone focus onto semantic selectors', () => {
+    const removable = chipCss.match(/\.ui-chip--removable\s*\{[^}]+\}/)?.[0]
+    expect(removable).toBeDefined()
+    expectSurfaceRelativeNeutralBorderMix(removable!)
+    expect(removable).toContain('--ui-pill-border: var(--ui-border-color)')
+
+    expect(chipCss).toMatch(
+      /\.ui-chip--interactive:focus-visible\s*\{[^}]*box-shadow:\s*var\(--ui-focus-ring-standalone\)/,
+    )
+    expect(chipCss).toMatch(
+      /\.ui-chip__remove:focus-visible\s*\{[^}]*box-shadow:\s*var\(--ui-focus-ring-standalone\)/,
+    )
   })
 })
