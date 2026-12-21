@@ -82,7 +82,12 @@ export function groupedValueSlotClasses(
     return cn(padding, 'ui-select-value', 'shrink-0')
   }
 
-  return cn(padding, options.prose && UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS)
+  // Fill only for standalone prose triggers; grouped slots stay content-sized so joined
+  // pairs keep intrinsic segment width and caret columns inside the shell.
+  return cn(
+    padding,
+    options.prose && options.position === 'standalone' && UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
+  )
 }
 
 export function selectValueSlotGhostClasses(_size: FieldSize): string {

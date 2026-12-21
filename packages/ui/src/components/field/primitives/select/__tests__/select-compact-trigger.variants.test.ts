@@ -80,10 +80,14 @@ describe('select-compact-trigger variants', () => {
     expect(groupedEndLabelSegmentShellClasses('md')).toContain('ui-field-group--md')
   })
 
-  it('uses fill modifier for prose value slots', () => {
-    const classes = groupedValueSlotClasses('md', { position: 'standalone', prose: true })
-    expect(classes).toContain('ui-field-group__value-slot--fill')
-    expect(classes).toContain('ui-field-group__value-slot--standalone')
-    expect(classes).not.toContain('flex-1')
+  it('uses fill modifier for standalone prose value slots only', () => {
+    const standalone = groupedValueSlotClasses('md', { position: 'standalone', prose: true })
+    expect(standalone).toContain('ui-field-group__value-slot--fill')
+    expect(standalone).toContain('ui-field-group__value-slot--standalone')
+    expect(standalone).not.toContain('flex-1')
+
+    const groupedEnd = groupedValueSlotClasses('md', { position: 'end', prose: true })
+    expect(groupedEnd).toContain('ui-field-group__value-slot--end')
+    expect(groupedEnd).not.toContain('ui-field-group__value-slot--fill')
   })
 })

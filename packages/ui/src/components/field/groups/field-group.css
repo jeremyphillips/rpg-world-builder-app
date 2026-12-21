@@ -271,17 +271,27 @@
 
   /* --- Value slot (flex row + position padding) --- */
 
+  /* Content-sized by default — width:100% here blew out joined-pair segments and shoved carets. */
   .ui-field-group__value-slot {
     display: flex;
     min-width: 0;
     min-height: 0;
-    width: 100%;
     align-items: center;
     text-align: start;
   }
 
+  /*
+   * Compact text sizing uses overlapping ghost labels (max width). field-group.css loads after
+   * select.css, so the flex base would otherwise win and lay ghosts in a row (sum of labels).
+   */
+  .ui-field-group__value-slot.ui-select-value {
+    display: grid;
+  }
+
+  /* Prose / standalone fill beside a caret — grow into the trigger, do not force 100% width. */
   .ui-field-group__value-slot--fill {
-    flex: 1;
+    flex: 1 1 0%;
+    min-width: 0;
   }
 
   .ui-field-group__value-slot--start {
