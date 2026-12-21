@@ -79,6 +79,11 @@ type ButtonDropdownSharedProps = {
   supportingWrap?: boolean
   /** When false, suppress alias captions on leaf rows (acquisition menus). */
   showItemAliases?: boolean
+  /** Controlled open state — pairs with `onOpenChange`. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** When the menu opens, drill into this family navigation id when present. */
+  defaultFamilyNavId?: string
 }
 
 /** Searchable menus derive panel copy from `noun` (or `searchNoun` when the subject differs). */

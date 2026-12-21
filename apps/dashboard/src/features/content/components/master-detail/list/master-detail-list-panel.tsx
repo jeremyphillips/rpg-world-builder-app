@@ -64,6 +64,8 @@ export type MasterDetailListGroup = {
   items: MasterDetailListItem[]
   /** Section empty copy — defaults to the panel's flat `itemNoun` empty label. */
   emptyLabel?: string
+  /** Optional recommendation band above items or the section empty state. */
+  recommendation?: ReactNode
 }
 
 export type MasterDetailListPanelProps = {
@@ -267,6 +269,7 @@ function MasterDetailListScroll({
                 <MasterDetailListAddButton addLabel={addLabel} onAdd={group.onAdd} />
               )}
             </div>
+            {group.recommendation}
             {group.items.length > 0 ? (
               <MasterDetailListRows
                 items={group.items}

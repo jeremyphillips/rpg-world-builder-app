@@ -769,3 +769,12 @@ export function createEquippedWeaponAcquisition(equipmentId: string): {
     action: { id: createMonsterRowId(), kind: 'weapon', equipmentEntryId: entryId },
   }
 }
+
+export {
+  openFamilyChooser,
+  monsterActionFamilyRecommendationSuppressed,
+  monsterActionRowMatchesFamilyReference,
+  type MonsterActionFamilyChooserAcquisitionContext,
+  type MonsterActionFamilyReference,
+  type OpenMonsterActionFamilyChooserResult,
+} from './monster-action-family-chooser.lib'
