@@ -42,17 +42,19 @@ function ClassFeatureLevelGroupRows({ group }: { group: LevelGroup }) {
       <TableRow
         key={item.id}
         id={isFirstInGroup ? anchorId : undefined}
+        paint="default"
         className={classFeatureLevelTableRowClasses}
       >
         {isFirstInGroup ? (
           <TableCell
             rowSpan={group.items.length}
+            paint="default"
             className={classFeatureLevelTableLevelCellClasses}
           >
             Level {group.level}
           </TableCell>
         ) : null}
-        <TableCell className="align-top">
+        <TableCell paint="default" className="align-top">
           <div className={classFeatureLevelTableFeatureBlockClasses}>
             <Heading
               variant="subsection"

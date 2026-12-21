@@ -48,8 +48,8 @@
 @import '../components/card/card.css';
 @import '../components/list/destination-list.css';
 @import '../components/data-table/table.css';
+@import '../components/data-table/table-compact.css';
 @import '../components/data-table/data-table.css';
-@import '../components/field/editable-grid-field/editable-grid.css';
 @import '../components/media/media-crop-editor.css';
 @import '../components/media/media-emblem-editor.css';
 @import '../components/copy-scale/copy-scale.css';

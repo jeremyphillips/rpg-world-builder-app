@@ -4,7 +4,6 @@ import * as React from 'react'
 
 import type { ReactNode } from 'react'
 
-import { cn } from '../../../lib/utils'
 import { Button } from '../../button/button.client'
 import { ConfirmDialog } from '../../dialog/modal/confirm-dialog.client'
 import {
@@ -303,11 +302,16 @@ export function EditableGrid({
     <Table className={editableGridTableVariants}>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col" className={editableGridStickyHeaderVariants}>
+          <TableHead scope="col" paint="none" className={editableGridStickyHeaderVariants}>
             {ROW_LABEL_HEADER}
           </TableHead>
           {columns.map((column) => (
-            <TableHead key={column.key} scope="col" className={editableGridHeaderCellVariants}>
+            <TableHead
+              key={column.key}
+              scope="col"
+              paint="none"
+              className={editableGridHeaderCellVariants}
+            >
               <EditableGridColumnHeader
                 column={column}
                 templates={templates?.[column.key]}
@@ -327,16 +331,13 @@ export function EditableGrid({
       <TableBody>
         {rowIndexes.map((rowIndex) => (
           <TableRow key={rowIndex} className="group">
-            <TableHead
-              scope="row"
-              className={cn(editableGridStickyCellVariants, 'text-center font-medium')}
-            >
+            <TableHead scope="row" paint="none" className={editableGridStickyCellVariants}>
               {rowLabel(rowIndex)}
             </TableHead>
             {columns.map((column) => {
               const cell = value[column.key]?.[rowIndex] ?? null
               return (
-                <TableCell key={column.key} className={editableGridDataCellVariants}>
+                <TableCell key={column.key} paint="none" className={editableGridDataCellVariants}>
                   {column.control === 'select' ? (
                     <EditableGridSelectCell
                       column={column}

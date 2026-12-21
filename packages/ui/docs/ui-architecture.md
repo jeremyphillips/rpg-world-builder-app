@@ -169,23 +169,26 @@ The registry records gaps ("No owner yet") explicitly. It grows only when a fami
 
 ### Single-owner responsibilities
 
-| UI responsibility              | Canonical owner                                                   |
-| ------------------------------ | ----------------------------------------------------------------- |
-| Interactive button chrome      | `Button` (split actions: `SplitButton`)                           |
-| Button-shaped link navigation  | `ButtonLink`                                                      |
-| Inline / text link navigation  | `Link`                                                            |
-| Table filter presentation      | `DataTableFilterChrome`                                           |
-| Compact sort selection         | `SortMenu`                                                        |
-| Callout or warning surface     | `Alert`                                                           |
-| Transient feedback             | `Toast`                                                           |
-| Catalog picking                | `CatalogPickerSheet` (composes `Sheet`)                           |
-| Key/value metadata             | `MetadataList`                                                    |
-| Completed decision summaries   | `DecisionSummaryPanel` + `mapSummaryDecisionRowsToSelectionProps` |
-| Inline metadata separators     | `InlineMetadata`                                                  |
-| Tabs                           | `Tabs`                                                            |
-| Multi-step flow                | `Wizard`                                                          |
-| Page width shell (dashboard)   | `PageShell`                                                       |
-| Popover / menu content surface | `popoverContentVariants` (`ui-popover-content`)                   |
+| UI responsibility               | Canonical owner                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Interactive button chrome       | `Button` (split actions: `SplitButton`)                                                                                                    |
+| Button-shaped link navigation   | `ButtonLink`                                                                                                                               |
+| Inline / text link navigation   | `Link`                                                                                                                                     |
+| Table filter presentation       | `DataTableFilterChrome`                                                                                                                    |
+| Native table shell              | `Table` (`ui-table` / section wrappers; `paint="default"` on row/head/cell for generic `ui-table__*` chrome; default `paint="none"`)       |
+| Progression compact table paint | `ui-table-compact` (`table-compact.css` — 70px columns, sticky head/cell, table-builder pin chrome; `EditableGrid`, dashboard `TableGrid`) |
+| Tabular collection UI           | `DataTable` (raw body cells + `ui-data-table__*` bands; does not use painted `TableHead` / `TableCell`)                                    |
+| Compact sort selection          | `SortMenu`                                                                                                                                 |
+| Callout or warning surface      | `Alert`                                                                                                                                    |
+| Transient feedback              | `Toast`                                                                                                                                    |
+| Catalog picking                 | `CatalogPickerSheet` (composes `Sheet`)                                                                                                    |
+| Key/value metadata              | `MetadataList`                                                                                                                             |
+| Completed decision summaries    | `DecisionSummaryPanel` + `mapSummaryDecisionRowsToSelectionProps`                                                                          |
+| Inline metadata separators      | `InlineMetadata`                                                                                                                           |
+| Tabs                            | `Tabs`                                                                                                                                     |
+| Multi-step flow                 | `Wizard`                                                                                                                                   |
+| Page width shell (dashboard)    | `PageShell`                                                                                                                                |
+| Popover / menu content surface  | `popoverContentVariants` (`ui-popover-content`)                                                                                            |
 
 ### Families with overlapping ownership
 

@@ -28,8 +28,12 @@ export function ProgressionTierSeparatorTableRow({
   if (label.trim() === '') return null
 
   return (
-    <TableRow>
-      <TableCell colSpan={colSpan} className={progressionTierSeparatorLabelVariants({ variant })}>
+    <TableRow paint="none">
+      <TableCell
+        colSpan={colSpan}
+        paint="none"
+        className={progressionTierSeparatorLabelVariants({ variant })}
+      >
         {label}
       </TableCell>
     </TableRow>

@@ -1,4 +1,9 @@
-import { cn, tableHeaderRowVariants } from '@rpg/ui'
+import {
+  cn,
+  tableHeaderRowVariants,
+  UI_TABLE_COMPACT_STICKY_PIN_CLASS,
+  UI_TABLE_COMPACT_STICKY_PIN_HEAD_CLASS,
+} from '@rpg/ui'
 
 // ---------------------------------------------------------------------------
 // Values grid — a bordered group that reads as a real table. The outer
@@ -20,12 +25,13 @@ export const tableBuilderValuesHeaderRowClasses = cn(
 
 export const tableBuilderValuesHeaderCellClasses = 'truncate'
 
-/** Sticky level column — matches editable-grid sticky row-header pattern. */
-export const tableBuilderValuesStickyLevelHeaderClasses =
-  'sticky left-0 z-20 truncate bg-background shadow-[1px_0_0_0_var(--border)]'
+/** Sticky level column — shared compact pin chrome; width from {@link TABLE_BUILDER_LEVEL_TRACK}. */
+export const tableBuilderValuesStickyLevelHeaderClasses = cn(
+  UI_TABLE_COMPACT_STICKY_PIN_HEAD_CLASS,
+  'truncate',
+)
 
-export const tableBuilderValuesStickyLevelCellClasses =
-  'sticky left-0 z-10 bg-background shadow-[1px_0_0_0_var(--border)]'
+export const tableBuilderValuesStickyLevelCellClasses = UI_TABLE_COMPACT_STICKY_PIN_CLASS
 
 export const tableBuilderValuesRowClasses = 'grid items-center gap-2 px-2.5 py-1.5'
 
