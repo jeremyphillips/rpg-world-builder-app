@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 import { Field } from '../../../../../components/field/anatomy/field.client'
 import { FieldLayout } from '../../../../../components/field/anatomy/field-layout'
 import { Input } from '../../../../../components/field/primitives/input/input.client'
-import { fieldRowParticipationClasses } from '../../../../../components/field/anatomy/field-root.lib'
 
 import { ArrayItemAnatomyGrid } from './array-item-anatomy-grid.client'
 import {
@@ -112,7 +111,7 @@ describe('ArrayItemAnatomyGrid', () => {
 
     const fields = grid?.querySelectorAll('[data-field-anatomy][data-field-row-participant]')
     expect(fields).toHaveLength(2)
-    expect(fields?.[0]).toHaveClass(...fieldRowParticipationClasses.split(' '))
+    expect(fields?.[0]).toHaveAttribute('data-field-row-participant', '')
     expect((fields?.[0] as HTMLElement).style.gridColumn).toBe('1')
     expect((fields?.[0] as HTMLElement).style.gridRow).toBe('1 / -1')
     expect((fields?.[1] as HTMLElement).style.gridColumn).toBe('2')

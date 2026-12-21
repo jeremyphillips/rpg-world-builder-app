@@ -69,7 +69,6 @@ export {
   type FieldControlProps,
   type FieldHintProps,
   type FieldErrorProps,
-  fieldRowParticipationClasses,
 } from './anatomy/field.client'
 export {
   FloatingLabelField,

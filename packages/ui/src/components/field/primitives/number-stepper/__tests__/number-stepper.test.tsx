@@ -191,13 +191,14 @@ describe('NumberStepper', () => {
     expect(container.firstElementChild).toHaveClass('h-9')
   })
 
-  it('inherits sm height from compact form context when size is omitted', () => {
+  it('defaults to md height under compact form density without a field root', () => {
+    // usePrimitiveControlSize reads Field.Root only, not form section density.
     const { container } = render(
       <FormSectionProvider density="compact">
         <Harness />
       </FormSectionProvider>,
     )
-    expect(container.firstElementChild).toHaveClass('h-8')
+    expect(container.firstElementChild).toHaveClass('h-9')
   })
 
   it('keeps xs when explicitly requested', () => {

@@ -98,25 +98,8 @@ export function resolveFieldAnatomyHeaderBodyStackClassName(size: FieldSizeToken
   return fieldAnatomyStackVariants({ size })
 }
 
-/** Subgrid row track for label regions inside {@link fieldRowParticipationClasses} columns. */
-export const fieldAnatomyLabelRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-1 in-data-[field-row-participant]:row-end-2'
-
-/** Subgrid row track for control regions inside row participants. */
-export const fieldAnatomyControlRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-2 in-data-[field-row-participant]:row-end-3'
-
-/** Subgrid row track for message regions inside row participants. */
-export const fieldAnatomyMessageRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-3 in-data-[field-row-participant]:row-end-4'
-
 /** Heading region for flat three-region anatomy (`ui-field` owns region gap). */
-export const fieldHeadingRegionVariants = cva(
-  cn(
-    'ui-field__heading min-w-0 in-data-[field-row-participant]:self-end',
-    fieldAnatomyLabelRegionRowTrackClasses,
-  ),
-)
+export const fieldHeadingRegionVariants = cva('ui-field__heading')
 
 /** @deprecated Import {@link fieldHeadingRegionVariants}. */
 export const fieldLabelRegionVariants = fieldHeadingRegionVariants
@@ -125,24 +108,21 @@ export const fieldLabelRegionVariants = fieldHeadingRegionVariants
  * Message region for flat three-region anatomy.
  * Column spacing is owned by {@link fieldHeadingRegionVariants} parent `ui-field` row-gap.
  */
-export const fieldMessageRegionVariants = cva(
-  cn('ui-field__message min-w-0', fieldAnatomyMessageRegionRowTrackClasses),
-  {
-    variants: {
-      /** Heading region omitted — message owns the control→meta gap in composition. */
-      controlLeadingEdge: {
-        true: 'ui-field__message--control-leading-edge',
-        false: '',
-      },
-    },
-    defaultVariants: {
-      controlLeadingEdge: false,
+export const fieldMessageRegionVariants = cva('ui-field__message', {
+  variants: {
+    /** Heading region omitted — message owns the control→meta gap in composition. */
+    controlLeadingEdge: {
+      true: 'ui-field__message--control-leading-edge',
+      false: '',
     },
   },
-)
+  defaultVariants: {
+    controlLeadingEdge: false,
+  },
+})
 
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */
-export const fieldControlRegionClasses = cn('min-w-0', fieldAnatomyControlRegionRowTrackClasses)
+export const fieldControlRegionClasses = ''
 
 /** Comfortable default — prefer {@link fieldAnatomyStackVariants} when `size` is known. */
 export const fieldAnatomyStackClasses = fieldAnatomyStackVariants({ size: 'md' })

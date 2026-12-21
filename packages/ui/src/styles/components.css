@@ -8,6 +8,7 @@
 @import '../components/field/anatomy/floating-label-field.css';
 @import '../components/button/button.css';
 @import '../components/field/anatomy/field-control.css';
+@import '../components/field/primitives/number-input/number-input.css';
 @import '../components/field/anatomy/field-presentation.css';
 @import '../components/field/anatomy/field-anatomy.css';
 @import '../form/presentation/form-heading-row/form-heading-row.css';

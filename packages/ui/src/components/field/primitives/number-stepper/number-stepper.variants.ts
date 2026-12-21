@@ -2,6 +2,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../../lib/utils'
 import { borderStrength } from '../../../border-strength/border-strength'
+import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import { resolveCompactControlStepperButtonClasses } from '../../../compact-control/compact-control.styles'
 import type { FieldSizeToken } from '../../anatomy/field-sizing.variants'
 import { fieldControlSizeClasses } from '../../anatomy/field-sizing.variants'
@@ -70,10 +71,11 @@ export const numberStepperButtonVariants = cva(
 
 export const numberStepperInputVariants = cva(
   cn(
-    'shrink-0 border-y-0 bg-input text-center text-foreground tabular-nums outline-none [appearance:textfield]',
+    'shrink-0 border-y-0 bg-input text-center text-foreground outline-none',
     'border-x',
     borderStrength('subtle'),
-    '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus-visible:ring-0',
+    UI_FIELD_CONTROL_NUMERIC_CLASS,
+    'focus-visible:ring-0',
   ),
   {
     variants: {
@@ -236,8 +238,10 @@ export const numberStepperValuePrefixVariants = 'pointer-events-none shrink-0 ta
 
 export const numberStepperPrefixedSlotVariants = 'flex items-center justify-center'
 
-export const numberStepperPrefixedInputVariants =
-  'min-w-0 flex-1 border-0 bg-transparent p-0 text-center text-inherit outline-none [appearance:textfield] focus-visible:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+export const numberStepperPrefixedInputVariants = cn(
+  'min-w-0 flex-1 border-0 bg-transparent p-0 text-center text-inherit outline-none focus-visible:ring-0',
+  UI_FIELD_CONTROL_NUMERIC_CLASS,
+)
 
 export type NumberStepperDigits = keyof (typeof numberStepperWidthVariants)['md']
 

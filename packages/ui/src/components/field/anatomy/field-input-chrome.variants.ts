@@ -18,7 +18,7 @@ import {
 export const fieldInputInvalidClasses = UI_FIELD_GROUP_INVALID_CLASS
 
 /** Grouped field shell base — border, fill, and focus-within ring on the outer wrapper. */
-export const fieldGroupedShellClasses = cn('grid items-center', UI_FIELD_GROUP_BLOCK_CLASS)
+export const fieldGroupedShellClasses = UI_FIELD_GROUP_BLOCK_CLASS
 
 /** Stretch layout: input grows, trailing segment stays intrinsic width. */
 export const fieldGroupedShellStretchLayoutClasses = UI_FIELD_GROUP_STRETCH_LAYOUT_CLASS

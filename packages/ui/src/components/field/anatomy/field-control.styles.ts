@@ -1,5 +1,7 @@
 export const UI_FIELD_CONTROL_BLOCK_CLASS = 'ui-field-control' as const
 
+export const UI_FIELD_CONTROL_NUMERIC_CLASS = 'ui-field-control--numeric' as const
+
 export const UI_FIELD_CONTROL_TRIGGER_CLASS = 'ui-field-control--trigger' as const
 
 export const UI_FIELD_CONTROL_TRIGGER_FILL_CLASS = 'ui-field-control--trigger-fill' as const

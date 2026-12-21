@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../../anatomy/field-control.styles'
 import {
   numberStepperButtonVariants,
+  numberStepperInputVariants,
+  numberStepperPrefixedInputVariants,
   numberStepperRootVariants,
   numberStepperRootWidthClass,
   numberStepperPrefixedInputSlotWidthClasses,
@@ -124,5 +127,12 @@ describe('numberStepperRootVariants', () => {
     expect(numberStepperRootVariants({ size: 'sm' })).toContain('h-8')
     expect(numberStepperRootVariants({ size: 'md' })).toContain('h-9')
     expect(numberStepperRootVariants({ size: 'lg' })).toContain('h-10')
+  })
+})
+
+describe('numberStepper value slot numeric appearance', () => {
+  it('applies ui-field-control--numeric on bordered and prefixed inputs', () => {
+    expect(numberStepperInputVariants({ size: 'md' })).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
+    expect(numberStepperPrefixedInputVariants).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
   })
 })

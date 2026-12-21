@@ -2,7 +2,6 @@
 import { Icon } from '../../../icon/icon'
 import type { IconSize } from '../../../icon/icon.types'
 
-import { cn } from '../../../../lib/utils'
 import {
   numberInputStepperButtonVariants,
   numberInputStepperVariants,
@@ -39,13 +38,11 @@ export function NumberInputSteppers({
 }: NumberInputSteppersProps) {
   return (
     <div
-      className={cn(
-        numberInputStepperVariants({ size, grouped }),
-        'pointer-events-none opacity-0 transition-opacity',
-        'group-hover:pointer-events-auto group-hover:opacity-100',
-        'group-focus-within:pointer-events-auto group-focus-within:opacity-100',
-        disabled && 'hidden',
-      )}
+      className={numberInputStepperVariants({
+        size,
+        grouped,
+        disabled: Boolean(disabled),
+      })}
     >
       <button
         type="button"

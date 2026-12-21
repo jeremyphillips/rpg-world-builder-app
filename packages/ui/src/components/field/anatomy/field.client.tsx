@@ -128,8 +128,6 @@ export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
   rowParticipation?: boolean
 }
 
-export { fieldRowParticipationClasses } from './field-root.lib'
-
 const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
   (
     {

@@ -5,13 +5,7 @@ import { FormFieldLabel } from '../../../../form/presentation/form-field-label.c
 import { Field } from '../field.client'
 import { FieldRowAnatomyProvider } from '../field-row-anatomy.context'
 import { FieldLayout } from '../field-layout'
-import {
-  fieldAnatomyControlRegionRowTrackClasses,
-  fieldAnatomyLabelRegionRowTrackClasses,
-  fieldAnatomyMessageRegionRowTrackClasses,
-  fieldLabelRegionVariants,
-  fieldMessageRegionVariants,
-} from '../field.variants'
+import { fieldLabelRegionVariants, fieldMessageRegionVariants } from '../field.variants'
 
 describe('FieldLayout three-region anatomy', () => {
   it('emits label, control, and message regions as Field.Root children', () => {
@@ -148,7 +142,7 @@ describe('FieldLayout three-region anatomy', () => {
 })
 
 describe('field anatomy region row tracks', () => {
-  it('assigns explicit subgrid rows when nested in a row participant', () => {
+  it('marks row participants and keeps region shells free of row utilities', () => {
     const { container } = render(
       <FieldRowAnatomyProvider>
         <Field.Root id="mode" anatomy rowParticipation>
@@ -160,15 +154,15 @@ describe('field anatomy region row tracks', () => {
       </FieldRowAnatomyProvider>,
     )
 
-    expect(container.querySelector('[data-field-label-region]')).toHaveClass(
-      ...fieldAnatomyLabelRegionRowTrackClasses.split(' '),
-    )
-    expect(container.querySelector('[data-field-control-region]')).toHaveClass(
-      ...fieldAnatomyControlRegionRowTrackClasses.split(' '),
-    )
-    expect(container.querySelector('[data-field-message-region]')).toHaveClass(
-      ...fieldAnatomyMessageRegionRowTrackClasses.split(' '),
-    )
+    const participant = container.querySelector('[data-field-row-participant]')
+    expect(participant).not.toBeNull()
+    expect(participant).not.toHaveClass('row-span-3')
+
+    const labelRegion = container.querySelector('[data-field-label-region]')
+    const controlRegion = container.querySelector('[data-field-control-region]')
+    expect(labelRegion).toHaveClass('ui-field__heading')
+    expect(labelRegion?.className).not.toMatch(/in-data-\[field-row-participant\]/)
+    expect(controlRegion?.className).not.toMatch(/in-data-\[field-row-participant\]/)
   })
 })
 

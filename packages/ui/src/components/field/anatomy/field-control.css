@@ -291,6 +291,18 @@
     padding-inline-end: calc(var(--spacing) * 8);
   }
 
+  /* --- Numeric appearance (type=number, stepper value slots) --- */
+
+  .ui-field-control--numeric {
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+  }
+
+  .ui-field-control--numeric::-webkit-inner-spin-button,
+  .ui-field-control--numeric::-webkit-outer-spin-button {
+    appearance: none;
+  }
+
   /* --- SearchBar --- */
 
   .ui-search-bar {
