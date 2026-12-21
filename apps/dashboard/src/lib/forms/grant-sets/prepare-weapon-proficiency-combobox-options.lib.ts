@@ -8,20 +8,19 @@ import {
   type Equipment,
   type WeaponInventoryEntry,
 } from '@rpg/contracts'
-import type { FieldOption } from '@rpg/ui/form'
+import type { FieldOption, FieldOptionWeaponPossessionRecommendation } from '@rpg/ui/form'
 
-const MATCH_LABELS = new Set<string>([MATCHES_EQUIPPED_WEAPON_LABEL, MATCHES_OWNED_WEAPON_LABEL])
-
-function withoutMatchDescription(option: FieldOption): FieldOption {
-  if (option.description === undefined || !MATCH_LABELS.has(option.description)) return option
-  const { description: _description, ...rest } = option
-  return rest
+function weaponPossessionRank(
+  signal: FieldOptionWeaponPossessionRecommendation | undefined,
+): number {
+  if (!signal || signal.kind !== 'weapon-possession') return 2
+  return signal.possession === 'equipped' ? 0 : 1
 }
 
-function matchRank(option: FieldOption): number {
-  if (option.description === MATCHES_EQUIPPED_WEAPON_LABEL) return 0
-  if (option.description === MATCHES_OWNED_WEAPON_LABEL) return 1
-  return 2
+function withoutWeaponPossessionSignal(option: FieldOption): FieldOption {
+  if (option.recommendationSignal?.kind !== 'weapon-possession') return option
+  const { recommendationSignal: _signal, ...rest } = option
+  return rest
 }
 
 /** Specific-weapon options only. Equipped matches, then owned matches, then the original order. */
@@ -33,34 +32,43 @@ export function prepareWeaponProficiencyComboboxOptions(args: {
   selectedIds: ReadonlySet<string>
 }): FieldOption[] {
   const decorated = args.options.map((option) => {
-    if (args.selectedIds.has(option.value) || option.disabled)
-      return withoutMatchDescription(option)
+    if (args.selectedIds.has(option.value) || option.disabled) {
+      return withoutWeaponPossessionSignal(option)
+    }
 
     const weapon = args.equipmentCatalog.find(
       (row) => isWeaponEquipment(row) && weaponReferenceMatchesEquipment(option.value, row),
     )
-    if (!weapon || !isWeaponEquipment(weapon)) return withoutMatchDescription(option)
+    if (!weapon || !isWeaponEquipment(weapon)) return withoutWeaponPossessionSignal(option)
 
     const signal = resolveWeaponCrossRecommendation({
       equipment: weapon,
       targets: args.targets,
       inventory: args.inventory,
     })
-    if (signal?.kind !== 'missing_proficiency') return withoutMatchDescription(option)
+    if (signal?.kind !== 'missing_proficiency') return withoutWeaponPossessionSignal(option)
+
+    const possessionSignal: FieldOptionWeaponPossessionRecommendation = {
+      kind: 'weapon-possession',
+      possession: signal.possession,
+    }
+
+    const description =
+      signal.possession === 'equipped' ? MATCHES_EQUIPPED_WEAPON_LABEL : MATCHES_OWNED_WEAPON_LABEL
 
     return {
       ...option,
-      description:
-        signal.possession === 'equipped'
-          ? MATCHES_EQUIPPED_WEAPON_LABEL
-          : MATCHES_OWNED_WEAPON_LABEL,
+      recommendationSignal: possessionSignal,
+      description,
     }
   })
 
   return decorated
     .map((option, index) => ({ option, index }))
     .sort(
-      (left, right) => matchRank(left.option) - matchRank(right.option) || left.index - right.index,
+      (left, right) =>
+        weaponPossessionRank(left.option.recommendationSignal) -
+          weaponPossessionRank(right.option.recommendationSignal) || left.index - right.index,
     )
     .map((entry) => entry.option)
 }
@@ -70,7 +78,13 @@ export type WeaponProficiencyMissingRecommendation = {
   label: string
 }
 
-/** Owned or equipped weapons that lack specific proficiency — same eligibility as combobox match labels. */
+function hasWeaponPossessionSignal(option: FieldOption): option is FieldOption & {
+  recommendationSignal: FieldOptionWeaponPossessionRecommendation
+} {
+  return option.recommendationSignal?.kind === 'weapon-possession'
+}
+
+/** Owned or equipped weapons that lack specific proficiency — same eligibility as combobox possession signals. */
 export function resolveWeaponProficiencyMissingRecommendations(args: {
   options: readonly FieldOption[]
   equipmentCatalog: readonly Equipment[]
@@ -79,10 +93,7 @@ export function resolveWeaponProficiencyMissingRecommendations(args: {
   selectedIds: ReadonlySet<string>
 }): WeaponProficiencyMissingRecommendation[] {
   return prepareWeaponProficiencyComboboxOptions(args)
-    .filter(
-      (option): option is FieldOption & { description: string } =>
-        option.description !== undefined && MATCH_LABELS.has(option.description),
-    )
+    .filter(hasWeaponPossessionSignal)
     .map((option) => ({
       grantId: option.value,
       label: option.label,

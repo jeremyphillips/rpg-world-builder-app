@@ -1,21 +1,29 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider, useForm, type ControllerRenderProps } from 'react-hook-form'
 
 import type { ComboboxFieldConfig } from '../../../field-config'
 import { useComboboxFieldRecommendation } from './use-combobox-field-recommendation.client'
 
-function Probe({ config }: { config: ComboboxFieldConfig }) {
-  const recommendation = useComboboxFieldRecommendation(config)
+function Probe({ config, field }: { config: ComboboxFieldConfig; field: ControllerRenderProps }) {
+  const { recommendation } = useComboboxFieldRecommendation(config, field)
   if (!recommendation || !('content' in recommendation)) return null
   return <span>{recommendation.content}</span>
 }
 
 function Host({ config }: { config: ComboboxFieldConfig }) {
-  const form = useForm({ defaultValues: { mode: 'specific' } })
+  const form = useForm({ defaultValues: { mode: 'specific', items: [] as string[] } })
+  const field = {
+    name: 'items',
+    value: [] as string[],
+    onChange: vi.fn(),
+    onBlur: vi.fn(),
+    ref: vi.fn(),
+  } satisfies ControllerRenderProps
+
   return (
     <FormProvider {...form}>
-      <Probe config={config} />
+      <Probe config={config} field={field} />
     </FormProvider>
   )
 }

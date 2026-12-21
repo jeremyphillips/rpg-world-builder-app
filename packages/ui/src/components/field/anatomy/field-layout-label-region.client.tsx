@@ -2,7 +2,8 @@
 
 import type { ReactNode } from 'react'
 
-import { Field } from './field.client'
+import { Field, useFieldRootContext } from './field.client'
+import { isFieldRecommendationSummary } from './field-recommendation.types'
 import { fieldLabelHintStackClasses, type FieldHintPosition } from './field.variants'
 import { FieldRecommendationFieldContent } from './field-recommendation-field-content.client'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
@@ -68,10 +69,16 @@ export function FieldLayoutLabelRegionContent({
     label,
     autoRowIntrinsicSizing,
   })
+  const { controlId } = useFieldRootContext('FieldLayoutLabelRegionContent')
   if (!labelHintStack && !recommendation) return null
 
+  const summaryId =
+    recommendation && isFieldRecommendationSummary(recommendation)
+      ? `${controlId}-recommendation`
+      : undefined
+
   const recommendationNode = recommendation ? (
-    <FieldRecommendationFieldContent recommendation={recommendation} />
+    <FieldRecommendationFieldContent recommendation={recommendation} summaryId={summaryId} />
   ) : null
 
   return (

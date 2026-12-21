@@ -28,6 +28,7 @@ import type { EditableGridFieldRendererProps } from './fields/editable-grid-fiel
 import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
 import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
+import { useChoiceFieldRecommendation } from './fields/use-choice-field-recommendation.client'
 import type { StandardRegistryType } from './field-renderer-families.lib'
 import { renderTextField } from './fields/text-field-registry-renderer.client'
 import { renderNumberField } from './fields/number-stepper-field-registry-renderer.client'
@@ -87,11 +88,18 @@ function ChipsFieldCardinalityAdapter({
     emptyValue,
     config.omitImplicitDefault,
   )
+  const { recommendation, options: recommendationOptions } = useChoiceFieldRecommendation(config, {
+    options: config.options ?? [],
+    value: choiceField.value as string | string[] | undefined,
+    disabled: config.disabled,
+    namePrefix: args.namePrefix,
+  })
   return (
     <ChipsField
       {...shellFor({ config, field, ...args }, validation, bothSizes)}
       introText={config.introText}
-      options={config.options ?? []}
+      recommendation={recommendation}
+      options={recommendationOptions}
       multiple={config.multiple}
       max={config.max}
       chipSize={config.chipSize}

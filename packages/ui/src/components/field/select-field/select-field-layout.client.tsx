@@ -9,6 +9,7 @@ import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { FieldHintPosition } from '../anatomy/field.variants'
 import type { FieldValidationProps } from '../anatomy/field-validation-props'
 import type { FieldLabelVisibility } from '../../../form/form-heading.lib'
+import type { FieldLayoutRecommendation } from '../anatomy/field-recommendation.types'
 
 export type SelectFieldLayoutSharedProps = FieldValidationProps & {
   id: string
@@ -23,6 +24,7 @@ export type SelectFieldLayoutSharedProps = FieldValidationProps & {
   controlSize?: FieldSize
   chrome?: FieldChrome
   control: ReactElement | ReactNode
+  recommendation?: FieldLayoutRecommendation | null
 }
 
 export function SelectFieldSettingsLayout({
@@ -41,6 +43,7 @@ export function SelectFieldSettingsLayout({
   controlSize,
   chrome,
   control,
+  recommendation,
 }: SelectFieldLayoutSharedProps) {
   return (
     <FormField
@@ -59,6 +62,7 @@ export function SelectFieldSettingsLayout({
       controlSize={controlSize}
       labelPosition="settings"
       chrome={chrome}
+      recommendation={recommendation}
     >
       {control as ReactElement}
     </FormField>
@@ -81,6 +85,7 @@ export function SelectFieldInlineLayout({
   controlSize,
   chrome,
   control,
+  recommendation,
 }: SelectFieldLayoutSharedProps) {
   return (
     <FormField
@@ -100,6 +105,7 @@ export function SelectFieldInlineLayout({
       labelPosition="inline"
       chrome={chrome}
       wrapControl={false}
+      recommendation={recommendation}
     >
       {control as ReactElement}
     </FormField>
@@ -122,6 +128,7 @@ export function SelectFieldDefaultLayout({
   controlSize,
   chrome,
   control,
+  recommendation,
 }: SelectFieldLayoutSharedProps) {
   return (
     <FormField
@@ -140,6 +147,7 @@ export function SelectFieldDefaultLayout({
       controlSize={controlSize}
       chrome={chrome}
       wrapControl={false}
+      recommendation={recommendation}
     >
       {control as ReactElement}
     </FormField>

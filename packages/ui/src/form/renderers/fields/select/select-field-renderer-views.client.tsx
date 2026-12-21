@@ -12,6 +12,7 @@ import type { FieldValidationProps } from '../../../../components/field/anatomy/
 import { formMicroActionButtonProps } from '../../../form-micro-action'
 import type { SelectControlProjection } from '../../presence/standard-control-projections'
 import type { SelectFieldChromeProps } from './select-field-renderer.lib'
+import type { FieldLayoutRecommendation } from '../../../../components/field/anatomy/field-recommendation.types'
 
 type SelectChrome = SelectFieldChromeProps
 
@@ -85,6 +86,7 @@ type SelectFieldEditorViewProps = {
   onValueChange: (next: string) => void
   onClear: () => void
   resolvedOptions: readonly SelectFieldOptionListItem[]
+  recommendation?: FieldLayoutRecommendation | null
   validation: FieldValidationProps
   value: string
 }
@@ -99,6 +101,7 @@ export function SelectFieldEditorView({
   onValueChange,
   onClear,
   resolvedOptions,
+  recommendation,
   validation,
   value,
 }: SelectFieldEditorViewProps) {
@@ -121,6 +124,7 @@ export function SelectFieldEditorView({
       {...chrome}
       {...validation}
       onClear={onClear}
+      recommendation={recommendation}
     />
   )
 }

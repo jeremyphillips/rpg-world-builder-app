@@ -6,6 +6,14 @@ export type SelectOptionTrailing = {
   variant?: 'strong' | 'quiet'
 }
 
+/** Typed weapon possession signal for combobox ranking and annotations — not persisted. */
+export type FieldOptionWeaponPossessionRecommendation = {
+  kind: 'weapon-possession'
+  possession: 'equipped' | 'owned'
+}
+
+export type FieldOptionRecommendationSignal = FieldOptionWeaponPossessionRecommendation
+
 /** Option for the `select`, `radio`, `radioCard`, `chips`, and `combobox` field types. */
 export interface FieldOption {
   label: string
@@ -19,6 +27,8 @@ export interface FieldOption {
   trailingScope?: 'item' | 'both'
   /** Secondary line text (e.g. source badge copy). Included in combobox search when opted in. */
   description?: string
+  /** Feature-owned possession signal — prefer over description-string heuristics for recommendations. */
+  recommendationSignal?: FieldOptionRecommendationSignal
   /** Additional searchable strings (aliases, semantic terms). Matched as keywords in combobox search. */
   searchTerms?: readonly string[]
   /** Alternative names matched as keywords in combobox search. */

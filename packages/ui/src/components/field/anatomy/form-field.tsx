@@ -28,6 +28,7 @@ import {
 import type { FieldWidth } from './field-control.variants'
 import { cn } from '../../../lib/utils'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
+import { resolveRecommendationSummaryA11y } from './field-recommendation.lib'
 import { FieldRecommendationFieldContent } from './field-recommendation-field-content.client'
 import { resolveFieldLayoutRecommendation } from './field-recommendation.lib'
 import { showOwnedLabelSlot, useOwnedLabelVisibility } from './owned-label-visibility.lib'
@@ -119,6 +120,7 @@ function FormFieldSettingsRoot({
   controlBand = 'single-line',
   headerHasVisibleContent,
   recommendation,
+  recommendationSummaryA11y,
   heading,
   wrapControl,
   children,
@@ -126,6 +128,7 @@ function FormFieldSettingsRoot({
 }: Omit<FormFieldPropsShared, 'labelPosition'> & {
   headerHasVisibleContent: boolean
   recommendation: FieldLayoutRecommendation | null
+  recommendationSummaryA11y: ReturnType<typeof resolveRecommendationSummaryA11y>
   heading: ReactNode
   wrapControl: boolean
   children: ReactNode
@@ -149,7 +152,10 @@ function FormFieldSettingsRoot({
           {heading}
           <Field.Hint />
           {recommendation ? (
-            <FieldRecommendationFieldContent recommendation={recommendation} />
+            <FieldRecommendationFieldContent
+              recommendation={recommendation}
+              summaryId={recommendationSummaryA11y.recommendationSummaryId}
+            />
           ) : null}
         </div>
         <FieldControlRegionParticipationMount
@@ -201,6 +207,7 @@ function FormFieldSettingsRoot({
       controlSize={controlSize}
       width={width}
       labelVisibility={labelVisibility}
+      {...recommendationSummaryA11y}
     >
       {settingsBody}
     </Field.Root>
@@ -350,6 +357,7 @@ export function FormField({
   }, [presence.closeManual, presence.holdClosed])
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
   const resolvedRecommendation = resolveFieldLayoutRecommendation(hintPosition, recommendation)
+  const recommendationSummaryA11y = resolveRecommendationSummaryA11y(id, resolvedRecommendation)
   const hintInHeader = Boolean(hint) && (hintPosition ?? 'below-label') !== 'below-control'
   const ownedLabel = labelNode(label, info, required)
   const presenceControl =
@@ -405,6 +413,7 @@ export function FormField({
           controlBand={controlBand}
           headerHasVisibleContent={headerHasVisibleContent}
           recommendation={resolvedRecommendation}
+          recommendationSummaryA11y={recommendationSummaryA11y}
           heading={regions.label}
           wrapControl={composed.wrap}
           controlParticipation={controlParticipation}
@@ -427,8 +436,10 @@ export function FormField({
               controlSize={controlSize}
               labelVisibility={labelVisibility}
               anatomy
+              {...recommendationSummaryA11y}
             >
               <FieldLayout
+                recommendation={resolvedRecommendation}
                 label={regions.label}
                 control={composed.node}
                 wrapControl={composed.wrap}
@@ -478,6 +489,7 @@ export function FormField({
               size={size}
               controlSize={controlSize}
               labelVisibility={labelVisibility}
+              {...recommendationSummaryA11y}
             >
               {inlineBody}
             </Field.Root>
@@ -507,9 +519,10 @@ export function FormField({
               width={rootWidth}
               labelVisibility={labelVisibility}
               anatomy
+              {...recommendationSummaryA11y}
             >
               <FieldLayout
-                recommendation={recommendation}
+                recommendation={resolvedRecommendation}
                 label={regions.label}
                 control={composed.node}
                 wrapControl={composed.wrap}

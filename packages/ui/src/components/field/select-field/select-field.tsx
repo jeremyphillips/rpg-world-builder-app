@@ -13,6 +13,7 @@ import type { FieldPlaceholderPresentation } from '../../../form/config/field-pl
 import type { FieldNoun } from '@rpg/contracts'
 import type { FieldValidationProps } from '../anatomy/field-validation-props'
 import type { FieldLabelPresentationProps } from '../anatomy/field-label-props'
+import type { FieldLayoutRecommendation } from '../anatomy/field-recommendation.types'
 import {
   SelectFieldDefaultLayout,
   SelectFieldInlineLayout,
@@ -54,6 +55,7 @@ export interface SelectFieldProps
   clearable?: boolean
   clearAccessibleName?: string
   onClear?: () => void
+  recommendation?: FieldLayoutRecommendation | null
 }
 
 function buildSelectFieldControl(props: SelectFieldProps) {
@@ -111,6 +113,7 @@ export function SelectField(props: SelectFieldProps) {
     controlSize,
     chrome,
     control,
+    recommendation: props.recommendation,
   }
 
   if (labelPosition === 'settings') {

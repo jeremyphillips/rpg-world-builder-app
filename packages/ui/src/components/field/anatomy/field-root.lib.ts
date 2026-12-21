@@ -21,6 +21,8 @@ export type FieldRootContextInput = {
   required: boolean
   hasDerivedMeta: boolean
   reserveDerivedMetaSpace?: boolean
+  recommendationSummaryId?: string
+  hasRecommendationSummary?: boolean
   /** Omitted on the root means readers fall through to visible. Nested roots do not inherit. */
   labelVisibility?: FieldLabelVisibility
   autoRowIntrinsicSizing: boolean
@@ -37,6 +39,7 @@ export function buildFieldRootContextValue(input: FieldRootContextInput) {
     hasHint && (!hasError || input.hintPosition === 'below-label') && hintId,
     hasErrorMessage && errorId,
     input.hasDerivedMeta && derivedMetaId,
+    input.hasRecommendationSummary && input.recommendationSummaryId,
   ].filter(Boolean)
   const autoDescribedBy = describedByParts.length > 0 ? describedByParts.join(' ') : undefined
   const describedBy = input.describedByOverride ?? autoDescribedBy

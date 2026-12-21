@@ -14,9 +14,10 @@ export function renderComboboxField({
   field,
   namePrefix,
   controlSize,
+  config,
 }: { control: ComboboxControlProjection } & RegisteredFieldChrome): ReactElement {
   const model = useComboboxFieldRendererModel({
-    config: control as ComboboxFieldConfig,
+    config: config as ComboboxFieldConfig,
     field,
     controlSize,
     namePrefix,
@@ -33,7 +34,7 @@ export function renderComboboxField({
       closedPlaceholderIntent={control.closedPlaceholderIntent}
       noun={control.noun}
       searchPlaceholder={control.searchPlaceholder}
-      recommendation={model.recommendation ?? control.recommendation}
+      recommendation={model.recommendation}
       value={model.choiceField.value}
       onChange={model.choiceField.onChange}
       onBlur={model.choiceField.onBlur}

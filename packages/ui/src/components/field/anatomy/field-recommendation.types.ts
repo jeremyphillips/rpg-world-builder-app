@@ -30,11 +30,26 @@ export type FieldRecommendationGroup = {
   bulkAction?: FieldRecommendationAction
 }
 
-/** Field-owned recommendation — inline quick-add or grouped outline actions (same placement band). */
-export type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
+/** Noninteractive summary above select/chips — never carries quick-add actions. */
+export type FieldRecommendationSummary = {
+  kind: 'summary'
+  text: string
+}
+
+/** Field-owned recommendation — inline quick-add, grouped outline actions, or summary copy. */
+export type FieldLayoutRecommendation =
+  | FieldRecommendation
+  | FieldRecommendationGroup
+  | FieldRecommendationSummary
 
 export function isFieldRecommendationGroup(
   recommendation: FieldLayoutRecommendation,
 ): recommendation is FieldRecommendationGroup {
   return 'items' in recommendation
+}
+
+export function isFieldRecommendationSummary(
+  recommendation: FieldLayoutRecommendation,
+): recommendation is FieldRecommendationSummary {
+  return 'kind' in recommendation && recommendation.kind === 'summary'
 }
