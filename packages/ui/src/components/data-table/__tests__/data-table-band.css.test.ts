@@ -19,6 +19,17 @@ describe('data-table band CSS', () => {
     )
   })
 
+  it('folds default border mix onto select and actions columns', () => {
+    expect(dataTableCss).toMatch(
+      /\.ui-data-table__select[\s\S]*--mix-border-default[\s\S]*border-inline-end-color: var\(--ui-border-color\)/,
+    )
+    expect(dataTableCss).toMatch(
+      /\.ui-data-table__actions[\s\S]*--mix-border-default[\s\S]*border-inline-start-color: var\(--ui-border-color\)/,
+    )
+    expect(dataTableCss).toContain('.ui-data-table__select:is(th)')
+    expect(dataTableCss).toContain('.ui-data-table__actions:is(th)')
+  })
+
   it('owns table wrap, thumbnail, filter region, and utility band surfaces', () => {
     expect(dataTableCss).toContain('.ui-data-table__table-wrap')
     expect(dataTableCss).toContain('box-shadow: var(--shadow-surface-raised)')

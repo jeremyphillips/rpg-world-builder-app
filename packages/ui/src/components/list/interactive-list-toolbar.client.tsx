@@ -3,7 +3,6 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 
 export interface InteractiveListToolbarProps {
   /** Search control row — hosts own input state and ARIA. */
@@ -15,11 +14,9 @@ export interface InteractiveListToolbarProps {
 
 export function InteractiveListToolbar({ search, filter, className }: InteractiveListToolbarProps) {
   return (
-    <div className={cn('ui-interactive-list__toolbar', borderStrength(), className)}>
+    <div className={cn('ui-interactive-list__toolbar', className)}>
       <div className="ui-interactive-list__toolbar-search">{search}</div>
-      {filter ? (
-        <div className={cn('ui-interactive-list__toolbar-filter', borderStrength())}>{filter}</div>
-      ) : null}
+      {filter ? <div className="ui-interactive-list__toolbar-filter">{filter}</div> : null}
     </div>
   )
 }

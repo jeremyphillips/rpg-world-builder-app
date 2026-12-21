@@ -9,6 +9,12 @@
     color: var(--foreground);
     box-shadow: var(--shadow-surface-raised);
     --surface-current: var(--background);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 
   .ui-data-table__table {
@@ -41,6 +47,12 @@
     background-color: var(--surface-subtle);
     padding: calc(var(--spacing) * 3);
     --surface-current: var(--surface-subtle);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 
   .ui-data-table__utility-summary {
@@ -63,6 +75,12 @@
     background-color: var(--surface-subtle);
     padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
     --surface-current: var(--surface-subtle);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-bottom-color: var(--ui-border-color);
   }
 
   /* --- Header band (not an interactive row) --- */
@@ -72,6 +90,12 @@
     border-bottom-style: solid;
     background-color: var(--surface-strong);
     --surface-current: var(--surface-strong);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-bottom-color: var(--ui-border-color);
   }
 
   .ui-data-table__header-row:hover,
@@ -163,6 +187,12 @@
     flex-shrink: 0;
     border-inline-end-width: 1px;
     border-inline-end-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-inline-end-color: var(--ui-border-color);
     padding-inline-start: 0.75rem;
     text-align: center;
   }
@@ -191,6 +221,12 @@
     inset-inline-end: 0;
     border-inline-start-width: 1px;
     border-inline-start-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-inline-start-color: var(--ui-border-color);
     padding-inline: 0.25rem;
     text-align: center;
     background-color: var(--ui-data-table-row-bg, transparent);

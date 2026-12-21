@@ -80,13 +80,13 @@ Bordered `NumberStepper` (`.ui-number-stepper--bordered` in `field-group.css`) u
 | State     | `--state-default`, `--state-inactive`, `--state-disabled`                     | `--ui-row-border-style`, `--ui-row-state-border`        |
 | Data      | `--data-none`, `--data-selected`, `--data-checked`                            | `--ui-row-bg-data-selected`, `--ui-row-bg-data-checked` |
 
-`ui-interactive-list` owns the list surface, `--ui-surface-bg`, adjacent-sibling borders, and shared hover/pressed mixes (with `surface-interaction.css`). List roots also emit `ui-list ui-list--{density}` for copy-scale typography; compact/spacious row padding is scoped in `interactive-list.css` under `.ui-list--*`. `__panel` and `__toolbar` own panel and toolbar chrome. List rows use `--rail` for keyboard highlight only — not action menus. State precedence → [interactive-list-rows.md](./interactive-list-rows.md). `shadow-md` stays a utility on the panel. twMerge groups: `ui-interactive-row-hover`, `ui-interactive-row-selected`, `ui-list-density` (the density group also drops `px`/`py`/`p`).
+`ui-interactive-list` owns the list surface, `--ui-surface-bg`, adjacent-sibling borders, and shared hover/pressed mixes (with `surface-interaction.css`). The list root folds a fixed subtle border-color mix for row dividers — no `ui-border--subtle` companion on the shell. List roots also emit `ui-list ui-list--{density}` for copy-scale typography; compact/spacious row padding is scoped in `interactive-list.css` under `.ui-list--*`. `__panel` and `__toolbar` own panel and toolbar chrome with default-strength mixes declared in semantic CSS; `__trailing` uses a fixed subtle inline-start rule. `ui-destination-list--panel` and filled destination shells own default perimeter mixes in `destination-list.css` (inset item dividers stay list-owned `::after` rules). `ui-list-group-heading` folds subtle top and bottom border mixes — no border companion on the host. List rows use `--rail` for keyboard highlight only — not action menus. State precedence → [interactive-list-rows.md](./interactive-list-rows.md). `shadow-md` stays a utility on the panel. twMerge groups: `ui-interactive-row-hover`, `ui-interactive-row-selected`, `ui-list-density` (the density group also drops `px`/`py`/`p`).
 
 ## DataTable bands
 
-`ui-data-table__table-wrap` publishes `--ui-surface-bg` for W1 hover/pressed mixes on body rows. The **header band** (`__header-row`, `__head`) is not an interactive row — it stays `--surface-strong` on rest, hover, and focus.
+`ui-data-table__table-wrap`, `__filter-region`, `__utility-actions`, `__header-row`, `__select`, and `__actions` own the default border-color mix in `data-table.css` — band variants do not pair `ui-border--default` on those nodes. `ui-data-table__table-wrap` also publishes `--ui-surface-bg` for W1 hover/pressed mixes on body rows. The **header band** (`__header-row`, `__head`) is not an interactive row — it stays `--surface-strong` on rest, hover, and focus.
 
-Body rows (`__row`) compose `ui-interactive-row` once and drive a single inherited `--ui-data-table-row-bg` (transparent rest; `--ui-surface-hover-bg` / `--ui-surface-pressed-bg` / `--ui-surface-selected-bg` for interaction; `__row--unavailable` wins with `--warning-faint` over every combination). Sticky `__actions` body cells read `--ui-data-table-row-bg` from the row; header `__actions` stays `--surface-strong`.
+Body rows (`__row`) compose `ui-interactive-row` once and may still emit `ui-border--subtle` where row border strength varies with interactive-row state. They drive a single inherited `--ui-data-table-row-bg` (transparent rest; `--ui-surface-hover-bg` / `--ui-surface-pressed-bg` / `--ui-surface-selected-bg` for interaction; `__row--unavailable` wins with `--warning-faint` over every combination). Sticky `__actions` body cells read `--ui-data-table-row-bg` from the row; header `__actions` stays `--surface-strong`.
 
 `__cell--unavailable-rail` is conditional status on the name cell only (inset accent). `__sort-icon--idle` appears on `__head:hover` and `__head:focus-within`. Empty tables use `__empty-row` (structural) + `__empty` (cell chrome). ClassReference specs → `DATA_TABLE_CLASS_SPECS` / `data-table.stories.tsx`.
 
@@ -124,7 +124,7 @@ Overlay notification counts use `ui-notification-unread-badge` (not pill geometr
 
 ## Tabs
 
-`ui-tabs__list--line` and `ui-tabs__trigger--line` own the horizontal rule and primary active indicator (`ui-border--default` on the list). `ui-tabs__list--pill` and `ui-tabs__trigger--pill` own the segmented track and raised active segment. `ui-tabs__trigger` (without an appearance modifier) and `ui-focus-ring` own cursor, disabled treatment, and focus for `variant="none"` compositions. `ui-tabs__content` owns panel spacing below the list. Domain tile grids (for example spell level tabs) keep layout and tile chrome outside shared appearances.
+`ui-tabs__list--line` and `ui-tabs__trigger--line` own the horizontal rule and primary active indicator; the line list still emits `ui-border--default` for the list bottom edge (focus migration did not fold that border). `ui-tabs__list--pill` and `ui-tabs__trigger--pill` own the segmented track and raised active segment. `ui-tabs__trigger` owns cursor and disabled treatment for `variant="none"` compositions; focus lives on `.ui-tabs__trigger:focus-visible` and `.ui-tabs__content:focus-visible` via `var(--ui-focus-ring-standalone)` — not `ui-focus-ring` on the host. `ui-tabs__content` owns panel spacing below the list. Domain tile grids (for example spell level tabs) keep layout and tile chrome outside shared appearances.
 
 ## StatusIcon
 
@@ -154,7 +154,11 @@ Overlay notification counts use `ui-notification-unread-badge` (not pill geometr
 
 ## Toast
 
-`ui-toast` owns radius, padding, gap, `shadow-lg`, foreground, and the quiet fill (`--surface-lift`, with `--surface-current` rebound to that plane). `default` uses `ui-border--default` and is not a toast tone modifier. `ui-toast--{success|warning|destructive}` own `border-color` only (`--success-muted`, `--warning-muted`, `--destructive-muted`) and are in a twMerge group with `ui-border--default`. `__close` owns cursor, opacity, and hover; focus is `ui-focus-ring ui-focus-ring--embedded`. `ui-toast-viewport` and `ui-toast-viewport--modal` own placement. Radix swipe and enter/exit stay utilities (`toastMotionClasses`), same exception as popover motion.
+`ui-toast` owns radius, padding, gap, `shadow-lg`, foreground, the quiet fill (`--surface-lift`, with `--surface-current` rebound to that plane), and the default border-color mix on that plane — not a `ui-border--default` companion from variants. `ui-toast--{success|warning|destructive}` override `border-color` only (`--success-muted`, `--warning-muted`, `--destructive-muted`). `__close` owns cursor, opacity, and hover; focus is `ui-focus-ring ui-focus-ring--embedded`. `ui-toast-viewport` and `ui-toast-viewport--modal` own placement. Radix swipe and enter/exit stay utilities (`toastMotionClasses`), same exception as popover motion.
+
+## Dialog panel
+
+`ui-dialog-panel` owns the default border-color mix (`--ui-border-color` on `--surface-current`). `dialogPanelFill()` and geometry modifiers (`--frame`, side sheets) set fill and edge widths/radius only — not `ui-border--default` or `borderStrength()` on the panel. Width, placement, and Radix motion stay modality-owned utilities on the host.
 
 ## Attention frame
 
@@ -197,7 +201,7 @@ Detail tables → [typography.md](./typography.md#field-copy-presentation-size-m
 
 ## Popover content
 
-`ui-popover-content--{menu,popover,tooltip,filter}` owns fill, padding, and `--surface-current`. Menu tone publishes `--surface-lift` (not the form `--field-container` alias). `ui-menu-item` owns action menu row chrome: optional icon, label, optional description (`__text`, `__label`, `__description`), `data-highlighted` / focus wash, and submenu `data-state="open"` accent. Not `InteractiveList` — see [interactive-list-rows.md](./interactive-list-rows.md). Radix motion stays utilities (`popoverContentMotionClasses`, `tooltipContentMotionClasses`). Panel elevation stays `shadow-md` / `shadow-lg`.
+`ui-popover-content` owns radius, 1px perimeter, and the default border-color mix on `--surface-current`; tone modifiers (`--menu`, `--popover`, `--tooltip`, `--filter`) set fill, padding, and `--surface-current` only — variants do not emit `ui-border--default` on the host. Menu tone publishes `--surface-lift` (not the form `--field-container` alias). `ui-menu-item` owns action menu row chrome: optional icon, label, optional description (`__text`, `__label`, `__description`), `data-highlighted` / focus wash, and submenu `data-state="open"` accent. Not `InteractiveList` — see [interactive-list-rows.md](./interactive-list-rows.md). Radix motion stays utilities (`popoverContentMotionClasses`, `tooltipContentMotionClasses`). Panel elevation stays `shadow-md` / `shadow-lg`.
 
 ## When CVA vs CSS
 

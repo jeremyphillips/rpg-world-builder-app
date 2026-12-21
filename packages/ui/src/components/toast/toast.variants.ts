@@ -1,13 +1,12 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
-import { borderStrength } from '../border-strength/border-strength'
 import { TOAST_TONES } from './toast.constants'
 
 export { TOAST_TONES }
 
 const TOAST_STATUS_TONES = ['success', 'warning', 'destructive'] as const
 
-/** Status borders. Default uses `borderStrength()` and is not in this group. */
+/** Status borders override default mix on `.ui-toast`. Default tone has no extra class. */
 export const UI_TOAST_TONE_CLASSES = TOAST_STATUS_TONES.map((tone) => `ui-toast--${tone}` as const)
 
 /** Radix swipe and enter/exit. Not semantic CSS — swipe offsets are Radix variables. */
@@ -21,7 +20,7 @@ export const toastMotionClasses = [
 export const toastVariants = cva(['ui-toast', toastMotionClasses], {
   variants: {
     tone: {
-      default: borderStrength(),
+      default: '',
       success: 'ui-toast--success',
       warning: 'ui-toast--warning',
       destructive: 'ui-toast--destructive',

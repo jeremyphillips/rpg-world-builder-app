@@ -13,6 +13,6 @@ describe('tabs.variants', () => {
 
   it('leaves none without appearance modifiers', () => {
     expect(tabsListVariants({ variant: 'none' })).toBe('ui-tabs__list')
-    expect(tabsTriggerVariants({ variant: 'none' })).toBe('ui-tabs__trigger ui-focus-ring')
+    expect(tabsTriggerVariants({ variant: 'none' })).toBe('ui-tabs__trigger')
   })
 })

@@ -1,13 +1,18 @@
 @layer components {
   .ui-list-group-heading {
+    --ui-surface-bg: var(--surface-faint);
+    --surface-current: var(--ui-surface-bg);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
     border-top-width: 1px;
     border-top-style: solid;
     border-top-color: var(--ui-border-color);
     border-bottom-width: 1px;
     border-bottom-style: solid;
     border-bottom-color: var(--ui-border-color);
-    --ui-surface-bg: var(--surface-faint);
-    --surface-current: var(--ui-surface-bg);
     background-color: var(--ui-surface-bg);
     padding-inline: calc(var(--spacing) * 3);
     padding-block: calc(var(--spacing) * 1);

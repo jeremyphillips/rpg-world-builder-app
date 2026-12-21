@@ -4,7 +4,7 @@ export const TOAST_CLASS_SPECS = [
   {
     key: 'default',
     className: toastVariants({ tone: 'default' }),
-    keyValues: 'surface-lift fill, ui-border--default',
+    keyValues: 'surface-lift fill, default border mix on .ui-toast',
     useCase: 'Neutral transient notice',
   },
   {

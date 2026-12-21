@@ -22,12 +22,12 @@ import { sheetFooterDockClasses } from '../../sheet/sheet.variants'
 import { modalContentVariants, modalOverlayClasses } from '../../modal/modal.variants'
 
 describe('dialog-panel variants', () => {
-  it('keeps fill, neutral strength, and frame geometry independently inspectable', () => {
+  it('keeps fill and frame geometry independently inspectable', () => {
     const classes = modalContentVariants()
     expect(classes).toContain('ui-dialog-panel')
     expect(classes).toContain('ui-dialog-panel--fill-background')
     expect(classes).toContain('ui-dialog-panel--frame')
-    expect(classes).toContain('ui-border--default')
+    expect(classes).not.toContain('ui-border--default')
   })
 
   it('keeps the shared overlay as a static motion token', () => {

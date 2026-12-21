@@ -27,6 +27,11 @@
     cursor: pointer;
   }
 
+  .ui-tabs__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+
   .ui-tabs__trigger:disabled {
     pointer-events: none;
     opacity: 0.5;
@@ -100,5 +105,6 @@
 
   .ui-tabs__content:focus-visible {
     outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
   }
 }

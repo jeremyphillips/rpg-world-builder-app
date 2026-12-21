@@ -918,7 +918,7 @@ export function DataTable<TData>({
       )}
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id} className={cn('ui-data-table__header-row', borderStrength())}>
+          <tr key={headerGroup.id} className="ui-data-table__header-row">
             {headerGroup.headers.map((header) => {
               const sorted = header.column.getIsSorted()
               const canSort = header.column.getCanSort()
@@ -1002,14 +1002,14 @@ export function DataTable<TData>({
   return (
     <div className="flex w-full flex-col gap-3">
       {utilityStrip ? (
-        <div className={cn('ui-data-table__table-wrap', borderStrength())}>
+        <div className="ui-data-table__table-wrap">
           <div className="w-full">{utilityStrip(utilityControls)}</div>
           {tableElement}
         </div>
       ) : (
         <>
           <DataTableToolbar table={table} onColumnChange={onColumnChange} />
-          <div className={cn('ui-data-table__table-wrap', borderStrength())}>{tableElement}</div>
+          <div className="ui-data-table__table-wrap">{tableElement}</div>
         </>
       )}
 

@@ -29,7 +29,7 @@ export const tabsListVariants = cva('ui-tabs__list', {
   },
 })
 
-export const tabsTriggerVariants = cva('ui-tabs__trigger ui-focus-ring', {
+export const tabsTriggerVariants = cva('ui-tabs__trigger', {
   variants: {
     variant: {
       line: 'ui-tabs__trigger--line',

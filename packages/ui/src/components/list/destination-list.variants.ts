@@ -1,7 +1,5 @@
 import { cva } from 'class-variance-authority'
 
-import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 import type { CardElevation } from '../card/card.variants'
 import { LIST_DENSITIES, type ListDensity } from './list-density.lib'
 
@@ -20,9 +18,9 @@ export type DestinationListElevation = CardElevation
 export const destinationListVariants = cva('ui-destination-list', {
   variants: {
     appearance: {
-      panel: cn('ui-destination-list--panel', borderStrength()),
+      panel: 'ui-destination-list--panel',
       embedded: 'ui-destination-list--embedded',
-      filled: cn('ui-destination-list--filled', borderStrength()),
+      filled: 'ui-destination-list--filled',
     },
     tone: {
       strong: 'ui-destination-list--tone-strong',
