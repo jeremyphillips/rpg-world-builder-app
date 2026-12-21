@@ -175,6 +175,24 @@ describe('SelectionOptionCard', () => {
     expect(trigger.closest('.ui-card--compact')).toBeTruthy()
   })
 
+  it('renders spacious header menu triggers at icon-sm', () => {
+    render(
+      <SelectionOptionCard
+        selected
+        density="spacious"
+        headerMenu={{
+          triggerLabel: 'Package actions',
+          items: [{ kind: 'action', id: 'test', label: 'Reset', onSelect: () => undefined }],
+        }}
+        label="Selected package"
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Package actions' })
+    expect(trigger).toHaveClass('ui-button--icon-sm')
+    expect(trigger.closest('.ui-card--spacious')).toBeTruthy()
+  })
+
   it('resolves compact and comfortable copy from the card shell', () => {
     installOptionCardMeasureCss()
     const { rerender } = render(
