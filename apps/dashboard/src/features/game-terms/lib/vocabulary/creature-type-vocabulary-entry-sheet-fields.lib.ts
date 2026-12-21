@@ -385,7 +385,7 @@ export function buildCreatureTypeMonsterRecommendationsGroup(
     fieldChrome: { variant: 'container' },
     heading: {
       label: 'Monster recommendations',
-      hint: 'Each field recommends choices for that part of a monster when someone creates or edits this creature type. Nothing is added automatically.',
+      hint: 'Each field recommends choices for that part of a monster when you create or edit a monster of this type. Nothing is added automatically.',
     },
     fields: [
       ...(ctx.isSystemEntry && ctx.seedDefaultsError

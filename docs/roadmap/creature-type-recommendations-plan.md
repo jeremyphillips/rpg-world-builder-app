@@ -218,19 +218,19 @@ Use [the sheet field builder](../../apps/dashboard/src/features/game-terms/lib/v
 
 Quoted text is literal. Braces denote substitutions from existing term, label or count owners. Generate choice and search placeholders through [semantic copy](../../packages/ui/docs/forms/semantic-copy.md) and dashboard [form-lib conventions](../../apps/dashboard/docs/form-lib-conventions.md#field-copy-placeholders-hints-validation). Use sentence case for interface labels and preserve canonical capitalization of values. A dash means no copy.
 
-| Element                      | Exact copy                                                                                                                                   |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create title and description | “New creature type” · “Custom entries appear as Custom in this campaign.”                                                                    |
-| Edit title                   | “Edit {creature type}” (e.g. “Edit Dragon”)                                                                                                  |
-| Base fields                  | “Name” · “Description”                                                                                                                       |
-| Group heading                | “Monster recommendations”                                                                                                                    |
-| Group hint                   | “Each field recommends choices for that part of a monster when someone creates or edits this creature type. Nothing is added automatically.” |
-| Availability                 | “Campaign availability” · “Available in this campaign” · “When unavailable, this content is removed from campaign selection and discovery.”  |
-| Footer                       | “Create” or “Save” · “Cancel”                                                                                                                |
-| Clear                        | “Clear” · accessible name “Clear {field} recommendations”                                                                                    |
-| Restore                      | “Restore defaults” · accessible name “Restore defaults for {field}”                                                                          |
-| Removable selection          | “Remove {value}”                                                                                                                             |
-| No recommendations selected  | No extra empty-state sentence. Empty chips or the choice placeholder are sufficient.                                                         |
+| Element                      | Exact copy                                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create title and description | “New creature type” · “Custom entries appear as Custom in this campaign.”                                                                   |
+| Edit title                   | “Edit {creature type}” (e.g. “Edit Dragon”)                                                                                                 |
+| Base fields                  | “Name” · “Description”                                                                                                                      |
+| Group heading                | “Monster recommendations”                                                                                                                   |
+| Group hint                   | “Each field recommends choices for that part of a monster when you create or edit a monster of this type. Nothing is added automatically.”  |
+| Availability                 | “Campaign availability” · “Available in this campaign” · “When unavailable, this content is removed from campaign selection and discovery.” |
+| Footer                       | “Create” or “Save” · “Cancel”                                                                                                               |
+| Clear                        | “Clear” · accessible name “Clear {field} recommendations”                                                                                   |
+| Restore                      | “Restore defaults” · accessible name “Restore defaults for {field}”                                                                         |
+| Removable selection          | “Remove {value}”                                                                                                                            |
+| No recommendations selected  | No extra empty-state sentence. Empty chips or the choice placeholder are sufficient.                                                        |
 
 Field order follows the monster editor. Use lower-case field nouns in accessible action templates, e.g. “Restore defaults for senses”.
 
