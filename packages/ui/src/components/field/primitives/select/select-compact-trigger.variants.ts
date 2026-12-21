@@ -5,6 +5,7 @@ import { fieldControlTriggerVariants } from '../../anatomy/field-control.variant
 import {
   resolveFieldGroupCaretSlotClass,
   resolveFieldGroupSizeClass,
+  UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
 } from '../../groups/field-group.styles'
 import {
   groupedSegmentShellClasses,
@@ -74,22 +75,14 @@ export function groupedValueSlotClasses(
   })
 
   if (options.digits != null) {
-    return cn(
-      'flex shrink-0 items-center text-left tabular-nums',
-      padding,
-      selectValueDigitsClass(options.digits),
-    )
+    return cn(padding, 'shrink-0 tabular-nums', selectValueDigitsClass(options.digits))
   }
 
   if (options.textSizing) {
     return cn(padding, 'ui-select-value', 'shrink-0')
   }
 
-  return cn(
-    'flex min-h-0 min-w-0 w-full items-center text-left',
-    padding,
-    options.prose && 'flex-1',
-  )
+  return cn(padding, options.prose && UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS)
 }
 
 export function selectValueSlotGhostClasses(_size: FieldSize): string {

@@ -10,7 +10,6 @@ import {
   fieldAnatomyHeaderBodyGapClasses,
   fieldAnatomyStackVariants,
   fieldLabelVariants,
-  fieldSetInFlowLegendClasses,
   fieldStackRhythmVariants,
   resolveFieldGroupBodyRelationshipClassName,
 } from '../field.variants'
@@ -20,7 +19,7 @@ const globalsPath = join(dirname(fileURLToPath(import.meta.url)), '../../../../s
 
 const STACK_MD = fieldAnatomyStackVariants({ size: 'md' })
 const STACK_SM = fieldAnatomyStackVariants({ size: 'sm' })
-const LEGEND_CONTENTS = fieldSetInFlowLegendClasses
+const LEGEND_IN_FLOW = 'ui-field-legend--in-flow'
 const LABEL_COPY = fieldLabelVariants({ copy: true })
 const BODY_RELATIONSHIP_COMFORTABLE = resolveFieldGroupBodyRelationshipClassName('comfortable')
 const BODY_RELATIONSHIP_COMPACT = resolveFieldGroupBodyRelationshipClassName('compact')
@@ -55,28 +54,28 @@ const PROBE_HTML = `<!doctype html>
 <html>
   <body>
     <fieldset id="array-labeled-md" class="border-0 p-0 m-0 ${STACK_MD}">
-      <legend class="${LEGEND_CONTENTS} w-full min-w-0">
+      <legend class="${LEGEND_IN_FLOW} w-full min-w-0">
         <span data-field-presentation-size="md" class="${LABEL_COPY}"><span>Traits</span></span>
       </legend>
       <div id="array-labeled-md-body" class="flex flex-col gap-3">body</div>
     </fieldset>
 
     <fieldset id="array-labeled-sm" class="border-0 p-0 m-0 ${STACK_SM}">
-      <legend class="${LEGEND_CONTENTS} w-full min-w-0">
+      <legend class="${LEGEND_IN_FLOW} w-full min-w-0">
         <span data-field-presentation-size="sm" class="${LABEL_COPY}"><span>Traits</span></span>
       </legend>
       <div id="array-labeled-sm-body" class="flex flex-col gap-3">body</div>
     </fieldset>
 
     <fieldset id="composite-md" class="border-0 p-0 ${STACK_MD} min-w-0">
-      <legend class="${LEGEND_CONTENTS}">
+      <legend class="${LEGEND_IN_FLOW}">
         <span data-field-presentation-size="md" class="${LABEL_COPY}"><span>Block</span></span>
       </legend>
       <div id="composite-md-body">content</div>
     </fieldset>
 
     <fieldset id="fieldgroup-array-md" class="border-0 p-0 m-0 min-w-0 ${STACK_MD}">
-      <legend class="${LEGEND_CONTENTS} w-full min-w-0">
+      <legend class="${LEGEND_IN_FLOW} w-full min-w-0">
         <span data-field-presentation-size="md" class="${LABEL_COPY}">Grants</span>
       </legend>
       <div id="fieldgroup-array-md-body" class="flex flex-col gap-6">field</div>
@@ -192,7 +191,7 @@ describe('field anatomy header→body spacing', () => {
     css = compiler.build([
       ...STACK_MD.split(' '),
       ...STACK_SM.split(' '),
-      ...LEGEND_CONTENTS.split(' '),
+      LEGEND_IN_FLOW,
       ...BODY_RELATIONSHIP_COMFORTABLE.split(' '),
       ...BODY_RELATIONSHIP_COMPACT.split(' '),
       ...STACK_COMFORTABLE.split(' '),
@@ -222,6 +221,9 @@ describe('field anatomy header→body spacing', () => {
       'ui-field-anatomy',
       'ui-field-anatomy--md',
       'ui-field-anatomy--sm',
+      'ui-field-anatomy--legend-out-of-flow',
+      'ui-field-set',
+      'ui-field-legend--in-flow',
       'flex',
       'flex-col',
       'border-0',

@@ -17,12 +17,7 @@ import {
   fieldsetLegendBelowLabelHint,
   renderFieldsetLegendHintSibling,
 } from './fieldset-legend-cluster.lib'
-import {
-  fieldAnatomyStackVariants,
-  fieldSetChromeContainClasses,
-  fieldSetResetClasses,
-  type FieldHintPosition,
-} from '../anatomy/field.variants'
+import { fieldAnatomyStackVariants, type FieldHintPosition } from '../anatomy/field.variants'
 
 export interface FieldsetChromeAnatomyProps {
   size?: FieldSize
@@ -160,7 +155,6 @@ export function FieldsetChromeFrame({
   const anatomyStack = fieldAnatomyStackVariants({ size })
   const legendOutOfFlow =
     legendSrOnly && !(hint && (hintPosition ?? 'below-label') !== 'below-control')
-  const fieldsetStack = legendOutOfFlow ? 'flex flex-col' : anatomyStack
 
   const fieldsetId = restFieldsetProps.id ?? 'fieldset'
 
@@ -169,9 +163,8 @@ export function FieldsetChromeFrame({
       <fieldset
         {...restFieldsetProps}
         className={cn(
-          fieldSetResetClasses,
-          fieldSetChromeContainClasses,
-          fieldsetStack,
+          anatomyStack,
+          legendOutOfFlow && 'ui-field-anatomy--legend-out-of-flow',
           fieldsetClassName,
         )}
       >

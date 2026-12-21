@@ -17,11 +17,7 @@ import {
   DEFAULT_SUMMARY_UNSAVED_SUFFIX,
   useSummaryDisclosureWatchedValues,
 } from './field-group-summary-watch.lib'
-import {
-  fieldSetResetClasses,
-  fieldStackRhythmVariants,
-  type FieldRhythm,
-} from '../anatomy/field.variants'
+import { fieldStackRhythmVariants, type FieldRhythm } from '../anatomy/field.variants'
 import { Modal } from '../../dialog/modal/modal.client'
 
 export type FieldGroupDialogDisclosureProps<TFieldValues extends FieldValues = FieldValues> = {
@@ -106,7 +102,7 @@ export function FieldGroupDialogDisclosure<TFieldValues extends FieldValues = Fi
         <Modal.Content size={disclosure.dialogSize ?? 'md'}>
           <Modal.Header headline={headline} description={disclosure.dialogDescription} />
           <Modal.Body>
-            <fieldset className={cn(fieldSetResetClasses, 'min-w-0 border-0 p-0')}>
+            <fieldset className="ui-field-set">
               <legend className="sr-only">{legend}</legend>
               <div id={panelId} className={fieldStackRhythmVariants({ rhythm })}>
                 {children}

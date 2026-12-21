@@ -68,7 +68,6 @@ describe('fieldset legend contract verification matrix', () => {
           headingScale="field"
           rhythm="comfortable"
           size="md"
-          inFlowLegend
           showVisibleLabel={false}
           legendSrOnly
           legendLabelChrome={<FieldLegendInfoSibling label="Traits" info="Shown on your sheet." />}

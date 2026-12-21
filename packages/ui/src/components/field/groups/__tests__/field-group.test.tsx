@@ -360,6 +360,7 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByText('Grants').closest('legend')).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
+    expect(fieldset).not.toHaveClass('ui-field-set')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 

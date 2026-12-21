@@ -197,6 +197,7 @@ describe('Select', () => {
 
     const slot = valueSlot(trigger)
     expect(slot).toHaveClass(
+      'ui-field-group__value-slot',
       'ui-field-group__value-slot--standalone-slot',
       'ui-select-value--digits-2',
       'tabular-nums',

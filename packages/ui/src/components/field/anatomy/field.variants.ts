@@ -18,9 +18,9 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
  * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
- * - `fieldSetResetClasses` — strip UA fieldset chrome from leaf field wrappers
+ * - `ui-field-set` — UA fieldset reset for non-anatomy fieldsets (`field-anatomy.css`)
  * - `fieldSetChromeContainClasses` — column stack for borderless leaf fieldset anatomy
- * - `fieldSetInFlowLegendClasses` — structural contents legends (not leaf field labels)
+ * - `ui-field-legend--in-flow` — structural contents legends (`field-legend.css`)
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
  * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
@@ -178,11 +178,8 @@ export const fieldArrayItemVariants = cva('ui-field-array-item')
 
 export type FieldArrayItemVariantProps = VariantProps<typeof fieldArrayItemVariants>
 
-export const fieldSetResetClasses = 'min-w-0 border-0 p-0 m-0'
 /** Column stack for a reset leaf `<fieldset>` whose chrome lives on a wrapping shell. */
 export const fieldSetChromeContainClasses = 'flex flex-col'
-/** `contents` so legend children participate in fieldset flex gap. */
-export const fieldSetInFlowLegendClasses = 'contents min-w-0 p-0'
 /** Prose connectors share a row with compact controls — center on the control band, not the box bottom. */
 export const fieldInlineSentenceClasses = 'flex flex-wrap items-center gap-x-2 gap-y-2'
 /** Inline sentence inside an anatomy row — same cross-axis alignment with row min-width guard. */

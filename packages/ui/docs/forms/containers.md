@@ -191,7 +191,7 @@ Legend→body spacing for `FieldGroup` is owned by `StandardFieldGroupBody`: sec
 `headingScale="field"` keeps `fieldAnatomyStackVariants` on the fieldset (`--field-region-gap`) with legend and description inside the heading cluster.
 Array fieldsets gate the same stack with `showSectionHeader` (visible label band or chrome — not sr-only-only labels). `FieldGroupLegend`
 keeps title, hint, and accessory anatomy only. In-flow array legends use
-`fieldSetInFlowLegendClasses` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
+`ui-field-legend--in-flow` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
 callout **group chrome** boxes. The default
 field container wraps the whole fieldset, including the legend and hint — see
 [Field container chrome](#field-container-chrome-default). Divider and accent-top chrome

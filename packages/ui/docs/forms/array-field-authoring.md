@@ -89,7 +89,7 @@ defineArrayField({
 
 Array section headers use the same **leaf field label line** (`fieldLabelVariants`) and
 **below-label hint** (`fieldHintTypographyVariants` via `FormSectionHeader`) as scalar fields. The fieldset
-`<legend>` is in-flow (`fieldSetInFlowLegendClasses`) so label weight does not cascade
+`<legend>` naming uses D1 split-legend chrome; in-flow `ui-field-legend--in-flow` applies only where the label cluster lives inside the legend box so label weight does not cascade
 into hints or inline add controls. Section/subsection legend scale belongs on named
 **groups**, not on `kind: 'array'`.
 

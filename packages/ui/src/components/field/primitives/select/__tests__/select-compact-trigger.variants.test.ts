@@ -45,6 +45,7 @@ describe('select-compact-trigger variants', () => {
     const classes = groupedValueSlotClasses('md', { position: 'start', digits: 2 })
     expect(classes).toContain('ui-select-value--digits-2')
     expect(classes).toContain('tabular-nums')
+    expect(classes).toContain('ui-field-group__value-slot')
     expect(classes).toContain('ui-field-group__value-slot--start')
     expect(classes).not.toContain('pe-1')
   })
@@ -79,9 +80,10 @@ describe('select-compact-trigger variants', () => {
     expect(groupedEndLabelSegmentShellClasses('md')).toContain('ui-field-group--md')
   })
 
-  it('uses flex-1 for prose value slots', () => {
+  it('uses fill modifier for prose value slots', () => {
     const classes = groupedValueSlotClasses('md', { position: 'standalone', prose: true })
-    expect(classes).toContain('flex-1')
+    expect(classes).toContain('ui-field-group__value-slot--fill')
     expect(classes).toContain('ui-field-group__value-slot--standalone')
+    expect(classes).not.toContain('flex-1')
   })
 })

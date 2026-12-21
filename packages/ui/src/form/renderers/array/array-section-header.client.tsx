@@ -112,7 +112,6 @@ export function ArraySectionHeader(props: ArraySectionHeaderProps) {
   return (
     <FieldsetLegendHeaderComposition
       {...sharedHeaderProps}
-      inFlowLegend
       headingClassName="ui-field-group__heading"
     />
   )

@@ -1,10 +1,7 @@
 'use client'
 
 import type { FieldSizeToken } from '../../../components/field/anatomy/field-sizing.variants'
-import {
-  fieldSetChromeContainClasses,
-  fieldSetResetClasses,
-} from '../../../components/field/anatomy/field.variants'
+import { fieldSetChromeContainClasses } from '../../../components/field/anatomy/field.variants'
 import { cn } from '../../../lib/utils'
 import type { ArrayConfig } from '../../field-config'
 import { resolveArrayFieldsetHeaderBodyStackClassName } from './resolve-array-fieldset-header-body-stack.lib'
@@ -34,10 +31,13 @@ export function resolveArrayFieldsetClassName({
   showSectionHeader: boolean
   legendFieldSize: FieldSizeToken
 }): string {
+  const anatomyStack = resolveArrayFieldsetHeaderBodyStackClassName(
+    showSectionHeader,
+    legendFieldSize,
+  )
   return cn(
-    fieldSetResetClasses,
+    anatomyStack ?? 'ui-field-set',
     sectionLayout?.wrapSectionChrome && fieldSetChromeContainClasses,
-    resolveArrayFieldsetHeaderBodyStackClassName(showSectionHeader, legendFieldSize),
     config.className,
   )
 }

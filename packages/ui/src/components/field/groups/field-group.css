@@ -269,7 +269,20 @@
     padding-inline-end: calc(var(--spacing) * 8);
   }
 
-  /* --- Value-slot padding (reads size tokens from ancestor or co-located size modifier) --- */
+  /* --- Value slot (flex row + position padding) --- */
+
+  .ui-field-group__value-slot {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    width: 100%;
+    align-items: center;
+    text-align: start;
+  }
+
+  .ui-field-group__value-slot--fill {
+    flex: 1;
+  }
 
   .ui-field-group__value-slot--start {
     padding-inline-start: var(--ui-field-slot-ps-start);
@@ -301,6 +314,42 @@
   .ui-field-group__value-slot--standalone-slot {
     padding-inline-start: var(--ui-field-slot-ps-start);
     padding-inline-end: var(--ui-field-slot-pe-before-trailing);
+  }
+
+  .ui-field-control--xs .ui-field-group__value-slot--standalone {
+    padding-inline-start: var(--field-padding-xs);
+  }
+
+  .ui-field-control--xs .ui-field-group__value-slot--standalone-slot {
+    padding-inline-start: var(--field-padding-xs);
+    padding-inline-end: calc(var(--spacing) * 0.5);
+  }
+
+  .ui-field-control--sm .ui-field-group__value-slot--standalone {
+    padding-inline-start: var(--field-padding-sm);
+  }
+
+  .ui-field-control--sm .ui-field-group__value-slot--standalone-slot {
+    padding-inline-start: var(--field-padding-sm);
+    padding-inline-end: calc(var(--spacing) * 1);
+  }
+
+  .ui-field-control--md .ui-field-group__value-slot--standalone {
+    padding-inline-start: var(--field-padding-md);
+  }
+
+  .ui-field-control--md .ui-field-group__value-slot--standalone-slot {
+    padding-inline-start: var(--field-padding-md);
+    padding-inline-end: calc(var(--spacing) * 1);
+  }
+
+  .ui-field-control--lg .ui-field-group__value-slot--standalone {
+    padding-inline-start: var(--field-padding-lg);
+  }
+
+  .ui-field-control--lg .ui-field-group__value-slot--standalone-slot {
+    padding-inline-start: var(--field-padding-lg);
+    padding-inline-end: calc(var(--spacing) * 1);
   }
 
   /* --- Select caret column --- */

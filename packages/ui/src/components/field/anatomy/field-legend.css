@@ -27,4 +27,11 @@
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);
   }
+
+  /* In-flow leaf fieldset legends — children participate in fieldset flex gap. */
+  .ui-field-legend--in-flow {
+    display: contents;
+    min-width: 0;
+    padding: 0;
+  }
 }
