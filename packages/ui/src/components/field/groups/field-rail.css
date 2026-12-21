@@ -1,6 +1,6 @@
 /*
  * Decorative field rails — offset stack rail, dependent nest rail.
- * Neutral fills read --ui-border-color from ui-border--* on the host.
+ * Neutral tone modifiers publish --ui-border-color on the semantic host (border width stays 0).
  */
 @layer components {
   .ui-field-rail {
@@ -18,7 +18,11 @@
   }
 
   .ui-field-rail--tone-neutral::before {
-    background-color: var(--ui-border-color);
+    background-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
   }
 
   .ui-field-rail--tone-primary::before {

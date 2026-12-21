@@ -1,6 +1,5 @@
 import { cn } from '../../lib/utils'
 import { fieldGroupedSegmentEndClasses } from '../field/anatomy/field-input-chrome.variants'
-import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { assertButtonAppearance, resolveEffectiveButtonSize } from './button-contract.lib'
 import {
   UI_BUTTON_BLOCK_CLASS,
@@ -49,8 +48,6 @@ export function buttonVariants({ variant, size }: { variant: ButtonVariant; size
 
   return cn(
     UI_BUTTON_BLOCK_CLASS,
-    'font-body-emphasis',
-    interactiveFocusVariants({ context: 'standalone' }),
     resolveButtonAppearanceClass(variant),
     resolveButtonSizeClasses({ variant, size: effectiveSize }),
   )

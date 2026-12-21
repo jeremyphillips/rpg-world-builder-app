@@ -1,7 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { borderStrength } from '../../border-strength/border-strength'
 import {
   UI_FIELD_GROUP_BLOCK_CLASS,
   UI_FIELD_GROUP_DIVIDER_PRIMARY_CLASS,
@@ -41,8 +40,8 @@ export const fieldGroupedDividerBaseClasses = 'ui-field-group__divider'
 export const groupedDividerVariants = cva(fieldGroupedDividerBaseClasses, {
   variants: {
     strength: {
-      primary: cn(UI_FIELD_GROUP_DIVIDER_PRIMARY_CLASS, borderStrength()),
-      subtle: cn(UI_FIELD_GROUP_DIVIDER_SUBTLE_CLASS, borderStrength('subtle')),
+      primary: UI_FIELD_GROUP_DIVIDER_PRIMARY_CLASS,
+      subtle: UI_FIELD_GROUP_DIVIDER_SUBTLE_CLASS,
     },
   },
   defaultVariants: {

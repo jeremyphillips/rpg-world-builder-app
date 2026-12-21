@@ -1,7 +1,6 @@
 import * as React from 'react'
 import { cn } from '../../lib/utils'
 import { renderNavigableLinkRoot } from '../navigation/navigable-link-root.lib'
-import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { CardHeaderRegionClient } from './card-header-region.client'
 import type { CardHeaderModel, CardProps } from './card.types'
 import {
@@ -131,8 +130,7 @@ export function resolveCardSurfaceClassName({
 }): string {
   return cn(
     cardSurfaceVariants({ tone, elevation, density, interactive, selected, disabled }),
-    navigable &&
-      cn('block w-full min-w-0 no-underline', interactiveFocusVariants({ context: 'standalone' })),
+    navigable && 'block w-full min-w-0 no-underline',
     stretch && 'ui-card--stretch',
     leadMedia && 'ui-card--media',
     className,

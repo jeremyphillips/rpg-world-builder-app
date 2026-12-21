@@ -1,5 +1,4 @@
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 
 export const CARD_SURFACE_TONES = ['transparent', 'quiet', 'subtle', 'strong'] as const
 export type CardSurfaceTone = (typeof CARD_SURFACE_TONES)[number]
@@ -71,11 +70,10 @@ export function cardSurfaceVariants({
 }: CardSurfaceVariantProps = {}): string {
   return cn(
     'ui-card',
-    borderStrength(),
     cardDensityClassName(density),
     `ui-card--${tone}`,
     cardElevationClassName(elevation),
-    interactive ? 'ui-card--interactive' : 'ui-card--static',
+    interactive && 'ui-card--interactive',
     selected && 'ui-card--selected',
     disabled && 'ui-card--disabled',
   )

@@ -34,7 +34,7 @@ export const UI_DIALOG_PANEL_GEOMETRY_CLASSES = [
   'ui-dialog-panel--side-bottom',
 ] as const
 /** Inlined — `card.variants` imports `cn()` and must not participate in the utils import graph. */
-export const UI_CARD_INTERACTION_CLASSES = ['ui-card--static', 'ui-card--interactive'] as const
+export const UI_CARD_INTERACTION_CLASSES = ['ui-card--interactive'] as const
 
 /** Inlined — `inset-panel.variants` imports `cn()` and must not participate in the utils import graph. */
 export const UI_INSET_PANEL_SIZE_CLASSES = [

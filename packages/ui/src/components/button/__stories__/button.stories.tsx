@@ -13,7 +13,7 @@ const meta = {
     semanticClasses: true,
     docs: {
       description: {
-        component: `${UI_BUTTON_BLOCK_CLASS} owns labeled, icon, text, and attached geometry in CSS. Appearances use semantic modifiers; \`size="xs"\` is the 24px micro tier.`,
+        component: `${UI_BUTTON_BLOCK_CLASS} owns labeled, icon, text, and attached geometry, emphasis weight, and standalone focus in CSS. Variants emit block + appearance + size only (\`ui-button ui-button--outline ui-button--sm\`); \`size="xs"\` is the 24px micro tier.`,
       },
     },
   },

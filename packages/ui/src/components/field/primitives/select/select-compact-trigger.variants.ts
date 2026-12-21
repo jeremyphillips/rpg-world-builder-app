@@ -2,10 +2,7 @@ import { cn } from '../../../../lib/utils'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
 import type { FieldSize } from '../../anatomy/field-root.lib'
 import { fieldSizeTypographyClasses } from '../../anatomy/field-sizing.variants'
-import {
-  fieldControlTriggerCursorClasses,
-  fieldControlTriggerVariants,
-} from '../../anatomy/field-control.variants'
+import { fieldControlTriggerVariants } from '../../anatomy/field-control.variants'
 import {
   resolveFieldGroupCaretSlotClass,
   resolveFieldGroupSizeClass,
@@ -66,12 +63,9 @@ export function selectTriggerShellClasses(
   options: { grouped: boolean; groupedPosition: 'start' | 'end' },
 ): string {
   if (options.grouped) {
-    return cn(
-      groupedSelectSegmentShellClasses(size, options.groupedPosition, {
-        surfaceRole: options.groupedPosition === 'end' ? 'unit' : 'value',
-      }),
-      fieldControlTriggerCursorClasses,
-    )
+    return groupedSelectSegmentShellClasses(size, options.groupedPosition, {
+      surfaceRole: options.groupedPosition === 'end' ? 'unit' : 'value',
+    })
   }
 
   return cn(fieldControlTriggerVariants({ size }), 'items-stretch')

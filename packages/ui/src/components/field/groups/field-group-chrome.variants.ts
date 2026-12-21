@@ -1,6 +1,5 @@
 import { cn } from '../../../lib/utils'
 import type { BorderStrength } from '../../border-strength/border-strength'
-import { borderStrength } from '../../border-strength/border-strength'
 import { resolveChromeClasses } from '../../chrome/chrome.variants'
 import type { FieldRhythm } from '../anatomy/field.variants'
 import { resolveFieldRailClasses, type FieldRailTone } from './field-rail.variants'
@@ -90,19 +89,25 @@ function resolveFieldGroupRailInsetClass(rhythm: FieldRhythm): string {
     : 'ui-field-group-chrome--rail-comfortable'
 }
 
+function resolveFieldGroupDividerStrengthClass(strength: FieldGroupDividerStrength): string {
+  return strength === 'subtle'
+    ? 'ui-field-group-chrome--divider-strength-subtle'
+    : 'ui-field-group-chrome--divider-strength-default'
+}
+
 function resolveFieldGroupDividerFieldsetClasses(chrome: FieldGroupDividerChrome): string {
   const edge = chrome.edge ?? 'top'
   const strength = chrome.strength ?? 'default'
   return cn(
     edge === 'top' ? 'ui-field-group-chrome--divider-top' : 'ui-field-group-chrome--divider-bottom',
-    borderStrength(strength),
+    resolveFieldGroupDividerStrengthClass(strength),
   )
 }
 
 function resolveAccentTopFieldsetClasses(tone: FieldGroupAccentTone = 'neutral'): string {
   const base = 'ui-field-group-chrome--accent-top'
   if (tone === 'neutral') {
-    return cn(base, borderStrength('default'))
+    return cn(base, 'ui-field-group-chrome--accent-top-tone-neutral')
   }
   if (tone === 'primary') {
     return cn(base, 'ui-field-group-chrome--accent-top-tone-primary')
@@ -113,7 +118,7 @@ function resolveAccentTopFieldsetClasses(tone: FieldGroupAccentTone = 'neutral')
 function resolveLegendRailClasses(tone: FieldGroupAccentTone = 'neutral'): string {
   const base = 'ui-field-group-chrome__legend-rail'
   if (tone === 'neutral') {
-    return cn(base, 'ui-border--default', 'ui-field-group-chrome__legend-rail--tone-neutral')
+    return cn(base, 'ui-field-group-chrome__legend-rail--tone-neutral')
   }
   if (tone === 'primary') {
     return cn(base, 'ui-field-group-chrome__legend-rail--tone-primary')

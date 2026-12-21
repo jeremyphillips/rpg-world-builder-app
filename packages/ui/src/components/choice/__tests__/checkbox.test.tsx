@@ -96,7 +96,7 @@ describe('Checkbox', () => {
 
   it('uses standalone focus by default and embedded when requested', () => {
     const { rerender } = render(<Checkbox aria-label="Terms" />)
-    expect(screen.getByLabelText('Terms')).toHaveClass('ui-focus-ring')
+    expect(screen.getByLabelText('Terms')).toHaveClass('ui-choice-control')
     expect(screen.getByLabelText('Terms')).not.toHaveClass('ui-focus-ring--embedded')
 
     rerender(<Checkbox aria-label="Terms" focusContext="embedded" />)

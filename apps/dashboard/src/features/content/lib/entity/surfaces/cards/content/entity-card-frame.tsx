@@ -1,13 +1,7 @@
 'use client'
 
 import type { ReactElement, ReactNode } from 'react'
-import {
-  CardNavInterior,
-  cardSurfaceVariants,
-  cn,
-  interactiveFocusVariants,
-  renderNavigableLinkRoot,
-} from '@rpg/ui'
+import { CardNavInterior, cardSurfaceVariants, cn, renderNavigableLinkRoot } from '@rpg/ui'
 import type { ContentCardDensity } from '@rpg/ui'
 
 import {
@@ -48,8 +42,7 @@ function resolveFrameClassName({
   return cn(
     cardSurfaceVariants({ tone: 'quiet', density, interactive, selected, disabled }),
     entityCardFrameClassName({ density, edges, leadingUtilityCount }),
-    navigable &&
-      cn('block w-full min-w-0 no-underline', interactiveFocusVariants({ context: 'standalone' })),
+    navigable && 'block w-full min-w-0 no-underline',
   )
 }
 

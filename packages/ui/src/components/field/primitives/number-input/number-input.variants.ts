@@ -8,6 +8,7 @@ import {
   fieldDigitTrailingColumnClasses,
   fieldDigitTrailingPaddingClasses,
 } from '../../anatomy/field-sizing.variants'
+import { fieldGroupedSegmentStartClasses } from '../../anatomy/field-input-chrome.variants'
 import { resolveFieldGroupInputSegmentClasses } from '../../groups/field-group.styles'
 
 export const numberInputRootVariants = 'group relative inline-flex'
@@ -37,7 +38,7 @@ export const numberInputFieldVariants = cva(
         lg: '',
       },
       grouped: {
-        true: 'border-0 bg-transparent shadow-none rounded-none focus-visible:ring-0 focus-visible:ring-offset-0',
+        true: fieldGroupedSegmentStartClasses,
         false: '',
       },
     },

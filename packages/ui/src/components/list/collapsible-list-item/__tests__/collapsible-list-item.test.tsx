@@ -317,7 +317,6 @@ describe('CollapsibleListItem', () => {
     expect(shell).toHaveClass(
       'ui-card',
       'ui-card--quiet',
-      'ui-card--static',
       'ui-collapsible-list-item--catalog',
       'pb-0',
     )

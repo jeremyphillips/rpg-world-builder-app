@@ -15,8 +15,8 @@ describe('resolveFieldGroupChromeClassNames', () => {
     const classes = resolveFieldGroupChromeClassNames({ variant: 'rail' })
     expect(classes.body).toContain('ui-field-rail')
     expect(classes.body).toContain('ui-field-group-chrome--rail-comfortable')
-    expect(classes.body).toContain('ui-border--default')
     expect(classes.body).toContain('ui-field-rail--tone-neutral')
+    expect(classes.body).not.toContain('ui-border--default')
     expect(classes.body).not.toContain('border-l-2')
   })
 
@@ -84,14 +84,14 @@ describe('resolveFieldGroupChromeClassNames', () => {
   it('applies divider top chrome on the fieldset', () => {
     const classes = resolveFieldGroupChromeClassNames({ variant: 'divider', edge: 'top' })
     expect(classes.fieldset).toContain('ui-field-group-chrome--divider-top')
-    expect(classes.fieldset).toContain('ui-border--default')
+    expect(classes.fieldset).toContain('ui-field-group-chrome--divider-strength-default')
     expect(classes.fieldset).not.toContain('ui-field-group-chrome--divider-bottom')
   })
 
   it('applies divider bottom chrome on the fieldset', () => {
     const classes = resolveFieldGroupChromeClassNames({ variant: 'divider', edge: 'bottom' })
     expect(classes.fieldset).toContain('ui-field-group-chrome--divider-bottom')
-    expect(classes.fieldset).toContain('ui-border--default')
+    expect(classes.fieldset).toContain('ui-field-group-chrome--divider-strength-default')
     expect(classes.fieldset).not.toContain('ui-field-group-chrome--divider-top')
   })
 
@@ -101,7 +101,7 @@ describe('resolveFieldGroupChromeClassNames', () => {
       edge: 'top',
       strength: 'subtle',
     })
-    expect(classes.fieldset).toContain('ui-border--subtle')
+    expect(classes.fieldset).toContain('ui-field-group-chrome--divider-strength-subtle')
   })
 
   it('applies callout info classes on the body', () => {
@@ -128,7 +128,7 @@ describe('resolveFieldGroupChromeClassNames', () => {
       tone: 'neutral',
     })
     expect(classes.fieldset).toContain('ui-field-group-chrome--accent-top')
-    expect(classes.fieldset).toContain('ui-border--default')
+    expect(classes.fieldset).toContain('ui-field-group-chrome--accent-top-tone-neutral')
     expect(classes.fieldset).not.toContain('ui-field-group-chrome--accent-top-tone-primary')
   })
 
@@ -148,8 +148,8 @@ describe('resolveFieldGroupChromeClassNames', () => {
       edge: 'legendRail',
       tone: 'neutral',
     })
-    expect(classes.legend).toContain('ui-border--default')
     expect(classes.legend).toContain('ui-field-group-chrome__legend-rail--tone-neutral')
+    expect(classes.legend).not.toContain('ui-border--default')
   })
 
   it('applies status accent on legend rail', () => {

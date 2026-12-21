@@ -42,7 +42,7 @@ export const inputActionGroupVariants = cva(
 )
 
 export const inputActionGroupDividerVariants =
-  'ui-field-group__divider ui-field-group__divider--primary ui-border--default'
+  'ui-field-group__divider ui-field-group__divider--primary'
 
 /**
  * Action segment shell — height and clip only. Padding, radius, and interactive

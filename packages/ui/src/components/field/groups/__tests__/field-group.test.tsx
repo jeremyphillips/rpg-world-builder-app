@@ -427,7 +427,7 @@ describe('FieldGroup', () => {
     expect(stack).toHaveClass(
       'ui-field-rail',
       'ui-field-group-chrome--rail-comfortable',
-      'ui-border--default',
+      'ui-field-rail--tone-neutral',
     )
     expect(stack).not.toHaveClass('border-l-2')
   })
@@ -440,7 +440,7 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByRole('group', { name: /Weapons/ })).toHaveClass(
       'ui-field-group-chrome--divider-top',
-      'ui-border--default',
+      'ui-field-group-chrome--divider-strength-default',
     )
   })
 

@@ -62,7 +62,7 @@ export const DASH_ENTITY_SURFACE_CLASS_SPECS: readonly DashEntitySurfaceClassSpe
         leadingUtilityCount: 1,
       }),
     ),
-    keyValues: 'ui-card quiet + dash-entity-card + dash-entity-surface',
+    keyValues: 'ui-card quiet compact + dash-entity-card; edge/leading modifiers when non-default',
     useCase: 'Typical compact disclosure article',
   },
   {

@@ -390,9 +390,11 @@ describe('Card navigable link', () => {
     expect(container.getElementsByClassName(UI_CARD_NAV_CHEVRON_CLASS)).toHaveLength(0)
   })
 
-  it('applies focus ring classes on navigable root', () => {
+  it('marks navigable roots interactive for shell focus ring', () => {
     render(<Card link={<a href="/dest">Navigate</a>} header={{ title: 'Category' }} />)
-    expect(screen.getByRole('link')).toHaveClass('ui-focus-ring')
+    const link = screen.getByRole('link')
+    expect(link).toHaveClass('ui-card--interactive')
+    expect(link).not.toHaveClass('ui-focus-ring')
   })
 
   it('does not duplicate cursor styling on navigable links', () => {

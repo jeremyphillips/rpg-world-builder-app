@@ -172,10 +172,20 @@
   }
 
   .ui-field-group__divider--primary {
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
     background-color: var(--ui-border-color);
   }
 
   .ui-field-group__divider--subtle {
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
     background-color: var(--ui-border-color);
   }
 

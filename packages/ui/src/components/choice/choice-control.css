@@ -58,6 +58,15 @@
     opacity: 0.5;
   }
 
+  .ui-choice-control:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
+  }
+
+  .ui-choice-control.ui-focus-ring--embedded:focus-visible {
+    box-shadow: var(--ui-focus-ring-embedded);
+  }
+
   /* --- Kind: checkbox --- */
 
   .ui-choice-control--checkbox {

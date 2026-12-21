@@ -148,7 +148,7 @@ export const FIELD_CONTROL_DIGITS_SIZE_SPECS: readonly FieldControlDigitsSizeSpe
 const UI_SEARCH_BAR_LEADING_ICON_CLASS = 'ui-search-bar__leading-icon' as const
 export const UI_SEARCH_BAR_EMBEDDED_LEADING_ICON_CLASS = 'ui-search-bar__embedded-icon' as const
 const UI_SEARCH_BAR_FIELD_INPUT_CLASS = 'ui-search-bar__field-input' as const
-const UI_SEARCH_BAR_EMBEDDED_INPUT_CLASS = 'ui-search-bar__embedded-input' as const
+export const UI_SEARCH_BAR_EMBEDDED_INPUT_CLASS = 'ui-search-bar__embedded-input' as const
 
 const FIELD_CONTROL_SIZE_CLASS: Record<FieldControlSizeKey, string> = {
   xs: 'ui-field-control--xs',

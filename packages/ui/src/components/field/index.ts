@@ -26,7 +26,6 @@ export {
 } from './primitives/number-stepper/number-stepper.client'
 export { Textarea, type TextareaProps } from './primitives/textarea/textarea.client'
 export {
-  fieldControlTriggerCursorClasses,
   fieldControlVariants,
   textareaVariants,
   fieldWidthVariants,

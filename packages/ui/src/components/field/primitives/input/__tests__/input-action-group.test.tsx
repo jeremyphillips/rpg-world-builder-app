@@ -182,7 +182,8 @@ describe('InputActionGroup', () => {
     expect(segment?.className).toBe(inputActionGroupActionSegmentVariants({ size: 'md' }))
 
     const button = screen.getByRole('button', { name: 'Generate' })
-    expect(button.className).toContain('font-body-emphasis')
+    expect(button.className).toContain('ui-button')
+    expect(button.className).not.toContain('font-body-emphasis')
     expect(button.className).toContain('ui-button--md')
     expect(button.className).not.toContain('text-md')
   })

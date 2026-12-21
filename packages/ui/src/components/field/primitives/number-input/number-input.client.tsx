@@ -3,6 +3,7 @@
 import * as React from 'react'
 
 import { cn } from '../../../../lib/utils'
+import { fieldGroupedSegmentStartClasses } from '../../anatomy/field-input-chrome.variants'
 import { NumberInputSteppers } from './number-input-steppers.client'
 import { useNumberInput } from './number-input.use.client'
 import { resolveDigitInlineSizeClasses } from '../../anatomy/field-digit-metrics'
@@ -112,8 +113,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             hideSteppers && grouped
               ? cn(
                   resolveFieldGroupInputSegmentClasses(resolvedSize),
-                  'min-w-0 w-full border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
-                  compositeShell ? numberInputCompositeShellFieldClasses : 'rounded-none',
+                  fieldGroupedSegmentStartClasses,
+                  'min-w-0 w-full',
+                  compositeShell ? numberInputCompositeShellFieldClasses : undefined,
                 )
               : hideSteppers
                 ? cn(fieldControlVariants({ size: resolvedSize }), numberInputAppearanceClasses)

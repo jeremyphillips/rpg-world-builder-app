@@ -27,10 +27,14 @@ maps belong at Layer 2 until a non-entity primitive proves a design-system-wide 
 
 ### `interactiveFocusVariants({ context })`
 
-| Context      | Use when                              |
-| ------------ | ------------------------------------- |
-| `standalone` | Button, choice indicators, dialogs    |
-| `embedded`   | Icon ghosts and dense row/card chrome |
+Migrated buttons and choice indicators own standalone `:focus-visible` on their semantic
+blocks (`.ui-button`, `.ui-choice-control`) — do not compose `interactiveFocusVariants` on
+those hosts. Navigable cards use `.ui-card--interactive:focus-visible` in `card.css`.
+
+| Context      | Use when                                                     |
+| ------------ | ------------------------------------------------------------ |
+| `standalone` | Dialogs and controls without a migrated semantic focus block |
+| `embedded`   | Icon ghosts, dense row chrome, and embedded choice overrides |
 
 Features do not assemble `focus-visible:ring-*` stacks.
 

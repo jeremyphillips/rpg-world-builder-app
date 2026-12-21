@@ -26,8 +26,8 @@ describe('resolveFieldRailClasses', () => {
   it('positions a group rail without content padding', () => {
     const classes = resolveFieldRailClasses()
     expect(classes).toContain('ui-field-rail')
-    expect(classes).toContain('ui-border--default')
     expect(classes).toContain('ui-field-rail--tone-neutral')
+    expect(classes).not.toContain('ui-border--default')
     expect(classes).not.toContain('pl-9')
     expect(classes).not.toContain('border-l-2')
   })
@@ -48,7 +48,7 @@ describe('resolveDependentNestClasses', () => {
       surfaceHost: 'field-container',
     })
     expect(classes).toContain('ui-field-dependent-nest')
-    expect(classes).toContain('ui-border--subtle')
+    expect(classes).not.toContain('ui-border--subtle')
   })
 
   it('maps compact and comfortable rhythm modifiers', () => {
@@ -88,7 +88,7 @@ describe('resolveDependentPresentation', () => {
     expect(presentation.chrome).toBe(DEFAULT_DEPENDENT_CHROME)
     expect(presentation.showNest).toBe(true)
     expect(presentation.nestClassName).toContain('ui-field-dependent-nest')
-    expect(presentation.nestClassName).toContain('ui-border--subtle')
+    expect(presentation.nestClassName).not.toContain('ui-border--subtle')
     expect(presentation.nestClassName).toContain(DEPENDENT_NEST_ALIGN_INLINE_SWITCH_CLASS)
     expect(presentation.nestClassName).toContain(DEPENDENT_NEST_RHYTHM_CLASS.comfortable)
     expect(presentation.nestClassName).not.toContain('ml-11')

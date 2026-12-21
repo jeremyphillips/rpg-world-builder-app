@@ -74,9 +74,10 @@ describe('CatalogCard', () => {
     )
 
     const frame = container.querySelector('article') as HTMLElement
-    expect(frame).toHaveClass('dash-entity-surface--start-default')
-    expect(frame).toHaveClass('dash-entity-surface--compact')
-    expect(frame).toHaveClass('dash-entity-surface--leading-0')
+    expect(frame).toHaveClass('dash-entity-card')
+    expect(frame).toHaveClass('ui-card--compact')
+    expect(frame).not.toHaveClass('dash-entity-surface--start-default')
+    expect(frame).not.toHaveClass('dash-entity-surface--leading-0')
     expect(frame).not.toHaveAttribute('style')
 
     expect(screen.queryByRole('group')).toBeNull()

@@ -38,16 +38,29 @@
     border-radius: var(--radius-card);
     box-shadow: none;
     --surface-current: var(--card);
-
-    &.ui-card--static,
-    &.ui-card--interactive {
-      transition-property: background-color, border-color, color, box-shadow;
-      transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-      transition-duration: 150ms;
-    }
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
+    transition-property: background-color, border-color, color, box-shadow;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
 
     &.ui-card--interactive:not(.ui-card--disabled) {
       cursor: pointer;
+    }
+
+    &.ui-card--interactive:focus-visible {
+      outline: none;
+      box-shadow: var(--ui-focus-ring-standalone);
+    }
+
+    &.ui-card--strong.ui-card--selected.ui-card--interactive:focus-visible {
+      box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--primary) 20%, transparent),
+        var(--ui-focus-ring-standalone);
     }
 
     &.ui-card--disabled {

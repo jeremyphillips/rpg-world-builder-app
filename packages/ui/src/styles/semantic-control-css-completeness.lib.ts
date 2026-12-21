@@ -690,12 +690,12 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
         ],
       },
       {
-        modifierPrefix: 'ui-card--static',
-        requiredProperties: ['transition-property'],
+        modifierPrefix: 'ui-card',
+        requiredProperties: ['transition-property', 'border-color'],
       },
       {
         modifierPrefix: 'ui-card--interactive',
-        requiredProperties: ['transition-property'],
+        requiredProperties: ['cursor'],
       },
       {
         modifierPrefix: 'ui-card--disabled',

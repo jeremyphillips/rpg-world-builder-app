@@ -17,9 +17,12 @@ describe('buttonVariants matrix', () => {
       variant: 'outline',
       size: 'xs',
     })
+    expect(classes).toContain('ui-button')
     expect(classes).toContain('ui-button--xs')
     expect(classes).toContain('ui-button--outline')
     expect(classes).not.toContain('ui-button--md')
+    expect(classes).not.toContain('font-body-emphasis')
+    expect(classes).not.toContain('ui-focus-ring')
   })
 
   it('derives icon-label gap tier from size (control-action metrics)', () => {

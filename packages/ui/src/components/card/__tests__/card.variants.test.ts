@@ -14,8 +14,7 @@ describe('cardSurfaceVariants', () => {
     expect(defaults).toContain('ui-card')
     expect(defaults).toContain('ui-card--strong')
     expect(defaults).toContain('ui-card--comfortable')
-    expect(defaults).toContain('ui-card--static')
-    expect(defaults).toContain('ui-border--default')
+    expect(defaults).not.toContain('ui-border--default')
     expect(defaults).not.toContain('ui-card--interactive')
     expect(defaults).not.toContain('ui-card--elevation-subtle')
     expect(defaults).not.toContain('ui-card--elevation-raised')
@@ -41,7 +40,6 @@ describe('cardSurfaceVariants', () => {
 
   it('emits an interactive modifier for navigation cards', () => {
     expect(cardSurfaceVariants({ interactive: true })).toContain('ui-card--interactive')
-    expect(cardSurfaceVariants({ interactive: true })).not.toContain('ui-card--static')
   })
 
   it('emits selected whenever the interaction owner marks selected', () => {

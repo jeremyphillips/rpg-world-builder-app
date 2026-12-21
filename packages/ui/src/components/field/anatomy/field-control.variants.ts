@@ -8,9 +8,6 @@ import {
   resolveFieldControlWidthClass,
 } from './field-control.styles'
 
-/** Popover/select/combobox triggers — pointer, not text caret. */
-export const fieldControlTriggerCursorClasses = 'cursor-pointer'
-
 const fieldControlSizeClasses = {
   xs: resolveFieldControlSizeClass('xs'),
   sm: resolveFieldControlSizeClass('sm'),
@@ -64,7 +61,7 @@ export function fieldControlTriggerVariants({
 }: {
   size?: keyof typeof fieldControlSizeClasses
 } = {}): string {
-  return `${UI_FIELD_CONTROL_BLOCK_CLASS} ${UI_FIELD_CONTROL_TRIGGER_CLASS} ${resolveFieldControlSizeClass(size)} ${fieldControlTriggerCursorClasses}`
+  return `${UI_FIELD_CONTROL_BLOCK_CLASS} ${UI_FIELD_CONTROL_TRIGGER_CLASS} ${resolveFieldControlSizeClass(size)}`
 }
 
 /** Closed vocabulary for field wrapper width tokens — see `BaseFieldConfig.width` JSDoc. */

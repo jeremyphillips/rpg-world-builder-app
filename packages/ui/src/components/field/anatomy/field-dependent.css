@@ -15,7 +15,11 @@
     inset-inline-start: 0;
     width: 1px;
     border-radius: 9999px;
-    background-color: var(--ui-border-color);
+    background-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
   }
 
   .ui-field-dependent-nest--comfortable {

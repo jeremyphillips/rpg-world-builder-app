@@ -61,6 +61,14 @@
     color: var(--field-control-placeholder);
   }
 
+  .ui-field-control::file-selector-button {
+    border-width: 0;
+    background-color: transparent;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+  }
+
   .ui-field-control:-webkit-autofill,
   .ui-field-control:-webkit-autofill:hover,
   .ui-field-control:-webkit-autofill:focus {

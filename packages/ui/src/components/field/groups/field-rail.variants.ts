@@ -10,8 +10,6 @@ export type FieldRailTone = 'neutral' | 'primary'
 export function resolveFieldRailClasses(tone: FieldRailTone = 'neutral'): string {
   return cn(
     'ui-field-rail',
-    tone === 'primary'
-      ? 'ui-field-rail--tone-primary'
-      : cn('ui-border--default', 'ui-field-rail--tone-neutral'),
+    tone === 'primary' ? 'ui-field-rail--tone-primary' : 'ui-field-rail--tone-neutral',
   )
 }
