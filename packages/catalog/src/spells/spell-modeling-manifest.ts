@@ -266,6 +266,22 @@ const SRD_521_SPELL_MODELING_PROSE_ONLY_ENTRIES = {
   'chain-lightning': blockedProseOnly({ code: 'chained-targets' }),
   'color-spray': blockedProseOnly({ code: 'effect-schema-missing', capabilityId: 'condition' }),
   'cone-of-cold': blockedProseOnly({ code: 'effect-schema-missing' }),
+  'contact-other-plane': blockedProseOnly(
+    {
+      code: 'effect-schema-missing',
+      note: 'Self-recipient Int saving throw (self-without-area) is deferred — capability gate self-recipient-saving-throw-resolution. Fixed DC 15 + 6d6 Psychic on fail are otherwise schema-ready.',
+    },
+    [
+      gap(
+        'conditional-effect-model-missing',
+        'Failed-save Incapacitated condition stays prose until condition effects ship',
+      ),
+      gap(
+        'duration-model-missing',
+        'Incapacitated until Long Rest; Greater Restoration ends the effect',
+      ),
+    ],
+  ),
   contingency: blockedProseOnly(
     {
       code: 'effect-schema-missing',

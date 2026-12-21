@@ -98,7 +98,6 @@ const UNSEEDED_SPELL_REFERENCES = new Set([
   'srd-cc-5.2.1:fire-shield',
   'srd-cc-5.2.1:geas',
   'srd-cc-5.2.1:insect-plague',
-  'srd-cc-5.2.1:contact-other-plane',
 ])
 
 describe('catalog spell references', () => {
