@@ -137,6 +137,8 @@ create a bounded inner scroller when `externalFooter` is set.
 Placement in every mode:
 
 - **Header** sits in the scroll region, outside `contentWrapper` (wrapper wraps fields / tab panels only).
+  When `contentWrapper` is set, the shell passes a `FormRhythmStack` of field peers into the
+  wrapper so overlay chrome (`DrawerShell.Body`, etc.) cannot collapse `--form-stack-gap`.
 - **`scrollBodyClassName`** (top inset) enters through the shared scroll slot (`FormStickyScrollBody`
   or external `DialogPanelScrollRegion`), not as padding on the scroll container alone.
 - **Validation summary** and **form error** live with footer chrome — inline `FormActionsBar` / flat

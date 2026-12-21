@@ -72,17 +72,28 @@ export function FormShellFieldStack({
   valueSyncs,
 }: FormShellFieldStackProps) {
   const fieldContent = mainContent ?? <FormItems items={fields} idPrefix={formId} />
-  const wrappedFieldContent = contentWrapper ? contentWrapper(fieldContent) : fieldContent
-
-  // Plain Form and TabbedForm share one rhythm owner so header notices, identity,
-  // and body/tabs get the same vertical gaps.
-  const stack = (
-    <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
-      {header}
-      {wrappedFieldContent}
+  const fieldPeers = (
+    <>
+      {fieldContent}
       {!mainContent && valueSyncs && valueSyncs.length > 0 ? (
         <FormValueSyncEffects valueSyncs={valueSyncs} />
       ) : null}
+    </>
+  )
+
+  // When overlay chrome wraps fields (e.g. DrawerShell.Body), peer stack gap must live
+  // *inside* that chrome — otherwise FormRhythmStack only sees one child and containers
+  // sit flush. Header stays outside contentWrapper (scroll-region contract).
+  const fieldRegion = contentWrapper
+    ? contentWrapper(<FormRhythmStack>{fieldPeers}</FormRhythmStack>)
+    : fieldPeers
+
+  // Plain Form and TabbedForm share one outer rhythm owner so header notices and the
+  // field region (or unwrapped peers) get the same vertical gaps.
+  const stack = (
+    <FormRhythmStack className={layoutMode === 'external' ? undefined : contentClassName}>
+      {header}
+      {fieldRegion}
     </FormRhythmStack>
   )
 

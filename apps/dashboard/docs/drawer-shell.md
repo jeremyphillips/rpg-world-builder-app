@@ -63,6 +63,8 @@ case and a shared token or DrawerShell variant — not local Tailwind overrides.
   `<DrawerShell.Footer><FormShellFooterSlot /></DrawerShell.Footer>` (see
   [`ContentFormDrawer`](../src/features/content/lib/forms/shells/host/content-form-drawer.tsx)).
   Form re-applies horizontal inset from `dialogPanelSectionInsetXClasses`.
+  `contentWrapper` receives a field-peer `FormRhythmStack` so Body chrome does not
+  collapse `--form-stack-gap` between top-level containers.
 
 ## Surface, width, and footer SSOT
 
