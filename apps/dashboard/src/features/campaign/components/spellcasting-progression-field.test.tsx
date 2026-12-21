@@ -39,7 +39,7 @@ describe('SpellcastingProgressionField', () => {
       />,
     )
 
-    expect(screen.getAllByRole('button', { name: 'Add custom' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: 'Add progression' })).toHaveLength(1)
     expect(screen.getByText('Full caster')).toBeInTheDocument()
     expect(screen.getByText('Half caster')).toBeInTheDocument()
     expect(screen.getByText('Pact Magic')).toBeInTheDocument()

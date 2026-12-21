@@ -8,6 +8,7 @@ import {
 } from '@rpg/contracts'
 
 import {
+  allocateCustomSlotProgressionId,
   applySlotProgressionDraft,
   buildLeveledSlotProgressionDraft,
   buildPactSlotProgressionDraft,
@@ -30,6 +31,16 @@ const FULL_CASTER = loadSpellcastingProgressionSeed('srd-cc-5.2.1').slotProgress
 const PACT_MAGIC = loadSpellcastingProgressionSeed('srd-cc-5.2.1').slotProgressions.find(
   (entry) => entry.id === 'pact-magic',
 )!
+
+describe('allocateCustomSlotProgressionId', () => {
+  it('returns a custom: id that is not already in the provided set', () => {
+    const existing = ['full-caster', 'custom:existing-id']
+    const id = allocateCustomSlotProgressionId(existing)
+
+    expect(id.startsWith('custom:')).toBe(true)
+    expect(existing).not.toContain(id)
+  })
+})
 
 describe('resolveLeveledSlotFixedColumns', () => {
   it('derives nine spell slot level columns with semantic keys', () => {

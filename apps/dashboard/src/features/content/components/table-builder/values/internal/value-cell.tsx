@@ -281,6 +281,7 @@ function useTableBuilderScalarValueCell(
     name: liveDraft.name ?? draft.name,
     columns: liveDraft.columns ?? draft.columns,
     rows: liveDraft.rows ?? draft.rows,
+    authoredLevels: liveDraft.authoredLevels ?? draft.authoredLevels,
   }
   const touchedFieldPaths = React.useMemo(
     () => flattenFormTouchedPaths(touchedFields),
