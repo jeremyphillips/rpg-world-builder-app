@@ -20,6 +20,7 @@ import {
   type ValidateSilently,
 } from '../context/form-ui.context'
 import type { FormIssue } from '../errors/form-issue.types'
+import { flattenFormIssues } from '../errors/flatten-form-issues'
 import type { FileFieldPropsMap, FormItem } from '../field-config'
 import { RelationshipArrayControllerProvider } from '../context/relationship-array-controller.context'
 import { RelationshipArrayPickerHost } from './relationship-array-picker-host.client'
@@ -168,7 +169,7 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
       void form.handleSubmit(
         (values) => runSubmitHandler(values, resolvedHandler),
         (errors) => {
-          onInvalid?.()
+          onInvalid?.(flattenFormIssues(errors)[0]?.message)
           if (onInvalidSubmit) {
             onInvalidSubmit(form, fields, formId, ui, errors)
             return

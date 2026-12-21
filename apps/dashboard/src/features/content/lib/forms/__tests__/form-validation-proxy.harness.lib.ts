@@ -40,7 +40,7 @@ export async function probeFormValidationProxy(
   origin = FORM_VALIDATION_PROXY_ORIGIN,
 ): Promise<boolean> {
   try {
-    const res = await fetch(`${origin}/login`, { method: 'GET' })
+    const res = await fetch(`${origin}/api/auth/csrf`)
     return res.ok
   } catch {
     return false

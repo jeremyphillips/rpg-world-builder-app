@@ -307,13 +307,7 @@ export function useContentOverviewTable<
       campaignAvailabilityFilterId,
       actions,
     })
-    if (!unavailable && !overlay) return null
-    if (unavailable && !overlay) return unavailable
-    if (!unavailable && overlay) return overlay
-    return {
-      label: `${unavailable!.label} · ${overlay!.label}`,
-      action: unavailable!.action ?? overlay!.action,
-    }
+    return unavailable ?? overlay
   }, [
     actions,
     campaignAvailability,

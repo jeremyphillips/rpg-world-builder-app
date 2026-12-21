@@ -35,6 +35,7 @@ import {
 import {
   ContentFormSubmitSuperseded,
   ContentFormSubmitValidationFailed,
+  ContentSaveOperationBlocked,
   type UseContentFormSubmitOptions,
 } from './content-form-submit-types.lib'
 
@@ -123,6 +124,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   const { onSubmit, formError } = useSubmitHandler<TValues>({
     fallbackMessage,
     mapError: (error) => {
+      if (error instanceof ContentSaveOperationBlocked) return error.message
       if (
         error instanceof ContentFormSubmitValidationFailed ||
         error instanceof ContentFormSubmitSuperseded
@@ -215,6 +217,9 @@ export function useContentFormSubmit<TValues extends FieldValues>(
         realignFormValidationProducerSessionStamps(result.session, stampRef.current),
       )
       setSnapshotStamp(stampRef.current)
+      if (result.kind === 'operation-blocked') {
+        throw new ContentSaveOperationBlocked(result.message)
+      }
       if (result.kind === 'validation-blocked') {
         throw new ContentFormSubmitValidationFailed()
       }

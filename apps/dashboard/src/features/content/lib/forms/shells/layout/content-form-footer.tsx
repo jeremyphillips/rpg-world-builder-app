@@ -237,6 +237,11 @@ export function ContentFormFooter<TFieldValues extends FieldValues>({
           <SemanticText tone="warning">{strictWriteGateReason}</SemanticText>
         </Text>
       ) : null}
+      {actionState?.saveNotice ? (
+        <Text as="span" variant="supporting" role="alert">
+          <SemanticText tone="warning">{actionState.saveNotice}</SemanticText>
+        </Text>
+      ) : null}
       <FormFooterActions
         secondary={secondary}
         pending={pending}

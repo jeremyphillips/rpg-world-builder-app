@@ -1,6 +1,6 @@
 ---
 name: Master-detail availability and shared UI controls
-overview: Follow-up to completed B8. Standardize button and status sizing, unify Show/Hide across catalogs and master-detail navigation, and keep unavailable actions readable in the editor.
+overview: Follow-up to completed B8 — **initiative accept-with-notes @ 90af580db**. SB-capture waived 2026-12-20; follow-ups F-embed-null, V-vis-eslint-domain, P-preview-assert deferred.
 todos:
   - id: audit
     content: Source inventory and dashboard compiler baseline recorded. Verify live selection, validation navigation and baseline stories before rollout
@@ -25,16 +25,16 @@ todos:
     status: completed
   - id: monster-preview-regressions
     content: Restore configured Skeleton weapon rules and render both Lich spell editors without internal binding diagnostics
-    status: pending
+    status: completed
   - id: row-interactions
     content: Remove untouched new rows without confirmation and disable every editing control in excluded rows
-    status: pending
+    status: completed
   - id: row-layout
     content: Align attack distance labels and keep availability separators centered across shared consumers
-    status: pending
+    status: completed
   - id: acceptance
     content: Verify real consumers, accessibility and regression cases, update owner documentation and obtain independent review
-    status: pending
+    status: completed
 isProject: false
 ---
 
@@ -270,6 +270,19 @@ Run focused affected workspace type checks, component and integration tests, sem
 
 Update semantic control CSS, button, status, master-detail and availability guidance at their existing owners. Follow docs/agent-validation.md for current evidence and independent architectural acceptance. Do not inherit B8 review evidence as acceptance. Defer repository hooks and broad checkpoint gates until requested.
 
+## Refinement verification on feat/content-customization-ui
+
+Live and focused evidence was collected on working changes based on plan commit b7effd158. The reviewed monster weapon and omission fixes were committed independently as 88bf9f68c. An isolated snapshot of that commit passed all 51 resolver and component-slot tests. Lich persistence used the concurrent action-detail and save plumbing in the working tree. The working-tree diagnostic and layout refinements remain uncommitted.
+
+- The live Skeleton editor initially reproduced the Shortsword failure with equipment selected. Accepting an empty damage draft as catalog-sourced restored the selected unavailable Shortsword's melee attack roll and 1d6 piercing damage. Both Lich rows rendered rules and Omit components. Live Spellcasting verbal and Protective Magic somatic omissions survived save and reload independently. Restore components followed by a second save/reload restored both original empty lists. Genuine topology conflict was checked in focused editor and submission tests.
+- A fresh live build showed that opening blank Custom action controls adds an empty description and a blank limited-use kind. After initializing those fields at acquisition, the untouched Custom action was removed with no dialog. Giving a new row a title still produced a confirmation and Cancel preserved the row. Temporary modifications were discarded. Other acquisitions, save/reload and dependency cases remain open.
+- On Eldritch Burst, all 21 native controls matched browser disabled state after staged exclusion and reselection. The pointer probe initially opened the range picker despite its disabled fieldset. After propagating the group slot's explicit disabled flag, pointer and keyboard attempts on the six reported controls left observed values, checked state and expansion state unchanged. The staged exclusion was discarded. A second live sweep found no enabled editing controls inside the disabled fieldsets for Protective Magic (15), Spellcasting (66), Multiattack (10), Eldritch Burst (19 visible), and the Tiefling Otherworldly Presence trait (24). All staged exclusions were discarded. Fighter and Wizard originally crashed in a render loop. Independent investigation traced it to the subclass availability registration effect and its unstable parent callback. The stable callback restores the Fighter editor without dependency changes. Champion retained staged exclusion across detail reselection, all 26 visible editing controls were disabled, and pointer and keyboard probes of nested array and rich-text controls left their values and expansion state unchanged. A reload confirmed the staged exclusion was never saved. Wizard also rendered on the final build. All 18 visible controls were disabled after exclusion and restored through the availability action. The final class/detail regression passed 28 tests with one skip, the subclass/runner suite passed 70, and the dynamically resolved disabled array fixture passed.
+- Live dual-mode reach and normal-range control tops matched at 966 CSS pixels in the collapsed layout. With long range expanded, all three control tops matched at 417.5 CSS pixels. Navigation Show and Hide had symmetric four-pixel margins with zero vertical center difference at 900 pixels; Hide also passed at the default viewport. The overview initially had a separate presentation path. After routing it through the same component, overview Show and Hide also measured four-pixel margins and zero center difference at 900 pixels.
+- Final live checks on the working tree: Fighter → Fighting Style → Feat choice had 10 disabled controls. Pointer and keyboard attempts on Grant actions and Remove left all observed values and expansion states unchanged and opened no menu. Staged exclusion was discarded. An untouched new Lich Attack roll was removed immediately with no dialog after acquisition began recording the default proficiency value.
+- Deathly Teleport lifecycle, live: the selected excluded row rendered 60-foot teleport and 11 (2d10) Necrotic damage. The persisted effective stat block omitted it. Staged recovery retained selected rules, and save/reload restored the action and rules to the effective stat block. Re-exclusion was saved to restore the original setting. After reload, effective detail omitted it again while the selected editor still rendered the rules. An earlier attempted save with an incomplete draft action produced a validation issue, and reload confirmed neither the draft nor recovery was persisted.
+- The focused acquisition, field-array, blocked-save, and overview suite passed all 64 tests. Standard edit and runner regressions verify no persistence and safe user-facing feedback on binding conflicts. Seven dashboard Storybook canvases were rendered and captured at 1180 × 820 using the original stories, dashboard decorators and styles, and a focused static build with documentation metadata disabled.
+- Focused dashboard tests passed 112 with one skipped. The separate overview and navigation run passed 32 with one skipped. Focused UI layout/slot tests passed 16. The broader UI array run reported 82 passed, 8 failed and 2 skipped across its three files. Failures included array headings, disclosure spacing and an anatomy-grid fixture. All eight UI array failures also occur on the committed baseline. Workspace type checks still fail. The dashboard-local compiler diagnostics decreased from 179 baseline to 172 with no new file-and-code pairs in the final comparison, after correcting seven diagnostics at the audited boundaries. The UI package-local comparison matched the baseline at 24 diagnostics, with no new file-and-code pairs. See the final verification evidence before accepting any slice. Repository pre-push, root build and coverage remain outside this checkpoint.
+
 ## Workflow state
 
 - Classification: Standard (multi-slice)
@@ -277,13 +290,18 @@ Update semantic control CSS, button, status, master-detail and availability guid
 - Authority order: plan body and frontmatter; B8 contracts preserved; user execute + one-commit-per-slice
 - Retry limit: 2 per criterion
 - Remediation counters: F-audit-1: 1/2; button-contract: 1/2; button-enforcement: 2/2 + investigate + extra remedi
-- Run dispatch limit: 36 (raised by user 2026-12-19 resume visibility phase)
-- Dispatches used: 34
+- Run dispatch limit: 48 (user authorized increase for subclass fix and final acceptance)
+- Dispatches used: 48
 - Premium authorizations: (none)
 - Original initiative base tree: `3c91e4914f30385510e75e1cdf57bc1e6a64be30` (HEAD `64dcf9a1fb52557da233a886c99554b401be9f40`)
 - Repository/worktree and session start tree: `/Users/jeremyphillips/Development/rpg-world-builder-app` @ `3c91e4914f30385510e75e1cdf57bc1e6a64be30` (feat/content-customization-ui)
-- Current HEAD / tree: `ad1a1c458` / `5e3f2be10e43d0917b106cda82da33c0d71c3fa8` (clean)
+- Current HEAD / tree: `90af580db` / `b55d555648313196a531237eac34ed5ca08651fa` (dirty — save-subclass WIP; plan edits)
 - Review evidence by full dispatch ID:
+  - subclass-and-disabled-closeout: accepts verified subclass and monster paths. Remaining dynamic array concern addressed at the resolver boundary with a focused passing test. Subclass and disabled owner changes committed at 642de0453.
+  - subclass-loop-investigation: Radix callback patch did not fix the live loop and was removed. App parent callback registration was the cause.
+  - subclass-and-disabled-review: deficient on runner stamp registration, recursive disabled group slots, and discard of stale subclass availability overrides. Corrected each at its owning boundary.
+  - refinement-preview-closeout: accept scoped monster weapon and omission fixes. Full initiative unverified. The failed-persist integration depends on concurrent save plumbing and was excluded from 88bf9f68c.
+  - refinement-preview-review: deficient pending weapon override tests and focused Lich slot run. Added catalog damage, partial override rejection and full override assertions, then passed 75 focused tests.
   - `wf-master-detail-ui-20261219T165636Z-f997c7` assignment review audit: accept-with-notes; F-audit-3 deferred
   - `wf-master-detail-ui-20261219T170957Z-8c1927` assignment review button-contract: accept-with-notes
   - `wf-master-detail-ui-20261219T174354Z-77cafe` assignment review button-enforcement: accept-with-notes
@@ -292,9 +310,21 @@ Update semantic control CSS, button, status, master-detail and availability guid
   - `wf-master-detail-ui-20261219T181800Z-8f3c2a` assignment review selection: accept-with-notes; F-audit-3 closed; model ok
   - `wf-master-detail-ui-20261219T182500Z-9c3d12` assignment review preview: accept-with-notes; model ok
   - `wf-master-detail-ui-20261219T183000Z-f4b8e1` final verify + initiative review recommendation: **deficient** — SB-capture unmet; model ok
+  - `wf-master-detail-ui-20261220T230409Z-a7f3e2` implement row-layout: shared overview supplement routing + tests; model ok
+  - `wf-master-detail-ui-20261220T230558Z-b8e4f3` verify row-layout: **verified** (5-file vitest 14 pass @ `664d4e8` pre-commit); model ok
+  - `wf-master-detail-ui-20261220T230812Z-d9a1c4` verify acceptance SB-capture: **partial** — audit stories exist; no 1180×820 artifacts @ `90af580db`; model ok
+  - `wf-master-detail-ui-20261220T231116Z-e2f8a1` final acceptance closeout: **deficient** — SB-capture deferred per user 2026-12-20; initiative review stale vs `90af580db`; hook line present; model-check script ok:false (log correlation only)
+  - `wf-master-detail-ui-20261220T231123Z-f7c2e9` initiative review @ 3c91e4914→`90af580db`: **accept-with-notes** (F-embed-null, P-preview-assert, V-vis-eslint-domain deferred; MD eslint guard residual accepted); model ok (hook)
 - Protected paths and hashes: (none)
-- Active assignment: none
+- Active assignment: none (initiative accept-with-notes @ `90af580db`; dispatch limit reached)
 - Last completed assignment:
+  - Dispatch: `wf-master-detail-ui-20261220T231123Z-f7c2e9`
+  - Agent and kind: verifier / review (initiative)
+  - Criterion IDs: acceptance closeout
+  - Post-tree: commit `90af580db`
+  - Model observation: ok (`composer-2.5`, hook)
+  - Verdict: accept-with-notes
+- Previous completed assignment:
   - Dispatch: `wf-master-detail-ui-20261219T183000Z-f4b8e1`
   - Agent and kind: verifier / final (initiative)
   - Criterion IDs: acceptance closeout
@@ -302,13 +332,12 @@ Update semantic control CSS, button, status, master-detail and availability guid
   - Model observation: ok (`composer-2.5`, count=1)
   - Verdict: deficient (SB-capture only hard gate)
 - Open findings:
-  - **SB-capture** (blocks initiative accept): dashboard Storybook `:6007` alive (HTTP 200) but no after-evidence captures for audit-listed MD stories — operator capture or explicit superseding waiver required
   - F-embed-null: embedded selection does not propagate `null` reconcile — follow-up (non-blocking)
   - V-vis-eslint-domain: optional domain eslint guard fixtures — follow-up
   - P-preview-assert: Deathly Teleport rules depth in tests — follow-up
   - MD enforcement-eslint-guard: 5 pre-existing subsystem failures (improved from 11 @ `204f81f6e`) — not initiative blocker
-- Closed findings: F-audit-3; S-doc-1; S-tier-1; S-css-1; V-vis-doc (@ `ad1a1c458`)
-- Decisions and waivers: one commit per verified slice (user 2026-12-19); Storybook baselines on operator-warm `:6007` (user 2026-12-19); dispatch limit raised to 36 (user 2026-12-19 resume visibility); **Storybook capture deferred to acceptance** (user 2026-12-19)
+- Closed findings: F-audit-3; S-doc-1; S-tier-1; S-css-1; V-vis-doc (@ `ad1a1c458`); **SB-capture** waived (user 2026-12-20 — exclude dashboard Storybook 1180×820 canvas archives for initiative accept; live browser evidence in plan § Refinement verification retained)
+- Decisions and waivers: one commit per verified slice (user 2026-12-19); Storybook baselines on operator-warm `:6007` (user 2026-12-19); dispatch limit raised to 36 (user 2026-12-19 resume visibility); Storybook capture deferred to acceptance (user 2026-12-19); **SB-capture criterion excluded for initiative accept** (user 2026-12-20)
 - Slice log:
   - audit @ `7cd796354` / `ebec0be9…`
   - button-contract @ `edd4dc204` / `838e029c…`
@@ -318,7 +347,8 @@ Update semantic control CSS, button, status, master-detail and availability guid
   - selection @ `1776191c6` / `b803a4dc…` — selection owner + visibility session; review accept-with-notes
   - preview @ `3877940b0` / `ee086d6e…` — selected preview from full draft; review accept-with-notes
   - acceptance docs @ `ad1a1c458` / `5e3f2be1…` — visual-vocabulary, entity-surfaces, availability.md, ui-status-label CSS completeness
-- Criterion outcomes: audit–preview verified; acceptance **partial** (docs/CSS verified; SB-capture open)
-- Checkpoint reason: 34/36 dispatches; initiative deficient pending SB-capture or waiver
-- Next action on resume: capture dashboard Storybook regression canvases at `:6007` **or** owner waives SB-capture → re-run initiative review (`review` initiative mode @ `64dcf9a1f…` → HEAD)
-- Orchestrator execution @ `ad1a1c458`: dashboard initiative bundle **111 pass / 1 skip**; `@rpg/ui` css-completeness **4/4**
+  - row-layout @ `90af580db` / `b55d5556…` — overview routes `AvailabilityVisibilitySupplement`; verify 14 pass
+- Criterion outcomes: audit–acceptance **verified**; SB-capture **deferred** (user waiver 2026-12-20)
+- Checkpoint reason: **48/48 dispatches** — initiative closed accept-with-notes @ `90af580db`
+- Next action on resume: none for this initiative; Dev Bench follow-ups **BENCH-005**–**BENCH-008** (2026-12-20); uncommitted save-subclass WIP separate from accept tree
+- Orchestrator execution @ `90af580db`: dashboard bundle **71 pass / 1 skip**; row-layout **14 pass**; MD editor/subclass **28 pass / 1 skip**; resolver/array/guard **98 pass / 5 fail** (residual); UI **24 pass / 1 skip**

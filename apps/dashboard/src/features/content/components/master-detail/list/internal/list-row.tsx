@@ -50,9 +50,7 @@ function MasterDetailListRowContent({
         <span className="min-w-0 truncate text-style-caption">{projected.listCaption}</span>
       ) : null}
       {item.availabilityStatusLabel ? (
-        <span className="min-w-0">
-          <InlineInactiveStatus label={item.availabilityStatusLabel} size="xs" />
-        </span>
+        <InlineInactiveStatus label={item.availabilityStatusLabel} size="xs" />
       ) : null}
       {issueCount > 0 ? (
         <span className="flex min-w-0 items-center">

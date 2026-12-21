@@ -7,6 +7,9 @@ import type { AnyContentFormDef, ContentFormCtx } from '../../registry/content-f
 import type { ContentPreparedWrite } from './pipeline/content-prepared-write.types'
 import type { ContentFormSubmitProducerBinding } from './content-form-submit-producer-binding.client'
 
+/** A commit guard refused to write and supplied user-facing copy. */
+export class ContentSaveOperationBlocked extends Error {}
+
 /** Internal sentinel — commit validation failed after field errors were applied. */
 export class ContentFormSubmitValidationFailed extends Error {
   constructor() {

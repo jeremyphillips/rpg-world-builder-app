@@ -3,7 +3,7 @@ import type { CampaignAccessSaveResult } from '../../../campaign-access/campaign
 export type SaveResult =
   | { status: 'saved' }
   | { status: 'blocked' }
-  | { status: 'invalid' }
+  | { status: 'invalid'; message?: string }
   | { status: 'failed'; error: Error }
   | { status: 'skipped' }
 
@@ -30,7 +30,7 @@ export type ContentSaveSessionOutcome =
   | { status: 'saved' }
   | { status: 'access_blocked' }
   | { status: 'access_invalid' }
-  | { status: 'body_invalid' }
+  | { status: 'body_invalid'; message?: string }
   | { status: 'body_failed'; error: Error }
 
 /** Surfaces that persisted during a coordinated save session. */
@@ -53,7 +53,7 @@ export type CoordinatedContentSaveInput = {
 }
 
 export type CoordinatedContentSaveResult =
-  | Exclude<ContentSaveSessionOutcome, { status: 'saved' }>
+  | (Exclude<ContentSaveSessionOutcome, { status: 'saved' }> & { accessSaved?: true })
   | { status: 'saved'; saved: CoordinatedSaveSavedEvent }
 
 /** Fixed-order save orchestration: campaign access first, then body. */
@@ -81,7 +81,9 @@ export async function runContentSaveSession(
       return { status: 'access_blocked' }
     }
     if (bodyResult.status === 'invalid') {
-      return { status: 'body_invalid' }
+      return bodyResult.message
+        ? { status: 'body_invalid', message: bodyResult.message }
+        : { status: 'body_invalid' }
     }
     if (bodyResult.status === 'failed') {
       return { status: 'body_failed', error: bodyResult.error }
@@ -127,7 +129,7 @@ export async function runCoordinatedContentSave(
   )
 
   if (outcome.status !== 'saved') {
-    return outcome
+    return accessPersisted ? { ...outcome, accessSaved: true } : outcome
   }
 
   return {

@@ -20,6 +20,7 @@ import { runContentFormCommitAttempt } from '@/features/content/lib/forms/shells
 import {
   ContentFormSubmitSuperseded,
   ContentFormSubmitValidationFailed,
+  ContentSaveOperationBlocked,
 } from '@/features/content/lib/forms/shells/submit/content-form-submit-types.lib'
 import {
   FormSubmitProducerBoundary,
@@ -107,6 +108,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   const { onSubmit, formError } = useSubmitHandler<TValues>({
     fallbackMessage,
     mapError: (error) => {
+      if (error instanceof ContentSaveOperationBlocked) return error.message
       if (
         error instanceof ContentFormSubmitValidationFailed ||
         error instanceof ContentFormSubmitSuperseded
@@ -179,6 +181,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
       setProducerSession(
         realignFormValidationProducerSessionStamps(result.session, stampRef.current),
       )
+      if (result.kind === 'operation-blocked') throw new ContentSaveOperationBlocked(result.message)
       if (result.kind === 'validation-blocked') {
         throw new ContentFormSubmitValidationFailed()
       }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
 import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
 
@@ -18,6 +18,7 @@ import {
 export type { CoordinatedSaveSavedEvent } from './content-save-session.lib'
 
 export type ContentSaveActionState = {
+  saveNotice?: string | null
   hasUnsavedEdits: boolean
   submitDisabled: boolean
   discardDisabled: boolean
@@ -52,7 +53,7 @@ function saveBodyViaSchemaForm<TFieldValues extends FieldValues>(
           })
         }
       },
-      () => resolve({ status: 'invalid' }),
+      (message) => resolve({ status: 'invalid', message }),
     )
   })
 }
@@ -74,6 +75,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   const schemaFormSubmit = useSchemaFormSubmit<TFieldValues>()
   const { resetValidationPresentation } = useFormUiContext()
   const inFlightRef = useRef(false)
+  const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const onSavedRef = useRef(onSaved)
 
   useEffect(() => {
@@ -87,6 +89,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   const anyPending = pending || campaignAccess.isPending || isSubmitting
 
   const discard = useCallback(() => {
+    setSaveNotice(null)
     if (bodyDirty || saveWithoutDirty) {
       form.reset()
     }
@@ -113,6 +116,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
     const bodyWasDirty = bodyDirty
 
     inFlightRef.current = true
+    setSaveNotice(null)
     try {
       const result = await runCoordinatedContentSave({
         accessWasDirty,
@@ -145,6 +149,17 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
           })
         }
         onSavedRef.current?.(result.saved)
+      } else if (result.accessSaved) {
+        const detail = result.status === 'body_invalid' ? result.message : undefined
+        setSaveNotice(
+          detail
+            ? `Campaign access was saved. Content changes are still unsaved. ${detail}`
+            : 'Campaign access was saved. The content changes are still unsaved.',
+        )
+      } else if (result.status === 'body_invalid') {
+        setSaveNotice(result.message ?? 'Review the validation issues before saving your changes.')
+      } else if (result.status === 'access_blocked' || result.status === 'access_invalid') {
+        setSaveNotice('Review Campaign availability before saving your changes.')
       }
     } finally {
       inFlightRef.current = false
@@ -170,6 +185,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   }
 
   return {
+    saveNotice,
     hasUnsavedEdits,
     submitDisabled: anyPending || readOnly || (!hasUnsavedEdits && !saveWithoutDirty),
     discardDisabled: anyPending || readOnly || !hasUnsavedEdits,

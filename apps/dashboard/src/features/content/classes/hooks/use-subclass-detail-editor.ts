@@ -1,3 +1,4 @@
+import { ContentSaveOperationBlocked } from '../../lib/forms/shells/submit/content-form-submit-types.lib'
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useForm } from 'react-hook-form'
 import {
@@ -221,7 +222,11 @@ export function useSubclassDetailEditor({
     return () => subscription.unsubscribe()
   }, [form])
 
-  const { onSubmit: runSubclassSave, ProducerBoundary } = useRunnerFormSubmit<SubclassFormValues>({
+  const {
+    onSubmit: runSubclassSave,
+    ProducerBoundary,
+    formError,
+  } = useRunnerFormSubmit<SubclassFormValues>({
     schema: subclassFormDef.schema,
     resolverFields: fields,
     formId: `subclass-editor-${subclassId}`,
@@ -242,6 +247,7 @@ export function useSubclassDetailEditor({
     if (isDraftSubclassId(subclassId)) {
       void runSubclassSave(form.getValues(), form).catch((error) => {
         if (
+          error instanceof ContentSaveOperationBlocked ||
           error instanceof ContentFormSubmitValidationFailed ||
           error instanceof ContentFormSubmitSuperseded
         ) {
@@ -258,6 +264,7 @@ export function useSubclassDetailEditor({
     if (isBodyDirty) {
       void runSubclassSave(form.getValues(), form).catch((error) => {
         if (
+          error instanceof ContentSaveOperationBlocked ||
           error instanceof ContentFormSubmitValidationFailed ||
           error instanceof ContentFormSubmitSuperseded
         ) {
@@ -277,5 +284,6 @@ export function useSubclassDetailEditor({
     fields,
     handleSave,
     ProducerBoundary,
+    formError,
   }
 }

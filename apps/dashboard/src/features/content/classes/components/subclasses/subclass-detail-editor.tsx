@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import { FormProvider } from 'react-hook-form'
-import { Button, Text } from '@rpg/ui'
+import { Alert, Button, Text } from '@rpg/ui'
 import {
   disableFormItems,
   FormItems,
@@ -95,6 +95,11 @@ export function SubclassDetailEditor(props: SubclassDetailEditorProps) {
       />
 
       <FormRhythmStack>
+        {panel.formError ? (
+          <Alert variant="destructive" role="alert">
+            {panel.formError}
+          </Alert>
+        ) : null}
         {isRowCampaignExcluded ? (
           <Text as="p" variant="supporting">
             {MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE}
