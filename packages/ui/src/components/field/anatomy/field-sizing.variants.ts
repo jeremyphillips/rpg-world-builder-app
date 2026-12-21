@@ -17,14 +17,6 @@ export type FieldSizeToken = 'xs' | 'sm' | 'md' | 'lg'
 /** Default control scale for primitives outside any schema `Field.Root`. */
 export const DEFAULT_FIELD_SIZE = 'md' as const satisfies FieldSizeToken
 
-/** Shared type scale for labels and controls at each field size. */
-export const fieldSizeTypographyClasses = {
-  xs: 'text-xs',
-  sm: 'text-xs',
-  md: 'text-md',
-  lg: 'text-base',
-} as const satisfies Record<FieldSizeToken, string>
-
 export const fieldControlSizeClasses = {
   xs: resolveFieldControlSizeClass('xs'),
   sm: resolveFieldControlSizeClass('sm'),
@@ -40,14 +32,6 @@ export const fieldTextareaSizeClasses = {
   lg: resolveFieldControlMultilineSizeClass('lg'),
 } as const satisfies Record<FieldSizeToken, string>
 
-/** Trailing reserve for digit controls with a stepper/caret column (logical). */
-export const fieldDigitTrailingPaddingClasses = {
-  xs: 'pe-5',
-  sm: 'pe-6',
-  md: 'pe-6',
-  lg: 'pe-8',
-} as const satisfies Record<FieldSizeToken, string>
-
 /** Start + trailing padding for digit-sized controls (logical). */
 export const fieldDigitSizeClasses = {
   xs: resolveFieldControlDigitsSizeClass('xs'),
@@ -56,18 +40,10 @@ export const fieldDigitSizeClasses = {
   lg: resolveFieldControlDigitsSizeClass('lg'),
 } as const satisfies Record<FieldSizeToken, string>
 
-/** Width of the trailing stepper/caret column on digit-sized controls. */
-export const fieldDigitTrailingColumnClasses = {
-  xs: 'w-5',
-  sm: 'w-5',
-  md: 'w-5',
-  lg: 'w-7',
-} as const satisfies Record<FieldSizeToken, string>
-
 export const fieldSizeToAttachedButtonSize = {
   xs: 'xs',
   sm: 'sm',
-  md: 'default',
+  md: 'md',
   lg: 'lg',
 } as const satisfies Record<FieldSizeToken, NonNullable<ButtonVariantProps['size']>>
 
@@ -85,14 +61,14 @@ export const INLINE_HEADER_ACTION_BUTTON_SIZE = 'sm' as const satisfies NonNulla
 
 /**
  * Maps array section field size to the paired stacked add-button size. Stacked
- * add actions use the next visual step (`default` / md) above item field scale.
+ * add actions use the next visual step (md) above item field scale.
  */
 export const fieldSizeToArrayAddButtonSize = {
-  xs: 'default',
-  sm: 'default',
-  md: 'default',
+  xs: 'md',
+  sm: 'md',
+  md: 'md',
   lg: 'lg',
-} as const satisfies Record<FieldSizeToken, 'default' | 'lg'>
+} as const satisfies Record<FieldSizeToken, 'md' | 'lg'>
 
 type ArrayAddButtonSize = NonNullable<ButtonVariantProps['size']>
 
@@ -116,9 +92,9 @@ export function resolveArrayAddButtonSize(
 export const buttonTextSizeToComboboxFieldSize = {
   xs: 'sm',
   sm: 'sm',
-  default: 'md',
+  md: 'md',
   lg: 'lg',
-} as const satisfies Record<'xs' | 'sm' | 'default' | 'lg', FieldSizeToken>
+} as const satisfies Record<'xs' | 'sm' | 'md' | 'lg', FieldSizeToken>
 
 /** Icon button sizes do not imply a field band; use for dropdown search rows only. */
 export const COMBOBOX_SEARCH_FIELD_SIZE_FOR_ICON_BUTTON = 'md' as const satisfies FieldSizeToken
@@ -127,8 +103,8 @@ export const COMBOBOX_SEARCH_FIELD_SIZE_FOR_ICON_BUTTON = 'md' as const satisfie
 export function resolveComboboxSearchFieldSizeForButtonSize(
   size?: ButtonVariantProps['size'] | null,
 ): FieldSizeToken {
-  if (size == null || size === 'default') {
-    return buttonTextSizeToComboboxFieldSize.default
+  if (size == null || size === 'md') {
+    return buttonTextSizeToComboboxFieldSize.md
   }
   if (size in buttonTextSizeToComboboxFieldSize) {
     return buttonTextSizeToComboboxFieldSize[size as keyof typeof buttonTextSizeToComboboxFieldSize]

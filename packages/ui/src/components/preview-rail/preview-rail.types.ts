@@ -23,5 +23,8 @@ export type PreviewRailStatusPanelVariant = Extract<AlertVariant, 'default' | 's
 
 export type PreviewRailChrome = 'card' | 'plain'
 
-/** Bounded aside fill — flex-1 inside a min-h-0 flex column; internal ScrollRegion scrolls. */
+/**
+ * Call-site compatibility only. Fill lives on `.ui-preview-rail` (not a modifier).
+ * Prefer omitting `layout`; `fill` / `default` do not change host classes.
+ */
 export type PreviewRailLayout = 'default' | 'fill'

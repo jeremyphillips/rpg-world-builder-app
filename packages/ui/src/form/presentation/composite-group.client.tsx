@@ -52,7 +52,7 @@ export function CompositeGroup({
     return (
       <fieldset
         id={id}
-        className={cn('border-0 p-0', stackClassName)}
+        className={cn(titleOnlyHidden && 'ui-field-set', stackClassName)}
         aria-describedby={describedBy}
       >
         <FieldsetLegendHeaderComposition
@@ -64,7 +64,6 @@ export function CompositeGroup({
           size={size}
           action={heading.action}
           showVisibleLabel={showVisibleLabel}
-          inFlowLegend
           headingClassName="ui-field-group__heading"
         />
         {children}

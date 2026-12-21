@@ -236,6 +236,7 @@ function hydrateEntityActionListForForm(actions: readonly Record<string, unknown
       .map((action) => {
         // These action editors register the on-hit effects array on mount.
         const { kind } = action
+        if (kind === 'multiattack') return { ...action, description: action.description ?? '' }
         if (kind !== 'attack' && kind !== 'weapon' && kind !== 'natural-weapon') return action
         return {
           ...action,

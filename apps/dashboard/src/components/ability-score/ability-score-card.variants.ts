@@ -1,55 +1,48 @@
 import { cva } from 'class-variance-authority'
 
-import { cn, interactiveFocusVariants } from '@rpg/ui'
+import { cn } from '@rpg/ui'
 
 /** Fills grid columns; width constraints belong on the parent layout only. */
 export const abilityScoreCardShellClasses = 'w-full min-w-0'
 
-export const abilityScoreCardVariants = cva(
-  cn('rounded-md bg-surface-lift text-center transition-colors', abilityScoreCardShellClasses),
-  {
-    variants: {
-      state: {
-        resting: 'border border-border bg-surface-lift',
-        dragOver: 'border border-dashed border-primary bg-surface-lift ring-2 ring-primary/30',
-        draggingFrom: 'border border-dashed border-muted-foreground/40 bg-surface-muted',
-        invalid: 'border border-destructive bg-surface-lift ring-2 ring-destructive/30',
-      },
-      size: {
-        sm: '',
-        md: '',
-      },
-      interaction: {
-        none: '',
-        select: '',
-        numeric: '',
-      },
-      scoreLayout: {
-        centered: '',
-        stepper: '',
-        'select-filled': '',
-        choose: 'relative cursor-pointer',
-      },
+export const abilityScoreCardVariants = cva('dash-ability-score-card', {
+  variants: {
+    state: {
+      resting: '',
+      dragOver: 'dash-ability-score-card--drag-over',
+      draggingFrom: 'dash-ability-score-card--dragging-from',
+      invalid: 'dash-ability-score-card--invalid',
     },
-    compoundVariants: [
-      {
-        state: 'resting',
-        interaction: 'select',
-        className: 'hover:border-foreground',
-      },
-      {
-        scoreLayout: 'choose',
-        className: 'group/choose',
-      },
-    ],
-    defaultVariants: {
-      state: 'resting',
-      size: 'md',
-      interaction: 'none',
-      scoreLayout: 'centered',
+    size: {
+      sm: '',
+      md: '',
+    },
+    interaction: {
+      none: '',
+      select: '',
+      numeric: '',
+    },
+    scoreLayout: {
+      centered: '',
+      stepper: '',
+      'select-filled': '',
+      choose: 'dash-ability-score-card--layout-choose group/choose',
     },
   },
-)
+  compoundVariants: [
+    {
+      state: 'resting',
+      interaction: 'select',
+      className: 'dash-ability-score-card--interaction-select',
+    },
+  ],
+  defaultVariants: {
+    state: 'resting',
+    size: 'md',
+    interaction: 'none',
+    scoreLayout: 'centered',
+  },
+})
 
 export const abilityScoreCardBodyPaddingClasses = {
   sm: 'p-2',
@@ -147,8 +140,7 @@ export const abilityScoreCardDragOverPreviewHintClasses = cn(
 )
 
 /** Covers the card hit target; popover trigger sits above chrome but below header adornment tooltips. */
-export const abilityScoreCardChooseOverlayClasses =
-  'absolute inset-0 z-10 rounded-md opacity-0 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+export const abilityScoreCardChooseOverlayClasses = 'dash-ability-score-card__choose'
 
 export const abilityScoreCardStepperStackClasses =
   'relative flex shrink-0 flex-col items-center gap-0.5'
@@ -173,12 +165,7 @@ export const abilityScoreCardFooterActionLabelClasses = 'text-style-caption font
 export const abilityScoreCardFooterCheckboxClasses =
   'bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground'
 
-/** Entire footer row — outline hover/active, padding, and card bottom radius (no inner button chrome). */
-export const abilityScoreCardFooterClasses = cn(
-  'ui-button ui-button--outline ui-button--xs font-body',
-  interactiveFocusVariants({ context: 'standalone' }),
-  'flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-0 border-t border-border-subtle px-2 py-[2px] shadow-none',
-  'rounded-none rounded-b-md',
-)
+/** Entire footer row — compact padding and card bottom radius (no shared button primitive). */
+export const abilityScoreCardFooterClasses = 'dash-ability-score-card__footer'
 
 export type AbilityScoreCardState = 'resting' | 'dragOver' | 'draggingFrom' | 'invalid'

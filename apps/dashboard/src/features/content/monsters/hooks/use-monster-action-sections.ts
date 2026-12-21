@@ -63,6 +63,8 @@ import {
 
 type UseMonsterActionSectionsOptions = {
   equipmentCatalogStatus?: ContentFormCtx['equipmentCatalogStatus']
+  /** Runs before programmatic selection (for example validation navigation). */
+  beforeSelectActionId?: (actionId: string) => void
 }
 
 function monsterActionReferenceTitle(
@@ -179,6 +181,7 @@ export function useMonsterActionSections(
   options?: UseMonsterActionSectionsOptions,
 ) {
   const equipmentCatalogStatus = options?.equipmentCatalogStatus ?? 'pending'
+  const beforeSelectActionId = options?.beforeSelectActionId
   const { getValues, setValue, clearErrors, trigger, formState, subscribe } =
     useFormContext<MonsterFormValues>()
   const watched = useWatch<MonsterFormValues>() as MonsterFormValues | undefined
@@ -270,8 +273,11 @@ export function useMonsterActionSections(
     if (formState.submitCount === 0) return
     const resolved = resolveFirstInvalidActionPath(formState.errors, getValues())
     // eslint-disable-next-line react-hooks/set-state-in-effect -- focus first invalid action after failed submit.
-    if (resolved) setSelectedActionId(resolved.id)
-  }, [formState.errors, formState.submitCount, getValues])
+    if (resolved) {
+      beforeSelectActionId?.(resolved.id)
+      setSelectedActionId(resolved.id)
+    }
+  }, [beforeSelectActionId, formState.errors, formState.submitCount, getValues])
 
   const selectLocatedEditor = useCallback(
     (actionId: string | null) => {
@@ -533,9 +539,18 @@ export function useMonsterActionSections(
     selectLocatedEditor(selectedActionId)
   }, [selectLocatedEditor, selectedActionId])
 
-  const requestDelete = useCallback((actionId: string) => {
-    setDeleteTargetId(actionId)
-  }, [])
+  const requestDelete = useCallback(
+    (actionId: string) => {
+      const located = locate(actionId)
+      if (!located) return
+      if (editors[located.section].isUntouchedNewRow(located.index)) {
+        removeAction(actionId)
+        return
+      }
+      setDeleteTargetId(actionId)
+    },
+    [editors, locate, removeAction],
+  )
 
   const cancelDelete = useCallback(() => {
     setDeleteTargetId(null)

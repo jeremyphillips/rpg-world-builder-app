@@ -12,6 +12,7 @@ import {
   type CatalogOverlayListFailure,
   type ContentCustomizationSummary,
   type OverlayChangeEntry,
+  type OverlayChangeSetIdentityContext,
   type OverlayReadDiagnostics,
   type SystemOverlayParticipantId,
   type SystemRulesetId,
@@ -68,6 +69,7 @@ export type ResolvedContentCustomizationChangeSet = {
   summary: ContentCustomizationSummary
   changes: OverlayChangeEntry[]
   diagnostics: OverlayReadDiagnostics
+  identityContext?: OverlayChangeSetIdentityContext
 }
 
 export function contentCustomizationChangeSetForResolvedSystemRow(input: {
@@ -125,6 +127,7 @@ export function contentCustomizationChangeSetForResolvedSystemRow(input: {
     },
     changes: resolved.ok ? resolved.changeSet.entries : [],
     diagnostics: resolved.ok ? resolved.changeSet.diagnostics : diagnostics,
+    identityContext: resolved.ok ? resolved.changeSet.identityContext : undefined,
   }
 }
 

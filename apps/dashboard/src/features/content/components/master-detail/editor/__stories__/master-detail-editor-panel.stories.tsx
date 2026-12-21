@@ -3,6 +3,7 @@ import { FormProvider, useForm } from 'react-hook-form'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../../classes/lib/class-feature-form-labels'
 import type { UseMasterDetailArrayResult } from '../../../../lib/master-detail/field-array/use-master-detail-array'
+import { masterDetailEditorIdentityWithoutAvailability } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import {
   MasterDetailEditorPanel,
   type MasterDetailEditorIdentity,
@@ -22,6 +23,7 @@ const selectedEditor: UseMasterDetailArrayResult = {
   lastAddedFieldId: null,
   acknowledgeAcquisition: () => {},
   deleteIndex: null,
+  isUntouchedNewRow: () => false,
   requestRemove: () => {},
   cancelRemove: () => {},
   confirmRemove: () => {},
@@ -58,7 +60,8 @@ function PanelStory({
         idPrefix="class-feature"
         itemNoun={CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN}
         selectedIdentity={
-          selectedIdentity ?? {
+          selectedIdentity ??
+          masterDetailEditorIdentityWithoutAvailability({
             title: 'Rage',
             meta: {
               provenance: 'system',
@@ -67,7 +70,7 @@ function PanelStory({
               captionFacts: { level: 1 },
             },
             deletable: true,
-          }
+          })
         }
       />
     </FormProvider>
@@ -90,7 +93,7 @@ export const InlineTitle: Story = {
   render: () => (
     <PanelStory
       editor={selectedEditor}
-      selectedIdentity={{
+      selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
         title: 'Rage',
         rowKey: 'field-a',
         meta: {
@@ -105,7 +108,7 @@ export const InlineTitle: Story = {
           fallback: 'Trait 1',
           placeholder: 'Trait 1',
         },
-      }}
+      })}
     />
   ),
 }
@@ -114,7 +117,7 @@ export const SelectedRowWithIssues: Story = {
   render: () => (
     <PanelStory
       editor={selectedEditor}
-      selectedIdentity={{
+      selectedIdentity={masterDetailEditorIdentityWithoutAvailability({
         title: 'Rage',
         meta: {
           provenance: 'system',
@@ -124,7 +127,7 @@ export const SelectedRowWithIssues: Story = {
         },
         deletable: true,
         issueCount: 2,
-      }}
+      })}
     />
   ),
 }

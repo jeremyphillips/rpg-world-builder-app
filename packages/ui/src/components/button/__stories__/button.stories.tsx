@@ -13,20 +13,30 @@ const meta = {
     semanticClasses: true,
     docs: {
       description: {
-        component: `${UI_BUTTON_BLOCK_CLASS} owns labeled, icon, text, and attached geometry in CSS. Appearances use semantic modifiers; \`size="xs"\` is the 24px micro tier.`,
+        component: `${UI_BUTTON_BLOCK_CLASS} owns labeled, icon, text, and attached geometry, emphasis weight, and standalone focus in CSS. Variants emit block + appearance + size only (\`ui-button ui-button--outline ui-button--sm\`); \`size="xs"\` is the 24px micro tier.`,
       },
     },
   },
   args: {
     children: 'Button',
+    variant: 'primary',
   },
   argTypes: {
     variant: {
       control: 'select',
-      options: ['default', 'destructive', 'outline', 'secondary', 'ghost', 'text'],
+      options: [
+        'primary',
+        'destructive',
+        'outline',
+        'secondary',
+        'ghost',
+        'text',
+        'attached',
+        'warning',
+      ],
       ...semanticClassSelectArgType(
         BUTTON_APPEARANCE_SPECS.map((spec) => ({
-          value: spec.appearance === 'primary' ? 'default' : spec.appearance,
+          value: spec.appearance,
           className: spec.className,
         })),
         'variant',
@@ -34,10 +44,10 @@ const meta = {
     },
     size: {
       control: 'select',
-      options: ['default', 'xs', 'sm', 'lg', 'icon', 'icon-xs', 'icon-lg'],
+      options: ['md', 'xs', 'sm', 'lg', 'icon-md', 'icon-xs', 'icon-sm', 'icon-lg'],
       ...semanticClassSelectArgType(
         BUTTON_SIZE_SPECS.map((spec) => ({
-          value: spec.size === 'default' ? 'default' : spec.size,
+          value: spec.size,
           className: spec.className,
         })),
         'size',
@@ -167,7 +177,7 @@ export const Large: Story = {
 
 export const IconLarge: Story = {
   render: () => (
-    <Button size="icon-lg" aria-label="Large icon action">
+    <Button variant="primary" size="icon-lg" aria-label="Large icon action">
       +
     </Button>
   ),

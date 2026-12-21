@@ -11,8 +11,18 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Unavailable: Story = {
+export const EditorHeaderSm: Story = {
+  name: 'Editor header (sm)',
   args: {
     label: 'Unavailable',
+    size: 'sm',
+  },
+}
+
+export const NavigationRowXs: Story = {
+  name: 'Navigation row (xs)',
+  args: {
+    label: 'Unavailable',
+    size: 'xs',
   },
 }

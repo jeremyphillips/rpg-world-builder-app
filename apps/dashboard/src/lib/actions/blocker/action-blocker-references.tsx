@@ -108,9 +108,9 @@ function ActionBlockerReferenceGroup({
         </Text>
         <Button
           type="button"
-          variant="ghost"
+          variant="text"
+          tone="accent"
           size="sm"
-          className="h-auto gap-1 px-0 text-primary"
           aria-expanded={expanded}
           onClick={() => setExpanded((current) => !current)}
         >

@@ -329,7 +329,7 @@
     {
       "kind": "subclass-choice",
       "id": "ranger-subclass",
-      "name": "Ranger Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

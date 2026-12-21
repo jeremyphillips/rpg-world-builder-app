@@ -32,6 +32,7 @@ export const WithOverflow: Story = {
           kind: 'utility',
           content: (
             <DetailOverflowMenu
+              triggerSize="icon-xs"
               triggerLabel="Actions for The Silver Eel"
               actions={[
                 { id: 'view', label: 'View location', onSelect: () => undefined },
@@ -49,6 +50,7 @@ export const WithOverflow: Story = {
           kind: 'utility',
           content: (
             <DetailOverflowMenu
+              triggerSize="icon-xs"
               triggerLabel="Actions for Thieves' Guildhouse"
               actions={[
                 { id: 'view', label: 'View location', onSelect: () => undefined },
@@ -93,6 +95,7 @@ export const WithDisclosure: Story = {
           kind: 'utility',
           content: (
             <DetailOverflowMenu
+              triggerSize="icon-xs"
               triggerLabel="Actions for Dock Ward"
               actions={[
                 { id: 'view', label: 'View location', onSelect: () => undefined },

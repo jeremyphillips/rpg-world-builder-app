@@ -138,6 +138,24 @@ describe('ClassSubclassesTab', () => {
     })
   }, 15_000)
 
+  it('keeps staged access and disables the subclass editor after reselection', async () => {
+    const user = userEvent.setup()
+    render(<ClassFormShell />)
+
+    await user.click(screen.getByRole('button', { name: 'Actions for Champion' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Campaign availability' }))
+    const dialog = screen.getByRole('dialog', { name: 'Campaign availability' })
+    await user.click(within(dialog).getByRole('switch', { name: 'Available in this campaign' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Apply' }))
+
+    const excludedRow = await screen.findByRole('button', { name: 'Champion Unavailable' })
+    await user.click(excludedRow)
+    expect(screen.queryByRole('button', { name: 'Edit name' })).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Tagline' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add feature' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Actions for Champion' })).toBeEnabled()
+  })
+
   it('shows a subclasses-disabled availability alert when subclassing is off', () => {
     render(
       <ClassFormShell

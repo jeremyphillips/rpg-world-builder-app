@@ -48,7 +48,7 @@ describe('createClassFeatureRowTitleConfig', () => {
     expect(resolution.displayTitle).toBe('Unnamed Feature')
   })
 
-  it('uses override titles for subclass-choice rows', () => {
+  it('shows the generated subclass milestone title without inline editing', () => {
     const resolution = resolveMasterDetailRowTitle(config, {
       row: {
         kind: 'subclass-choice',
@@ -66,6 +66,6 @@ describe('createClassFeatureRowTitleConfig', () => {
       rowReady: true,
     })
     expect(resolution.inlineTitle).toBeUndefined()
-    expect(resolution.displayTitle).toContain('Subclass')
+    expect(resolution.displayTitle).toBe('Subclass Choice')
   })
 })

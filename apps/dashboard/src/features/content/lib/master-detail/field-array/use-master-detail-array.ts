@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useFieldArray, useFormContext, type Control } from 'react-hook-form'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useFieldArray, useFormContext } from 'react-hook-form'
 
-import { readFormValuePath, useOptionalFormSessionBaseline } from '@rpg/ui/form'
+import { areFormValuesEqual, readFormValuePath, useOptionalFormSessionBaseline } from '@rpg/ui/form'
 
 import {
   applyFieldIndexPermutation,
@@ -47,7 +47,8 @@ export interface UseMasterDetailArrayResult {
   acknowledgeAcquisition: (fieldId: string) => void
   /** Row index pending delete confirmation, or `null` when no dialog is open. */
   deleteIndex: number | null
-  /** Opens the delete-confirmation flow for a row. */
+  isUntouchedNewRow: (index: number) => boolean
+  /** Removes an untouched insertion or opens the delete-confirmation flow. */
   requestRemove: (index: number) => void
   /** Dismisses the delete-confirmation flow without removing anything. */
   cancelRemove: () => void
@@ -73,8 +74,20 @@ export interface UseMasterDetailArrayResult {
   ) => void
 }
 
+/** Ignore empty values registered by the editor when it first mounts. Keep explicit rows and scalar defaults. */
+function authoredInsertionValue(value: unknown): unknown {
+  if (value == null || value === '') return undefined
+  if (Array.isArray(value)) {
+    return value.length ? value.map(authoredInsertionValue) : undefined
+  }
+  if (typeof value !== 'object' || value instanceof Date) return value
+  const entries = Object.entries(value)
+    .map(([key, item]) => [key, authoredInsertionValue(item)] as const)
+    .filter(([, item]) => item !== undefined)
+  return entries.length ? Object.fromEntries(entries) : undefined
+}
+
 function readBaselineFieldArrayRows(
-  control: Control,
   sessionBaseline: unknown | undefined,
   defaultValues: unknown,
   name: string,
@@ -114,10 +127,58 @@ export function useMasterDetailArray(
   })
 
   const baselineGeneration = session?.generation ?? 0
+  const pendingInsertions = useRef<Array<{ index: number; snapshot: Record<string, unknown> }>>([])
+  const insertionSnapshots = useRef(
+    new Map<
+      string,
+      {
+        value: Record<string, unknown>
+        generation: number
+        defaultValues: unknown
+      }
+    >(),
+  )
+
+  useEffect(() => {
+    const snapshots = insertionSnapshots.current
+    const fieldIds = new Set(fields.map((field) => field.id))
+    for (const [id, snapshot] of snapshots) {
+      if (
+        !fieldIds.has(id) ||
+        snapshot.generation !== baselineGeneration ||
+        snapshot.defaultValues !== defaultValues
+      ) {
+        snapshots.delete(id)
+      }
+    }
+    for (const { index, snapshot } of pendingInsertions.current.splice(0)) {
+      const field = fields[index]
+      if (field) {
+        snapshots.set(field.id, { value: snapshot, generation: baselineGeneration, defaultValues })
+      }
+    }
+  }, [baselineGeneration, defaultValues, fields])
+
+  const isUntouchedNewRow = useCallback(
+    (index: number) => {
+      const field = fields[index]
+      const snapshot = field && insertionSnapshots.current.get(field.id)
+      return Boolean(
+        snapshot &&
+        snapshot.generation === baselineGeneration &&
+        snapshot.defaultValues === defaultValues &&
+        areFormValuesEqual(
+          authoredInsertionValue(snapshot.value),
+          authoredInsertionValue(getValues(name + '.' + index)),
+        ),
+      )
+    },
+    [baselineGeneration, defaultValues, fields, getValues, name],
+  )
 
   // Deep-fill missing row keys once per baseline generation (structural repair).
   useEffect(() => {
-    const baselineRows = readBaselineFieldArrayRows(control, session?.baseline, defaultValues, name)
+    const baselineRows = readBaselineFieldArrayRows(session?.baseline, defaultValues, name)
     if (!baselineRows || baselineRows.length === 0) return
 
     if (readStructuralRepairGeneration(control, name) === baselineGeneration) {
@@ -134,9 +195,7 @@ export function useMasterDetailArray(
 
     if (repaired === null) return
 
-    replace(repaired as Record<string, unknown>[], {
-      shouldFocus: false,
-    })
+    replace(repaired as Record<string, unknown>[])
   }, [baselineGeneration, control, defaultValues, getValues, name, replace, session?.baseline])
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null)
   const [pendingSelectIndex, setPendingSelectIndex] = useState<number | null>(null)
@@ -189,10 +248,17 @@ export function useMasterDetailArray(
     autoSelectFirstInvalid(errors, name, fields, setSelectedFieldId)
   }, [errors, fields, name, submitCount])
 
-  const handleAdd = useCallback(() => {
-    setPendingSelectIndex(fields.length)
-    append(makeItemDefaults())
-  }, [append, fields.length, makeItemDefaults])
+  const appendRow = useCallback(
+    (row: Record<string, unknown>) => {
+      const index = getValues(name)?.length ?? 0
+      pendingInsertions.current.push({ index, snapshot: structuredClone(row) })
+      setPendingSelectIndex(index)
+      append(row)
+    },
+    [append, getValues, name],
+  )
+
+  const handleAdd = useCallback(() => appendRow(makeItemDefaults()), [appendRow, makeItemDefaults])
 
   const acknowledgeAcquisition = useCallback(
     (fieldId: string) => {
@@ -202,11 +268,6 @@ export function useMasterDetailArray(
       if (resolvedSelectedFieldId) setSelectedFieldId(resolvedSelectedFieldId)
     },
     [lastAddedFieldId, resolvedSelectedFieldId],
-  )
-
-  const requestRemove = useCallback(
-    (index: number) => setDeleteFieldId(fields[index]?.id ?? null),
-    [fields],
   )
 
   const cancelRemove = useCallback(() => setDeleteFieldId(null), [])
@@ -231,12 +292,16 @@ export function useMasterDetailArray(
     if (deleteIndex !== null) selectFieldAfterRemoval(deleteIndex)
   }, [deleteIndex, selectFieldAfterRemoval])
 
-  const appendRow = useCallback(
-    (row: Record<string, unknown>) => {
-      setPendingSelectIndex(fields.length)
-      append(row)
+  const requestRemove = useCallback(
+    (index: number) => {
+      if (isUntouchedNewRow(index)) {
+        setPendingSelectIndex(null)
+        selectFieldAfterRemoval(index)
+        return
+      }
+      setDeleteFieldId(fields[index]?.id ?? null)
     },
-    [append, fields.length],
+    [fields, isUntouchedNewRow, selectFieldAfterRemoval],
   )
 
   const removeAt = useCallback(
@@ -312,6 +377,7 @@ export function useMasterDetailArray(
     lastAddedFieldId,
     acknowledgeAcquisition,
     deleteIndex,
+    isUntouchedNewRow,
     requestRemove,
     cancelRemove,
     confirmRemove,

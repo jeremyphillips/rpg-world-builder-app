@@ -304,15 +304,12 @@ describe('FieldGroup', () => {
     const trigger = screen.getByRole('button', { name: /Advanced options/i })
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveClass(
-      'focus-visible:outline-none',
-      'focus-visible:ring-2',
-      'focus-visible:ring-ring',
-      'focus-visible:ring-offset-2',
+      'ui-field-legend-disclosure',
+      'ui-field-legend-disclosure--rhythm-comfortable',
     )
     const chevron = trigger.querySelector('[data-icon="chevron-down"]')
     expect(chevron).toBeTruthy()
     expect(chevron).not.toHaveClass('rotate-180')
-    expect(trigger).toHaveClass('items-center')
     expect(screen.getByText('Optional tuning.').closest('button')).toBeNull()
     const fieldset = screen.getByRole('group', { name: /Advanced options/ })
     expect(screen.getByText('Optional tuning.')).toBeInTheDocument()
@@ -339,7 +336,7 @@ describe('FieldGroup', () => {
     )
 
     const trigger = screen.getByRole('button', { name: /Advanced options/i })
-    expect(trigger).toHaveClass('items-center')
+    expect(trigger).toHaveClass('ui-field-legend-disclosure')
     expect(trigger).not.toHaveClass('items-start')
   })
 
@@ -363,6 +360,7 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByText('Grants').closest('legend')).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
+    expect(fieldset).not.toHaveClass('ui-field-set')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
 
@@ -427,7 +425,7 @@ describe('FieldGroup', () => {
     expect(stack).toHaveClass(
       'ui-field-rail',
       'ui-field-group-chrome--rail-comfortable',
-      'ui-border--default',
+      'ui-field-rail--tone-neutral',
     )
     expect(stack).not.toHaveClass('border-l-2')
   })
@@ -440,7 +438,7 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByRole('group', { name: /Weapons/ })).toHaveClass(
       'ui-field-group-chrome--divider-top',
-      'ui-border--default',
+      'ui-field-group-chrome--divider-strength-default',
     )
   })
 
@@ -483,7 +481,10 @@ describe('FieldGroup', () => {
     )
     expect(screen.getByText('Member affinities and description').closest('button')).toBeNull()
     const trigger = screen.getByRole('button', { name: /Optional details/i })
-    expect(trigger).toHaveClass('py-0', 'items-center')
+    expect(trigger).toHaveClass(
+      'ui-field-legend-disclosure',
+      'ui-field-legend-disclosure--rhythm-compact',
+    )
     expect(trigger).not.toHaveClass('ui-field-legend')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
     const content = fieldset.querySelector('[data-state]')

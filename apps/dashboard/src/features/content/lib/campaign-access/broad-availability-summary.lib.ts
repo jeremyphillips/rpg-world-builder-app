@@ -1,10 +1,10 @@
 import {
-  AVAILABILITY_STATUS_AVAILABLE,
-  AVAILABILITY_STATUS_UNAVAILABLE,
+  selectAvailabilityStatus,
+  type AvailabilityBroadStatusLabel,
 } from '@/lib/campaign-availability/availability-status-summary.lib'
 
 export type BroadAvailabilityPresentation = {
-  statusLabel: 'Available' | 'Unavailable'
+  statusLabel: AvailabilityBroadStatusLabel
   indicator: 'dot' | 'inactive'
   tone: 'success' | 'warning'
 }
@@ -13,17 +13,10 @@ export type BroadAvailabilityPresentation = {
 export function resolveBroadAvailabilityPresentation(
   isAvailable: boolean,
 ): BroadAvailabilityPresentation {
-  if (!isAvailable) {
-    return {
-      statusLabel: 'Unavailable' as const,
-      indicator: AVAILABILITY_STATUS_UNAVAILABLE.indicator,
-      tone: AVAILABILITY_STATUS_UNAVAILABLE.tone,
-    }
-  }
-
+  const status = selectAvailabilityStatus(isAvailable)
   return {
-    statusLabel: 'Available' as const,
-    indicator: AVAILABILITY_STATUS_AVAILABLE.indicator,
-    tone: AVAILABILITY_STATUS_AVAILABLE.tone,
+    statusLabel: status.label,
+    indicator: status.indicator,
+    tone: status.tone,
   }
 }

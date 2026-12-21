@@ -3,7 +3,6 @@
 import type { ReactNode } from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 
 export type DataTableUtilityBarProps = {
   summary?: ReactNode
@@ -39,7 +38,7 @@ export function DataTableUtilityBar({
         <div className="ui-data-table__utility-summary text-style-supporting">{summary}</div>
       ) : null}
       {showActionsRow ? (
-        <div className={cn('ui-data-table__utility-actions', borderStrength())}>
+        <div className="ui-data-table__utility-actions">
           {hasRenderableContent(leadingActions) ? (
             <div
               className="flex min-w-0 flex-wrap items-center gap-2"

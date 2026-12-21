@@ -2,9 +2,16 @@ import type * as React from 'react'
 
 import type { CardSurfaceVariantProps, GenericCardDensity } from './card.variants'
 
+export type CardHeaderActionDescriptor = {
+  label: string
+  onClick: () => void
+  ariaLabel?: string
+}
+
 export type CardHeaderModel = {
   title: string
   description?: string
+  action?: CardHeaderActionDescriptor
 }
 
 type CardSharedSurfaceProps = Omit<CardSurfaceVariantProps, 'interactive' | 'density'> & {

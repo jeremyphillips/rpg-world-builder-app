@@ -211,7 +211,12 @@ export function CharacterConnectionEditModal({
               >
                 Cancel
               </Button>
-              <Button type="button" disabled={pending} onClick={() => void handleSave()}>
+              <Button
+                variant="primary"
+                type="button"
+                disabled={pending}
+                onClick={() => void handleSave()}
+              >
                 Save
               </Button>
             </Modal.FooterActions>

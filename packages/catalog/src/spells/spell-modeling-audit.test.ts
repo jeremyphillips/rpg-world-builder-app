@@ -28,8 +28,8 @@ describe('spell modeling audit (srd-cc-5.2.1)', () => {
   const audit = buildSpellModelingAudit(RULESET)
 
   it('covers all 100 seed spells', () => {
-    expect(audit.totalSpells).toBe(119)
-    expect(audit.entries).toHaveLength(119)
+    expect(audit.totalSpells).toBe(120)
+    expect(audit.entries).toHaveLength(120)
   })
 
   it('reports all spells as reviewed after manifest apply', () => {
@@ -232,7 +232,7 @@ describe('spell modeling audit (srd-cc-5.2.1)', () => {
 
   it('derives prose-only for reviewed spells without resolution', () => {
     const proseOnly = audit.entries.filter((entry) => !entry.hasResolution)
-    expect(proseOnly).toHaveLength(92)
+    expect(proseOnly).toHaveLength(93)
     for (const entry of proseOnly) {
       expect(entry.effectiveStatus).toBe('prose-only')
       expect(entry.explicitStatus).toBeUndefined()

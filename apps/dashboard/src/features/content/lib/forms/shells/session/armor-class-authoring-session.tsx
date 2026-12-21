@@ -52,7 +52,11 @@ export function ArmorClassAuthoringNotice() {
           <Button type="button" variant="outline" onClick={() => session.adoptLive(session.live)}>
             Discard changes and reload
           </Button>
-          <Button type="button" onClick={() => session.keepValues(form.getValues(), session.live)}>
+          <Button
+            variant="primary"
+            type="button"
+            onClick={() => session.keepValues(form.getValues(), session.live)}
+          >
             Keep my values under new rules
           </Button>
         </>

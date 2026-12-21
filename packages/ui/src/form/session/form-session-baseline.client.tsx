@@ -92,6 +92,15 @@ function createEstablishLateBaseline(
     if (!record || !form) return false
     if (record.absorbedLatePaths.has(path)) return false
     if (readFormValuePath(record.baseline, path) !== undefined) return false
+    // A child default must never create a user-added row in the saved document.
+    const parent = path.lastIndexOf('.')
+    if (
+      parent >= 0 &&
+      Array.isArray(defaultValue) &&
+      readFormValuePath(record.baseline, path.slice(0, parent)) == null
+    ) {
+      return false
+    }
     if (form.getFieldState(path).isTouched) return false
     const liveValue = form.getValues(path)
     if (liveValue !== undefined && !areFormValuesEqual(liveValue, defaultValue)) {
@@ -185,8 +194,8 @@ export function useSchemaFormBaseline<TFieldValues extends FieldValues>(
   initialBaseline: DefaultValues<TFieldValues>,
   items?: FormItem[],
 ): FormSessionBaselineContextValue {
-  const registeredRef = React.useRef(false)
-  if (!registeredRef.current) {
+  const registeredRef = React.useRef<boolean | null>(null)
+  if (registeredRef.current === null) {
     registerFormSessionBaseline(form, initialBaseline, items)
     registeredRef.current = true
   }

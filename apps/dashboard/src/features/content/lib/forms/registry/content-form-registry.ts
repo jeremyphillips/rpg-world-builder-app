@@ -37,6 +37,7 @@ import type { ContentListFullQueryResult } from '../../list/create-content-list'
 import type { ContentListQueryResult } from '../../list/content-client'
 import type { ContentFormOptionSets } from '../../form-options/content-form-options'
 import type { ContentFormPreviewConfig } from '../preview/content-form-preview.types'
+import type { ContentFormCustomizationConfig } from '../../customization/customization.types'
 
 /**
  * Context passed to `buildFields` / `buildTabs`. Carries campaign-scoped catalog
@@ -46,6 +47,11 @@ import type { ContentFormPreviewConfig } from '../preview/content-form-preview.t
 export type ContentFormCtx = {
   campaignId?: string
   entityId?: string
+  /**
+   * Parent reset/discard generation for master-detail panel Show/Hide. Omitted when
+   * no reset boundary exists (stories, nested resource tabs).
+   */
+  masterDetailVisibilityResetEpoch?: number
   mode?: 'create' | 'edit'
   /**
    * Ownership of the entity being authored: `'homebrew'` on create, the saved
@@ -230,6 +236,8 @@ export interface ContentFormDef<
   ) => Record<string, unknown>
   /** Required when `normalizeOverlayBody` is set — must match API `overlayParticipantId`. */
   overlayParticipantId?: SystemOverlayParticipantId
+  /** Optional campaign-changes drawer section ownership and value presenters. */
+  customization?: ContentFormCustomizationConfig
   /** List query hook; the edit shell uses it to seed the form from cache. */
   useListQuery: (campaignId: string | undefined) => ContentListQueryResult<TEntity>
   /** Full list payload including `overlayFailures` for edit gating. */

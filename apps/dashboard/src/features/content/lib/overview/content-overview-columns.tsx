@@ -13,6 +13,7 @@ import {
   CONTENT_OVERVIEW_USED_BY_ALL_CHARACTERS_LABEL,
   CONTENT_OVERVIEW_USED_BY_ALL_CHARACTERS_TOOLTIP,
 } from '../labels'
+import { ContentCatalogLayerBadge } from '../customization/components/content-catalog-layer-badge'
 import { ContentOverviewNameCell } from './content-overview-name-cell'
 import { contentOverviewListQueryKey } from './content-overview-query-keys'
 import { createOverviewColumnDefsSignature } from './content-overview-columns.lib'
@@ -90,6 +91,19 @@ export function patchOverviewColumns<T extends OverviewNameRow>(
     }
 
     const accessorKey = (column as { accessorKey?: string }).accessorKey
+    if (accessorKey === 'catalogLayer') {
+      return {
+        ...column,
+        cell: ({ row }) => (
+          <ContentCatalogLayerBadge
+            size="sm"
+            catalogLayer={row.original.catalogLayer}
+            modified={context.canManage && row.original.customization?.state === 'modified'}
+          />
+        ),
+      }
+    }
+
     if (accessorKey !== 'name') {
       return column
     }

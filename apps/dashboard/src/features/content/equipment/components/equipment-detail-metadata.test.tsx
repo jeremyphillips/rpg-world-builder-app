@@ -59,11 +59,11 @@ describe('EquipmentDetailMetadata', () => {
       />,
     )
 
-    expect(container.querySelector('.prose')).toHaveClass('prose-sm')
+    expect(container.querySelector('.ui-rich-text')).toHaveClass('ui-rich-text--sm')
 
     rerender(<EquipmentDetailMetadata viewModel={viewModel} />)
 
-    expect(container.querySelector('.prose')).toHaveClass('prose-md')
+    expect(container.querySelector('.ui-rich-text')).toHaveClass('ui-rich-text--md')
   })
 
   itAxe('has no axe accessibility violations', async () => {

@@ -64,17 +64,17 @@ export const HitTargetPairings: Story = {
 export const ButtonIntegration: Story = {
   render: () => (
     <div className="flex items-center gap-3">
-      <Button size="icon-xs" aria-label="Remove">
+      <Button variant="primary" size="icon-xs" aria-label="Remove">
         <Icon name="plus" size="2xl" />
       </Button>
-      <Button size="xs">
+      <Button variant="primary" size="xs">
         <Icon name="settings" size="2xl" />
         Compact
       </Button>
-      <Button size="icon" aria-label="Settings">
+      <Button variant="primary" size="icon-md" aria-label="Settings">
         <Icon name="settings" size="2xl" />
       </Button>
-      <Button size="icon-lg" aria-label="Settings large">
+      <Button variant="primary" size="icon-lg" aria-label="Settings large">
         <Icon name="settings" size="2xl" />
       </Button>
     </div>

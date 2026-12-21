@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../../anatomy/field-control.styles'
 import {
   numberStepperButtonVariants,
+  numberStepperInputVariants,
+  numberStepperPrefixedInputVariants,
   numberStepperRootVariants,
   numberStepperRootWidthClass,
   numberStepperPrefixedInputSlotWidthClasses,
@@ -40,49 +43,28 @@ describe('numberStepperWidthVariants', () => {
     )
   })
 
-  it('pairs stepper buttons with tier-appropriate hit targets', () => {
-    expect(numberStepperButtonVariants({ size: 'xs' })).toContain(
-      'ui-compact-control--stepper-button-xs',
-    )
-    expect(numberStepperButtonVariants({ size: 'sm' })).toContain(
-      'ui-compact-control--stepper-button-sm',
-    )
-    expect(numberStepperButtonVariants({ size: 'md' })).toContain(
-      'ui-compact-control--stepper-button-md',
-    )
-    expect(numberStepperButtonVariants({ size: 'lg' })).toContain(
-      'ui-compact-control--stepper-button-lg',
+  it('emits only the semantic button block without compact-control geometry', () => {
+    expect(numberStepperButtonVariants()).toBe('ui-number-stepper__button')
+    expect(numberStepperButtonVariants()).not.toContain('ui-compact-control')
+    expect(numberStepperButtonVariants()).not.toContain(
+      'ui-number-stepper__button--appearance-default',
     )
   })
 
-  it('uses background hover and sunken disabled treatment on stepper buttons', () => {
-    const classes = numberStepperButtonVariants({ size: 'md' })
-    expect(classes).toContain('hover:bg-background')
-    expect(classes).toContain('disabled:bg-sunken')
-    expect(classes).toContain('disabled:text-input-disabled')
-    expect(classes).toContain('disabled:[&_svg]:text-input-disabled')
-    expect(classes).not.toContain('disabled:opacity-40')
-  })
-
-  it('uses subtle structural chrome for isolated stepper buttons', () => {
-    const classes = numberStepperButtonVariants({ appearance: 'isolated', size: 'xs' })
-    expect(classes).toContain('bg-transparent')
-    expect(classes).toContain('ui-border--subtle')
+  it('uses isolated appearance without ui-border--subtle', () => {
+    const classes = numberStepperButtonVariants({ appearance: 'isolated' })
+    expect(classes).toContain('ui-number-stepper__button--isolated')
+    expect(classes).not.toContain('ui-border--subtle')
     expect(classes).not.toContain('border-border-faint')
-    expect(classes).not.toContain('border-border-subtle')
-    expect(classes).toContain('hover:bg-surface-faint')
-    expect(classes).toContain('active:bg-surface-subtle')
+    expect(classes).not.toContain('ui-compact-control')
   })
 })
 
 describe('xs inline-row tier', () => {
-  it('keeps the button track flush with the root height', () => {
-    expect(numberStepperButtonVariants({ size: 'xs' })).toContain(
-      'ui-compact-control--stepper-button-xs',
-    )
-    expect(numberStepperRootVariants({ size: 'xs' })).toContain('h-6')
-    expect(numberStepperRootVariants({ size: 'xs' })).toContain('flex-none')
-    expect(numberStepperRootVariants({ size: 'xs' })).toContain('self-start')
+  it('assigns row size on the root only', () => {
+    expect(numberStepperRootVariants({ size: 'xs' })).toContain('ui-number-stepper--xs')
+    expect(numberStepperRootVariants({ size: 'xs' })).toContain('ui-number-stepper')
+    expect(numberStepperButtonVariants()).toBe('ui-number-stepper__button')
   })
 
   it('bills the root width against a 3rem button track', () => {
@@ -98,9 +80,9 @@ describe('xs inline-row tier', () => {
   })
 
   it('carries the min-boundary remove treatment', () => {
-    const classes = numberStepperButtonVariants({ size: 'xs', minBoundary: 'remove' })
-    expect(classes).toContain('ui-compact-control--stepper-button-xs')
-    expect(classes).toContain('hover:text-destructive')
+    const classes = numberStepperButtonVariants({ minBoundary: 'remove' })
+    expect(classes).toContain('ui-number-stepper__button--remove')
+    expect(classes).not.toContain('ui-compact-control')
   })
 })
 
@@ -119,10 +101,24 @@ describe('resolveNumberStepperSizeFromFieldSize', () => {
 })
 
 describe('numberStepperRootVariants', () => {
-  it('assigns the four stepper heights', () => {
-    expect(numberStepperRootVariants({ size: 'xs' })).toContain('h-6')
-    expect(numberStepperRootVariants({ size: 'sm' })).toContain('h-8')
-    expect(numberStepperRootVariants({ size: 'md' })).toContain('h-9')
-    expect(numberStepperRootVariants({ size: 'lg' })).toContain('h-10')
+  it('assigns semantic size modifiers', () => {
+    expect(numberStepperRootVariants({ size: 'xs' })).toContain('ui-number-stepper--xs')
+    expect(numberStepperRootVariants({ size: 'sm' })).toContain('ui-number-stepper--sm')
+    expect(numberStepperRootVariants({ size: 'md' })).toContain('ui-number-stepper--md')
+    expect(numberStepperRootVariants({ size: 'lg' })).toContain('ui-number-stepper--lg')
+  })
+
+  it('assigns bordered and locked modifiers', () => {
+    expect(numberStepperRootVariants({ bordered: true })).toContain('ui-number-stepper--bordered')
+    expect(numberStepperRootVariants({ locked: true })).toContain('ui-number-stepper--locked')
+  })
+})
+
+describe('numberStepper value slot numeric appearance', () => {
+  it('applies ui-field-control--numeric without value size modifiers', () => {
+    expect(numberStepperInputVariants()).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
+    expect(numberStepperInputVariants()).toContain('ui-number-stepper__value')
+    expect(numberStepperInputVariants()).not.toContain('ui-number-stepper__value--md')
+    expect(numberStepperPrefixedInputVariants).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
   })
 })

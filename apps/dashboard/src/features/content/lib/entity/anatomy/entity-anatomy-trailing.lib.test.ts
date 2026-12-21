@@ -8,9 +8,14 @@ import {
 import type { EntityAnatomyTrailing } from './entity-anatomy-trailing.types'
 
 const content = createElement('button', { type: 'button' })
+const actionTrailing: EntityAnatomyTrailing = {
+  kind: 'action',
+  label: 'Select',
+  onClick: () => undefined,
+}
 
 const CASES: ReadonlyArray<[string, EntityAnatomyTrailing, string, boolean]> = [
-  ['action', { kind: 'action', content }, 'band', false],
+  ['action', actionTrailing, 'band', false],
   ['utility', { kind: 'utility', content }, 'full', true],
   ['chevron', { kind: 'indicator', variant: 'chevron' }, 'full', true],
   ['quantity', { kind: 'indicator', variant: 'quantity', quantity: 2 }, 'band', false],
@@ -21,7 +26,7 @@ const CASES: ReadonlyArray<[string, EntityAnatomyTrailing, string, boolean]> = [
     false,
   ],
   ['label', { kind: 'indicator', variant: 'label', label: '50 GP value' }, 'band', false],
-  ['action + meta', { kind: 'action', content, meta: '1 Common choice' }, 'band', false],
+  ['action + meta', { ...actionTrailing, meta: '1 Common choice' }, 'band', false],
   ['utility + meta', { kind: 'utility', content, meta: 'Purchased · 5 GP' }, 'full', true],
   ['group', { kind: 'group', primary: content }, 'band', false],
   [

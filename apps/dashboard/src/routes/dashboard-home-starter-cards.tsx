@@ -11,7 +11,7 @@ type DashboardHomeStarterCardsProps = {
 }
 
 export function DashboardHomeStarterCards({ hasCampaignRows }: DashboardHomeStarterCardsProps) {
-  const newCampaignVariant = hasCampaignRows ? 'outline' : 'default'
+  const newCampaignVariant = hasCampaignRows ? 'outline' : 'primary'
   const starterCardTone = 'quiet'
 
   return (
@@ -35,7 +35,7 @@ export function DashboardHomeStarterCards({ hasCampaignRows }: DashboardHomeStar
         }}
         footer={
           <>
-            <ButtonLink link={<Link to={ROUTES.characters.new} />} size="sm">
+            <ButtonLink link={<Link to={ROUTES.characters.new} />} variant="primary" size="sm">
               {DASHBOARD_HOME_COPY.starterCards.character.createLabel}
             </ButtonLink>
             <ButtonLink link={<Link to={ROUTES.characters.import} />} variant="outline" size="sm">

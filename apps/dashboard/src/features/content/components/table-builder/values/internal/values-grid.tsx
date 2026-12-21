@@ -16,7 +16,7 @@ const ROWS_EMPTY_MESSAGE = 'No rows added.'
 export type TableBuilderValuesGridProps = {
   allowedLevels: readonly number[]
   columns: readonly TableBuilderColumnDraft[]
-  fields: ReadonlyArray<{ id: string }>
+  fields: ReadonlyArray<{ key: string }>
   rowLevels: readonly (number | undefined)[]
   usedLevels: readonly number[]
   includeLevel: boolean
@@ -77,7 +77,7 @@ export function TableBuilderValuesGrid({
                 )
 
               return (
-                <div key={field.id} className="contents">
+                <div key={field.key} className="contents">
                   <TableBuilderValuesRow
                     index={index}
                     columns={columns}

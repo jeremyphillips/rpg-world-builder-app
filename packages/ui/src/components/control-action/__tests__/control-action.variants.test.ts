@@ -12,8 +12,8 @@ describe('resolveControlActionMetricsTier', () => {
     expect(resolveControlActionMetricsTier('sm', 'outline')).toBe('sm')
   })
 
-  it('maps default and lg chrome to the md gap tier', () => {
-    expect(resolveControlActionMetricsTier('default', 'default')).toBe('md')
+  it('maps md labeled chrome and lg chrome to the md gap tier', () => {
+    expect(resolveControlActionMetricsTier('md', 'primary')).toBe('md')
     expect(resolveControlActionMetricsTier('lg', 'outline')).toBe('md')
   })
 

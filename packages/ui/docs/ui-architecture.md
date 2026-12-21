@@ -137,10 +137,12 @@ Unlayered author CSS beats every cascade layer, including utilities.
 
 Rules that only set custom properties (tokens on `:root` and theme selectors) stay unlayered so they can override layered theme variables.
 
-`prose.utilities.css` (imported from `globals.css`) has two unlayered selectors that set real properties. They size prose and beat typography utilities on the same element:
+`rich-text.css` (`ui-rich-text`) has two unlayered selectors that set real properties. They size rich-text hosts and beat typography utilities on the same element:
 
-- `.prose.prose-sm` sets `font-size`, `line-height`, and `--icon-inline`
-- `.prose.prose-md` sets `font-size`, `line-height`, and `--icon-inline`
+- `.ui-rich-text.ui-rich-text--sm` sets `font-size`, `line-height`, and `--icon-inline`
+- `.ui-rich-text.ui-rich-text--md` sets `font-size`, `line-height`, and `--icon-inline`
+
+`prose.utilities.css` (imported from `globals.css`) still owns the `@utility prose` token theme consumed via `@apply prose` on `.ui-rich-text`.
 
 Further unlayered rules that set layout or chrome fail the ownership test. Component appearance goes in `@layer components`. One-off utilities go in `@utility` or `@layer utilities`.
 
@@ -167,30 +169,33 @@ The registry records gaps ("No owner yet") explicitly. It grows only when a fami
 
 ### Single-owner responsibilities
 
-| UI responsibility              | Canonical owner                                                   |
-| ------------------------------ | ----------------------------------------------------------------- |
-| Interactive button chrome      | `Button` (split actions: `SplitButton`)                           |
-| Button-shaped link navigation  | `ButtonLink`                                                      |
-| Inline / text link navigation  | `Link`                                                            |
-| Table filter presentation      | `DataTableFilterChrome`                                           |
-| Compact sort selection         | `SortMenu`                                                        |
-| Callout or warning surface     | `Alert`                                                           |
-| Transient feedback             | `Toast`                                                           |
-| Catalog picking                | `CatalogPickerSheet` (composes `Sheet`)                           |
-| Key/value metadata             | `MetadataList`                                                    |
-| Completed decision summaries   | `DecisionSummaryPanel` + `mapSummaryDecisionRowsToSelectionProps` |
-| Inline metadata separators     | `InlineMetadata`                                                  |
-| Tabs                           | `Tabs`                                                            |
-| Multi-step flow                | `Wizard`                                                          |
-| Page width shell (dashboard)   | `PageShell`                                                       |
-| Popover / menu content surface | `popoverContentVariants` (`ui-popover-content`)                   |
+| UI responsibility               | Canonical owner                                                                                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Interactive button chrome       | `Button` (split actions: `SplitButton`)                                                                                                    |
+| Button-shaped link navigation   | `ButtonLink`                                                                                                                               |
+| Inline / text link navigation   | `Link`                                                                                                                                     |
+| Table filter presentation       | `DataTableFilterChrome`                                                                                                                    |
+| Native table shell              | `Table` (`ui-table` / section wrappers; `paint="default"` on row/head/cell for generic `ui-table__*` chrome; default `paint="none"`)       |
+| Progression compact table paint | `ui-table-compact` (`table-compact.css` — 70px columns, sticky head/cell, table-builder pin chrome; `EditableGrid`, dashboard `TableGrid`) |
+| Tabular collection UI           | `DataTable` (raw body cells + `ui-data-table__*` bands; does not use painted `TableHead` / `TableCell`)                                    |
+| Compact sort selection          | `SortMenu`                                                                                                                                 |
+| Callout or warning surface      | `Alert`                                                                                                                                    |
+| Transient feedback              | `Toast`                                                                                                                                    |
+| Catalog picking                 | `CatalogPickerSheet` (composes `Sheet`)                                                                                                    |
+| Key/value metadata              | `MetadataList`                                                                                                                             |
+| Completed decision summaries    | `DecisionSummaryPanel` + `mapSummaryDecisionRowsToSelectionProps`                                                                          |
+| Inline metadata separators      | `InlineMetadata`                                                                                                                           |
+| Tabs                            | `Tabs`                                                                                                                                     |
+| Multi-step flow                 | `Wizard`                                                                                                                                   |
+| Page width shell (dashboard)    | `PageShell`                                                                                                                                |
+| Popover / menu content surface  | `popoverContentVariants` (`ui-popover-content`)                                                                                            |
 
 ### Families with overlapping ownership
 
 Shared styling foundations do not replace component identity. `Badge` (`ui-badge`) and `Chip` (`ui-chip`) compose `ui-pill` for geometry. Appearance stays on Badge. Selection and removal stay on Chip. See [pill-badge-chip.md](./pill-badge-chip.md#identity).
 
 | Family     | Responsibility                    | Canonical owner                                   | Composition relationship                                                                                                                                                                                                                                   |
-| ---------- | --------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ---------- | --------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------------------------- |
 | Fields     | Single-control field chrome       | `Input` / `Select` / `Textarea`                   | Share the field-control styling primitive                                                                                                                                                                                                                  |
 | Fields     | Search input                      | `SearchBar`                                       | Composes `Input`; owns the leading icon and clear affordance                                                                                                                                                                                               |
 | Fields     | Floating label                    | `FloatingLabelField`                              | Wraps a field control; owns label and float state only                                                                                                                                                                                                     |
@@ -226,6 +231,7 @@ Shared styling foundations do not replace component identity. `Badge` (`ui-badge
 | Surfaces   | Master-detail shells              | `Panel`                                           | Quiet bleed on the list and editor. List rows use compact `InteractiveList` / `InteractiveListRow`. The viewport cap stays `master-detail-list-scroll.utilities.css`.                                                                                      |
 | Navigation | App nav column                    | Dashboard `Sidebar` and bench `Sidebar`           | Separate shells. Items use `sidebarNavItemVariants`. Static sections use `NavSection`. Collapsible campaign sections use `SidebarNavSectionDisclosure`.                                                                                                    |
 | Typography | Links                             | `Link`                                            | Uses the `text-action-*` utilities                                                                                                                                                                                                                         |
+| Typography | Rich HTML (TipTap / CMS)          | `RichTextContent` / `MarkdownContent`             | `ui-rich-text` + `ui-rich-text--{sm                                                                                                                                                                                                                        | md  | muted}`; `@apply prose`+ token theme in`rich-text.css`/`prose.utilities.css` |
 
 A `variant="selection"` request routes to `SelectionOptionCard`, not `Card`, so Card does not become one giant generic component. Treat Card's information-and-navigation scope as a hypothesis that classification may revise. Record those revisions here when ownership actually changes.
 
@@ -244,6 +250,8 @@ For labeled footer or Alert action controls, pass explicit `size` from `resolveS
 Heading-line badge accessories use a parallel ladder with `Badge` sizes — see [row-anatomy.md](./row-anatomy.md#heading-accessories). Form submit footers, icon-only controls, and footers with caller-chosen sizes are out of scope for this resolver.
 
 Title-line icon actions use a different map: `resolveEntityRowInlineIconActionButtonSize` inside `@rpg/ui` (`compact` and `comfortable` → `icon-xs`, `spacious` → `icon-sm`). `RadioOptionCard` details is the current caller. That resolver is separate from labeled footer `resolveSurfaceActionButtonSize` and stays unexported until a consumer outside this package needs it.
+
+**Header-end labeled actions** on `SelectionOptionCard`, declarative `Card` `header.action`, and dashboard entity anatomy trailing labels call `resolveSelectionOptionCardHeaderActionSize` (`compact` and `comfortable` → `xs`, `spacious` → `sm`). Callers pass label and click only — not `size` or a second `density`; anatomy passes its existing `density` into the trailing renderer. Picker trailing uses `intent` and stays on `CatalogPickerRowAction` (`xs`). `SelectionOptionCard` `headerMenu` reuses the title-line icon trigger map via `RowActionsMenu` `triggerSize`. **`md` is only for spacious footer/alert labels (`resolveSurfaceActionButtonSize`) and form submit** — not for compact/comfortable header-end text, entity trailing labels, or trailing icon actions.
 
 ## Surface-relative borders
 

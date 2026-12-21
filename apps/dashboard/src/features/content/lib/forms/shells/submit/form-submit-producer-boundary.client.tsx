@@ -41,8 +41,8 @@ export type FormSubmitStampWatchRefs = {
   persistValuesSnapshotRef: React.RefObject<string | null>
   persistSupersededRef: React.RefObject<boolean>
   /** True while commit pipeline runs before persist; suppresses no-op stamp bumps. */
-  commitPipelineActiveRef: React.RefObject<boolean>
-  commitPipelineValuesSnapshotRef: React.RefObject<Record<string, unknown> | null>
+  commitPipelineActiveRef?: React.RefObject<boolean>
+  commitPipelineValuesSnapshotRef?: React.RefObject<Record<string, unknown> | null>
   uiRef: React.RefObject<Pick<
     FormUiContextValue,
     'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
@@ -77,11 +77,11 @@ function useFormSubmitProducerStampWatch(
     refs.stampWatchLeasesRef.current += 1
     if (refs.stampWatchLeasesRef.current === 1) {
       const subscription = rhf.watch((_values, info) => {
-        if (refs.commitPipelineActiveRef.current) {
-          const pipelineSnapshot = refs.commitPipelineValuesSnapshotRef.current
+        if (refs.commitPipelineActiveRef?.current) {
+          const pipelineSnapshot = refs.commitPipelineValuesSnapshotRef?.current
           const liveValues = rhf.getValues() as Record<string, unknown>
           if (
-            pipelineSnapshot !== null &&
+            pipelineSnapshot != null &&
             areAuthoringSnapshotsEqual(liveValues, pipelineSnapshot)
           ) {
             return

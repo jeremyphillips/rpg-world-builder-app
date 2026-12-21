@@ -355,7 +355,7 @@ function MasterDetailCountRow({
     <div
       className={cn(
         masterDetailListSupplementClasses,
-        'text-style-caption',
+        'text-fine-sm text-muted-foreground',
         counts ? 'justify-between' : 'justify-end',
       )}
     >

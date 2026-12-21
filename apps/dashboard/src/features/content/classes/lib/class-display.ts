@@ -376,7 +376,8 @@ function buildClassStatRows(
 
 function mapFeatureToDetailItem(
   feature: ClassFeature,
-  options?: {
+  options: {
+    className: string
     characterClass?: CharacterClass
     spellcastingProgression?: ResolvedSpellcastingProgressionConfig
     equipmentReferences?: GrantRulesProseContext['equipmentReferences']
@@ -386,7 +387,7 @@ function mapFeatureToDetailItem(
   },
 ): ClassFeatureDetailItem {
   const facing = resolveClassFeatureDetailFacing(feature, options)
-  const title = classFeatureDetailTitle(feature, facing)
+  const title = classFeatureDetailTitle(feature, facing, options.className)
 
   return {
     id: feature.id,
@@ -414,6 +415,7 @@ function buildFeaturesSection(
     title: `${characterClass.name} Class Features`,
     items: sortFeatures(features, characterClass.name).map((feature) =>
       mapFeatureToDetailItem(feature, {
+        className: characterClass.name,
         characterClass: options?.characterClass,
         spellcastingProgression: options?.spellcastingProgression,
         spellCatalogStatus: options?.spellCatalogStatus,

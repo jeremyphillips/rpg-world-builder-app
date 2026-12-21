@@ -33,7 +33,7 @@ export function InviteRevokedState({ navigation }: { navigation: CampaignInviteR
       title={INVITE_REVIEW_COPY.revoked.title}
       body={INVITE_REVIEW_COPY.revoked.body}
       action={
-        <ButtonLink link={<a href={navigation.homeHref} />}>
+        <ButtonLink link={<a href={navigation.homeHref} />} variant="primary">
           {INVITE_REVIEW_COPY.revoked.action}
         </ButtonLink>
       }
@@ -47,7 +47,7 @@ export function InviteExpiredState({ navigation }: { navigation: CampaignInviteR
       title={INVITE_REVIEW_COPY.expired.title}
       body={INVITE_REVIEW_COPY.expired.body}
       action={
-        <ButtonLink link={<a href={navigation.homeHref} />}>
+        <ButtonLink link={<a href={navigation.homeHref} />} variant="primary">
           {INVITE_REVIEW_COPY.expired.action}
         </ButtonLink>
       }
@@ -74,11 +74,14 @@ export function InviteCompletedState({
       }
       action={
         canOpenCampaign ? (
-          <ButtonLink link={<a href={crossAppCampaignDetailPath(campaignId)} />}>
+          <ButtonLink link={<a href={crossAppCampaignDetailPath(campaignId)} />} variant="primary">
             {INVITE_REVIEW_COPY.completed.openCampaign}
           </ButtonLink>
         ) : (
-          <ButtonLink link={<a href={buildAuthContinuationUrl('/login', returnTo)} />}>
+          <ButtonLink
+            link={<a href={buildAuthContinuationUrl('/login', returnTo)} />}
+            variant="primary"
+          >
             {INVITE_REVIEW_COPY.completed.signIn}
           </ButtonLink>
         )
@@ -106,11 +109,11 @@ export function InvitePendingReviewState({
       body={`${resolution.inviterDisplayName} invited you to join this campaign. ${expiryLabel}.`}
       action={
         mode === 'continue' ? (
-          <Button type="button" onClick={onContinue}>
+          <Button type="button" variant="primary" onClick={onContinue}>
             {INVITE_REVIEW_COPY.pendingReview.continue}
           </Button>
         ) : (
-          <Button type="button" onClick={onAccept}>
+          <Button type="button" variant="primary" onClick={onAccept}>
             {INVITE_REVIEW_COPY.pendingReview.accept}
           </Button>
         )
@@ -171,6 +174,7 @@ export function InviteUnauthenticatedState({
                 href={buildAuthContinuationUrl('/login', returnTo, email ? { email } : undefined)}
               />
             }
+            variant="primary"
           >
             {INVITE_REVIEW_COPY.unauthenticated.signIn}
           </ButtonLink>

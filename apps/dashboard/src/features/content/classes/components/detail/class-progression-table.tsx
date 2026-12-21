@@ -197,33 +197,45 @@ function ProgressionValueCell({
   columnKey: string
 }) {
   const value = values?.[columnKey]
-  return <TableCell className="text-center">{value !== undefined ? value : '—'}</TableCell>
+  return (
+    <TableCell paint="default" className="text-center">
+      {value !== undefined ? value : '—'}
+    </TableCell>
+  )
 }
 
 function SlotCell({ slots, slotIndex }: { slots?: readonly number[]; slotIndex: number }) {
   const count = slots ? (slots[slotIndex] ?? 0) : 0
-  return <TableCell className="text-center">{count > 0 ? count : '—'}</TableCell>
+  return (
+    <TableCell paint="default" className="text-center">
+      {count > 0 ? count : '—'}
+    </TableCell>
+  )
 }
 
 function ProgressionTableHeader({ progressionColumns, choiceColumns, slotLevels }: ColumnFlags) {
   return (
     <TableHeader>
-      <TableRow>
-        <TableHead className="w-14">Level</TableHead>
-        <TableHead className="w-20">Prof. Bonus</TableHead>
-        <TableHead>Class Features</TableHead>
+      <TableRow paint="default">
+        <TableHead paint="default" className="w-14">
+          Level
+        </TableHead>
+        <TableHead paint="default" className="w-20">
+          Prof. Bonus
+        </TableHead>
+        <TableHead paint="default">Class Features</TableHead>
         {progressionColumns.map((column) => (
-          <TableHead key={column.columnKey} className="w-24 text-center">
+          <TableHead key={column.columnKey} paint="default" className="w-24 text-center">
             {column.label}
           </TableHead>
         ))}
         {choiceColumns.map((column) => (
-          <TableHead key={column.suffix} className="w-24 text-center">
+          <TableHead key={column.suffix} paint="default" className="w-24 text-center">
             {column.label}
           </TableHead>
         ))}
         {slotLevels.map((slotLevel) => (
-          <TableHead key={slotLevel} className="w-16 text-center">
+          <TableHead key={slotLevel} paint="default" className="w-16 text-center">
             {formatSpellLevel(slotLevel)}-level Slots
           </TableHead>
         ))}
@@ -243,10 +255,12 @@ function ProgressionBodyRow({
 >) {
   const featuresText = row.features.length > 0 ? row.features.join(', ') : '—'
   return (
-    <TableRow>
-      <TableCell className="font-medium">{row.level}</TableCell>
-      <TableCell>+{row.profBonus}</TableCell>
-      <TableCell>{featuresText}</TableCell>
+    <TableRow paint="default">
+      <TableCell paint="default" className="font-medium">
+        {row.level}
+      </TableCell>
+      <TableCell paint="default">+{row.profBonus}</TableCell>
+      <TableCell paint="default">{featuresText}</TableCell>
       {progressionColumns.map((column) => (
         <ProgressionValueCell
           key={column.columnKey}
@@ -255,7 +269,7 @@ function ProgressionBodyRow({
         />
       ))}
       {choiceColumns.map((column) => (
-        <TableCell key={column.suffix} className="text-center">
+        <TableCell key={column.suffix} paint="default" className="text-center">
           {row.choiceColumns[column.suffix] ?? '—'}
         </TableCell>
       ))}

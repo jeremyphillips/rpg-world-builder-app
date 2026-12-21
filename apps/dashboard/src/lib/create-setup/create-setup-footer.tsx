@@ -33,6 +33,7 @@ export function CreateSetupFooter({ model, onCancel, onSetupComplete }: CreateSe
       </Button>
       {footerState === 'cancel-only' ? null : (
         <Button
+          variant="primary"
           type="button"
           disabled={footerState === 'continue-disabled'}
           onClick={handleContinue}

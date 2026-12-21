@@ -6,6 +6,7 @@ import axe from 'axe-core'
 import { z } from 'zod'
 
 import { Form } from '../shells/form.client'
+import { useFieldControlProps } from '../hooks/use-field-control-props.client'
 import { useFormSectionContext } from '../context/form-section.context'
 import type { FormItem } from '../field-config'
 import { submitAndExpectPayload } from '../test-utils'
@@ -306,6 +307,50 @@ describe('SlotFieldRenderer', () => {
     expect(chromeShell).toBeTruthy()
     expect(chromeShell).toContainElement(screen.getByRole('textbox', { name: 'Notes' }))
     expect(chromeShell).toContainElement(screen.getByText('Optional author notes.'))
+  })
+
+  it('disables controls rendered by a disabled group slot in an anatomy row', () => {
+    function NotesControl() {
+      const props = useFieldControlProps()
+      return <textarea id={props.id} disabled={props.disabled} />
+    }
+
+    const groupFields: FormItem[] = [
+      {
+        kind: 'row',
+        fields: [
+          { type: 'text', name: 'name', label: 'Name', width: '1/3' },
+          {
+            kind: 'slot',
+            composition: 'group',
+            name: 'notes-group',
+            width: '2/3',
+            disabled: true,
+            items: [
+              {
+                kind: 'slot',
+                composition: 'control',
+                name: 'notes',
+                heading: { label: 'Notes' },
+                render: () => <NotesControl />,
+              },
+            ],
+          },
+        ],
+      },
+    ]
+
+    render(
+      <Form<Values>
+        schema={schema}
+        fields={groupFields}
+        defaultValues={{ notes: '' }}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toBeDisabled()
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBeEnabled()
   })
 
   it('applies row width tokens on the slot wrapper', () => {

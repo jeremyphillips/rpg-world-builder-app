@@ -9,11 +9,13 @@ import {
   type GrantRulesProseContext,
 } from '@rpg/contracts'
 
+import { resolveSubclassChoiceClassFeatureFacing } from '../../facing/domains/class-feature/resolvers/subclass-choice-class-feature-facing'
 import { resolveFacing } from '../../facing/resolve-facing'
 
 export function resolveClassFeatureDetailFacing(
   feature: ClassFeature,
   options?: {
+    className?: string
     characterClass?: CharacterClass
     spellcastingProgression?: ResolvedSpellcastingProgressionConfig
     equipmentReferences?: GrantRulesProseContext['equipmentReferences']
@@ -24,6 +26,10 @@ export function resolveClassFeatureDetailFacing(
 ): FacingResolution {
   const characterClass = options?.characterClass
   if (!characterClass?.rulesetId) {
+    const className = characterClass?.name ?? options?.className
+    if (feature.kind === 'subclass-choice' && className !== undefined) {
+      return resolveSubclassChoiceClassFeatureFacing(feature, { className })
+    }
     return { status: 'incomplete', reason: { code: 'unresolvable-record' } }
   }
   return resolveFacing({
@@ -31,9 +37,9 @@ export function resolveClassFeatureDetailFacing(
     source: 'persisted',
     feature,
     host: {
-      className: characterClass?.name ?? '',
+      className: characterClass.name,
       rulesetId: characterClass.rulesetId,
-      spellcasting: characterClass?.spellcasting,
+      spellcasting: characterClass.spellcasting,
       spellcastingProgression: options?.spellcastingProgression,
       spellCatalogStatus: options?.spellCatalogStatus,
       equipmentReferences: options?.equipmentReferences,

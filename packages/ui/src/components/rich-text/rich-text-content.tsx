@@ -14,7 +14,7 @@ export type RichTextContentProps = React.HTMLAttributes<HTMLDivElement> &
   }
 
 /**
- * Renders sanitized rich-text HTML with `@tailwindcss/typography` prose styles.
+ * Renders sanitized rich-text HTML with `ui-rich-text` typography styles.
  * Use for TipTap / CMS output only — app chrome copy belongs on `Heading` / `Text`.
  */
 export function RichTextContent({ html, size, tone, className, ...props }: RichTextContentProps) {

@@ -7,22 +7,14 @@ import {
   type NumberStepperButtonAppearance,
   type NumberStepperSize,
 } from './number-stepper.variants'
-import type { IconSize } from '../../../icon/icon.types'
-
-function resolveNumberStepperLeftIconSize(size: NumberStepperSize): IconSize {
-  if (size === 'xs' || size === 'sm') return 'sm'
-  return 'md'
-}
 
 export function NumberStepperDecreaseButton({
-  resolvedSize,
   showRemoveAtMin,
   leftDisabled,
   leftAriaLabel,
   appearance = 'default',
   onClick,
 }: {
-  resolvedSize: NumberStepperSize
   showRemoveAtMin: boolean
   leftDisabled: boolean
   leftAriaLabel: string
@@ -37,14 +29,13 @@ export function NumberStepperDecreaseButton({
       aria-label={leftAriaLabel}
       className={numberStepperButtonVariants({
         appearance,
-        size: resolvedSize,
         minBoundary: showRemoveAtMin ? 'remove' : 'default',
       })}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
       {showRemoveAtMin ? (
-        <ActionIcon action="remove" size={resolveNumberStepperLeftIconSize(resolvedSize)} />
+        <ActionIcon action="remove" size="owner" />
       ) : (
         <Icon name="minus" size="owner" />
       )}
@@ -70,7 +61,6 @@ export function NumberStepperStepButton({
   if (direction === 'decrease') {
     return (
       <NumberStepperDecreaseButton
-        resolvedSize={size}
         showRemoveAtMin={false}
         leftDisabled={disabled}
         leftAriaLabel={ariaLabel}
@@ -82,7 +72,6 @@ export function NumberStepperStepButton({
 
   return (
     <NumberStepperIncreaseButton
-      resolvedSize={size}
       disabled={disabled}
       ariaLabel={ariaLabel}
       appearance={appearance}
@@ -92,13 +81,11 @@ export function NumberStepperStepButton({
 }
 
 export function NumberStepperIncreaseButton({
-  resolvedSize,
   disabled,
   ariaLabel,
   appearance = 'default',
   onClick,
 }: {
-  resolvedSize: NumberStepperSize
   disabled: boolean
   ariaLabel: string
   appearance?: NumberStepperButtonAppearance
@@ -110,7 +97,7 @@ export function NumberStepperIncreaseButton({
       tabIndex={-1}
       disabled={disabled}
       aria-label={ariaLabel}
-      className={numberStepperButtonVariants({ appearance, size: resolvedSize })}
+      className={numberStepperButtonVariants({ appearance })}
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >

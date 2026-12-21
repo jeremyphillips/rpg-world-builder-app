@@ -62,13 +62,15 @@ export type MonsterActionRulesPreviewOutcome =
       attackLine?: DerivedMonsterAttackLine
     }
 
-function sectionRows(monster: Monster, section: MonsterActionSection): PublishedAction[] {
+function allSectionRows(monster: Monster, section: MonsterActionSection): PublishedAction[] {
   if (section === 'legendaryActions') {
-    return availableBodyRows(
-      monsterActionSectionRows<MonsterLegendaryAction>(monster, 'legendaryActions'),
-    )
+    return monsterActionSectionRows<MonsterLegendaryAction>(monster, 'legendaryActions')
   }
-  return availableBodyRows(monster[section] as PublishedAction[])
+  return monster[section] as PublishedAction[]
+}
+
+function availableSectionRows(monster: Monster, section: MonsterActionSection): PublishedAction[] {
+  return availableBodyRows(allSectionRows(monster, section))
 }
 
 function equipmentCatalogReason(ctx: ContentFormCtx): FacingReason {
@@ -275,7 +277,8 @@ function formAttackDamageRollIsComplete(
   if (!isMonsterActionAttackKind(kind)) return true
   const row = rawFormActionRow(values, section, actionId)
   if (!row || row.kind !== kind || !('damage' in row)) return true
-  return parseAuthoringRoll(row.damage).outcome === 'complete'
+  const damage = parseAuthoringRoll(row.damage)
+  return damage.outcome === 'complete' || (row.kind === 'weapon' && damage.outcome === 'empty')
 }
 
 function unavailableActionFacing(
@@ -310,7 +313,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
 }): MonsterActionRulesPreviewOutcome {
   let normalized: Monster
   let action: PublishedAction
-  let rows: PublishedAction[]
+  let availableRows: PublishedAction[]
   let attackDraft: ReturnType<typeof resolveMonsterDraftAttackEntry> | undefined
   let spellContext: SpellDisplayContext
 
@@ -320,8 +323,9 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
       mode: 'create',
       armorClassRules: monsterArmorClassRules(input.ctx),
     })
-    rows = sectionRows(normalized, input.section)
-    const selected = rows.find((row) => row.id === input.actionId)
+    const sectionDraftRows = allSectionRows(normalized, input.section)
+    availableRows = availableSectionRows(normalized, input.section)
+    const selected = sectionDraftRows.find((row) => row.id === input.actionId)
     if (!selected) return { status: 'incomplete', reason: { code: 'missing-rules-text' } }
 
     if (!MONSTER_ACTION_KINDS.includes(selected.kind)) {
@@ -383,7 +387,7 @@ export function resolveActionStatBlockRulesFacingForForm(input: {
         spellcasting: [],
       }
     : null
-  const headings = actionReferenceHeadings(rows, spellContext)
+  const headings = actionReferenceHeadings(availableRows, spellContext)
 
   let multiattackFormatted: FormatMonsterMultiattackResult | undefined
   if (action.kind === 'multiattack') {

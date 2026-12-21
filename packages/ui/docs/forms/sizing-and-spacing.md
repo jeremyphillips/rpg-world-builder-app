@@ -92,10 +92,10 @@ FC-P5 — use `FormRhythmStack` or `fieldStackRhythmVariants` for peer stacks an
 | `resolveFormHeaderStackTypography` hint class | `text-style-field-section-description*` / `text-style-field-subsection-description*` | Structural group legend hints — paired with legend utilities via `headingScale` × `rhythm`                                                                                                                                                                                                                                                                                                                                       |
 | `fieldGroupLegendHeaderStackClasses`          | `gap-2` (8px)                                                                        | Between group legend and hint inside the legend header                                                                                                                                                                                                                                                                                                                                                                           |
 | `resolveFieldGroupBodyRelationshipClassName`  | `--form-heading-gap` (12px compact / 16px comfortable)                               | **Section/subsection only** — one body-side margin on `StandardFieldGroupBody`. `headingScale="field"` keeps `fieldAnatomyStackVariants` on the fieldset (`--field-region-gap`); legend and description stay inside the heading cluster.                                                                                                                                                                                         |
-| `fieldSetInFlowLegendClasses`                 | `contents min-w-0 p-0`                                                               | Leaf fieldset legends — `display: contents` so label/hint clusters participate in parent `fieldAnatomyStackVariants` gap. Never pair with legend `mb-*`.                                                                                                                                                                                                                                                                         |
+| `ui-field-legend--in-flow`                    | semantic CSS (`field-legend.css`)                                                    | Leaf fieldset legends — `display: contents` so label/hint clusters participate in parent `fieldAnatomyStackVariants` gap. Never pair with legend `mb-*`. D1 split legends omit this class.                                                                                                                                                                                                                                       |
 | `fieldArrayItemClasses`                       | `p-4 border`                                                                         | Chrome around one array item                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `fieldArrayItemActionsClasses`                | `mt-3`                                                                               | Above array item move/remove controls                                                                                                                                                                                                                                                                                                                                                                                            |
-| `fieldSetResetClasses`                        | `m-0 border-0 p-0`                                                                   | Strip UA fieldset chrome                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `ui-field-anatomy` / `ui-field-set`           | semantic CSS (`field-anatomy.css`)                                                   | Anatomy fieldsets use `ui-field-anatomy` (+ size); other fieldsets use `ui-field-set` for the UA reset                                                                                                                                                                                                                                                                                                                           |
 | `fieldSetChromeContainClasses`                | `flex flex-col`                                                                      | Column stack for a reset leaf fieldset (chrome lives on the wrapping shell)                                                                                                                                                                                                                                                                                                                                                      |
 | `fieldSurfaceToneVariants`                    | border + bg wash                                                                     | Shared tone for stack dependents wrapper and array item shells (`SurfaceConfig` + `tone`)                                                                                                                                                                                                                                                                                                                                        |
 | `fieldGroupBodyShellLayoutClasses`            | `rounded-md border p-4`                                                              | Panel and outline group `chrome` body shell (16px padding)                                                                                                                                                                                                                                                                                                                                                                       |
@@ -105,24 +105,23 @@ FC-P5 — use `FormRhythmStack` or `fieldStackRhythmVariants` for peer stacks an
 Single-line control **height, padding, and in-control type** come from
 `field-control.css` via `resolveFieldControlSizeClass()` (re-exported through
 `field-sizing.variants.ts` as `fieldControlSizeClasses`). Grouped composite segment geometry
-uses `field-group.css` via `field-group.styles` resolvers. Label type scale for standard
-stacked fields remains in `fieldSizeTypographyClasses` (`sm | md | lg`).
+uses `field-group.css` via `field-group.styles` resolvers. Label and summary copy scale from
+`--field-present-*` on `[data-field-presentation-size]` (`ui-field-label`, `ui-field-summary`).
 
-| Map                                | Use                                                                                                                                                         |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fieldSizeTypographyClasses`       | Label + non-floating control type scale (stacked fields)                                                                                                    |
-| `fieldControlSizeClasses`          | Single-line controls (`Input`, `Select`, …) — semantic `ui-field-control--*` modifiers                                                                      |
-| `fieldGroupedControlSizeClasses`   | One segment in grouped shells (`InputSelectField`, `InputUnitField`, `DiceFormulaField`, …)                                                                 |
-| `fieldTextareaSizeClasses`         | Multi-line controls                                                                                                                                         |
-| `fieldDigitSizeClasses`            | Digit-width control padding                                                                                                                                 |
-| `fieldDigitTrailingPaddingClasses` | Right reserve for stepper/caret columns                                                                                                                     |
-| `fieldDigitTrailingColumnClasses`  | Trailing column width                                                                                                                                       |
-| Number input stepper icons         | Explicit `Icon` `size` (`xs`/`md` by field tier) — no descendant sizing helpers                                                                             |
-| Chip `size`                        | Same `xs \| sm \| md \| lg` as the field. Pass `size` through; do not remap. Dismiss hit targets are `ui-chip__remove--xs\|sm\|md\|lg`, not CompactControl. |
+| Map                               | Use                                                                                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fieldControlSizeClasses`         | Single-line controls (`Input`, `Select`, …) — semantic `ui-field-control--*` modifiers                                                                      |
+| `fieldGroupedControlSizeClasses`  | One segment in grouped shells (`InputSelectField`, `InputUnitField`, `DiceFormulaField`, …)                                                                 |
+| `fieldTextareaSizeClasses`        | Multi-line controls                                                                                                                                         |
+| `fieldDigitSizeClasses`           | Digit-width control padding (`ui-field-control--digits-*`)                                                                                                  |
+| Grouped digit trailing reserve    | `ui-field-group__input-segment--digits-*` in `field-group.css` (not `pe-*` utilities)                                                                       |
+| Number-input stepper column width | `ui-number-input__steppers--*` in `number-input.css`; select carets use `--ui-field-caret-width`                                                            |
+| Number input stepper icons        | Explicit `Icon` `size` (`xs`/`md` by field tier) — no descendant sizing helpers                                                                             |
+| Chip `size`                       | Same `xs \| sm \| md \| lg` as the field. Pass `size` through; do not remap. Dismiss hit targets are `ui-chip__remove--xs\|sm\|md\|lg`, not CompactControl. |
 
 ### `size` — control height + type scale
 
-Labels and controls share `fieldSizeTypographyClasses`. At 16px root:
+Controls use `fieldControlSizeClasses` / `ui-field-control--*`. At 16px root:
 
 | `size` | Type scale  | px  | Control height | Use                                 |
 | ------ | ----------- | --- | -------------- | ----------------------------------- |
@@ -164,7 +163,7 @@ Compact sizing modes on `SelectTrigger` (mutually exclusive):
 
 | Prop           | Use                                  | Value slot width                                 |
 | -------------- | ------------------------------------ | ------------------------------------------------ |
-| `digits`       | Numeric labels (`"30"`, `"d8"`)      | `min-w-[calc(N*1ch)]` + `tabular-nums`           |
+| `digits`       | Numeric labels (`"30"`, `"d8"`)      | `ui-select-value--digits-N` + `tabular-nums`     |
 | `sizingLabel`  | Single known reserve label           | Grid ghost span + overlaid `SelectValue`         |
 | `sizingLabels` | Option set with varying glyph widths | Overlapping hidden ghosts for every option label |
 | neither        | Prose / enum selects                 | `flex-1 min-w-0` + truncate                      |
@@ -313,7 +312,7 @@ Reserve row `className` for one-offs; prefer `width` tokens when a layout recurs
 fields inside a parent anatomy row slot (often `width: '2/3'`). Child fields use the same
 `width` tokens as [`AnatomyFieldRow`](../presentation/anatomy-field-row.client.tsx); column
 tracks come from [`resolveFieldRowColumnTracks`](../../src/components/field/groups/field-row-column-tracks.lib.ts)
-(`--row-cols`). The parent slot caps total width; cluster children only partition that space
+(`--field-row-cols`). The parent slot caps total width; cluster children only partition that space
 (e.g. `auto` + `auto` → intrinsic `max-content` tracks with trailing free space inside the slot).
 
 ### Auto row intrinsic sizing (hints)
@@ -323,7 +322,7 @@ When a leaf field has `width: 'auto'` inside an anatomy row (`rowParticipation` 
 recommendations, derived meta, or errors. `FieldLayout` splits those spill regions behind
 `[data-field-intrinsic-spill]`; visible label chrome stays in `[data-field-intrinsic-sizing]`.
 Rules live in [`field-row-anatomy.utilities.css`](../../src/styles/field-row-anatomy.utilities.css)
-for both open-page `.field-row-anatomy-grid` and `.array-item-anatomy-grid`. Geometry fixtures:
+for both open-page `.ui-field-row` and `.array-item-anatomy-grid`. Geometry fixtures:
 Storybook `Internal/Forms/Layout/FieldRowIntrinsicSizing`.
 
 ## Array inline row spacing (chrome shells)

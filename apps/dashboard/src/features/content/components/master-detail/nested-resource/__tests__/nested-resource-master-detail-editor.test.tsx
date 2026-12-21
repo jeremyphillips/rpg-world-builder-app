@@ -9,6 +9,7 @@ import {
   masterDetailEmptySelectionHeading,
 } from '../../../../lib/master-detail/master-detail-constants'
 import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
+import { MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY } from '../../../../lib/master-detail/availability/master-detail-availability-capability.types'
 import type { MasterDetailEditorIdentity } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
 
@@ -50,12 +51,14 @@ function EditorHarness({
           title: 'Alpha',
           meta: { provenance: 'system', persistence: 'persisted' },
           deletable: true,
+          availabilityCapability: MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
         }
       : selectedRowId === 'row-b'
         ? {
             title: 'Beta',
             meta: { provenance: 'homebrew', persistence: 'persisted' },
             deletable: false,
+            availabilityCapability: MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
           }
         : undefined
 
@@ -72,7 +75,9 @@ function EditorHarness({
       countSupplement={countSupplement}
       selectedIdentity={selectedIdentity}
       onDelete={onDelete}
-      renderDetail={({ rowId }) => <div data-testid={`detail-${rowId}`}>Detail for {rowId}</div>}
+      renderDetail={({ rowId, renderShell }) =>
+        renderShell(<div data-testid={`detail-${rowId}`}>Detail for {rowId}</div>)
+      }
     />
   )
 }
@@ -131,15 +136,14 @@ describe('NestedResourceMasterDetailEditor', () => {
     render(
       <EditorHarness
         countSupplement={{
-          scope: { availableCount: 2, unavailableCount: 0, visibleCount: 2 },
-          showUnavailable: false,
-          onShow: () => {},
-          onHide: () => {},
+          scope: { unavailableCount: 1 },
+          mode: 'available',
+          onModeChange: () => {},
         }}
       />,
     )
 
-    expect(screen.getByText('2 available')).toBeInTheDocument()
+    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
   })
 
   it('calls onDelete through the overflow menu', async () => {

@@ -3,7 +3,6 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 import { IdentityRow } from './identity-row.client'
 import {
   interactiveListRowChromeVariants,
@@ -105,9 +104,7 @@ export function InteractiveListRow({
     <div className={shellClassName}>
       {main}
       {trailingAction ? (
-        <div className={cn('ui-interactive-list__trailing', borderStrength('subtle'))}>
-          {trailingAction}
-        </div>
+        <div className="ui-interactive-list__trailing">{trailingAction}</div>
       ) : null}
     </div>
   )

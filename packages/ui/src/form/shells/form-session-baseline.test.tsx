@@ -177,6 +177,22 @@ describe('useFormBodyUnsaved', () => {
 })
 
 describe('establishLateBaseline', () => {
+  it('only adopts empty child arrays on saved rows', () => {
+    const { result } = renderHook(() => {
+      const defaults = { rows: [{ name: 'saved' }] }
+      const form = useForm<FieldValues>({ defaultValues: defaults })
+      return { form, session: useSchemaFormBaseline(form, defaults) }
+    })
+    act(() => {
+      result.current.form.setValue('rows.1', { name: 'new', items: [] })
+      expect(result.current.session.establishLateBaseline('rows.1.items', [])).toBe(false)
+      expect(result.current.session.establishLateBaseline('rows.0.items', [])).toBe(true)
+    })
+    expect(getFormSessionBaseline(result.current.form.control)?.baseline).toEqual({
+      rows: [{ name: 'saved', items: [] }],
+    })
+  })
+
   it('absorbs missing paths once per generation and skips touched or changed paths', () => {
     const holder: {
       form?: ReturnType<typeof useForm<{ notes?: string; other?: string }>>

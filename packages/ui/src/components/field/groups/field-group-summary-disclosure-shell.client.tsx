@@ -9,7 +9,7 @@ import type { FieldChrome } from '../anatomy/field-chrome.variants'
 import type { FieldGroupChromeClassNames } from './field-group-chrome.variants'
 import type { FieldGroupSummaryDisclosure } from './field-group-disclosure.types'
 import { FieldGroupSummaryDisclosure as FieldGroupSummaryDisclosureView } from './field-group-summary-disclosure.client'
-import { fieldSetResetClasses, type FieldRhythm } from '../anatomy/field.variants'
+import type { FieldRhythm } from '../anatomy/field.variants'
 
 export type SummaryDisclosureFieldGroupShellProps = {
   id?: string
@@ -50,7 +50,7 @@ export function SummaryDisclosureFieldGroupShell({
     <fieldset
       id={id}
       aria-labelledby={legendId}
-      className={cn(fieldSetResetClasses, 'min-w-0', chromeClasses.fieldset, className)}
+      className={cn('ui-field-set', chromeClasses.fieldset, className)}
     >
       <FieldGroupSummaryDisclosureView
         legend={legend}

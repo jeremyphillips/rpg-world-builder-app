@@ -67,7 +67,9 @@ export function TicketCreateDialog({
   return (
     <Modal.Root open={open} onOpenChange={setOpen}>
       {showTrigger ? (
-        <Modal.Trigger asChild>{trigger ?? <Button>New ticket</Button>}</Modal.Trigger>
+        <Modal.Trigger asChild>
+          {trigger ?? <Button variant="primary">New ticket</Button>}
+        </Modal.Trigger>
       ) : null}
       <Modal.Content size="md">
         <Modal.Header

@@ -48,7 +48,7 @@ export function LocationDetailIdentity({
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-md"
               aria-label={LOCATION_PARENT_REPLACEMENT_ACTION_LABELS[parentReplacementAction]}
               onClick={onParentReplacementAction}
             >

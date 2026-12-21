@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
 import { describe, expect, it, vi } from 'vitest'
@@ -90,6 +90,11 @@ describe('FormShellFooter requestSubmit parity', () => {
     expect(inlineReference).toBeDefined()
     expect(externalReference).toBeDefined()
     expect(externalReference).toBe(inlineReference)
+
+    const onInvalid = vi.fn()
+    await act(async () => externalReference?.(onSubmit, onInvalid))
+    expect(onInvalid).toHaveBeenCalledWith('Name is required.')
+    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('routes external footer submit through the same invalid-submit pipeline as inline submit', async () => {

@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'
 import { Button } from '../../button/button.client'
 import { Card, CardContent, CardHeader, CardTitle } from '../../card/card'
 import { DividedStack } from '../divided-stack'
 import { Panel } from '../panel'
-import { PANEL_DENSITIES, PANEL_TONES } from '../panel.variants'
+import { PANEL_CLASS_SPECS, PANEL_DENSITIES, PANEL_TONES } from '../panel.variants'
 
 const meta = {
   title: 'Primitives/Panel',
@@ -98,7 +99,9 @@ export const CardInsidePanel: Story = {
 export const FocusAtEdge: Story = {
   render: () => (
     <Panel tone="subtle" density="compact">
-      <Button type="button">Focus me</Button>
+      <Button variant="primary" type="button">
+        Focus me
+      </Button>
     </Panel>
   ),
 }
@@ -119,5 +122,26 @@ export const CompactResourceSummary: Story = {
         <div>Magic items</div>
       </DividedStack>
     </Panel>
+  ),
+}
+
+export const ClassReference: Story = {
+  tags: ['control-parity'],
+  parameters: { semanticClasses: true },
+  render: () => (
+    <ClassReferenceTable
+      rows={PANEL_CLASS_SPECS.map((spec) => ({
+        key: spec.key,
+        sample: (
+          <div data-semantic-class-target className={spec.className}>
+            {spec.useCase}
+          </div>
+        ),
+        propsLabel: spec.key,
+        className: spec.className,
+        keyValues: spec.keyValues,
+        useCase: spec.useCase,
+      }))}
+    />
   ),
 }

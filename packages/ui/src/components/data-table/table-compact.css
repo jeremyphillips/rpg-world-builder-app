@@ -1,0 +1,115 @@
+/* Compact progression tables — fixed 70px columns, sticky labels, shared pin chrome for CSS grids. */
+@layer components {
+  .ui-table-compact__sticky-head {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 20;
+    width: 70px;
+    max-width: 70px;
+    background-color: var(--background);
+    padding-inline: 0.5rem;
+    text-align: center;
+    font-weight: 600;
+    color: var(--foreground);
+    box-shadow: 1px 0 0 0 var(--border);
+  }
+
+  .ui-table-compact__sticky-cell {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 10;
+    width: 70px;
+    max-width: 70px;
+    background-color: var(--background);
+    padding-inline: 0.5rem;
+    text-align: center;
+    font-weight: 500;
+    color: var(--foreground);
+    box-shadow: 1px 0 0 0 var(--border);
+  }
+
+  .ui-table-compact__sticky-cell:where(:hover, :active),
+  :is(tr.group, .group):where(:hover, :active) .ui-table-compact__sticky-cell {
+    background-color: var(--row-hover-bg);
+  }
+
+  .ui-table-compact__sticky-pin {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 10;
+    background-color: var(--background);
+    box-shadow: 1px 0 0 0 var(--border);
+  }
+
+  .ui-table-compact__sticky-pin:where(:hover, :active),
+  :is(tr.group, .group):where(:hover, :active) .ui-table-compact__sticky-pin {
+    background-color: var(--row-hover-bg);
+  }
+
+  .ui-table-compact__sticky-pin-head {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 20;
+    background-color: var(--background);
+    font-weight: 600;
+    box-shadow: 1px 0 0 0 var(--border);
+  }
+
+  .ui-table-compact__col-head {
+    width: 70px;
+    max-width: 70px;
+    padding-inline: 0.5rem;
+    text-align: center;
+    vertical-align: top;
+  }
+
+  .ui-table-compact__col {
+    width: 70px;
+    max-width: 70px;
+  }
+
+  .ui-table-compact__cell {
+    width: 70px;
+    max-width: 70px;
+    padding: 0.5rem;
+    text-align: center;
+  }
+
+  .ui-table-compact__head-band {
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .ui-table-compact__col-head-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  /** Read-only progression shell — border + horizontal scroll host (pairs with `ui-table-wrap`). */
+  .ui-table-compact__frame {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border);
+  }
+
+  /**
+   * Read-only compact tables (`TableGrid`, rules/detail preview) — body row rhythm without `ui-table__row`.
+   * Editable-grid omits this host modifier so field chrome stays unchanged.
+   */
+  .ui-table-compact--read-only .ui-table__body :where(tr) {
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    border-bottom-color: var(--border);
+  }
+
+  .ui-table-compact--read-only .ui-table__body :where(tr:last-child) {
+    border-bottom-width: 0;
+  }
+}

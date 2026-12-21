@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import {
   actionsReferencingAction,
   isWeaponEquipment,
@@ -239,6 +239,7 @@ function useMonsterActionDetailRows(
   const legendaryTitles = sectionTitles(values, ctx, 'legendaryActions')
   const shared = {
     formCtx: ctx,
+    idPrefix: 'monster-action',
     itemNoun: MONSTER_ACTION_ITEM_NOUN,
     access: { kind: 'availability' as const, fieldName: 'available' as const },
   }
@@ -344,8 +345,10 @@ function resolveWeaponPickerItems(
 }
 
 export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
+  const beforeSelectActionIdRef = useRef<(actionId: string) => void>(() => {})
   const sections = useMonsterActionSections(ctx.entityId, {
     equipmentCatalogStatus: ctx.equipmentCatalogStatus,
+    beforeSelectActionId: (actionId) => beforeSelectActionIdRef.current(actionId),
   })
   const { getValues } = useFormContext<MonsterFormValues>()
   const [weaponPickerSection, setWeaponPickerSection] = useState<MonsterActionSection | null>(null)
@@ -376,7 +379,14 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
     items: availabilityItems,
     selectedId: sections.selectedActionId,
     onSelectedIdChange: sections.selectAction,
+    panelVisibilitySession: ctx.entityId
+      ? {
+          scopeKey: `${ctx.entityId}:monster-actions`,
+          resetEpoch: ctx.masterDetailVisibilityResetEpoch ?? 0,
+        }
+      : undefined,
   })
+  beforeSelectActionIdRef.current = (actionId) => collection.ensureRowVisibleForSelection(actionId)
   const visibleIds = useMemo(
     () => new Set(collection.visibleItems.map((item) => item.rowId)),
     [collection.visibleItems],

@@ -460,6 +460,23 @@ describe('normalizeMonsterFormValues', () => {
     expect(actions[2]).not.toHaveProperty('dcSource')
   })
 
+  it('omits available on monster actions when the form value is omitted or true', () => {
+    const values = monsterFormTestValues({
+      actions: [
+        { id: 'a', kind: 'custom', name: 'Alpha', available: true },
+        { id: 'b', kind: 'custom', name: 'Beta' },
+        { id: 'c', kind: 'custom', name: 'Gamma', available: false },
+      ],
+    } as MonsterFormValues)
+
+    const normalized = normalizeMonsterFormValues(values, { intent: 'draft', mode: 'update' })
+    const actions = normalized.actions as Record<string, unknown>[]
+
+    expect(actions[0]).not.toHaveProperty('available')
+    expect(actions[1]).not.toHaveProperty('available')
+    expect(actions[2]).toMatchObject({ available: false })
+  })
+
   it('drops inactive ability fragments when save DC source is fixed', () => {
     const values = monsterFormTestValues({
       actions: [

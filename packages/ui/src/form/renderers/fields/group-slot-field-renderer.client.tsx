@@ -10,6 +10,7 @@ import {
 } from '../../../components/field/anatomy/field-chrome.variants'
 import type { FieldSize } from '../../../components/field/anatomy/field.client'
 import { fieldWidthVariants } from '../../../components/field/anatomy/field-control.variants'
+import { disableFormItems } from '../../config/disable-form-items.lib'
 import { FormFieldChromeShell } from '../../context/form-field-chrome-shell.client'
 import { FieldSeparatorWrapper } from '../../containers/form-conditional.client'
 import { NestedFormItems } from '../../containers/form-item-node.client'
@@ -49,7 +50,8 @@ export function GroupSlotFieldRenderer({
   const presentationSize = useFieldPresentationSize()
   const { chrome: resolvedChrome } = resolveFieldChromeProps(config, parentContext)
   const slotCtx: SlotRenderContext = { idPrefix, namePrefix, path }
-  const items = resolveGroupItems(config, slotCtx)
+  const groupItems = resolveGroupItems(config, slotCtx)
+  const items = config.disabled ? disableFormItems(groupItems) : groupItems
   const heading = resolveSlotHeading(config)
 
   const rowCluster =
@@ -84,6 +86,10 @@ export function GroupSlotFieldRenderer({
   ) : (
     namedBody
   )
+
+  if (rowCluster && chromed === rowCluster && !config.separator) {
+    return rowCluster
+  }
 
   return (
     <FieldSeparatorWrapper separator={config.separator}>

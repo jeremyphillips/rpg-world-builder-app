@@ -3,14 +3,18 @@ export { MarkdownContent, type MarkdownContentProps } from './markdown-content'
 export {
   richTextContentVariants,
   richTextEditorProseClasses,
+  richTextProseBase,
   richTextProseSizeClasses,
+  UI_RICH_TEXT_CLASS,
   type RichTextContentVariantProps,
 } from './rich-text-content.variants'
 export {
   extractRichTextContent,
   looksLikeRichTextHtml,
   normalizeRichTextHtml,
+  plainTextFromStoredContent,
   richTextHtmlEquals,
+  type PlainTextFromStoredContentOptions,
 } from './rich-text-html'
 export { extractTableEmbedIds, richTextHtmlHasTableEmbeds } from './rich-text-table-embed.lib'
 export type {

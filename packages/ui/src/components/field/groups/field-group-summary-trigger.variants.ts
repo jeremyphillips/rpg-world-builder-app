@@ -9,8 +9,8 @@ export const fieldGroupSummaryTriggerLayoutClasses =
   // `cursor-pointer` is explicit because Tailwind v4 preflight resets buttons to `cursor: default`.
   'flex w-full cursor-pointer items-center justify-between gap-3 text-left'
 
-/** Summary copy sits at 12px in both compact and comfortable forms. */
-export const fieldGroupSummaryTriggerTypographyClasses = 'text-xs'
+/** Summary copy inherits `--field-present-summary-size` from the trigger presentation host. */
+export const fieldGroupSummaryTriggerTypographyClasses = 'ui-field-summary'
 
 /** Faux-input shell for the shared summary trigger — matches filled field controls. */
 export const fieldGroupSummaryTriggerShellClasses = cn(
@@ -21,10 +21,10 @@ export const fieldGroupSummaryTriggerShellClasses = cn(
 export const fieldGroupSummaryTriggerSizeVariants = cva('', {
   variants: {
     size: {
-      xs: cn(fieldControlSizeClasses.xs, fieldGroupSummaryTriggerTypographyClasses),
-      sm: cn(fieldControlSizeClasses.sm, fieldGroupSummaryTriggerTypographyClasses),
-      md: cn(fieldControlSizeClasses.md, fieldGroupSummaryTriggerTypographyClasses),
-      lg: cn(fieldControlSizeClasses.lg, fieldGroupSummaryTriggerTypographyClasses),
+      xs: fieldControlSizeClasses.xs,
+      sm: fieldControlSizeClasses.sm,
+      md: fieldControlSizeClasses.md,
+      lg: fieldControlSizeClasses.lg,
     },
   },
   defaultVariants: {

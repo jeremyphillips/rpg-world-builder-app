@@ -3,6 +3,7 @@ import type { FieldSizeToken } from '../anatomy/field-sizing.variants'
 import {
   resolveFieldGroupSegmentShellClasses,
   resolveFieldGroupSizeClass,
+  UI_FIELD_GROUP_VALUE_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS,
@@ -48,16 +49,15 @@ export function resolveGroupedSegmentSurface(role: GroupedSurfaceRole): GroupedS
  * `inset: 'compact'` for static prefix glyphs at the outer start edge.
  */
 export function resolveGroupedValueSlotPadding(
-  size: FieldSizeToken,
+  _size: FieldSizeToken,
   position: GroupedValueSlotPosition,
   options: { trailing?: GroupedValueSlotTrailing; inset?: GroupedValueSlotInset } = {},
 ): string {
   const trailing = options.trailing ?? 'content'
-  const sizeClass = resolveFieldGroupSizeClass(size)
 
   if (position === 'standalone') {
     return cn(
-      sizeClass,
+      UI_FIELD_GROUP_VALUE_SLOT_CLASS,
       trailing === 'slot'
         ? UI_FIELD_GROUP_VALUE_SLOT_STANDALONE_SLOT_CLASS
         : UI_FIELD_GROUP_VALUE_SLOT_STANDALONE_CLASS,
@@ -67,16 +67,16 @@ export function resolveGroupedValueSlotPadding(
   switch (position) {
     case 'start':
       return cn(
-        sizeClass,
+        UI_FIELD_GROUP_VALUE_SLOT_CLASS,
         options.inset === 'compact'
           ? UI_FIELD_GROUP_VALUE_SLOT_START_COMPACT_CLASS
           : UI_FIELD_GROUP_VALUE_SLOT_START_CLASS,
       )
     case 'middle':
-      return cn(sizeClass, UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS)
+      return cn(UI_FIELD_GROUP_VALUE_SLOT_CLASS, UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS)
     case 'end':
       return cn(
-        sizeClass,
+        UI_FIELD_GROUP_VALUE_SLOT_CLASS,
         trailing === 'slot'
           ? UI_FIELD_GROUP_VALUE_SLOT_END_SLOT_CLASS
           : UI_FIELD_GROUP_VALUE_SLOT_END_CLASS,

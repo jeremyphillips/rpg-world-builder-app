@@ -5,7 +5,7 @@ import {
 
 export const choiceBlockRowClasses = 'space-y-3'
 
-export const choiceBlockRowDividerClasses = 'border-t border-border'
+export const choiceBlockRowDividerClasses = 'dash-builder-divider'
 
 export const choiceBlockRowContentClasses = 'space-y-0'
 

@@ -118,16 +118,22 @@ function RadioOptionCardDetailsAction({
     <SelectionTargetRaised>
       <TooltipProvider>
         <Tooltip>
-          <TooltipTrigger interactive asChild>
-            <ActionButton
-              action="details"
-              variant="text"
-              tone="neutral"
-              size={resolveEntityRowInlineIconActionButtonSize(density)}
-              className="ui-radio-card__details-action"
-              aria-label={ariaLabel}
-              onClick={onDetails}
-            />
+          {/*
+            Wrap the ActionButton: TooltipTrigger asChild merges cursor utilities onto
+            the child, and Button rejects those as consumer chrome. The button already
+            owns pointer cursor via ui-button.
+          */}
+          <TooltipTrigger asChild>
+            <span className="ui-radio-card__details-action inline-flex">
+              <ActionButton
+                action="details"
+                variant="text"
+                tone="neutral"
+                size={resolveEntityRowInlineIconActionButtonSize(density)}
+                aria-label={ariaLabel}
+                onClick={onDetails}
+              />
+            </span>
           </TooltipTrigger>
           <TooltipContent>View details</TooltipContent>
         </Tooltip>

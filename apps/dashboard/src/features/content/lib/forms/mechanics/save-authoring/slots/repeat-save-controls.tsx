@@ -37,7 +37,7 @@ export function RepeatSaveAddControl({
       action="add"
       placement="standalone"
       fieldSize={controlSize}
-      className="w-fit justify-start"
+      width="fit"
       aria-label={REPEAT_SAVE_ADD_LABEL}
       aria-controls={`${controlIdPrefix}-repeat-save-section`}
       aria-expanded={false}

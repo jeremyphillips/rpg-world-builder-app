@@ -2,20 +2,24 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
 import { fieldDigitWidthVariants } from './field-digit-metrics'
-import { fieldControlSizeClasses } from './field-sizing.variants'
+import type { FieldSizeToken } from './field-sizing.variants'
+
+const fieldReadOnlySizeClasses = {
+  xs: 'ui-field-read-only--xs',
+  sm: 'ui-field-read-only--sm',
+  md: 'ui-field-read-only--md',
+  lg: 'ui-field-read-only--lg',
+} as const satisfies Record<FieldSizeToken, string>
 
 /** Read-only field value — matches select trigger height and type scale without affordances. */
-export const fieldReadOnlyValueVariants = cva(
-  'inline-flex shrink-0 select-none items-center text-foreground',
-  {
-    variants: {
-      size: fieldControlSizeClasses,
-    },
-    defaultVariants: {
-      size: 'md',
-    },
+export const fieldReadOnlyValueVariants = cva('ui-field-read-only', {
+  variants: {
+    size: fieldReadOnlySizeClasses,
   },
-)
+  defaultVariants: {
+    size: 'md',
+  },
+})
 
 export type FieldReadOnlyValueVariantProps = VariantProps<typeof fieldReadOnlyValueVariants>
 

@@ -31,8 +31,8 @@ export function TicketCardMoveMenu({ ticket, onMove, isPending = false }: Ticket
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7 shrink-0"
+          size="icon-md"
+          className="shrink-0"
           aria-label={`Move ${ticket.key}`}
           disabled={isPending}
           onClick={(event) => event.stopPropagation()}

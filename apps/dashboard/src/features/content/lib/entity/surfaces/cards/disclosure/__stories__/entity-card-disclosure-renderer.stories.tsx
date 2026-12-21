@@ -65,11 +65,8 @@ function EntityCardDisclosureDemo({
         trailing={
           trailing ?? {
             kind: 'action',
-            content: (
-              <button type="button" className="text-sm text-link">
-                Manage
-              </button>
-            ),
+            label: 'Manage',
+            onClick: () => undefined,
           }
         }
       >
@@ -117,14 +114,15 @@ export const BodyEndInsetInvariant: Story = {
           },
           {
             id: 'add',
-            trailing: { kind: 'action' as const, content: <button type="button">Add</button> },
+            trailing: { kind: 'action' as const, label: 'Add', onClick: () => undefined },
             label: 'Add action',
           },
           {
             id: 'wide',
             trailing: {
               kind: 'action' as const,
-              content: <button type="button">Add to inventory · 105 GP</button>,
+              label: 'Add to inventory · 105 GP',
+              onClick: () => undefined,
             },
             label: 'Wider trailing action',
           },

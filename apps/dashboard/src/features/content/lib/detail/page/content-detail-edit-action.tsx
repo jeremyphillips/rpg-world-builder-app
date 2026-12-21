@@ -7,12 +7,7 @@ export interface ContentDetailEditActionProps {
 
 export function ContentDetailEditAction({ to }: ContentDetailEditActionProps) {
   return (
-    <ButtonLink
-      link={<Link to={to} />}
-      variant="outline"
-      size="xs"
-      className="inline-flex items-center"
-    >
+    <ButtonLink link={<Link to={to} />} variant="outline" size="xs">
       <ActionIcon action="edit" size="owner" />
       Edit
     </ButtonLink>

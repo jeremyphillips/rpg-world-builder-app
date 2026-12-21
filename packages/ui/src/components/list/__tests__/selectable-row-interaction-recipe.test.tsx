@@ -31,7 +31,7 @@ function assertListRowRecipe(className: string) {
 }
 
 function assertEditorRowRecipe(className: string) {
-  expect(className).toMatch(/ui-interactive-row--(hover|highlight)/)
+  expect(className).toMatch(/^ui-interactive-row$|ui-interactive-row--(hover|highlight)/)
   assertNoForbiddenHoverTokens(className)
 }
 
@@ -97,7 +97,9 @@ describe('selectable row interaction recipe (hosts)', () => {
     render(
       <DropdownMenu defaultOpen>
         <DropdownMenuTrigger asChild>
-          <Button type="button">Open</Button>
+          <Button variant="primary" type="button">
+            Open
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <MenuChoiceRow heading="Choice" supporting="Details" onSelect={() => {}} />

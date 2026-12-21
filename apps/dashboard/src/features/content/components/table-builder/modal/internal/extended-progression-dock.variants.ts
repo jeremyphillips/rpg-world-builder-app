@@ -5,8 +5,6 @@ export const tableBuilderAuthoringDockPanelClasses = 'space-y-1.5'
 
 export const tableBuilderAuthoringDockWellClasses = 'w-full'
 
-export const tableBuilderAuthoringDockTriggerClasses = 'text-style-label'
-
 export const tableBuilderAuthoringDockHeadingClasses = 'mb-1.5 text-base'
 
 export const tableBuilderAuthoringDockHeadingTitleClasses = 'font-semibold text-foreground'

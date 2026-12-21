@@ -27,11 +27,9 @@ describe('ContentCampaignAvailabilityAction', () => {
   it('renders unavailable state with warning label and preserved-access helper', () => {
     render(<ContentCampaignAvailabilityAction available={false} onAvailableChange={vi.fn()} />)
 
-    expect(screen.getByText(CAMPAIGN_ACCESS_TABLE_UNAVAILABLE_LABEL)).toHaveClass(
-      'text-xs',
-      'font-medium',
-      'text-semantic-warning',
-    )
+    const unavailableLabel = screen.getByText(CAMPAIGN_ACCESS_TABLE_UNAVAILABLE_LABEL)
+    expect(unavailableLabel.closest('.ui-status-label--inactive')).toBeTruthy()
+    expect(unavailableLabel.closest('.ui-status-label--sm')).toBeTruthy()
     expect(screen.getByText(CAMPAIGN_ACCESS_PLAYER_ACCESS_PRESERVED_HINT)).toBeInTheDocument()
     expect(document.querySelector('[data-icon="circle-slash"]')).toBeInTheDocument()
   })

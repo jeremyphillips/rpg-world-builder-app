@@ -13,6 +13,8 @@ import { SubclassPatchModel } from './subclasses/subclass-patch.model'
 const getApp = useIntegrationApp()
 
 const SWARM_ID = 'srd-cc-5.2.1:swarm-of-insects'
+const SKELETON_ID = 'srd-cc-5.2.1:skeleton'
+const LICH_ID = 'srd-cc-5.2.1:lich'
 
 const minimalFeatInput = {
   slug: 'customization-homebrew-feat',
@@ -29,6 +31,108 @@ const minimalOrganizationInput = {
 } as const
 
 describe('content customization change-set routes', () => {
+  it('serializes overlay identityContext for body-row availability edits', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+
+    await MonsterPatchModel.create({
+      campaignId,
+      targetId: SKELETON_ID,
+      generation: crypto.randomUUID(),
+      patch: {
+        version: 1,
+        revision: 0,
+        collections: {
+          actions: {
+            kind: 'identity',
+            overrides: [{ origin: 'seed', id: 'shortsword', set: { available: false } }],
+            additions: [],
+            removedIds: [],
+          },
+        },
+      },
+    })
+
+    const res = await agent
+      .get(`/api/campaigns/${campaignId}/content/monsters/${SKELETON_ID}/customization`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+
+    expect(res.body.identityContext).toEqual(
+      expect.objectContaining({
+        collections: expect.objectContaining({
+          actions: expect.objectContaining({
+            rows: expect.objectContaining({
+              shortsword: expect.objectContaining({
+                campaign: expect.objectContaining({ available: false }),
+              }),
+            }),
+          }),
+        }),
+      }),
+    )
+    expect(res.body.changes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          unit: 'row',
+          path: 'actions',
+          rowId: 'shortsword',
+        }),
+      ]),
+    )
+  })
+
+  it('serializes overlay identityContext for legendary action availability edits', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
+    const campaignId = await createTestCampaign(agent, csrfToken)
+
+    await MonsterPatchModel.create({
+      campaignId,
+      targetId: LICH_ID,
+      generation: crypto.randomUUID(),
+      patch: {
+        version: 1,
+        revision: 0,
+        collections: {
+          'legendaryActions.actions': {
+            kind: 'identity',
+            overrides: [{ origin: 'seed', id: 'deathly-teleport', set: { available: false } }],
+            additions: [],
+            removedIds: [],
+          },
+        },
+      },
+    })
+
+    const res = await agent
+      .get(`/api/campaigns/${campaignId}/content/monsters/${LICH_ID}/customization`)
+      .set(CSRF_HEADER, csrfToken)
+      .expect(200)
+
+    expect(res.body.identityContext).toEqual(
+      expect.objectContaining({
+        collections: expect.objectContaining({
+          'legendaryActions.actions': expect.objectContaining({
+            rows: expect.objectContaining({
+              'deathly-teleport': expect.objectContaining({
+                campaign: expect.objectContaining({ available: false }),
+              }),
+            }),
+          }),
+        }),
+      }),
+    )
+    expect(res.body.changes).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          unit: 'row',
+          path: 'legendaryActions.actions',
+          rowId: 'deathly-teleport',
+        }),
+      ]),
+    )
+  })
+
   it('returns 200 with changes for a manager when a system overlay patch exists', async () => {
     const { agent, csrfToken } = await registerAndLoginTestUser(getApp())
     const campaignId = await createTestCampaign(agent, csrfToken)

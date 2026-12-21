@@ -40,7 +40,8 @@ function cellOf(element: HTMLElement | null) {
 
 const SELECT_ACTION = {
   kind: 'action' as const,
-  content: <button type="button">Select</button>,
+  label: 'Select',
+  onClick: () => undefined,
 }
 
 describe('EntityAnatomy row tracks', () => {
@@ -240,5 +241,33 @@ describe('EntityAnatomy trailing kind to cell', () => {
     const content = slot('trailing')?.firstElementChild as HTMLElement
     expect(content.className).toMatch(/\bitems-center\b/)
     expect(content.className).not.toMatch(/\bself-|\bmt-/)
+  })
+
+  it('renders compact labeled trailing actions at xs', () => {
+    renderAnatomy({ trailing: SELECT_ACTION, density: 'compact' })
+    expect(screen.getByRole('button', { name: 'Select' })).toHaveClass('ui-button--xs')
+  })
+
+  it('renders spacious labeled trailing actions at sm', () => {
+    renderAnatomy({
+      density: 'spacious',
+      trailing: { kind: 'action', label: 'Review', onClick: () => undefined },
+    })
+    expect(screen.getByRole('button', { name: 'Review' })).toHaveClass('ui-button--sm')
+  })
+
+  it('renders picker intent actions at xs via CatalogPickerRowAction', () => {
+    renderAnatomy({
+      density: 'spacious',
+      trailing: {
+        kind: 'action',
+        label: 'Add',
+        intent: 'add',
+        onClick: () => undefined,
+      },
+    })
+    const add = screen.getByRole('button', { name: 'Add' })
+    expect(add).toHaveClass('ui-button--xs')
+    expect(add).not.toHaveClass('ui-button--sm')
   })
 })

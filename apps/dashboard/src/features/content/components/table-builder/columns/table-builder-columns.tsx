@@ -27,6 +27,7 @@ import {
   TABLE_BUILDER_GENERAL_COLUMNS_HINT,
 } from '../../../lib/table-builder/table-builder-copy'
 import {
+  TABLE_BUILDER_FIELD_ARRAY_KEY,
   createTableBuilderColumnDraft,
   emptyCellDraftForValueType,
   isTableBuilderCellBlank,
@@ -64,7 +65,11 @@ export function TableBuilderColumns() {
   const config = useTableBuilderHostConfig()
   const form = useFormContext<TableBuilderFormValues>()
   const kind = useWatch({ control: form.control, name: 'kind' }) ?? 'levelProgression'
-  const fieldArray = useFieldArray({ control: form.control, name: 'columns' })
+  const fieldArray = useFieldArray({
+    control: form.control,
+    name: 'columns',
+    keyName: TABLE_BUILDER_FIELD_ARRAY_KEY,
+  })
   const [pendingTypeChange, setPendingTypeChange] = useState<PendingTypeChange | null>(null)
   const [pendingColumnDelete, setPendingColumnDelete] = useState<PendingColumnDelete | null>(null)
 
@@ -161,10 +166,10 @@ export function TableBuilderColumns() {
   const columnList = (
     <div className={tableBuilderColumnsListClasses}>
       {fieldArray.fields.map((field, index) => {
-        const columnKey = columns[index]?.key ?? field.id
+        const columnKey = columns[index]?.key ?? field.key
         return (
           <TableBuilderColumnRow
-            key={field.id}
+            key={field.key}
             index={index}
             columnKey={columnKey}
             sortable={sortable}

@@ -8,10 +8,22 @@ import {
   renderNavigableCardLink,
   resolveCardSurfaceClassName,
 } from './card.lib'
-import type { CardHeaderModel, CardProps, NavigableCardProps, StaticCardProps } from './card.types'
+import type {
+  CardHeaderActionDescriptor,
+  CardHeaderModel,
+  CardProps,
+  NavigableCardProps,
+  StaticCardProps,
+} from './card.types'
 import type { GenericCardDensity } from './card.variants'
 
-export type { CardHeaderModel, CardProps, NavigableCardProps, StaticCardProps }
+export type {
+  CardHeaderActionDescriptor,
+  CardHeaderModel,
+  CardProps,
+  NavigableCardProps,
+  StaticCardProps,
+}
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>((props, ref) => {
   const parsed = parseCardProps(props)
@@ -42,6 +54,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>((props, ref) => {
       <CardMedia leadMedia={parsed.leadMedia} />
       <DeclarativeCardInterior
         header={parsed.header}
+        density={parsed.density}
         footer={parsed.footer}
         hasBody={parsed.hasBody}
         navigable={parsed.link != null}

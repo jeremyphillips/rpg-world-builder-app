@@ -205,12 +205,13 @@ export function MonsterActionDetail({
 
   return (
     <MasterDetailEditorPanel
+      key={namePrefix}
       editor={editor}
       itemFields={fields}
       fieldName={located ? monsterFormSectionRowsFieldName(located.section) : 'actions'}
       idPrefix="monster-action"
       itemNoun={MONSTER_ACTION_ITEM_NOUN}
-      showSelectedDetail={Boolean(located && action)}
+      showSelectedDetail={Boolean(located && action && editor.selectedIndex === located.index)}
       selectedIdentity={
         located && action && rows.selectedIdentity
           ? {
@@ -221,12 +222,13 @@ export function MonsterActionDetail({
       }
       campaignId={ctx.campaignId}
       rowAvailability={rows.selectedRowAvailability}
-      availabilityFormItems={rows.availabilityFormItems}
-      availabilityNamePrefix={rows.availabilityNamePrefix}
+      availabilityDialogHost={rows.availabilityDialogHost}
       availabilityDialogRef={rows.availabilityDialogRef}
       onDelete={located ? () => sections.requestDelete(located.action.id) : undefined}
       onDuplicate={located ? sections.duplicateSelected : undefined}
-      overflowActions={moveOverflowActions(located, sections.requestMove)}
+      rowMenuExtensions={{
+        moveGroup: moveOverflowActions(located, sections.requestMove)?.[0],
+      }}
       contextNotice={contextNotice}
       facing={facing}
       spellPicker={spellPicker}

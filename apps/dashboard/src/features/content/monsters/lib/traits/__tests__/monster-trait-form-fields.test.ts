@@ -1,4 +1,8 @@
-import type { FormItem } from '@rpg/ui/form'
+import {
+  collectActiveFormItemBindings,
+  findFormItemBindingConflict,
+  type FormItem,
+} from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
 import { buildSeedDamageTypeVocabulary } from '@/features/vocabulary'
@@ -58,15 +62,16 @@ function namesOf(items: readonly FormItem[]): string[] {
 }
 
 function traitNames(row: unknown) {
-  return namesOf(
-    monsterTraitDetailFields({
-      row,
-      advisories: [],
-      rowPath: 'traits.0',
-      monsterName: 'Owl',
-      ctx,
-    }),
-  )
+  const fields = monsterTraitDetailFields({
+    row,
+    advisories: [],
+    rowPath: 'traits.0',
+    monsterName: 'Owl',
+    ctx,
+  })
+  const bindings = collectActiveFormItemBindings(fields, { traits: [row] }, 'traits.0')
+  expect(findFormItemBindingConflict(bindings), `Trait row ${JSON.stringify(row)}`).toBeUndefined()
+  return namesOf(fields)
 }
 
 describe('monsterTraitDetailFields', () => {

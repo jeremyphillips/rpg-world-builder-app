@@ -119,7 +119,8 @@ describe('resolution target authoring form', () => {
     await user.click(screen.getByRole('button', { name: 'Add a requirement' }))
     await user.click(screen.getByRole('menuitem', { name: /Creature size/i }))
 
-    expect(screen.getByText('Eligible sizes')).toBeInTheDocument()
+    // D1 split legend: sr-only naming legend + visible in-flow label.
+    expect(screen.getAllByText('Eligible sizes').length).toBeGreaterThanOrEqual(1)
     expect(screen.getByRole('combobox', { name: 'Size' })).toBeInTheDocument()
     expect(screen.getByRole('combobox', { name: 'Size limit' })).toHaveTextContent('or smaller')
 

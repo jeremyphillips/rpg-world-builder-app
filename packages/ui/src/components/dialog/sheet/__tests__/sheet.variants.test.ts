@@ -13,7 +13,7 @@ describe('sheetContentVariants', () => {
 
   it('establishes the card plane for surface-relative chrome by default', () => {
     expect(sheetContentVariants()).toContain('ui-dialog-panel--fill-card')
-    expect(sheetContentVariants()).toContain('ui-border--default')
+    expect(sheetContentVariants()).not.toContain('ui-border--default')
   })
 
   it('supports background surface and large application width', () => {

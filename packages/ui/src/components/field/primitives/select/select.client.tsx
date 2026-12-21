@@ -4,7 +4,10 @@ import { Icon } from '../../../icon/icon'
 import * as React from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { cn } from '../../../../lib/utils'
-import { establishSurfaceCurrent } from '../../../surface/surface-current.lib'
+import {
+  popoverContentMotionClasses,
+  popoverContentVariants,
+} from '../../../popover/popover-content.variants'
 import { SelectLayerPortal } from '../../../layer-portal/layer-portal-container.client'
 import type { FieldControlVariantProps } from '../../anatomy/field-control.variants'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
@@ -24,6 +27,8 @@ import {
   SELECT_VALUE_SLOT_DATA_ATTR,
 } from './select-trigger.lib'
 import { usePrimitiveControlSize } from '../../anatomy/field-primitive-control-size.client'
+
+export const SELECT_CONTENT_SCROLL_CLASS = 'ui-select-content__scroll' as const
 
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
@@ -107,7 +112,7 @@ const SelectScrollUpButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollUpButton
     ref={ref}
-    className={cn('flex cursor-pointer items-center justify-center py-1', className)}
+    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
     {...props}
   >
     <Icon name="chevron-up" size="lg" />
@@ -121,7 +126,7 @@ const SelectScrollDownButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollDownButton
     ref={ref}
-    className={cn('flex cursor-pointer items-center justify-center py-1', className)}
+    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
     {...props}
   >
     <Icon name="chevron-down" size="lg" />
@@ -138,8 +143,8 @@ const SelectContent = React.forwardRef<
       ref={ref}
       position={position}
       className={cn(
-        'relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border border-border bg-surface-lift text-foreground shadow-md data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2',
-        establishSurfaceCurrent('surface-lift'),
+        popoverContentVariants({ tone: 'select' }),
+        popoverContentMotionClasses,
         position === 'popper' &&
           'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
         className,
@@ -166,11 +171,7 @@ const SelectLabel = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Label>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
 >(({ className, ...props }, ref) => (
-  <SelectPrimitive.Label
-    ref={ref}
-    className={cn('px-2 py-1.5 text-xs font-semibold text-muted-foreground', className)}
-    {...props}
-  />
+  <SelectPrimitive.Label ref={ref} className={cn('ui-select-label', className)} {...props} />
 ))
 SelectLabel.displayName = SelectPrimitive.Label.displayName
 
@@ -178,22 +179,13 @@ const SelectItem = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(({ className, children, ...props }, ref) => (
-  <SelectPrimitive.Item
-    ref={ref}
-    className={cn(
-      'relative grid w-full min-w-0 cursor-pointer select-none grid-cols-1 items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
-      className,
-    )}
-    {...props}
-  >
-    <span className="absolute right-2 flex h-3.5 w-3.5 items-center justify-center">
+  <SelectPrimitive.Item ref={ref} className={cn('ui-select-item', className)} {...props}>
+    <span className="ui-select-item__indicator">
       <SelectPrimitive.ItemIndicator>
         <Icon name="check" size="lg" />
       </SelectPrimitive.ItemIndicator>
     </span>
-    <SelectPrimitive.ItemText className="ui-select-item-text col-start-1 row-start-1 min-w-0 w-full">
-      {children}
-    </SelectPrimitive.ItemText>
+    <SelectPrimitive.ItemText className="ui-select-item-text">{children}</SelectPrimitive.ItemText>
   </SelectPrimitive.Item>
 ))
 SelectItem.displayName = SelectPrimitive.Item.displayName
@@ -204,7 +196,7 @@ const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn('-mx-1 my-1 h-px bg-border', className)}
+    className={cn('ui-select-separator', className)}
     {...props}
   />
 ))

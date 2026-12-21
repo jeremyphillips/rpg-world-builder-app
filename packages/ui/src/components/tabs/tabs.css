@@ -8,8 +8,14 @@
     align-items: center;
     width: 100%;
     gap: 0;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
     border-bottom-width: 1px;
     border-bottom-style: solid;
+    border-bottom-color: var(--ui-border-color);
     color: var(--muted-foreground);
   }
 
@@ -25,6 +31,11 @@
 
   .ui-tabs__trigger {
     cursor: pointer;
+  }
+
+  .ui-tabs__trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
   }
 
   .ui-tabs__trigger:disabled {
@@ -100,5 +111,6 @@
 
   .ui-tabs__content:focus-visible {
     outline: none;
+    box-shadow: var(--ui-focus-ring-standalone);
   }
 }

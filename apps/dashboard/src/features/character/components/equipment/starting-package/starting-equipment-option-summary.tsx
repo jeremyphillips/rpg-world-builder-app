@@ -3,8 +3,9 @@ import type { ReactNode } from 'react'
 import type { StartingEquipmentOptionSummary } from '@rpg/contracts'
 import {
   SelectionOptionCard,
-  SelectionOptionCardHeaderAction,
   type SelectionOptionCardDensity,
+  type SelectionOptionCardHeaderActionDescriptor,
+  type SelectionOptionCardHeaderMenuDescriptor,
 } from '@rpg/ui'
 
 import {
@@ -20,8 +21,8 @@ export type StartingEquipmentOptionSummaryCardProps = {
   onChangePackage: () => void
   showChangePackage?: boolean
   titleAdornment?: ReactNode
-  /** Replaces the default Change package action when provided. */
-  headerEndSlot?: ReactNode
+  headerAction?: SelectionOptionCardHeaderActionDescriptor
+  headerMenu?: SelectionOptionCardHeaderMenuDescriptor
   description?: string
   /** Owned-equipment advisory sentences for this package. */
   advisoryLabels?: readonly string[]
@@ -35,26 +36,29 @@ export function StartingEquipmentOptionSummaryCard({
   onChangePackage,
   showChangePackage = true,
   titleAdornment,
-  headerEndSlot,
+  headerAction,
+  headerMenu,
   description,
   advisoryLabels = [],
   embedded,
   embeddedTone,
 }: StartingEquipmentOptionSummaryCardProps) {
-  const defaultHeaderEndSlot = showChangePackage ? (
-    <SelectionOptionCardHeaderAction
-      label={EQUIPMENT_CHANGE_PACKAGE_LABEL}
-      density={density}
-      onClick={onChangePackage}
-    />
-  ) : undefined
+  const resolvedHeaderAction: SelectionOptionCardHeaderActionDescriptor | undefined =
+    headerAction ??
+    (showChangePackage
+      ? {
+          label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
+          onClick: onChangePackage,
+        }
+      : undefined)
 
   return (
     <SelectionOptionCard
       selected
       density={density}
       headerEyebrow={EQUIPMENT_SELECTED_PACKAGE_EYEBROW}
-      headerEndSlot={headerEndSlot === undefined ? defaultHeaderEndSlot : headerEndSlot}
+      headerAction={resolvedHeaderAction}
+      headerMenu={headerMenu}
       label={summary.label}
       titleAdornment={titleAdornment}
       description={description ?? summary.description}

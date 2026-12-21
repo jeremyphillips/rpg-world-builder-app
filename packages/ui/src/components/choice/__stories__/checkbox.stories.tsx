@@ -13,7 +13,7 @@ const meta = {
     semanticClasses: true,
     docs: {
       description: {
-        component: `${UI_CHOICE_CONTROL_BLOCK_CLASS} with \`ui-choice-control--checkbox\` owns indicator geometry and checked fill in choice-control.css.`,
+        component: `${UI_CHOICE_CONTROL_BLOCK_CLASS} with \`ui-choice-control--checkbox\` owns indicator geometry, checked fill, and standalone focus in choice-control.css; embedded shells add \`ui-focus-ring--embedded\` only.`,
       },
     },
   },

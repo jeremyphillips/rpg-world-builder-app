@@ -217,6 +217,7 @@ export function SlotProgressionsField() {
               overflowActions={
                 isSeedSlotProgressionId(progression.id) ? undefined : (
                   <DetailOverflowMenu
+                    triggerSize="icon-xs"
                     triggerLabel={`Actions for ${progression.label}`}
                     actions={[
                       {
@@ -248,7 +249,7 @@ export function SlotProgressionsField() {
             <Button
               type="button"
               size="sm"
-              variant={createKindDraft === 'leveled' ? 'default' : 'outline'}
+              variant={createKindDraft === 'leveled' ? 'primary' : 'outline'}
               onClick={() => {
                 setCreateKindDraft('leveled')
                 setCreateRecoveryDraft(defaultSlotProgressionRecovery('leveled').minimumRest)
@@ -259,7 +260,7 @@ export function SlotProgressionsField() {
             <Button
               type="button"
               size="sm"
-              variant={createKindDraft === 'pact' ? 'default' : 'outline'}
+              variant={createKindDraft === 'pact' ? 'primary' : 'outline'}
               onClick={() => {
                 setCreateKindDraft('pact')
                 setCreateRecoveryDraft(defaultSlotProgressionRecovery('pact').minimumRest)
@@ -281,7 +282,7 @@ export function SlotProgressionsField() {
             }}
           />
           <div className="flex gap-2">
-            <Button type="button" size="sm" onClick={handleCreateCustom}>
+            <Button variant="primary" type="button" size="sm" onClick={handleCreateCustom}>
               Continue
             </Button>
             <Button

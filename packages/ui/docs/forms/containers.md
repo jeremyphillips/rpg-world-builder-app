@@ -191,7 +191,7 @@ Legend→body spacing for `FieldGroup` is owned by `StandardFieldGroupBody`: sec
 `headingScale="field"` keeps `fieldAnatomyStackVariants` on the fieldset (`--field-region-gap`) with legend and description inside the heading cluster.
 Array fieldsets gate the same stack with `showSectionHeader` (visible label band or chrome — not sr-only-only labels). `FieldGroupLegend`
 keeps title, hint, and accessory anatomy only. In-flow array legends use
-`fieldSetInFlowLegendClasses` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
+`ui-field-legend--in-flow` and require a parent fieldset stack — never legend `mb-*`. `<legend>` is `w-full` and sits **outside** panel, outline, inset, and
 callout **group chrome** boxes. The default
 field container wraps the whole fieldset, including the legend and hint — see
 [Field container chrome](#field-container-chrome-default). Divider and accent-top chrome
@@ -585,7 +585,7 @@ rows.
 | `addActionVariant` | Button visual style for the add control — mirrors `Button` `variant`; defaults to `outline`. |
 | `addActionLayout` | `stacked` (default) — add control below items; `inline` — add control right-aligned in the legend row (`shrink-0`). |
 | `showAddIcon` | When true (default), prefixes the add action with a `+` icon. Set `false` for non-add triggers (e.g. "Choose preset"). |
-| `addActionSize` | Optional `Button` size override for the add control (`xs`, `sm`, `default`, `lg`); inherits from section rhythm when omitted. |
+| `addActionSize` | Optional `Button` size override for the add control (`xs`, `sm`, `md`, `lg`); inherits from section rhythm when omitted. |
 | `hideAddAction` | Omits the default add button (use an external slot instead). |
 | `hideItemRemove` | Omits the default per-item remove button (not merely disabled). Use with `itemRemoveSlot`. |
 | `itemRemoveSlot` | Custom remove control in the header actions rail; receives `ArrayFieldContext`. Pair with `hideItemRemove`. |

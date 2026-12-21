@@ -126,7 +126,6 @@ describe('FormSectionHeader', () => {
           rhythm="comfortable"
           size="md"
           action={<button type="button">Add grant</button>}
-          inFlowLegend
         />
       </fieldset>,
     )

@@ -150,6 +150,17 @@ describe('runCoordinatedContentSave', () => {
     })
   })
 
+  it('retains the access acknowledgement when body validation blocks the save', async () => {
+    const result = await runCoordinatedContentSave({
+      accessWasDirty: true,
+      bodyWasDirty: true,
+      access: { save: async () => updatedAccess },
+      body: { save: async () => ({ status: 'invalid' }) },
+    })
+
+    expect(result).toEqual({ status: 'body_invalid', accessSaved: true })
+  })
+
   it('reports body-only success without access availability', async () => {
     const result = await runCoordinatedContentSave({
       accessWasDirty: false,

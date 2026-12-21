@@ -1,17 +1,35 @@
 import type { ContentUsageBlocker } from '@rpg/contracts'
 import { Modal, Text } from '@rpg/ui'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { resolveContentUsageReferenceHref } from '@/features/content/lib/delete/resolve-content-usage-href'
 
 import { resolveContentBlockerHref } from './resolve-content-blocker-href'
 
+export type UsageBlockedListInset = 'modal' | 'inline'
+
 export interface UsageBlockedListProps {
   blockers: ContentUsageBlocker[]
   campaignId?: string
+  /** `modal` wraps each group in `Modal.Body`; `inline` renders lists without dialog body chrome. */
+  inset?: UsageBlockedListInset
 }
 
-export function UsageBlockedList({ blockers, campaignId }: UsageBlockedListProps) {
+function BlockerListShell({
+  inset,
+  children,
+}: {
+  inset: UsageBlockedListInset
+  children: ReactNode
+}) {
+  if (inset === 'inline') {
+    return children
+  }
+  return <Modal.Body>{children}</Modal.Body>
+}
+
+export function UsageBlockedList({ blockers, campaignId, inset = 'modal' }: UsageBlockedListProps) {
   const usageBlockers = blockers.filter((blocker) => blocker.kind === 'usage')
   const contentBlockers = blockers.filter((blocker) => blocker.kind === 'content')
   const ruleBlockers = blockers.filter((blocker) => blocker.kind === 'rule')
@@ -19,7 +37,7 @@ export function UsageBlockedList({ blockers, campaignId }: UsageBlockedListProps
   return (
     <>
       {usageBlockers.length > 0 ? (
-        <Modal.Body>
+        <BlockerListShell inset={inset}>
           <ul className="space-y-2">
             {usageBlockers.map((blocker) => (
               <li key={blocker.usage.id}>
@@ -32,11 +50,11 @@ export function UsageBlockedList({ blockers, campaignId }: UsageBlockedListProps
               </li>
             ))}
           </ul>
-        </Modal.Body>
+        </BlockerListShell>
       ) : null}
 
       {contentBlockers.length > 0 ? (
-        <Modal.Body>
+        <BlockerListShell inset={inset}>
           <ul className="space-y-2">
             {contentBlockers.map((blocker) => (
               <li key={`${blocker.contentTypeKey}:${blocker.id}`}>
@@ -53,11 +71,11 @@ export function UsageBlockedList({ blockers, campaignId }: UsageBlockedListProps
               </li>
             ))}
           </ul>
-        </Modal.Body>
+        </BlockerListShell>
       ) : null}
 
       {ruleBlockers.length > 0 ? (
-        <Modal.Body>
+        <BlockerListShell inset={inset}>
           <ul className="space-y-2">
             {ruleBlockers.map((blocker) => (
               <li key={blocker.code}>
@@ -65,7 +83,7 @@ export function UsageBlockedList({ blockers, campaignId }: UsageBlockedListProps
               </li>
             ))}
           </ul>
-        </Modal.Body>
+        </BlockerListShell>
       ) : null}
     </>
   )

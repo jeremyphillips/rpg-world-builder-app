@@ -11,6 +11,7 @@ import { draftColumnToFormatDef } from './table-builder-draft-column-format.lib'
 import {
   createTableBuilderColumnKey,
   createTableBuilderRowKey,
+  densifyTableBuilderRowCells,
   isTableBuilderCellBlank,
   parseCellDraft,
   tableBuilderColumnFallbackLabel,
@@ -94,7 +95,11 @@ export function generalTableToDraft(table: GeneralTable): TableBuilderFormValues
       if (columnKey === undefined || column === undefined) continue
       cells[columnKey] = cellDraftFromValue(column, value as ParsedCellValue)
     }
-    return { key: createTableBuilderRowKey(), id: row.id, cells }
+    return {
+      key: createTableBuilderRowKey(),
+      id: row.id,
+      cells: densifyTableBuilderRowCells(columns, cells),
+    }
   })
 
   return { kind: 'general', name: table.name, columns, rows }

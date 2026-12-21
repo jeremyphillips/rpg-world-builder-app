@@ -31,7 +31,7 @@ export function EquipmentPackageSwitchResolutionModalFooter({
           {PACKAGE_SWITCH_CANCEL_LABEL}
         </Button>
         {!isBlocked ? (
-          <Button type="button" disabled={confirmDisabled} onClick={onConfirm}>
+          <Button variant="primary" type="button" disabled={confirmDisabled} onClick={onConfirm}>
             {isCommitting ? 'Switching…' : confirmLabel}
           </Button>
         ) : null}

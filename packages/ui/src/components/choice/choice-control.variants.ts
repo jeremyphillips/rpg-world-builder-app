@@ -1,8 +1,5 @@
 import { cn } from '../../lib/utils'
-import {
-  interactiveFocusVariants,
-  type InteractiveFocusVariantProps,
-} from '../interactive-focus/interactive-focus.variants'
+import type { InteractiveFocusVariantProps } from '../interactive-focus/interactive-focus.variants'
 import {
   CHOICE_CONTROL_INDICATOR_SIZE_SPECS,
   UI_CHOICE_CONTROL_BLOCK_CLASS,
@@ -31,6 +28,8 @@ export type CheckboxAppearance = 'default' | 'circle'
 /** Where the control sits in the layout — not appearance or domain. */
 export type ChoiceControlFocusContext = NonNullable<InteractiveFocusVariantProps['context']>
 
+const CHOICE_CONTROL_FOCUS_EMBEDDED_CLASS = 'ui-focus-ring--embedded' as const
+
 export function choiceControlClasses(
   kind: ChoiceControlKind,
   options: { className?: string; focusContext?: ChoiceControlFocusContext } = {},
@@ -39,7 +38,7 @@ export function choiceControlClasses(
   return cn(
     UI_CHOICE_CONTROL_BLOCK_CLASS,
     resolveChoiceControlKindClass(kind),
-    interactiveFocusVariants({ context: focusContext }),
+    focusContext === 'embedded' ? CHOICE_CONTROL_FOCUS_EMBEDDED_CLASS : undefined,
     options.className,
   )
 }

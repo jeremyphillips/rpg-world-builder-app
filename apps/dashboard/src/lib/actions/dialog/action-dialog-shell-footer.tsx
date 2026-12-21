@@ -66,6 +66,7 @@ export function ActionDialogShellFooter({
 
       {showConfigureApply ? (
         <Button
+          variant="primary"
           type="button"
           disabled={pending || configureApplyDisabled}
           onClick={onConfigureApply}
@@ -75,13 +76,18 @@ export function ActionDialogShellFooter({
       ) : null}
 
       {showResolveApply ? (
-        <Button type="button" disabled={pending || confirmedCount === 0} onClick={onResolveConfirm}>
+        <Button
+          variant="primary"
+          type="button"
+          disabled={pending || confirmedCount === 0}
+          onClick={onResolveConfirm}
+        >
           {resolveApplyLabel ?? ACTION_RESOLVE_APPLY_LABEL}
         </Button>
       ) : null}
 
       {shouldRenderActionRetryFailedButton(phase) ? (
-        <Button type="button" disabled={pending} onClick={onRetryFailed}>
+        <Button variant="primary" type="button" disabled={pending} onClick={onRetryFailed}>
           {ACTION_RETRY_FAILED_LABEL}
         </Button>
       ) : null}

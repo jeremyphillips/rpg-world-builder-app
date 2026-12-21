@@ -185,15 +185,18 @@ function AcquisitionNextActionActiveContent({
         lines={nextAction.previewLines}
         isDisclosureLayout={isDisclosureLayout}
       />
-      <Button
-        type="button"
-        size="sm"
-        className="min-w-[13rem] justify-center tabular-nums"
-        disabled={nextAction.disabled}
-        onClick={() => onCommit(nextAction.commitQuantity)}
-      >
-        {commitButtonLabel}
-      </Button>
+      <div className="min-w-[13rem]">
+        <Button
+          variant="primary"
+          type="button"
+          size="sm"
+          width="full"
+          disabled={nextAction.disabled}
+          onClick={() => onCommit(nextAction.commitQuantity)}
+        >
+          <span className="tabular-nums">{commitButtonLabel}</span>
+        </Button>
+      </div>
     </>
   )
 }

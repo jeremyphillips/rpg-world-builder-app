@@ -95,6 +95,11 @@ function CoordinatedFooter({
 
   return (
     <>
+      {actionState.saveNotice ? (
+        <span role="alert" data-testid="save-notice">
+          {actionState.saveNotice}
+        </span>
+      ) : null}
       <button
         type="button"
         disabled={actionState.submitDisabled}
@@ -302,6 +307,139 @@ describe('content save session integration', () => {
       expect(accessSave).toHaveBeenCalled()
     })
     expect(order[0]).toBe('access')
+  })
+})
+
+describe('content save session save notices', () => {
+  it('shows a notice when access saves but body validation fails', async () => {
+    const user = userEvent.setup()
+    const accessSave = vi.fn(async () => updatedAccessResult)
+    const onSubmit = vi.fn()
+
+    render(
+      <SaveSessionHarness
+        accessDirty
+        accessSave={accessSave}
+        accessReset={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await user.clear(screen.getByRole('textbox', { name: 'Name' }))
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(accessSave).toHaveBeenCalledOnce()
+    })
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByTestId('save-notice')).toHaveTextContent(
+      'Campaign access was saved. Content changes are still unsaved. Name is required.',
+    )
+  })
+
+  it('shows a notice when campaign access is blocked', async () => {
+    const user = userEvent.setup()
+    const accessSave = vi.fn(async () => ({
+      status: 'blocked' as const,
+      blockers: [{ code: 'usage_limit', message: 'Blocked' }],
+    }))
+    const onSubmit = vi.fn()
+
+    render(
+      <SaveSessionHarness
+        accessDirty
+        accessSave={accessSave}
+        accessReset={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('save-notice')).toHaveTextContent(
+        'Review Campaign availability before saving your changes.',
+      )
+    })
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
+  it('shows a notice when the body save fails', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn(async () => {
+      throw new Error('Network error')
+    })
+
+    render(
+      <SaveSessionHarness
+        accessDirty={false}
+        accessSave={vi.fn(async () => ({ status: 'skipped' as const }))}
+        accessReset={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'x')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('save-notice')).toHaveTextContent('Could not save.')
+    })
+  })
+
+  it('prefixes body failure detail when access saved first', async () => {
+    const user = userEvent.setup()
+    const accessSave = vi.fn(async () => updatedAccessResult)
+    const onSubmit = vi.fn(async () => {
+      throw new Error('Network error')
+    })
+
+    render(
+      <SaveSessionHarness
+        accessDirty
+        accessSave={accessSave}
+        accessReset={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), ' edited')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('save-notice')).toHaveTextContent(
+        'Campaign access was saved. Content changes are still unsaved. Could not save.',
+      )
+    })
+  })
+
+  it('clears the save notice when changes are discarded', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn(async () => {
+      throw new Error('Network error')
+    })
+
+    render(
+      <SaveSessionHarness
+        accessDirty={false}
+        accessSave={vi.fn(async () => ({ status: 'skipped' as const }))}
+        accessReset={vi.fn()}
+        onSubmit={onSubmit}
+      />,
+    )
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'x')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() => {
+      expect(screen.getByTestId('save-notice')).toBeInTheDocument()
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Discard changes' }))
+
+    await waitFor(() => {
+      expect(screen.queryByTestId('save-notice')).not.toBeInTheDocument()
+    })
   })
 })
 

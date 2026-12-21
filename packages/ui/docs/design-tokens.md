@@ -276,8 +276,7 @@ controls own height, padding, gap, and in-control type in co-located semantic CS
 ratcheted by `semantic-control-variants-geometry-ban.test.ts` (no raw `h-*`, `px-*`,
 `text-xs|sm|md|base`, or `[&_svg]:size-*` in migrated `*.variants.ts`).
 
-Layer 2 utilities remain for **non-migrated** dense chrome (for example number-stepper side
-buttons) and legacy Tailwind compositions:
+Layer 2 utilities remain for **non-migrated** dense chrome and legacy Tailwind compositions:
 
 | Step    | px  | Utility                                 | Role                                    |
 | ------- | --- | --------------------------------------- | --------------------------------------- |
@@ -289,10 +288,13 @@ buttons) and legacy Tailwind compositions:
 Labeled Button `size="xs"` uses `--text-fine-sm` / `--text-fine-sm--line-height` (11px / 14px) on
 `ui-button--xs`. `text-control-action-xs` (10px) remains for residual Tailwind dense chrome only.
 
-**Not on semantic CSS yet:** `segmented-control` default segments, field control bands
-(`field-control-band.variants.ts`), number-stepper geometry (`number-stepper.variants.ts`),
-spinner sizing. Tabs `line` / `pill` appearances live in `tabs.css`; pill trigger geometry no
-longer uses `ui-compact-control--tabs-pill`.
+**Not on semantic CSS yet:** `segmented-control` default segments, spinner sizing. Field control
+bands use `.ui-field-control-band` in `field-control-band.css` (heights from `--control-height-*`).
+Bordered `NumberStepper` row height, button box, and value type scale live in `number-stepper.css`
+(value-slot numeric appearance uses `ui-field-control--numeric`; `NumberInput` steppers use
+`ui-number-input__*` with shared column width on `.ui-number-input__steppers` and `--lg` override).
+Tabs `line` / `pill` appearances live in `tabs.css`; pill trigger geometry no longer uses
+`ui-compact-control--tabs-pill`.
 
 ### Icon–label gap (labeled controls)
 
@@ -317,19 +319,19 @@ regression-tested in `control-action.variants.test.ts` and `icon-ghost-control.v
 
 Inline icons use `size="inline"` and read `--icon-inline` from the nearest typography owner. `SemanticText` publishes that step from `.ui-semantic-text` (and a `text-sm` override) onto `ui-semantic-text__icon`.
 
-| Owner                      | Glyph |
-| -------------------------- | ----- |
-| `body` (default)           | md    |
-| `.text-xs`, `.text-sm`     | sm    |
-| `.text-md`, `.text-base`   | md    |
-| `prose`, `.prose.prose-md` | md    |
-| `.prose.prose-sm`          | sm    |
+| Owner                                            | Glyph |
+| ------------------------------------------------ | ----- |
+| `body` (default)                                 | md    |
+| `.text-xs`, `.text-sm`                           | sm    |
+| `.text-md`, `.text-base`                         | md    |
+| `ui-rich-text`, `.ui-rich-text.ui-rich-text--md` | md    |
+| `.ui-rich-text.ui-rich-text--sm`                 | sm    |
 
 `text-lg` and larger, heading utilities, and eyebrow type are not inline-icon owners. An inline icon inside them inherits the nearest ancestor that is an owner, often `body`. Badge and chip leading icons use `size="owner"` with `badge.css` and `chip.css`. `layout="counter"` composes with the badge size modifier on the same host for `--icon-size`; counter alert icons (`ValidationIssueCountBadge`, `ArrayItemIssueButton`, create-modal issue badges) use `size="owner"`, not `inline` or fixed glyph steps.
 
 **Chip type scale** (`--text-chip-sm|md|lg` on `.ui-chip` in `chip.css`) maps Chip `sm`/`md`/`lg` to `text-fine-sm` / `text-fine-md` / `text-md`. Badge sizes use `--text-fine-xs`, `--text-xs`, and `--text-sm` on `ui-badge--*` modifiers.
 
-`Button`, `ButtonLink`, and `ActionButton` glyphs use `size="owner"`. `size` selects the ladder; `button.css` publishes `--icon-size` on the host. Labeled `xs` / `sm` / `default` / `lg` use `--icon-glyph-sm` / `md` / `md` / `lg` (12 / 14 / 14 / 16px). Icon-only `icon-xs` / `icon-sm` / `icon` / `icon-lg` use `--icon-glyph-md` / `lg` / `xl` / `2xl` (14 / 16 / 20 / 24px). Text and attached variants use the labeled ladder. `children` does not select the glyph.
+`Button`, `ButtonLink`, and `ActionButton` glyphs use `size="owner"`. `size` selects the ladder; `button.css` publishes `--icon-size` on the host. Labeled `xs` / `sm` / `md` / `lg` use `--icon-glyph-sm` / `md` / `md` / `lg` (12 / 14 / 14 / 16px). Icon-only `icon-xs` / `icon-sm` / `icon-md` / `icon-lg` use `--icon-glyph-md` / `lg` / `xl` / `2xl` (14 / 16 / 20 / 24px). `text` and `attached` appearances compose with the same labeled scale. `children` does not select the glyph.
 
 Storybook: **Components → Icon** and **Control action**.
 

@@ -2,6 +2,7 @@ import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 import { Button } from '@rpg/ui'
 import type { FilterFieldId } from '@rpg/ui/filters'
 
+import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/availability-visibility-supplement'
 import {
   CAMPAIGN_ACCESS_TABLE_SHOW_UNAVAILABLE_LABEL,
   formatShowUnavailableAriaLabel,
@@ -21,6 +22,9 @@ type FilterNoticeActions<TFilters> = {
   ) => void
 }
 
+const OVERLAY_FAILURE_SHOW_ALL_ACCESSIBLE_NAME =
+  'Show all campaign availability including unresolved overlays' as const
+
 /** Supplement when unresolved overlay rows are hidden by the unavailable availability filter. */
 export function buildOverlayFailureAvailabilitySupplement<TFilters>({
   hiddenOverlayFailureCount,
@@ -35,23 +39,26 @@ export function buildOverlayFailureAvailabilitySupplement<TFilters>({
 }): ResultSummarySupplement | null {
   if (campaignAvailability !== 'unavailable' || hiddenOverlayFailureCount <= 0) return null
 
-  const label =
+  const countLabel =
     hiddenOverlayFailureCount === 1
       ? '1 unresolved overlay row hidden by this filter'
       : `${hiddenOverlayFailureCount} unresolved overlay rows hidden by this filter`
 
   return {
-    label,
-    action: {
-      label: 'Show all',
-      accessibleName: 'Show all campaign availability including unresolved overlays',
-      onClick: () =>
+    items: createAvailabilityVisibilityItems({
+      compactCount: true,
+      summary: {
+        countLabel,
+        actionLabel: 'Show all',
+        accessibleActionName: OVERLAY_FAILURE_SHOW_ALL_ACCESSIBLE_NAME,
+      },
+      onAction: () =>
         actions.setFilterValue(
           campaignAvailabilityFilterId,
           'all' as TFilters[FilterFieldId<TFilters>],
           { history: 'push' },
         ),
-    },
+    }),
   }
 }
 

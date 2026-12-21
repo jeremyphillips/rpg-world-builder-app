@@ -31,6 +31,7 @@ export function OptionalDisclosureAction({
   return (
     <Button
       {...optionalDisclosureActionButtonProps({ placement, fieldSize })}
+      contentAlign={placement === 'standalone' ? 'start' : undefined}
       className={cn('shrink-0', className)}
       {...props}
     >

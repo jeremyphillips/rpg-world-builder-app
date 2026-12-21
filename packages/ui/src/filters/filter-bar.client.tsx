@@ -65,7 +65,7 @@ export function FilterBar<TData, TState extends Record<string, unknown>>({
         <Button
           type="button"
           variant="outline"
-          size={resetButtonSize === 'md' ? 'default' : 'sm'}
+          size={resetButtonSize === 'md' ? 'md' : 'sm'}
           disabled={disabled}
           onClick={onReset}
         >

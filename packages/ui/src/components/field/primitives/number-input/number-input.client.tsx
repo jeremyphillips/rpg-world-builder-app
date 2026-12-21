@@ -3,10 +3,12 @@
 import * as React from 'react'
 
 import { cn } from '../../../../lib/utils'
+import { fieldGroupedSegmentStartClasses } from '../../anatomy/field-input-chrome.variants'
 import { NumberInputSteppers } from './number-input-steppers.client'
 import { useNumberInput } from './number-input.use.client'
 import { resolveDigitInlineSizeClasses } from '../../anatomy/field-digit-metrics'
 import { resolveFieldGroupInputSegmentClasses } from '../../groups/field-group.styles'
+import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import { fieldControlVariants } from '../../anatomy/field-control.variants'
 import {
   numberInputCompositeShellFieldClasses,
@@ -16,9 +18,6 @@ import {
   type NumberInputDigits,
   type NumberInputVariantProps,
 } from './number-input.variants'
-
-const numberInputAppearanceClasses =
-  '[appearance:textfield] tabular-nums [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
 
 export interface NumberInputProps
   extends Omit<React.ComponentProps<'input'>, 'size' | 'type'>, NumberInputVariantProps {
@@ -112,11 +111,12 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             hideSteppers && grouped
               ? cn(
                   resolveFieldGroupInputSegmentClasses(resolvedSize),
-                  'min-w-0 w-full border-0 bg-transparent shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
-                  compositeShell ? numberInputCompositeShellFieldClasses : 'rounded-none',
+                  fieldGroupedSegmentStartClasses,
+                  'min-w-0 w-full',
+                  compositeShell ? numberInputCompositeShellFieldClasses : undefined,
                 )
               : hideSteppers
-                ? cn(fieldControlVariants({ size: resolvedSize }), numberInputAppearanceClasses)
+                ? cn(fieldControlVariants({ size: resolvedSize }), UI_FIELD_CONTROL_NUMERIC_CLASS)
                 : numberInputFieldVariants({ size, grouped }),
             digits && 'min-w-0 w-full',
             className,

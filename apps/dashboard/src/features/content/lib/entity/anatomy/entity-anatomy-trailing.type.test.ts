@@ -1,6 +1,4 @@
 import { describe, expectTypeOf, it } from 'vitest'
-import type { ReactElement } from 'react'
-
 import type {
   EntityAnatomyTrailing,
   EntityAnatomyTrailingAction,
@@ -8,9 +6,10 @@ import type {
 } from './entity-anatomy-trailing.types'
 
 describe('entity item trailing closed API', () => {
-  it('action content requires ReactElement', () => {
-    expectTypeOf<EntityAnatomyTrailingAction['content']>().toEqualTypeOf<ReactElement>()
-    expectTypeOf<EntityAnatomyTrailingAction['content']>().not.toEqualTypeOf<string>()
+  it('action has no legacy content field', () => {
+    expectTypeOf<'content' & keyof EntityAnatomyTrailingAction>().toEqualTypeOf<never>()
+    expectTypeOf<EntityAnatomyTrailingAction['label']>().toEqualTypeOf<string>()
+    expectTypeOf<EntityAnatomyTrailingAction['onClick']>().toEqualTypeOf<() => void>()
   })
 
   it('group primary requires ReactElement', () => {

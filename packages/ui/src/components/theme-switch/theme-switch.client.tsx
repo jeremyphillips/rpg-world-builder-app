@@ -2,7 +2,7 @@
 import { Icon } from '../icon/icon'
 
 import { useTheme } from '../../providers/theme-provider.client'
-import { Switch } from '../choice/switch.client'
+import { MenuToggleLayout } from '../popover/menu-toggle-layout.client'
 
 /**
  * Self-contained dark/light mode toggle for use in nav menus and toolbars.
@@ -14,20 +14,18 @@ export function ThemeSwitch() {
   const isDark = theme === 'dark'
 
   return (
-    <div className="flex w-full items-center justify-between gap-2">
-      <div className="flex items-center gap-1.5">
-        {isDark ? (
+    <MenuToggleLayout
+      label="Dark mode"
+      checked={isDark}
+      onCheckedChange={() => toggleTheme()}
+      icon={
+        isDark ? (
           <Icon name="moon" size="lg" className="text-muted-foreground" />
         ) : (
           <Icon name="sun" size="lg" className="text-muted-foreground" />
-        )}
-        <span className="text-sm">Dark mode</span>
-      </div>
-      <Switch
-        checked={isDark}
-        onCheckedChange={toggleTheme}
-        aria-label={isDark ? 'Disable dark mode' : 'Enable dark mode'}
-      />
-    </div>
+        )
+      }
+      switchAriaLabel={isDark ? 'Disable dark mode' : 'Enable dark mode'}
+    />
   )
 }

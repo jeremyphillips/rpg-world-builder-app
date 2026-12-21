@@ -251,7 +251,7 @@ export type ConfirmBeforeClearConfig = {
   description?: string
   confirmLabel?: string
   cancelLabel?: string
-  confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'text'
+  confirmVariant?: 'primary' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'text'
   /** When omitted, confirm if any cleared leaf field has meaningful content. */
   shouldConfirm?: (
     values: Record<string, unknown>,

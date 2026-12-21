@@ -175,17 +175,47 @@ describe('ArrayFieldRenderer', () => {
     expect(screen.getByDisplayValue('Second')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Overlapping detail array bindings "traits.1.name" and "traits.1.name"',
+      'This section could not be loaded. Refresh and try again.',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Editor configuration conflict')
     expect(screen.queryByDisplayValue('Second')).not.toBeInTheDocument()
     fixture.unmount()
     render(<Fixture slot="undeclared" />)
     fireEvent.click(screen.getByRole('button', { name: 'Activate slot' }))
     expect(screen.getByRole('alert')).toHaveTextContent(
-      'Missing detail slot binding declaration for "traits.1.duplicate"',
+      'This section could not be loaded. Refresh and try again.',
     )
-    expect(screen.getByRole('alert')).toHaveTextContent('Editor configuration conflict')
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Editor configuration conflict')
+  })
+
+  it('disables fields selected at runtime in a disabled array', () => {
+    function Fixture() {
+      const form = useForm({ defaultValues: { traits: [{ name: 'Existing' }] } })
+      return (
+        <FormProvider {...form}>
+          <ArrayFormItemSection
+            item={{
+              kind: 'array',
+              name: 'traits',
+              disabled: true,
+              addAction: { label: 'Add trait' },
+              fields: [],
+              item: {
+                renderRowVariantFields: true,
+                resolveFields: () => [{ type: 'text', name: 'name', label: 'Trait name' }],
+              },
+            }}
+            parentContext={{ density: DEFAULT_FORM_DENSITY, depth: 0, namedGroupDepth: 0 }}
+            idPrefix="traits"
+            depth={0}
+          />
+        </FormProvider>
+      )
+    }
+
+    render(<Fixture />)
+    expect(screen.getByRole('textbox', { name: 'Trait name' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Add trait' })).toBeDisabled()
   })
 
   it('wraps a top-level array fieldset in one shared field container', () => {
@@ -231,9 +261,10 @@ describe('ArrayFieldRenderer', () => {
     expect(screen.getByRole('group', { name: /Traits/ })).toBeInTheDocument()
     const fieldset = screen.getByRole('group', { name: /Traits/ })
     const legend = fieldset.querySelector('legend')
-    expect(legend).toHaveClass('contents')
+    expect(legend).toHaveClass('sr-only')
     expect(legend).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
+    expect(fieldset).not.toHaveClass('ui-field-set')
     expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
     expect(legend).not.toHaveClass('text-field-array-legend')
@@ -488,11 +519,11 @@ describe('ArrayFieldRenderer', () => {
     expect(legend).not.toContainElement(addButton)
     expect(legend).toHaveClass('w-full')
     expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
-    expect(addButton).toHaveClass(
-      'ui-button--text',
-      'ui-button__text--xs',
+    expect(addButton).toHaveClass('ui-button--text', 'ui-button--xs')
+    expect(addButton).not.toHaveClass(
       'text-action-standalone',
       'text-foreground',
+      'font-body-emphasis',
     )
     expect(addButton).not.toHaveClass('ui-button--outline', 'hover:bg-accent')
     expect(addButton.querySelector('svg')).toBeTruthy()
@@ -623,7 +654,7 @@ describe('ArrayFieldRenderer', () => {
         heading: { label: 'Grants' },
         addAction: {
           label: 'Add grant',
-          variant: 'default',
+          variant: 'primary',
           menu: {
             searchNoun: { singular: 'grant', plural: 'grants' },
             groups: [{ id: 'traits', label: 'Traits' }],

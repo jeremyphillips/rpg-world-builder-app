@@ -93,11 +93,11 @@ function CharacterImportFormActions({
 }) {
   return (
     <div className="flex flex-wrap gap-2">
-      <Button type="submit" disabled={isBusy || !isValid}>
+      <Button variant="primary" type="submit" disabled={isBusy || !isValid}>
         {isPreviewPending ? 'Loading preview…' : 'Preview import'}
       </Button>
       {canSave && saveTarget ? (
-        <Button type="button" disabled={isSaving} onClick={onSavePreview}>
+        <Button variant="primary" type="button" disabled={isSaving} onClick={onSavePreview}>
           {isSaving ? saveTarget.savingLabel : saveTarget.saveLabel}
         </Button>
       ) : null}

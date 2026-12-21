@@ -1,0 +1,25 @@
+/*
+ * Schema anatomy-row shell (`kind: 'row'`) — column tracks via --field-row-cols inline style.
+ */
+@layer components {
+  .ui-field-row {
+    display: grid;
+    grid-template-rows: auto auto auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    grid-template-columns: var(--field-row-cols);
+  }
+
+  .ui-field-row--gap-form {
+    column-gap: 1.5rem;
+  }
+
+  .ui-field-row--gap-compact {
+    column-gap: 1rem;
+  }
+
+  .ui-field-row--gap-none {
+    column-gap: 0;
+  }
+}

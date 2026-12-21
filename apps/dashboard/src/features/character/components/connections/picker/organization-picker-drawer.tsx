@@ -269,6 +269,7 @@ export function OrganizationPickerDrawer({
             ) : null}
             <div className={dialogPanelActionRowClasses}>
               <Button
+                variant="primary"
                 type="button"
                 disabled={pending}
                 onClick={() => {

@@ -15,7 +15,7 @@ export default meta
 type Story = StoryObj<typeof IndexPageIntro>
 
 const actions = (
-  <ButtonLink link={<Link to="/campaigns/new" />} size="sm">
+  <ButtonLink variant="primary" link={<Link to="/campaigns/new" />} size="sm">
     New campaign
   </ButtonLink>
 )

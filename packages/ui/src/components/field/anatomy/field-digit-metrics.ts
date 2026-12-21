@@ -7,7 +7,7 @@ import { fieldDigitSizeClasses } from './field-sizing.variants'
  * Shared digit-field layout tokens. Number inputs and digit-sized selects use
  * the same width formula: N×ch + padding-left + trailing-column reserve + buffer.
  *
- * Trailing column width matches `numberInputStepperVariants` (w-5 for sm/md, w-7 for lg).
+ * Trailing column width matches `ui-number-input__steppers--*` (sm/md/xs: 5 spacing units; lg: 7).
  * Right padding (pr-6 for sm/md, pr-8 for lg) reserves that column; the caret sits inside
  * it with no extra gap to the trigger edge.
  */

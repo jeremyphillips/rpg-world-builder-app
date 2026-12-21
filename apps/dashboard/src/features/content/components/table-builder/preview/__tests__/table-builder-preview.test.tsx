@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 
+import { UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS } from '@rpg/ui'
+
 import {
   createEmptyTableBuilderDraft,
   createTableBuilderColumnDraft,
@@ -42,10 +44,14 @@ function PreviewHarness({
 
 describe('TableBuilderPreview', () => {
   it('renders a Level axis for progression drafts', () => {
-    render(<PreviewHarness initialKind="levelProgression" />)
+    const { container } = render(<PreviewHarness initialKind="levelProgression" />)
 
     expect(screen.getByRole('region', { name: 'Preview' })).toBeInTheDocument()
     expect(screen.getByRole('columnheader', { name: 'Level' })).toBeInTheDocument()
+    const previewWrap = container.querySelector(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)
+    expect(previewWrap).toBeTruthy()
+    expect(previewWrap?.querySelector('table')).toHaveClass('ui-table-compact--read-only')
+    expect(container.querySelectorAll(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)).toHaveLength(1)
   })
 
   it('renders no Level axis for general drafts', () => {

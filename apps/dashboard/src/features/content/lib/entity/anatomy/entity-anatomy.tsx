@@ -154,7 +154,7 @@ export function EntityAnatomy({
           </div>
         </RowAnatomyCell>
       ) : null}
-      <EntityAnatomyTrailingCells trailing={trailing} />
+      <EntityAnatomyTrailingCells trailing={trailing} density={density} />
     </div>
   )
 }

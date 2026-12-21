@@ -1,0 +1,71 @@
+/*
+ * NumberInput — trailing stepper column and step buttons inside the control.
+ */
+@layer components {
+  .ui-number-input__steppers {
+    position: absolute;
+    inset-block: 1px;
+    inset-inline-end: 1px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    width: calc(var(--spacing) * 5);
+    border-inline-start-width: 1px;
+    border-inline-start-style: solid;
+    border-inline-start-color: var(--input);
+    background-color: color-mix(in oklch, var(--background) 80%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+    border-start-end-radius: calc(var(--radius-md) - 1px);
+    border-end-end-radius: calc(var(--radius-md) - 1px);
+  }
+
+  .ui-number-input__steppers--lg {
+    width: calc(var(--spacing) * 7);
+  }
+
+  .ui-number-input__steppers--grouped {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  .ui-number-input__steppers--disabled {
+    display: none;
+  }
+
+  .group:hover .ui-number-input__steppers:not(.ui-number-input__steppers--disabled),
+  .group:focus-within .ui-number-input__steppers:not(.ui-number-input__steppers--disabled) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ui-number-input__step {
+    display: inline-flex;
+    flex: 1 1 0%;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted-foreground);
+    transition-property: color, background-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .ui-number-input__step:hover {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
+
+  .ui-number-input__step:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-embedded);
+  }
+
+  .ui-number-input__step:disabled {
+    pointer-events: none;
+    opacity: 0.4;
+  }
+}

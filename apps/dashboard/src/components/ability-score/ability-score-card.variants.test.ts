@@ -1,12 +1,39 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  abilityScoreCardChooseOverlayClasses,
+  abilityScoreCardFooterClasses,
   abilityScoreCardScoreRowVariants,
   abilityScoreCardScoreSectionVariants,
   abilityScoreCardScoreSlotMinHeightClassesFor,
   abilityScoreCardScoreValueClassesFor,
   abilityScoreCardSelectFilledClusterClasses,
+  abilityScoreCardVariants,
 } from './ability-score-card.variants'
+
+describe('abilityScoreCardVariants', () => {
+  it('emits dash block classes for card chrome and drag states', () => {
+    expect(abilityScoreCardVariants({ state: 'resting' })).toBe('dash-ability-score-card')
+    expect(abilityScoreCardVariants({ state: 'dragOver' })).toContain(
+      'dash-ability-score-card--drag-over',
+    )
+    expect(abilityScoreCardVariants({ state: 'invalid' })).toContain(
+      'dash-ability-score-card--invalid',
+    )
+    expect(abilityScoreCardVariants({ state: 'resting', interaction: 'select' })).toContain(
+      'dash-ability-score-card--interaction-select',
+    )
+    expect(abilityScoreCardVariants({ scoreLayout: 'choose' })).toContain(
+      'dash-ability-score-card--layout-choose',
+    )
+  })
+
+  it('maps footer and choose overlay to semantic elements', () => {
+    expect(abilityScoreCardFooterClasses).toBe('dash-ability-score-card__footer')
+    expect(abilityScoreCardChooseOverlayClasses).toBe('dash-ability-score-card__choose')
+    expect(abilityScoreCardFooterClasses).not.toContain('ui-button')
+  })
+})
 
 describe('abilityScoreCardScoreValueClassesFor', () => {
   it('uses the score base with a size modifier', () => {

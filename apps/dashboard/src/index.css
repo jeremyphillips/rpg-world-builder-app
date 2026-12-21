@@ -18,6 +18,9 @@
 @import './features/content/components/master-detail/list/internal/list-chrome.css';
 @import './features/content/components/master-detail/list/internal/list-scroll.utilities.css';
 @import './features/character/components/builder/steps/spells/spell-level-tabs.css';
+@import './features/character/components/builder/steps/abilities/assignment/score-token.css';
+@import './components/ability-score/ability-score-card.css';
+@import './features/character/components/builder/shell/builder-stat.css';
 @import './features/media/components/media-manager/media-manager.css';
 @import './features/global-search/components/topbar/global-search-trigger.css';
 @import './components/layout/shell/app-shell.css';

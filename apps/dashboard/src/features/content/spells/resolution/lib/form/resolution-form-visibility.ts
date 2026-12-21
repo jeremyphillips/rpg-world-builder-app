@@ -9,7 +9,11 @@ const RESOLUTION_PREFIX = RESOLUTION_FIELD_NAME
 /** True when the spell form currently has a resolution slice (hydrated or added). */
 export function isResolutionFormConfigured(values: Record<string, unknown>): boolean {
   const resolution = values[RESOLUTION_FIELD_NAME]
-  if (resolution != null && typeof resolution === 'object') return true
+  // Field defaults may synthesize nested controls before Add resolution.
+  if (resolution != null && typeof resolution === 'object') {
+    if ('methodKind' in resolution && resolution.methodKind) return true
+    if ('selectionMode' in resolution && resolution.selectionMode) return true
+  }
 
   return (
     values[RESOLUTION_METHOD_KIND_PATH] != null || values[RESOLUTION_SELECTION_MODE_PATH] != null

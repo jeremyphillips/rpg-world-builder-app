@@ -12,8 +12,9 @@ describe('popoverContentVariants', () => {
     expect(popoverContentVariants({ tone: 'menu' })).toContain('ui-popover-content--menu')
     expect(popoverContentVariants({ tone: 'tooltip' })).toContain('ui-popover-content--tooltip')
     expect(popoverContentVariants({ tone: 'filter' })).toContain('ui-popover-content--filter')
+    expect(popoverContentVariants({ tone: 'select' })).toContain('ui-popover-content--select')
     expect(popoverContentVariants()).toContain('ui-popover-content--popover')
-    expect(popoverContentVariants()).toContain('ui-border--default')
+    expect(popoverContentVariants()).not.toContain('ui-border--default')
   })
 })
 

@@ -515,7 +515,7 @@ export const classCreateDefaultValues: Partial<ClassFormRawValues> = {
     }),
   },
   features: [
-    createSubclassChoiceFeature({ classSlug: 'new-class', className: 'New Class' }),
+    createSubclassChoiceFeature({ classSlug: 'new-class' }),
     ...[4, 8, 12, 16].map((level) => createAsiFeature(level)),
   ].map(featureToFormRow),
 }

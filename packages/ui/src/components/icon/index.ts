@@ -22,6 +22,12 @@ export {
   resourceIcon,
   type ResourceIconRole,
 } from './resource-icons.map'
+export {
+  CONTENT_STATE_ICONS,
+  CONTENT_STATE_ICON_STATES,
+  contentStateIcon,
+  type ContentStateIconState,
+} from './content-state-icons.map'
 export { DisclosureChevronTrigger } from './disclosure-chevron-trigger.client'
 export {
   ContentDisplayFallbackIcon,

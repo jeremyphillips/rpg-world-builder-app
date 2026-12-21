@@ -10,7 +10,7 @@ import type {
   CharacterBuilderStepId,
   CharacterBuildValidationIssue,
 } from '@rpg/contracts/rpg/character-builder'
-import { cn, interactiveFocusVariants, StatusIcon, Text } from '@rpg/ui'
+import { cn, StatusIcon, Text } from '@rpg/ui'
 
 import {
   resolveStepRailKeyboardDirection,
@@ -107,7 +107,6 @@ export function CharacterBuilderStepRail({
                 aria-label={stepStatusAriaLabel(step.label, visualStatus)}
                 className={cn(
                   'dash-character-builder__step',
-                  interactiveFocusVariants({ context: 'standalone' }),
                   isActive && 'dash-character-builder__step--active',
                 )}
                 onClick={() => onStepSelect(step.id)}
@@ -117,11 +116,7 @@ export function CharacterBuilderStepRail({
                   size="md"
                   className="dash-character-builder__step-icon"
                 />
-                <Text
-                  as="span"
-                  variant="body"
-                  className="dash-character-builder__step-label min-w-0 font-medium"
-                >
+                <Text as="span" variant="body" className="dash-character-builder__step-label">
                   {step.label}
                 </Text>
               </button>

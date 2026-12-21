@@ -38,7 +38,7 @@ export const ClassReferenceTableDemo: Story = {
       {
         key: 'demo',
         sample: (
-          <Button data-semantic-class-target size="sm">
+          <Button variant="primary" data-semantic-class-target size="sm">
             Sample
           </Button>
         ),
@@ -58,7 +58,7 @@ export const SemanticClassCaptionDemo: Story = {
     const ref = React.useRef<HTMLButtonElement>(null)
     return (
       <div className="space-y-2">
-        <Button ref={ref} data-semantic-class-target>
+        <Button variant="primary" ref={ref} data-semantic-class-target>
           Inspected control
         </Button>
         <SemanticClassCaption targetRef={ref} />

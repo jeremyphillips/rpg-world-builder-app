@@ -102,7 +102,9 @@ describe('FieldGroup dialog disclosure', () => {
 
     await user.click(trigger)
 
-    expect(screen.getByRole('dialog', { name: 'Campaign availability' })).toBeInTheDocument()
+    const dialog = screen.getByRole('dialog', { name: 'Campaign availability' })
+    expect(dialog).toBeInTheDocument()
+    expect(dialog.querySelector('fieldset')).toHaveClass('ui-field-set')
     expect(screen.getByText('Dialog editor fields')).toBeVisible()
   })
 

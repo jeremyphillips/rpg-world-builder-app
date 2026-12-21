@@ -6,6 +6,8 @@ import {
 } from '@rpg/contracts'
 import type { FieldOptionAvailability } from '@rpg/ui/form'
 
+import { resolveAvailabilityStatusLabel } from '@/lib/campaign-availability/availability-status-summary.lib'
+
 const VISIBILITY_RESTRICTIVENESS: Record<ContentVisibilityMode, number> = {
   all_players: 0,
   specific_players: 1,
@@ -55,7 +57,7 @@ export function allowedChildParticipantIds(
 
 export function resolveParentCampaignAccessSummary(parent: ResolvedContentCampaignAccess): string {
   const resolved = resolveContentCampaignAccess(parent)
-  if (!resolved.available) return 'Unavailable'
+  if (!resolved.available) return resolveAvailabilityStatusLabel(false)
 
   if (resolved.visibilityMode === 'specific_players') {
     const count = resolved.participantIds.length

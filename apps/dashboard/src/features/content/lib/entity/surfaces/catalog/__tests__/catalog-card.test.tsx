@@ -31,7 +31,7 @@ describe('CatalogCard', () => {
         domIds={domIds}
         collapsible
         entity={{ heading: 'Rope' }}
-        trailing={{ kind: 'action', content: <button type="button">Add</button> }}
+        trailing={{ kind: 'action', label: 'Add', onClick: () => undefined }}
         details={<p>Item details</p>}
       />,
     )
@@ -69,14 +69,15 @@ describe('CatalogCard', () => {
         toolbarLabel="The Foos"
         domIds={domIds}
         entity={{ heading: 'The Foos', classification: 'Government' }}
-        trailing={{ kind: 'action', content: <button type="button">Select</button> }}
+        trailing={{ kind: 'action', label: 'Select', onClick: () => undefined }}
       />,
     )
 
     const frame = container.querySelector('article') as HTMLElement
-    expect(frame).toHaveClass('dash-entity-surface--start-default')
-    expect(frame).toHaveClass('dash-entity-surface--compact')
-    expect(frame).toHaveClass('dash-entity-surface--leading-0')
+    expect(frame).toHaveClass('dash-entity-card')
+    expect(frame).toHaveClass('ui-card--compact')
+    expect(frame).not.toHaveClass('dash-entity-surface--start-default')
+    expect(frame).not.toHaveClass('dash-entity-surface--leading-0')
     expect(frame).not.toHaveAttribute('style')
 
     expect(screen.queryByRole('group')).toBeNull()

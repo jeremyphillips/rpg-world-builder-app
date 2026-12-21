@@ -239,6 +239,59 @@
     }
   },
   {
+    "id": "srd-cc-5.2.1:contact-other-plane",
+    "slug": "contact-other-plane",
+    "rulesetId": "srd-cc-5.2.1",
+    "catalogLayer": "system",
+    "campaignId": null,
+    "createdAt": "2024-05-21T00:00:00.000Z",
+    "updatedAt": "2024-05-21T00:00:00.000Z",
+    "name": "Contact Other Plane",
+    "description": "<p>You mentally contact a demigod, the spirit of a long-dead sage, or some other knowledgeable entity from another plane. Contacting this otherworldly intelligence can break your mind. When you cast this spell, make a DC 15 Intelligence saving throw. On a successful save, you can ask the entity up to five questions. You must ask your questions before the spell ends. The GM answers each question with one word, such as \"yes,\" \"no,\" \"maybe,\" \"never,\" \"irrelevant,\" or \"unclear\" (if the entity doesn't know the answer to the question). If a one-word answer would be misleading, the GM might instead offer a short phrase as an answer.</p><p>On a failed save, you take 6d6 Psychic damage and have the Incapacitated condition until you finish a Long Rest. A <em>Greater Restoration</em> spell cast on you ends this effect.</p>",
+    "school": "divination",
+    "level": 5,
+    "classIds": ["warlock", "wizard"],
+    "tags": {
+      "damageTypes": ["psychic"],
+      "conditions": ["incapacitated"],
+      "roles": ["detection", "damage", "debuff"]
+    },
+    "castingTime": {
+      "normal": {
+        "value": 1,
+        "unit": "minute"
+      },
+      "canBeCastAsRitual": true
+    },
+    "range": {
+      "kind": "self"
+    },
+    "duration": {
+      "kind": "timed",
+      "value": 1,
+      "unit": "minute"
+    },
+    "components": {
+      "verbal": true
+    },
+    "modeling": {
+      "blocker": {
+        "code": "effect-schema-missing",
+        "note": "Self-recipient Int saving throw (self-without-area) is deferred — capability gate self-recipient-saving-throw-resolution. Fixed DC 15 + 6d6 Psychic on fail are otherwise schema-ready."
+      },
+      "gaps": [
+        {
+          "code": "conditional-effect-model-missing",
+          "note": "Failed-save Incapacitated condition stays prose until condition effects ship"
+        },
+        {
+          "code": "duration-model-missing",
+          "note": "Incapacitated until Long Rest; Greater Restoration ends the effect"
+        }
+      ]
+    }
+  },
+  {
     "id": "srd-cc-5.2.1:greater-restoration",
     "slug": "greater-restoration",
     "rulesetId": "srd-cc-5.2.1",

@@ -12,7 +12,7 @@ function renderSheet(contentProps: Record<string, unknown> = {}) {
   return render(
     <Sheet.Root>
       <Sheet.Trigger asChild>
-        <Button>Open sheet</Button>
+        <Button variant="primary">Open sheet</Button>
       </Sheet.Trigger>
       <Sheet.Content {...contentProps}>
         <Sheet.Header headline="Edit entry" description="Update vocabulary details." />
@@ -46,7 +46,7 @@ describe('Sheet', () => {
     render(
       <Sheet.Root>
         <Sheet.Trigger asChild>
-          <Button>Open sheet</Button>
+          <Button variant="primary">Open sheet</Button>
         </Sheet.Trigger>
         <Sheet.Content>
           <Sheet.Header kicker="BENCH-001" headline="Add ticket CRUD UI" />
@@ -74,7 +74,7 @@ describe('Sheet', () => {
     render(
       <Sheet.Root>
         <Sheet.Trigger asChild>
-          <Button>Open sheet</Button>
+          <Button variant="primary">Open sheet</Button>
         </Sheet.Trigger>
         <Sheet.Content>
           <Sheet.Header headline="Edit entry" headlineClassName="heading-style-card" />

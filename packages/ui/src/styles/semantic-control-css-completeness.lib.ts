@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { BUTTON_APPEARANCE_SPECS, BUTTON_SIZE_SPECS } from '../components/button/button.styles'
 import { semanticCustomPropertyPrefix, type SemanticClassPrefix } from './semantic-class-prefix'
 
 /** Modifier dimensions registered for the completeness guard (extended per migration phase). */
@@ -220,6 +221,11 @@ const pillCssPath = path.join(stylesDir, '../components/status/pill.css')
 
 const badgeCssPath = path.join(stylesDir, '../components/status/badge.css')
 
+const inlineInactiveStatusCssPath = path.join(
+  stylesDir,
+  '../components/status/inline-inactive-status.css',
+)
+
 const chipCssPath = path.join(stylesDir, '../components/status/chip.css')
 
 const cardCssPath = path.join(stylesDir, '../components/card/card.css')
@@ -244,18 +250,15 @@ const semanticTextCssPath = path.join(
 const uiBorderCssPath = path.join(stylesDir, '../components/border-strength/ui-border.css')
 const dialogPanelCssPath = path.join(stylesDir, '../components/dialog/panel/dialog-panel.css')
 
-const BUTTON_APPEARANCE_MODIFIERS = [
-  'primary',
-  'destructive',
-  'warning',
-  'secondary',
-  'outline',
-  'ghost',
-] as const
+const BUTTON_APPEARANCE_MODIFIERS = BUTTON_APPEARANCE_SPECS.map((spec) => spec.appearance)
 
-const BUTTON_LABELED_SIZE_MODIFIERS = ['xs', 'sm', 'md', 'lg'] as const
+const BUTTON_LABELED_SIZE_MODIFIERS = BUTTON_SIZE_SPECS.filter(
+  (spec) => !spec.size.startsWith('icon-'),
+).map((spec) => spec.size)
 
-const BUTTON_ICON_SIZE_MODIFIERS = ['icon-xs', 'icon-md', 'icon-lg'] as const
+const BUTTON_ICON_SIZE_MODIFIERS = BUTTON_SIZE_SPECS.filter((spec) =>
+  spec.size.startsWith('icon-'),
+).map((spec) => spec.size)
 
 const BUTTON_APPEARANCE_REQUIRED = ['background-color', 'color'] as const
 const BUTTON_LABELED_SIZE_REQUIRED = ['height', 'gap'] as const
@@ -326,16 +329,7 @@ const COMPACT_CONTROL_ICON_MODIFIERS = [
   'icon-lg',
 ] as const
 
-const COMPACT_CONTROL_STEPPER_MODIFIERS = [
-  'stepper-button-xs',
-  'stepper-button-sm',
-  'stepper-button-md',
-  'stepper-button-lg',
-] as const
-
 const COMPACT_CONTROL_ICON_REQUIRED = ['width', 'height'] as const
-
-const COMPACT_CONTROL_STEPPER_REQUIRED = ['width', 'height'] as const
 
 const FIELD_GROUP_SIZE_MODIFIERS = ['xs', 'sm', 'md', 'lg'] as const
 
@@ -510,10 +504,6 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
         modifierPrefix: `ui-compact-control--${name}`,
         requiredProperties: COMPACT_CONTROL_ICON_REQUIRED,
       })),
-      ...COMPACT_CONTROL_STEPPER_MODIFIERS.map((name) => ({
-        modifierPrefix: `ui-compact-control--${name}`,
-        requiredProperties: COMPACT_CONTROL_STEPPER_REQUIRED,
-      })),
     ],
   },
   {
@@ -687,12 +677,12 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
         ],
       },
       {
-        modifierPrefix: 'ui-card--static',
-        requiredProperties: ['transition-property'],
+        modifierPrefix: 'ui-card',
+        requiredProperties: ['transition-property', 'border-color'],
       },
       {
         modifierPrefix: 'ui-card--interactive',
-        requiredProperties: ['transition-property'],
+        requiredProperties: ['cursor'],
       },
       {
         modifierPrefix: 'ui-card--disabled',
@@ -837,6 +827,19 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
           'border-color',
         ] as const,
       },
+    ],
+  },
+  {
+    filePath: inlineInactiveStatusCssPath,
+    dimensions: [
+      {
+        modifierPrefix: 'ui-status-label--inactive',
+        requiredProperties: ['color'] as const,
+      },
+      ...(['xs', 'sm'] as const).map((name) => ({
+        modifierPrefix: `ui-status-label--${name}`,
+        requiredProperties: ['gap', 'font-size', 'line-height'] as const,
+      })),
     ],
   },
   {

@@ -8,10 +8,7 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { RadioGroup } from '../../choice/radio-group.client'
 import { RadioOptionCard } from '../../field/radio-group-field/radio-option-card.client'
-import {
-  SelectionOptionCard,
-  SelectionOptionCardHeaderAction,
-} from '../selection-option-card.client'
+import { SelectionOptionCard } from '../selection-option-card.client'
 import {
   SelectionOptionCardEmbeddedPanel,
   SelectionOptionCardEmbeddedPanelHeader,
@@ -97,7 +94,7 @@ describe('SelectionOptionCard', () => {
       <SelectionOptionCard
         selected
         headerStartSlot={<span>Eyebrow</span>}
-        headerEndSlot={<SelectionOptionCardHeaderAction label="Change" onClick={() => undefined} />}
+        headerAction={{ label: 'Change', onClick: () => undefined }}
         label="Equipment package A"
         description="Includes shield and sword."
         summaryLines={['Gold: 10 gp', 'Items: 3']}
@@ -111,22 +108,20 @@ describe('SelectionOptionCard', () => {
     expect(screen.getByText('Gold: 10 gp')).toBeInTheDocument()
   })
 
-  it('renders comfortable-density header actions at xs control-action typography', () => {
+  it('renders comfortable-density header actions at xs button size', () => {
     render(
       <SelectionOptionCard
         selected
-        headerEndSlot={
-          <SelectionOptionCardHeaderAction label="Change package" onClick={() => undefined} />
-        }
+        headerAction={{ label: 'Change package', onClick: () => undefined }}
         label="Selected package"
       />,
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
     expect(action.className).toContain('shrink-0')
-    expect(action.className).toContain('ui-button__text--xs')
-    expect(action.className).toContain('text-control-action-xs')
-    expect(action.className).not.toContain('ui-button__text--sm')
+    expect(action.className).toContain('ui-button--xs')
+    expect(action.className).not.toContain('text-control-action-xs')
+    expect(action.className).not.toContain('ui-button--sm')
   })
 
   it('renders spacious-density header actions at sm control size', () => {
@@ -134,44 +129,72 @@ describe('SelectionOptionCard', () => {
       <SelectionOptionCard
         selected
         density="spacious"
-        headerEndSlot={
-          <SelectionOptionCardHeaderAction
-            label="Change package"
-            density="spacious"
-            onClick={() => undefined}
-          />
-        }
+        headerAction={{ label: 'Change package', onClick: () => undefined }}
         label="Selected package"
       />,
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
-    expect(action.className).toContain('ui-button__text--sm')
-    expect(action.className).toContain('text-action-standalone')
+    expect(action).toHaveClass('ui-button--text', 'ui-button--sm')
+    expect(action).not.toHaveClass(
+      'text-action-standalone',
+      'text-foreground',
+      'font-body-emphasis',
+    )
     expect(action.className).not.toContain('text-control-action-xs')
   })
 
-  it('renders compact-density header actions at xs control-action typography', () => {
+  it('renders compact-density header actions at xs button size', () => {
     render(
       <SelectionOptionCard
         selected
         density="compact"
-        headerEndSlot={
-          <SelectionOptionCardHeaderAction
-            label="Change package"
-            density="compact"
-            onClick={() => undefined}
-          />
-        }
+        headerAction={{ label: 'Change package', onClick: () => undefined }}
         label="Selected package"
       />,
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
-    expect(action.className).toContain('text-control-action-xs')
-    expect(action.className).toContain('ui-button__text--xs')
+    expect(action.className).toContain('ui-button--xs')
+    expect(action.className).not.toContain('text-control-action-xs')
     expect(action.className).not.toMatch(/\btext-sm\b/)
     expect(action.className).not.toMatch(/\btext-xs\b/)
+  })
+
+  it('renders compact header menu triggers at icon-xs', () => {
+    render(
+      <SelectionOptionCard
+        selected
+        density="compact"
+        headerMenu={{
+          triggerLabel: 'Package actions',
+          items: [{ kind: 'action', id: 'test', label: 'Reset', onSelect: () => undefined }],
+        }}
+        label="Selected package"
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Package actions' })
+    expect(trigger).toHaveClass('ui-button--icon-xs')
+    expect(trigger.closest('.ui-card--compact')).toBeTruthy()
+  })
+
+  it('renders spacious header menu triggers at icon-sm', () => {
+    render(
+      <SelectionOptionCard
+        selected
+        density="spacious"
+        headerMenu={{
+          triggerLabel: 'Package actions',
+          items: [{ kind: 'action', id: 'test', label: 'Reset', onSelect: () => undefined }],
+        }}
+        label="Selected package"
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Package actions' })
+    expect(trigger).toHaveClass('ui-button--icon-sm')
+    expect(trigger.closest('.ui-card--spacious')).toBeTruthy()
   })
 
   it('resolves compact and comfortable copy from the card shell', () => {

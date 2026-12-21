@@ -626,6 +626,37 @@ describe('RowActionsMenu', () => {
     expect(screen.getByRole('button', { name: 'Open actions for Fire Bolt' })).toBeInTheDocument()
   })
 
+  it('uses an owner-sized glyph on compact icon-xs triggers', () => {
+    const { container } = render(
+      <RowActionsMenu
+        triggerSize="compact"
+        triggerLabel="Open actions"
+        items={[{ kind: 'action', id: 'edit', label: 'Edit', onSelect: vi.fn() }]}
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Open actions' })
+    expect(trigger).toHaveClass('ui-button--icon-xs')
+    const glyph = container.querySelector('svg')
+    expect(glyph).toHaveClass('ui-icon', 'ui-icon--owner')
+    expect(glyph).not.toHaveClass('ui-icon--md')
+  })
+
+  it('keeps an md glyph on default triggers', () => {
+    const { container } = render(
+      <RowActionsMenu
+        triggerLabel="Open actions"
+        items={[{ kind: 'action', id: 'edit', label: 'Edit', onSelect: vi.fn() }]}
+      />,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Open actions' })
+    expect(trigger).toHaveClass('ui-button--icon-sm')
+    const glyph = container.querySelector('svg')
+    expect(glyph).toHaveClass('ui-icon', 'ui-icon--md')
+    expect(glyph).not.toHaveClass('ui-icon--owner')
+  })
+
   it('renders link and action items', async () => {
     const user = userEvent.setup()
     const onDelete = vi.fn()

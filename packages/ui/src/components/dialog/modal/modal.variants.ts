@@ -1,7 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { borderStrength } from '../../border-strength/border-strength'
 import { dialogPanelFill, dialogPanelGeometry } from '../panel/dialog-panel.variants'
 
 /**
@@ -47,7 +46,6 @@ export const modalContentVariants = cva(
     'ui-dialog-panel fixed left-1/2 top-1/2 z-50 max-h-[85vh] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 shadow-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95',
     dialogPanelFill('background'),
     dialogPanelGeometry('frame'),
-    borderStrength(),
   ),
   {
     variants: {

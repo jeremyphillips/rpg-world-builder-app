@@ -30,7 +30,6 @@ export {
 import type {
   FeatureRowForm,
   FeatureRowParsedForm,
-  SubclassFeatureRowForm,
   SubclassFeatureRowParsedForm,
 } from './class-feature-row-form-schema'
 import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
@@ -46,9 +45,8 @@ export function featureItemTitle(
 ): string {
   if (!row) return ''
   const name = typeof row.name === 'string' ? row.name.trim() : ''
-  if (row.kind === 'subclass-choice' && className) {
-    const derived = subclassChoiceFeatureLabel(className)
-    return name || derived
+  if (row.kind === 'subclass-choice') {
+    return resolveClassFeatureName({ kind: row.kind, name }, className ?? '')
   }
   return name
 }
@@ -225,7 +223,7 @@ function classFeatureMalformedFieldSections(
           { value: 'custom', label: 'Custom' },
           { value: 'asi', label: 'ASI' },
           { value: 'spellcasting', label: 'Spellcasting' },
-          { value: 'subclass-choice', label: 'Subclass choice' },
+          { value: 'subclass-choice', label: subclassChoiceFeatureLabel() },
         ],
         required: true,
       },
@@ -334,11 +332,11 @@ function subclassChoiceFeatureFromFormRow(
   row: FeatureRowParsedForm & { id: string },
   options?: { className?: string },
 ): ClassBodyFeature {
-  const trimmedName = row.name?.trim()
-  const derived =
-    options?.className !== undefined ? subclassChoiceFeatureLabel(options.className) : undefined
-  const name =
-    trimmedName && derived && trimmedName === derived ? undefined : trimmedName || undefined
+  const displayName = resolveClassFeatureName(
+    { kind: 'subclass-choice', name: row.name },
+    options?.className ?? '',
+  )
+  const name = displayName === subclassChoiceFeatureLabel() ? undefined : displayName
 
   return {
     kind: 'subclass-choice',

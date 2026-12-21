@@ -60,7 +60,7 @@ import { EntityCard } from '@/features/content'
   <CardContent>…</CardContent>
 </Card>
 
-<EntityCard entity={model} density="compact" trailing={{ kind: 'action', content: … }} />
+<EntityCard entity={model} density="compact" trailing={{ kind: 'action', label: 'Select', onClick }} />
 
 <EntityCard entity={model} link={<Link to={href} />} />
 
@@ -112,3 +112,23 @@ Disclosure caret/grip utilities are owned by the surface — do not mix picker r
 Open dashboard Storybook (**Recipes / Cards and Rows**). Each recipe shows composition chain, density, and trailing kinds. Toggle **Show anatomy** in the toolbar to inspect row-track grids.
 
 Source: [card-recipes.stories.tsx](../src/stories/card-recipes/card-recipes.stories.tsx) and [card-recipes.registry.tsx](../src/stories/card-recipes/card-recipes.registry.tsx).
+
+---
+
+## Campaign changes card (system content overlays)
+
+Managers editing **overlay-participant** catalog content (classes, monsters, spells, species, feats, equipment, skill proficiencies) see a **`Campaign changes`** card in the edit shell **header notice** region when persisted campaign modifications exist (`customization.state === 'modified'`). The card is not shown for homebrew rows, unmodified system content, or pending form edits.
+
+| Region  | Owner                           | Copy / behavior                                                                                                                                                                                                                                     |
+| ------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header  | `CampaignChangesCard` on `Card` | Title **Campaign changes**; description _This content has been modified for this campaign._; **`Review changes`** in `header.action` at compact header-end size (`xs`) — opens [`CampaignChangesDrawer`](./drawer-shell.md#campaign-changes-drawer) |
+| Summary | `formatCustomizationSummary`    | Approved five-category counts (values, items, reorders, adds, removes); zeros omitted                                                                                                                                                               |
+| Footer  | —                               | No footer action on this card                                                                                                                                                                                                                       |
+
+Composition reference: dashboard Storybook **Content / Customization** (`customization-compositions.stories.tsx`). Tests: `customization-compositions.test.tsx`, `customization-acceptance-matrix.test.tsx`.
+
+**Initial-release limitations** (documented in B7; no substitute UI):
+
+- **Subclass UI** — class-owned changes only; the Subclasses PreviewRail section never shows a modification row.
+- **`unresolved` customization state** — matches only the list **Customization → All** filter; existing overlay-failure surfaces remain authoritative.
+- **Rich text in the drawer** — plain-text excerpt clamped to four lines with no expand control (full text stays in the editor).

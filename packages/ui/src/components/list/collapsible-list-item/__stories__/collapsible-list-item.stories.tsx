@@ -114,7 +114,7 @@ export const CompoundApi: Story = {
       onToggleCollapse={() => undefined}
       actions={
         <CollapsibleListItem.Actions>
-          <Button type="button" size="sm">
+          <Button variant="primary" type="button" size="sm">
             Add
           </Button>
         </CollapsibleListItem.Actions>

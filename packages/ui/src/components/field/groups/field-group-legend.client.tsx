@@ -78,7 +78,6 @@ export function FieldGroupLegend({
       size={fieldSize}
       labelAccessory={legendAccessory}
       action={legendAction}
-      inFlowLegend={presentationScale === 'field'}
       headingClassName="ui-field-group__heading"
       collapsible={collapsible}
       open={open}

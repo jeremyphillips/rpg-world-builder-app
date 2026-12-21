@@ -3,39 +3,39 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '../../lib/utils'
 import { type FieldSizeToken } from '../field/anatomy/field-sizing.variants'
 
-const PROSE_MUTED_TOKENS =
-  '[--tw-prose-body:var(--color-muted-foreground)] [--tw-prose-headings:var(--color-muted-foreground)] [--tw-prose-bold:var(--color-muted-foreground)] text-muted-foreground'
+/** Block class for rich-text read and edit surfaces. */
+export const UI_RICH_TEXT_CLASS = 'ui-rich-text'
 
-/** Base `prose` classes for TipTap HTML — shared by read and edit surfaces. */
-export const richTextProseBase = 'prose max-w-none [&_p_strong]:text-foreground'
+/** @deprecated Use `UI_RICH_TEXT_CLASS`. */
+export const richTextProseBase = UI_RICH_TEXT_CLASS
 
-/** Maps field size tokens to typography plugin prose modifiers. */
+/** Maps field size tokens to `ui-rich-text` size modifiers. */
 export const richTextProseSizeClasses = {
-  xs: 'prose-sm',
-  sm: 'prose-sm',
-  md: 'prose-md',
+  xs: 'ui-rich-text--sm',
+  sm: 'ui-rich-text--sm',
+  md: 'ui-rich-text--md',
   lg: '',
 } as const satisfies Record<FieldSizeToken, string>
 
 /** ProseMirror root classes — WYSIWYG aligns with `RichTextContent` at the same size. */
 export function richTextEditorProseClasses(size: FieldSizeToken = 'md'): string {
   return cn(
-    richTextProseBase,
+    UI_RICH_TEXT_CLASS,
     richTextProseSizeClasses[size],
     'min-h-20 w-full px-3 py-2 focus:outline-none',
   )
 }
 
-export const richTextContentVariants = cva(richTextProseBase, {
+export const richTextContentVariants = cva(UI_RICH_TEXT_CLASS, {
   variants: {
     size: {
       base: '',
-      sm: 'prose-sm',
-      md: 'prose-md',
+      sm: 'ui-rich-text--sm',
+      md: 'ui-rich-text--md',
     },
     tone: {
       default: '',
-      muted: PROSE_MUTED_TOKENS,
+      muted: 'ui-rich-text--muted',
     },
   },
   defaultVariants: {

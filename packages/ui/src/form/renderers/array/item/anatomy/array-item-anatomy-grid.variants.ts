@@ -34,7 +34,7 @@ export const arrayItemAnatomyChromeColumnClasses = cn(
  * Parent grid for compact array inline items.
  *
  * Owns the label / control / message tracks. Field columns participate via
- * {@link fieldRowParticipationClasses} inside a fields cluster subgrid; grip and
+ * `data-field-row-participant` inside a fields cluster subgrid; grip and
  * actions center in the full row span.
  *
  * Do not nest a second `[grid-template-rows:auto_auto_auto]` grid for fields — that

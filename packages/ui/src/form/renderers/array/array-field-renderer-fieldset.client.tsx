@@ -1,10 +1,7 @@
 'use client'
 
 import type { FieldSizeToken } from '../../../components/field/anatomy/field-sizing.variants'
-import {
-  fieldSetChromeContainClasses,
-  fieldSetResetClasses,
-} from '../../../components/field/anatomy/field.variants'
+import { fieldSetChromeContainClasses } from '../../../components/field/anatomy/field.variants'
 import { cn } from '../../../lib/utils'
 import type { ArrayConfig } from '../../field-config'
 import { resolveArrayFieldsetHeaderBodyStackClassName } from './resolve-array-fieldset-header-body-stack.lib'
@@ -34,10 +31,13 @@ export function resolveArrayFieldsetClassName({
   showSectionHeader: boolean
   legendFieldSize: FieldSizeToken
 }): string {
+  const anatomyStack = resolveArrayFieldsetHeaderBodyStackClassName(
+    showSectionHeader,
+    legendFieldSize,
+  )
   return cn(
-    fieldSetResetClasses,
+    anatomyStack ?? 'ui-field-set',
     sectionLayout?.wrapSectionChrome && fieldSetChromeContainClasses,
-    resolveArrayFieldsetHeaderBodyStackClassName(showSectionHeader, legendFieldSize),
     config.className,
   )
 }
@@ -74,7 +74,7 @@ export function ArrayFieldRendererFieldset({
   const addControl = (
     <ArrayFieldAddControl
       showAddControl={state.showAddControl}
-      addEnabled={state.addEnabled}
+      addEnabled={!config.disabled && state.addEnabled}
       addDisabledReason={state.addDisabledReason}
       addActionLabel={state.addActionLabel}
       addActionVariant={state.addActionVariant}
@@ -91,6 +91,7 @@ export function ArrayFieldRendererFieldset({
   return (
     <fieldset
       id={config.id}
+      disabled={config.disabled}
       className={cn(
         resolveArrayFieldsetClassName({
           config,
@@ -148,7 +149,7 @@ export function ArrayFieldRendererFieldset({
               <ArrayFieldItemList
                 fields={fields as unknown as ReadonlyArray<Record<string, unknown>>}
                 keyName={config.keyName}
-                sortableEnabled={state.sortableEnabled}
+                sortableEnabled={!config.disabled && state.sortableEnabled}
                 itemConjunction={config.itemConjunction}
                 itemProps={state.itemProps}
                 onMove={onMove}

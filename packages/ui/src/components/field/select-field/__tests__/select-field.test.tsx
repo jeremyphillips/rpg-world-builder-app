@@ -142,7 +142,9 @@ describe('SelectField', () => {
 
     const trigger = screen.getByLabelText('Spellcasting level')
     expect(trigger).toHaveClass('ui-field-control--trigger-fit')
-    expect(trigger.querySelector('[data-select-value-slot]')).toHaveClass('min-w-[calc(2*1ch)]')
+    expect(trigger.querySelector('[data-select-value-slot]')).toHaveClass(
+      'ui-select-value--digits-2',
+    )
     expect(container.firstChild).toHaveClass('ui-field-control--width-full')
     expect(screen.getByText(hint)).toBeInTheDocument()
   })

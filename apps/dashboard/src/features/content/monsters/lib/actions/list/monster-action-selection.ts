@@ -63,12 +63,17 @@ export function resolveMonsterActionSelectionAfterRemoval(
   return nextSection > sectionIndex ? (rows[0] ?? null) : (rows[rows.length - 1] ?? null)
 }
 
+function isMonsterActionRowAvailable(row: MonsterActionDraftRow): boolean {
+  return row.available !== false
+}
+
 export function firstMonsterActionId(
   values: Pick<MonsterFormValues, MonsterActionSection>,
 ): string | null {
   for (const section of MONSTER_ACTION_SECTIONS) {
-    const id = sectionRows(values, section)[0]?.id
-    if (id) return id
+    for (const row of sectionRows(values, section)) {
+      if (isMonsterActionRowAvailable(row)) return row.id
+    }
   }
   return null
 }

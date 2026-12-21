@@ -16,8 +16,8 @@ const PICKER_PROJECTOR_EXEMPT = new Set([
   'character/components/proficiencies/picker/proficiency-picker-drawer.tsx',
 ])
 
-const FORBIDDEN_HEADING_ACTION_PATTERN =
-  /(?:CatalogCard|EntityCard|EntityAnatomyHost)[\s\S]{0,400}trailing=\{\{[\s\S]{0,120}kind:\s*['"]action['"][\s\S]{0,120}content:\s*<(?:Button|CatalogPickerSelectionActions)/
+const FORBIDDEN_ENTITY_TRAILING_ACTION_CONTENT_PATTERN =
+  /(?:CatalogCard|EntityCard|EntityAnatomyHost|trailing:\s*\{)[\s\S]{0,400}kind:\s*['"]action['"][\s\S]{0,160}content:/
 
 const LEGACY_DISPLAY_IMAGE_HELPERS = [
   'getContentImageUrl',
@@ -46,16 +46,14 @@ function featureImplementationFiles(): string[] {
 }
 
 describe('entity surface config guard', () => {
-  it('forbids heading inline Button actions on entity surfaces outside entity internals', () => {
+  it('forbids entity trailing kind action with legacy content in feature implementation files', () => {
     for (const path of featureImplementationFiles()) {
       const relativePath = relative(FEATURE_ROOT, path)
-      if (relativePath.startsWith('content/lib/entity/')) continue
-
       const source = readFileSync(path, 'utf8')
       expect(
         source,
-        `${relativePath} must use inlineAction instead of trailing action buttons on entity surfaces`,
-      ).not.toMatch(FORBIDDEN_HEADING_ACTION_PATTERN)
+        `${relativePath} must use the trailing action descriptor (label/onClick), not content`,
+      ).not.toMatch(FORBIDDEN_ENTITY_TRAILING_ACTION_CONTENT_PATTERN)
     }
   })
 

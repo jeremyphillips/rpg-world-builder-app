@@ -18,8 +18,6 @@ import {
   resolveDependentNestAlignmentClass,
 } from '../../../form/presentation/resolve-controller-dependent-anatomy.lib'
 import type { FieldRhythm } from './field.variants'
-import { borderStrength } from '../../border-strength/border-strength'
-
 export type {
   FieldContainerChromeOptions,
   SemanticSurfaceTone,
@@ -78,7 +76,6 @@ export function resolveDependentNestClasses(options: {
   const alignmentClassName = options.alignmentClassName ?? DEPENDENT_NEST_ALIGN_FIELD_EDGE_CLASS
   return cn(
     DEPENDENT_NEST_BLOCK_CLASS,
-    borderStrength('subtle'),
     alignmentClassName,
     DEPENDENT_NEST_RHYTHM_CLASS[options.rhythm],
     DEPENDENT_NEST_HOST_CLASS[options.surfaceHost],

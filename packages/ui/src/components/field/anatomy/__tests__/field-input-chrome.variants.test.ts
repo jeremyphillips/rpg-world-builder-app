@@ -18,8 +18,7 @@ describe('field-input-chrome.variants', () => {
   })
 
   it('uses grouped semantic shell class for composite wrappers', () => {
-    expect(fieldGroupedShellClasses).toContain(UI_FIELD_GROUP_BLOCK_CLASS)
-    expect(fieldGroupedShellClasses).toContain('grid')
+    expect(fieldGroupedShellClasses).toBe(UI_FIELD_GROUP_BLOCK_CLASS)
   })
 
   it('uses semantic invalid class for grouped shells', () => {

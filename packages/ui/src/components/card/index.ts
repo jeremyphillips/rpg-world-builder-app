@@ -5,6 +5,7 @@ export {
   CardTitle,
   CardDescription,
   CardContent,
+  type CardHeaderActionDescriptor,
   type CardHeaderModel,
   type CardProps,
   type NavigableCardProps,

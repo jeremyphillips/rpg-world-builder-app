@@ -25,6 +25,7 @@ function expectSurfaceRelativeNeutralBorderMix(block: string): void {
 describe('pill and badge surfaces', () => {
   const pillCss = readFileSync(join(statusDir, 'pill.css'), 'utf8')
   const badgeCss = readFileSync(join(statusDir, 'badge.css'), 'utf8')
+  const chipCss = readFileSync(join(statusDir, 'chip.css'), 'utf8')
   const uiBorderCss = readFileSync(join(statusDir, '../border-strength/ui-border.css'), 'utf8')
   const surfaceUtilitiesCss = readFileSync(
     join(stylesDir, 'surface-relative-chrome.utilities.css'),
@@ -57,14 +58,37 @@ describe('pill and badge surfaces', () => {
   })
 
   it('applies the surface-relative neutral border mix on each neutral appearance modifier', () => {
+    const sharedNeutralBorder = badgeCss.match(
+      /\.ui-badge--outline-neutral,\s*\n\s*\.ui-badge--soft-neutral,\s*\n\s*\.ui-badge--strong-neutral\s*\{[^}]+\}/,
+    )?.[0]
+    expect(sharedNeutralBorder).toBeDefined()
+    expectSurfaceRelativeNeutralBorderMix(sharedNeutralBorder!)
+    expect(sharedNeutralBorder).toContain('--ui-border-color:')
+
     for (const modifier of [
       'ui-badge--outline-neutral',
       'ui-badge--soft-neutral',
       'ui-badge--strong-neutral',
     ]) {
-      const block = badgeCss.match(new RegExp(`\\.${modifier}\\s*\\{[^}]+\\}`))?.[0]
-      expect(block, modifier).toBeDefined()
-      expect(block).toContain('--ui-pill-border: var(--ui-border-color)')
+      const block = badgeCss.match(new RegExp(`\\.${modifier}\\s*\\{[^}]+\\}`, 'g'))
+      const individualBlock = block?.find((candidate) =>
+        candidate.includes('--ui-pill-border: var(--ui-border-color)'),
+      )
+      expect(individualBlock, modifier).toBeDefined()
     }
+  })
+
+  it('folds removable chip border mix and standalone focus onto semantic selectors', () => {
+    const removable = chipCss.match(/\.ui-chip--removable\s*\{[^}]+\}/)?.[0]
+    expect(removable).toBeDefined()
+    expectSurfaceRelativeNeutralBorderMix(removable!)
+    expect(removable).toContain('--ui-pill-border: var(--ui-border-color)')
+
+    expect(chipCss).toMatch(
+      /\.ui-chip--interactive:focus-visible\s*\{[^}]*box-shadow:\s*var\(--ui-focus-ring-standalone\)/,
+    )
+    expect(chipCss).toMatch(
+      /\.ui-chip__remove:focus-visible\s*\{[^}]*box-shadow:\s*var\(--ui-focus-ring-standalone\)/,
+    )
   })
 })

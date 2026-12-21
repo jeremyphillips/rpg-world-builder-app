@@ -1,11 +1,16 @@
 import { useId, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { FormProvider, useForm } from 'react-hook-form'
-import type { FieldPath } from 'react-hook-form'
+import { FormProvider, useForm, useFormState, useWatch } from 'react-hook-form'
+import type { FieldPath, UseFormReturn } from 'react-hook-form'
 import type { GeneralTable, ProgressionTable } from '@rpg/contracts'
 import { ActionButton, Button, ConfirmDialog, DialogPanelScrollRegion, Modal } from '@rpg/ui'
-import { FormSectionProvider, useFormBodyUnsaved, useStandaloneFormBaseline } from '@rpg/ui/form'
+import {
+  FormSectionProvider,
+  FormSessionBaselineProvider,
+  useStandaloneFormBaseline,
+} from '@rpg/ui/form'
 
+import { useFormActionEnablement } from '@/lib/use-form-action-enablement'
 import { useUnsavedChangesConfirm } from '@/lib/use-unsaved-changes-confirm'
 
 import {
@@ -107,9 +112,6 @@ function TableBuilderModalContent({
 }: TableBuilderModalProps) {
   assertTableBuilderHostConfig(config)
 
-  const formId = useId()
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-
   const defaultValues = initialDraft ?? tableToDraftValues(config, value)
   const form = useForm<TableBuilderFormValues>({
     resolver: zodResolver(resolveTableBuilderFormSchema(config)),
@@ -117,9 +119,56 @@ function TableBuilderModalContent({
     mode: 'onSubmit',
   })
 
-  useStandaloneFormBaseline(form, defaultValues)
-  const isDirty = useFormBodyUnsaved({ control: form.control })
-  const unsavedChanges = useUnsavedChangesConfirm({ isDirty })
+  const sessionBaseline = useStandaloneFormBaseline(form, defaultValues)
+
+  return (
+    <FormSessionBaselineProvider value={sessionBaseline}>
+      <FormProvider {...form}>
+        <TableBuilderModalChrome
+          mode={mode}
+          config={config}
+          value={value}
+          form={form}
+          onSave={onSave}
+          onSaveDraft={onSaveDraft}
+          onOpenChange={onOpenChange}
+          onDelete={onDelete}
+        />
+      </FormProvider>
+    </FormSessionBaselineProvider>
+  )
+}
+
+type TableBuilderModalChromeProps = {
+  mode: TableBuilderModalMode
+  config: TableBuilderHostConfig
+  value?: TableBuilderSavedTable
+  form: UseFormReturn<TableBuilderFormValues>
+  onSave?: (table: TableBuilderSavedTable) => void
+  onSaveDraft?: (draft: TableBuilderFormValues) => void
+  onOpenChange: (open: boolean) => void
+  onDelete?: () => void
+}
+
+function TableBuilderModalChrome({
+  mode,
+  config,
+  value,
+  form,
+  onSave,
+  onSaveDraft,
+  onOpenChange,
+  onDelete,
+}: TableBuilderModalChromeProps) {
+  const formId = useId()
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const { isSubmitting } = useFormState({ control: form.control })
+  const kind = useWatch({ control: form.control, name: 'kind' })
+  const actionEnablement = useFormActionEnablement({ mode, pending: isSubmitting })
+  const unsavedChanges = useUnsavedChangesConfirm({ isDirty: actionEnablement.hasUnsavedEdits })
+  // Host kind mismatch must remain submittable so the guard can surface even when pristine.
+  const kindAllowed = config.allowedKinds.includes(kind)
+  const submitDisabled = kindAllowed ? actionEnablement.submitDisabled : isSubmitting
 
   const handleRequestClose = () => {
     unsavedChanges.request(() => onOpenChange(false))
@@ -166,32 +215,25 @@ function TableBuilderModalContent({
             description={TABLE_BUILDER_MODAL_DESCRIPTION}
           />
           <Modal.Body stableBody>
-            <FormProvider {...form}>
-              <TableBuilderHostConfigProvider config={config}>
-                <div className="relative flex min-h-0 flex-1 flex-col">
-                  <DialogPanelScrollRegion inset="innerLeading" viewportClassName="pb-0">
-                    <form id={formId} onSubmit={handleSubmit} noValidate>
-                      <FormSectionProvider density="compact">
-                        <TableBuilder
-                          form={form}
-                          config={config}
-                          mode={mode}
-                          withProviders={false}
-                        />
-                      </FormSectionProvider>
-                    </form>
-                  </DialogPanelScrollRegion>
-                  <TableBuilderExtendedProgressionDock />
-                </div>
-              </TableBuilderHostConfigProvider>
-            </FormProvider>
+            <TableBuilderHostConfigProvider config={config}>
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <DialogPanelScrollRegion inset="innerLeading" viewportClassName="pb-0">
+                  <form id={formId} onSubmit={handleSubmit} noValidate>
+                    <FormSectionProvider density="compact">
+                      <TableBuilder form={form} config={config} mode={mode} withProviders={false} />
+                    </FormSectionProvider>
+                  </form>
+                </DialogPanelScrollRegion>
+                <TableBuilderExtendedProgressionDock />
+              </div>
+            </TableBuilderHostConfigProvider>
           </Modal.Body>
           <Modal.Footer>
             <Modal.FooterActions>
               {showDelete ? (
                 <ActionButton
                   action="delete"
-                  variant="ghost"
+                  variant="destructive"
                   className={tableBuilderModalDeleteButtonClasses}
                   onClick={() => setConfirmingDelete(true)}
                 >
@@ -201,7 +243,7 @@ function TableBuilderModalContent({
               <Button type="button" variant="outline" onClick={handleRequestClose}>
                 {TABLE_BUILDER_CANCEL_LABEL}
               </Button>
-              <Button type="submit" form={formId}>
+              <Button variant="primary" type="submit" form={formId} disabled={submitDisabled}>
                 {mode === 'create'
                   ? TABLE_BUILDER_CREATE_SUBMIT_LABEL
                   : TABLE_BUILDER_EDIT_SUBMIT_LABEL}

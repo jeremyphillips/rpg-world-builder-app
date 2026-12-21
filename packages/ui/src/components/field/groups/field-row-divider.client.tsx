@@ -9,7 +9,7 @@ export interface FieldRowDividerProps {
   rhythm?: FieldRhythm
 }
 
-/** Vertical pipe between anatomy-grid row siblings — spacing owned by `mx-*` on the divider. */
+/** Vertical pipe between anatomy-grid row siblings — geometry on `ui-field-row-divider`. */
 export function FieldRowDivider({ tone, rhythm }: FieldRowDividerProps) {
   return (
     <div

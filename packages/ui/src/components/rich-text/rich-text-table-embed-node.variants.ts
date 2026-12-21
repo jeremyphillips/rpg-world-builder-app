@@ -29,5 +29,3 @@ export const richTextTableEmbedCardMetadataClasses = 'truncate text-sm'
 export const richTextTableEmbedCardActionsClasses = 'flex shrink-0 items-center gap-1'
 
 export const richTextTableEmbedCardIconClasses = 'shrink-0 text-muted-foreground'
-
-export const richTextTableEmbedRemoveButtonClasses = 'size-8'

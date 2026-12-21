@@ -15,6 +15,7 @@ describe('actionResolutionListVariants', () => {
     expect(classes).toContain('ui-panel--subtle')
     expect(classes).toContain('ui-panel--bleed')
     expect(classes).not.toContain('bg-sunken')
+    expect(classes).not.toMatch(/ui-border--/)
   })
 
   it('applies shared issue row chrome for every issue row state', () => {

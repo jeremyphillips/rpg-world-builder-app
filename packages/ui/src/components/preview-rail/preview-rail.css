@@ -1,14 +1,36 @@
 /*
  * PreviewRail bands. Perimeter is Panel when chrome is card.
- * Separators use ui-border--subtle on the element.
+ * Band separators fold the subtle border-color mix on the painting element.
+ * Fill (min-height 0 / flex 1 / overflow hidden) is the base rail contract —
+ * placement participation, not a variant. Card ink comes from Panel host composition.
  */
 @layer components {
+  .ui-preview-rail {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 0%;
+    overflow: hidden;
+  }
+
+  .ui-panel.ui-preview-rail {
+    color: var(--card-foreground);
+  }
+
   .ui-preview-rail__header,
   .ui-preview-rail__identity {
     flex-shrink: 0;
     padding-bottom: calc(var(--spacing) * 2.5);
     border-bottom-width: 1px;
     border-bottom-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-bottom-color: var(--ui-border-color);
   }
 
   .ui-preview-rail__header:has(+ [data-slot='preview-rail-identity']) {
@@ -20,6 +42,23 @@
     flex-shrink: 0;
     border-top-width: 1px;
     border-top-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-top-color: var(--ui-border-color);
+  }
+
+  .ui-preview-rail__facts-rule {
+    border-top-width: 1px;
+    border-top-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-top-color: var(--ui-border-color);
   }
 
   .ui-preview-rail__accordion {
@@ -27,15 +66,35 @@
     border-radius: var(--radius-md);
     border-width: 1px;
     border-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 
   .ui-preview-rail__accordion-item {
     border-bottom-width: 1px;
     border-bottom-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-bottom-color: var(--ui-border-color);
   }
 
   .ui-preview-rail__accordion-item:last-child {
     border-bottom-width: 0;
+  }
+
+  .ui-preview-rail__section-supporting {
+    width: 100%;
+  }
+
+  .ui-preview-rail__section-supporting--indented {
+    padding-inline-start: calc(1rem + calc(var(--spacing) * 2));
   }
 
   .ui-preview-rail__section-body {
@@ -45,6 +104,12 @@
     border-radius: var(--radius-md);
     border-width: 1px;
     border-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
     padding: calc(var(--spacing) * 3);
     background-color: var(--surface-faint);
   }

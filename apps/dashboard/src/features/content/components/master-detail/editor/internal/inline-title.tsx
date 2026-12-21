@@ -63,7 +63,7 @@ export function MasterDetailInlineTitleEditor({
   title: MasterDetailInlineTitle
   onAcquisitionEditApplied?: (fieldId: string) => void
 }) {
-  const path = `${namePrefix}.${title.field}`
+  const path = namePrefix ? `${namePrefix}.${title.field}` : title.field
   const { getValues, setValue } = useFormContext()
   const watched = useWatch({ name: path })
   const valueKey = storedText(watched)
@@ -78,6 +78,17 @@ export function MasterDetailInlineTitleEditor({
   const acquisitionAcknowledgedRef = useRef(false)
   const [editing, setEditing] = useState(() => Boolean(title.initialEdit))
   const [draft, setDraft] = useState(valueKey)
+  const standaloneTitleInvalid = namePrefix === '' && fieldIssue.invalid === true
+  const [wasStandaloneTitleInvalid, setWasStandaloneTitleInvalid] = useState(false)
+  // A standalone form has no body field for validation to reveal and focus.
+  if (standaloneTitleInvalid !== wasStandaloneTitleInvalid) {
+    setWasStandaloneTitleInvalid(standaloneTitleInvalid)
+    if (standaloneTitleInvalid) {
+      setDraft(valueKey)
+      setEditing(true)
+    }
+  }
+
   const label = TITLE_LABEL[title.mode]
   const inputId = `master-detail-title-${titleInputId}`
   const errorId = `${inputId}-error`

@@ -1,22 +1,57 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import {
   deriveMasterDetailAvailabilityState,
   resolveMasterDetailSelectionAfterHide,
 } from './master-detail-availability-state.lib'
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
+import {
+  readMasterDetailPanelShowUnavailable,
+  writeMasterDetailPanelShowUnavailable,
+  type MasterDetailPanelVisibilitySession,
+} from './master-detail-panel-visibility-session.lib'
 
 export function useMasterDetailAvailabilityFilter<T extends MasterDetailAvailabilityPresentation>({
   items,
   selectedRowId,
   onSelectedRowIdChange,
+  panelVisibilitySession,
 }: {
   items: readonly T[]
   selectedRowId: string | null
-  /** Called when an explicit Hide action moves selection off an unavailable row. */
-  onSelectedRowIdChange?: (rowId: string) => void
+  /**
+   * Called when Hide moves selection off an unavailable row, or when reconciliation clears
+   * selection (`null`).
+   */
+  onSelectedRowIdChange?: (rowId: string | null) => void
+  panelVisibilitySession?: MasterDetailPanelVisibilitySession
 }) {
-  const [showUnavailable, setShowUnavailable] = useState(false)
+  const [showUnavailable, setShowUnavailable] = useState(() =>
+    panelVisibilitySession ? readMasterDetailPanelShowUnavailable(panelVisibilitySession) : false,
+  )
+
+  const visibilityScopeKey = panelVisibilitySession?.scopeKey
+  const visibilityResetEpoch = panelVisibilitySession?.resetEpoch ?? 0
+
+  useEffect(() => {
+    if (!visibilityScopeKey) return
+    setShowUnavailable(
+      readMasterDetailPanelShowUnavailable({
+        scopeKey: visibilityScopeKey,
+        resetEpoch: visibilityResetEpoch,
+      }),
+    )
+  }, [visibilityResetEpoch, visibilityScopeKey])
+
+  const persistShowUnavailable = useCallback(
+    (next: boolean) => {
+      setShowUnavailable(next)
+      if (panelVisibilitySession) {
+        writeMasterDetailPanelShowUnavailable(panelVisibilitySession, next)
+      }
+    },
+    [panelVisibilitySession],
+  )
 
   const state = useMemo(
     () => deriveMasterDetailAvailabilityState(items, selectedRowId, showUnavailable),
@@ -24,21 +59,27 @@ export function useMasterDetailAvailabilityFilter<T extends MasterDetailAvailabi
   )
 
   const showUnavailableItems = useCallback(() => {
-    setShowUnavailable(true)
-  }, [])
+    persistShowUnavailable(true)
+  }, [persistShowUnavailable])
 
   const hideUnavailableItems = useCallback(() => {
     const nextSelectedRowId = resolveMasterDetailSelectionAfterHide(items, selectedRowId)
-    if (nextSelectedRowId) {
+    if (nextSelectedRowId !== undefined) {
       onSelectedRowIdChange?.(nextSelectedRowId)
     }
-    setShowUnavailable(false)
-  }, [items, onSelectedRowIdChange, selectedRowId])
+    persistShowUnavailable(false)
+  }, [items, onSelectedRowIdChange, persistShowUnavailable, selectedRowId])
+
+  const resetVisibilityToAvailableOnly = useCallback(() => {
+    persistShowUnavailable(false)
+  }, [persistShowUnavailable])
 
   return {
     showUnavailable,
     ...state,
     showUnavailableItems,
     hideUnavailableItems,
+    revealAllUnavailable: showUnavailableItems,
+    resetVisibilityToAvailableOnly,
   }
 }

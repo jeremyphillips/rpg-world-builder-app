@@ -90,8 +90,8 @@ describe('EntityCardStaticRenderer', () => {
     expect(container.querySelector('article')).toBeNull()
     const link = screen.getByRole('link', { name: 'Harbor District District' })
     expect(link).toHaveAttribute('href', '/locations/harbor')
-    expect(link).toHaveClass('ui-focus-ring')
-    expect(link).not.toHaveClass('ui-focus-ring--embedded')
+    expect(link).toHaveClass('ui-card--interactive')
+    expect(link).not.toHaveClass('ui-focus-ring')
     expect(container.getElementsByClassName('ui-nav-chevron')).toHaveLength(1)
   })
 

@@ -49,7 +49,7 @@ function RelaunchableModal(props: TableBuilderModalProps) {
 
   return (
     <div className="p-6">
-      <Button type="button" onClick={() => setOpen(true)}>
+      <Button variant="primary" type="button" onClick={() => setOpen(true)}>
         Open table builder
       </Button>
       {lastSaved ? (

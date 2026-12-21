@@ -16,10 +16,7 @@ import {
   SelectionOptionCardEmbeddedPanelRow,
   SelectionOptionCardEmbeddedPanelRowStatus,
 } from '../selection-option-card-embedded-panel.client'
-import {
-  SelectionOptionCard,
-  SelectionOptionCardHeaderAction,
-} from '../selection-option-card.client'
+import { SelectionOptionCard } from '../selection-option-card.client'
 
 const meta = {
   title: 'Forms/Controls/SelectionOptionCard',
@@ -38,9 +35,7 @@ type Story = StoryObj<typeof meta>
 export const SelectedSummary: Story = {
   args: {
     headerEyebrow: 'Selected package',
-    headerEndSlot: (
-      <SelectionOptionCardHeaderAction label="Change package" onClick={() => undefined} />
-    ),
+    headerAction: { label: 'Change package', onClick: () => undefined },
   },
 }
 
@@ -93,18 +88,22 @@ export const SelectedWithEmbedded: Story = {
   },
 }
 
+/** Compact selected package with Change + overflow menu (Quick NPC–style). */
 export const SelectedSummaryCompact: Story = {
   args: {
     density: 'compact',
     headerEyebrow: 'Selected package',
-    headerEndSlot: (
-      <SelectionOptionCardHeaderAction
-        label="Change package"
-        density="compact"
-        onClick={() => undefined}
-      />
-    ),
+    headerAction: { label: 'Change package', onClick: () => undefined },
   },
+  render: (args) => (
+    <SelectionOptionCard
+      {...args}
+      headerMenu={{
+        triggerLabel: 'Package actions',
+        items: [{ kind: 'action', id: 'reset', label: 'Reset package', onSelect: () => undefined }],
+      }}
+    />
+  ),
 }
 
 export const VisualParityComparison: Story = {
@@ -137,13 +136,7 @@ export const VisualParityComparison: Story = {
         description="Includes a martial weapon, shield, and explorer pack."
         summaryLines={['Gold remaining: 12 gp', 'Items selected: 4']}
         headerEyebrow="Selected package"
-        headerEndSlot={
-          <SelectionOptionCardHeaderAction
-            label="Change package"
-            density="compact"
-            onClick={() => undefined}
-          />
-        }
+        headerAction={{ label: 'Change package', onClick: () => undefined }}
       />
     </div>
   ),
@@ -170,13 +163,10 @@ function CompactStateTransitionDemo() {
           selected
           density="compact"
           headerEyebrow="Selected package"
-          headerEndSlot={
-            <SelectionOptionCardHeaderAction
-              label="Change package"
-              density="compact"
-              onClick={() => setSelected(false)}
-            />
-          }
+          headerAction={{
+            label: 'Change package',
+            onClick: () => setSelected(false),
+          }}
           label={label}
           description={description}
           summaryLines={summaryLines}

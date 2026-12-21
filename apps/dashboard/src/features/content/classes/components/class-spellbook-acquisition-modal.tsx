@@ -384,7 +384,7 @@ function ClassSpellbookAcquisitionModalContent({
               <Button type="button" variant="outline" onClick={handleRequestClose}>
                 {CANCEL_LABEL}
               </Button>
-              <Button type="submit" form={formId}>
+              <Button variant="primary" type="submit" form={formId}>
                 {SAVE_LABEL}
               </Button>
             </Modal.FooterActions>

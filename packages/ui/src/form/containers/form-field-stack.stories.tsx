@@ -53,7 +53,9 @@ function DetachedFormModalDemo() {
             <Button type="button" variant="outline">
               Cancel
             </Button>
-            <Button type="button">Apply</Button>
+            <Button variant="primary" type="button">
+              Apply
+            </Button>
           </Modal.FooterActions>
         </Modal.Footer>
       </Modal.Content>

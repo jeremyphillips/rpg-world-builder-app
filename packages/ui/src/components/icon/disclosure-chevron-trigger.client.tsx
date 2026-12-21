@@ -15,7 +15,7 @@ export function DisclosureChevronTrigger({ label }: { label: string }): React.JS
           type="button"
           variant="ghost"
           size="icon-xs"
-          className="shrink-0 p-0"
+          className="shrink-0"
           aria-label={label}
         >
           <DisclosureIndicator size="md" />

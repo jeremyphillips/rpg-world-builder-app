@@ -13,7 +13,7 @@ type CampaignRecoveryPromotionCardProps = {
 export function CampaignRecoveryPromotionCard({ promotion }: CampaignRecoveryPromotionCardProps) {
   const variant =
     promotion.actionLabel && isCampaignOnboardingPrimaryAction(promotion.actionLabel)
-      ? 'default'
+      ? 'primary'
       : 'outline'
 
   const action =

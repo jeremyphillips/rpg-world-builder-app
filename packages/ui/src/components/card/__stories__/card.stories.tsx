@@ -38,7 +38,7 @@ export const DefaultCard: Story = {
       footer={
         <>
           <Button variant="ghost">Cancel</Button>
-          <Button>Create</Button>
+          <Button variant="primary">Create</Button>
         </>
       }
     >

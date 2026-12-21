@@ -7,6 +7,13 @@ form toggle state, and feature-specific producers.
 Generic status chrome lives in `@rpg/ui` (`Alert`, status tokens). Dashboard
 shared lib: [`apps/dashboard/src/lib/availability/`](../src/lib/availability/).
 
+Broad **Available** / **Unavailable** labels, tones, and indicators for body
+rows, master-detail headers, vocabulary availability, customization comparisons,
+and campaign-access table filters are owned by
+[`availability-status-summary.lib.ts`](../src/lib/campaign-availability/availability-status-summary.lib.ts)
+(`AVAILABILITY_STATUS_*`, `selectAvailabilityStatus`, `resolveAvailabilityStatusLabel`).
+Feature modules import that owner — do not duplicate the literal strings.
+
 ## Model
 
 ```ts
@@ -170,17 +177,18 @@ Shared presentation lives under [`campaign-access/`](../src/features/content/lib
 and [`master-detail/`](../src/features/content/lib/master-detail/)
 (`collection-availability/` for Show/Hide rails, `embedded/` for FormEmbedded access adapters):
 
-| Piece                                                                       | Role                                                                                                                                                                                                                                                                                         |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `availability-count-summary.lib` + `buildAvailabilityCountSupplement`       | Shared count semantics + Show/Hide actions. **Stable** master-detail rails use pair counts (`3 available`, `2 unavailable`, or `3 available · 2 unavailable`; nothing when empty). **Conditional** overview tables omit implied availability beside the result count                         |
-| `resolveBroadAvailabilityPresentation`                                      | Broad `Available` / `Unavailable` header copy — **no** player-access detail                                                                                                                                                                                                                  |
-| `MasterDetailAvailabilityPresentation`                                      | Thin list + editor contract (`rowId`, `isAvailable`, `statusLabel`)                                                                                                                                                                                                                          |
-| `deriveMasterDetailAvailabilityState` + `useMasterDetailAvailabilityFilter` | Default-hide unavailable rows; pin the selected row when it becomes unavailable (expires on another selection); Show/Hide from `hiddenUnavailableCount` (no Show when only the pinned row is hidden); explicit Hide moves selection next/previous available or empty detail when none remain |
-| `MasterDetailAvailabilityHeaderLine`                                        | Editor line 3: `● Available` / inactive unavailable + **Change** (consumer opens dialog)                                                                                                                                                                                                     |
+| Piece                                                                                                                                          | Role                                                                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolveAvailabilityVisibilitySummary` + `buildAvailabilityCountSupplement` (re-export of `buildMasterDetailAvailabilityVisibilitySupplement`) | Unified visibility line on master-detail rails: when mode is `available` and `unavailableCount > 0`, renders `N unavailable` with **Show** / **Hide** (`AvailabilityVisibilitySupplement`). Omitted when every row is available or unavailable rows are already shown. Pair-count helpers in `availability-count-summary.lib` remain for overview/table copy elsewhere — not the rail supplement. |
+| `resolveBroadAvailabilityPresentation`                                                                                                         | Broad `Available` / `Unavailable` header copy — **no** player-access detail                                                                                                                                                                                                                                                                                                                       |
+| `MasterDetailAvailabilityPresentation`                                                                                                         | Thin list + editor contract (`rowId`, `isAvailable`, `statusLabel`)                                                                                                                                                                                                                                                                                                                               |
+| `deriveMasterDetailAvailabilityState` + `useMasterDetailAvailabilityFilter`                                                                    | Default-hide unavailable rows (**no list pinning** — unavailable rows never stay visible just because they are selected); `reconcileMasterDetailCollectionSelection` keeps selection in the visible projection or moves/clears it; explicit **Hide** can advance off an unavailable selection                                                                                                     |
+| `MasterDetailPanelVisibilitySession`                                                                                                           | Optional `scopeKey` + `resetEpoch` on embedded editors — persists Show/Hide across form remounts; bumping `resetEpoch` (parent reset/discard) returns to available-only                                                                                                                                                                                                                           |
+| `MasterDetailAvailabilityCapability` + `MasterDetailEditorShell`                                                                               | Central policy (`unsupported` / `boolean` / `access-settings` / `restricted`); menu toggle for booleans; unavailable status only in the header (no positive availability line)                                                                                                                                                                                                                    |
 
 **Nested API consumer:** subclasses via [`NestedResourceMasterDetailEditor`](../src/features/content/components/master-detail/nested-resource/nested-resource-master-detail-editor.tsx) (subsystem barrel; restricted to this tab) on [`ClassSubclassesTab`](../src/features/content/classes/components/class-subclasses-tab.tsx).
 
-**Form-embedded consumers** use [`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded/form-embedded-master-detail-editor.tsx) with `access={{ kind: 'availability', fieldName: 'available' }}` — broad header + availability-only dialog:
+**Form-embedded consumers** use [`FormEmbeddedMasterDetailEditor`](../src/features/content/components/master-detail/form-embedded/form-embedded-master-detail-editor.tsx) with `access={{ kind: 'availability', fieldName: 'available' }}` — ellipsis **Available in campaign** toggle (specialized rows keep staged dialogs):
 
 - class **Features** (`classBodyFeatureSchema.available`)
 - class **Character creation** starting choices
@@ -268,8 +276,8 @@ filters in picker modules. See `dashboardContentPickerPolicyGuards` in
 | **Heritage options** | `heritage.options[]` | body `campaignAccess`    | **local** child access          | `resolveEffectiveCampaignAccess(parent, child)` |
 | **Species traits**   | `traits[]`           | body `available?`        | **local** `available !== false` | inherit species + trait boolean                 |
 
-**Local vs effective authoring:** the left rail, counts, and pin use **local child
-state** only — making a species unavailable does **not** hide heritage rows that
+**Local vs effective authoring:** the left rail, visibility filter, and panel session use
+**local child state** only — making a species unavailable does **not** hide heritage rows that
 remain locally available. Effective narrowing surfaces in the editor header/dialog
 copy and in runtime filtering.
 

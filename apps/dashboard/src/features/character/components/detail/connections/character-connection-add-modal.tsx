@@ -475,6 +475,7 @@ export function CharacterConnectionAddModal({
             </Button>
             {step !== 'entity' ? (
               <Button
+                variant="primary"
                 type="button"
                 disabled={
                   pending ||

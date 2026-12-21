@@ -39,7 +39,7 @@ export function ContentOverviewShell({
   const resolvedActions =
     actions ??
     (newHref ? (
-      <ButtonLink link={<Link to={newHref} />} size="sm">
+      <ButtonLink variant="primary" link={<Link to={newHref} />} size="sm">
         {newLabel}
       </ButtonLink>
     ) : undefined)

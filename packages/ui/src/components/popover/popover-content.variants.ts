@@ -1,5 +1,4 @@
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 
 /** Radix open/close motion. Stays utilities; not part of the content chrome. */
 export const popoverContentMotionClasses =
@@ -8,7 +7,7 @@ export const popoverContentMotionClasses =
 export const tooltipContentMotionClasses =
   'data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=delayed-open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2'
 
-export type PopoverContentTone = 'menu' | 'popover' | 'tooltip' | 'filter'
+export type PopoverContentTone = 'menu' | 'popover' | 'tooltip' | 'filter' | 'select'
 
 /** Pointer box for `PopoverContent` when `arrow` is true. Radix adds this height to `sideOffset`. */
 export const overlayArrowWidth = 20
@@ -26,7 +25,7 @@ export const overlayArrowPath = 'M2.61 2.5 L10 9.5 L17.39 2.5'
 export function popoverContentVariants({
   tone = 'popover',
 }: { tone?: PopoverContentTone } = {}): string {
-  return cn('ui-popover-content', `ui-popover-content--${tone}`, borderStrength(), 'shadow-md')
+  return cn('ui-popover-content', `ui-popover-content--${tone}`, 'shadow-md')
 }
 
 export const POPOVER_CONTENT_CLASS_SPECS = [

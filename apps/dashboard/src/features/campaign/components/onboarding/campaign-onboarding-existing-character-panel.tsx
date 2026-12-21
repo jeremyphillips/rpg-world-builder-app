@@ -163,6 +163,7 @@ export function CampaignOnboardingExistingCharacterPanel({
           Back
         </Button>
         <Button
+          variant="primary"
           type="button"
           disabled={!selectedCharacter?.eligibility.eligible || completeOnboarding.isPending}
           onClick={() => void handleSubmit()}

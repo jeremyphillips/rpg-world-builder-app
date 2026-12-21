@@ -78,8 +78,8 @@ describe('tableToDraft', () => {
 
     const rowAt3 = draft.rows[1]
     expect(rowAt3?.cells[usesColumn!.key]).toBe('3')
-    // Sparse: Rage Damage has no breakpoint at level 3 — blank cell, not a copy.
-    expect(rowAt3?.cells[damageColumn!.key]).toBeUndefined()
+    // Dense blanks: missing breakpoints are empty drafts so inputs match baseline.
+    expect(rowAt3?.cells[damageColumn!.key]).toBe('')
   })
 
   it('maps dice entries to count/faces drafts', () => {

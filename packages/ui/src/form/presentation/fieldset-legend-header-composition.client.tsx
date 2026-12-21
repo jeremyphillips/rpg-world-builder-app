@@ -37,7 +37,6 @@ export type FieldsetLegendChromeProps = {
   hintId?: string
   action?: ReactNode
   legendLabelChrome?: ReactNode
-  inFlowLegend?: boolean
   collapsible?: boolean
   open?: boolean
   onToggle?: () => void
@@ -132,7 +131,6 @@ export function FieldsetLegendHeaderComposition(props: FieldsetLegendHeaderCompo
     required,
     showVisibleLabel = true,
     omitLabel = false,
-    inFlowLegend: _inFlowLegend = false,
     collapsible = false,
     open,
     onToggle,

@@ -149,7 +149,8 @@ describe('SearchBar', () => {
     )
 
     const input = screen.getByRole('searchbox', { name: 'Search choices' })
-    expect(input.className).toContain('border-0')
-    expect(input.className).toContain('bg-transparent')
+    expect(input.className).toContain('ui-search-bar__embedded-input')
+    expect(input.className).not.toContain('border-0')
+    expect(input.className).not.toContain('bg-transparent')
   })
 })

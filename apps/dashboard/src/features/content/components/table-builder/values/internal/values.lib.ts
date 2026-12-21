@@ -1,7 +1,9 @@
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
 import {
+  TABLE_BUILDER_FIELD_ARRAY_KEY,
   createTableBuilderRowKey,
+  densifyTableBuilderRowCells,
   parseLevelDraft,
   resolveRowSortMove,
   type TableBuilderColumnDraft,
@@ -43,7 +45,11 @@ export type TableBuilderValuesState = {
 export function useTableBuilderValues(allowedLevels: readonly number[]): TableBuilderValuesState {
   const config = useTableBuilderHostConfig()
   const form = useFormContext<TableBuilderFormValues>()
-  const fieldArray = useFieldArray({ control: form.control, name: 'rows' })
+  const fieldArray = useFieldArray({
+    control: form.control,
+    name: 'rows',
+    keyName: TABLE_BUILDER_FIELD_ARRAY_KEY,
+  })
   const fixedLevels = config.rows === 'fixedLevels'
 
   const kind = useWatch({ control: form.control, name: 'kind' }) ?? 'levelProgression'
@@ -70,12 +76,13 @@ export function useTableBuilderValues(allowedLevels: readonly number[]): TableBu
   }
 
   function handleAddRow() {
+    const cells = densifyTableBuilderRowCells(columns)
     if (includeLevel) {
       if (nextLevel === undefined) return
-      fieldArray.append({ level: String(nextLevel), cells: {} })
+      fieldArray.append({ key: createTableBuilderRowKey(), level: String(nextLevel), cells })
       return
     }
-    fieldArray.append({ key: createTableBuilderRowKey(), cells: {} })
+    fieldArray.append({ key: createTableBuilderRowKey(), cells })
   }
 
   return {

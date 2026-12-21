@@ -29,7 +29,8 @@ export type SplitButtonMenuGroup = {
   items: readonly SplitButtonMenuItem[]
 }
 
-export type SplitButtonProps = Omit<ButtonForwardingProps, 'children'> & {
+export type SplitButtonProps = Omit<ButtonForwardingProps, 'children' | 'variant'> & {
+  variant?: ButtonForwardingProps['variant']
   label: string
   onPrimaryClick: () => void
   showLeadingIcon?: boolean

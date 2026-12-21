@@ -1,36 +1,22 @@
-import { useFormBodyUnsaved } from '@rpg/ui/form'
+import type { Control, FieldValues } from 'react-hook-form'
 
-export interface UseContentFormActionStateOptions {
-  mode: 'create' | 'edit'
-  pending: boolean
-  readOnly?: boolean
-}
+import {
+  useFormActionEnablement,
+  type FormActionEnablement,
+  type UseFormActionEnablementOptions,
+} from '@/lib/use-form-action-enablement'
 
-export interface ContentFormActionState {
-  submitDisabled: boolean
-  discardDisabled: boolean
-  hasUnsavedEdits: boolean
-}
+export type UseContentFormActionStateOptions<TFieldValues extends FieldValues = FieldValues> =
+  UseFormActionEnablementOptions<TFieldValues>
 
-/** Catalog create/edit footer enablement — create pending-only; edit uses session baseline divergence. */
-export function useContentFormActionState({
-  mode,
-  pending,
-  readOnly = false,
-}: UseContentFormActionStateOptions): ContentFormActionState {
-  const hasUnsavedEdits = useFormBodyUnsaved()
+export type ContentFormActionState = FormActionEnablement
 
-  if (mode === 'create') {
-    return {
-      submitDisabled: pending || readOnly,
-      discardDisabled: pending,
-      hasUnsavedEdits: false,
-    }
-  }
-
-  return {
-    submitDisabled: pending || readOnly || !hasUnsavedEdits,
-    discardDisabled: pending || readOnly || !hasUnsavedEdits,
-    hasUnsavedEdits,
-  }
+/**
+ * Catalog create/edit footer enablement — thin alias of
+ * {@link useFormActionEnablement} for content shells.
+ */
+export function useContentFormActionState<TFieldValues extends FieldValues = FieldValues>(
+  options: UseContentFormActionStateOptions<TFieldValues> & { control?: Control<TFieldValues> },
+): ContentFormActionState {
+  return useFormActionEnablement(options)
 }

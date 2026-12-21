@@ -1,7 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { borderStrength } from '../../border-strength/border-strength'
 import { dialogPanelFill, dialogPanelGeometry } from '../panel/dialog-panel.variants'
 
 /**
@@ -11,7 +10,6 @@ import { dialogPanelFill, dialogPanelGeometry } from '../panel/dialog-panel.vari
 export const sheetContentVariants = cva(
   cn(
     'ui-dialog-panel fixed z-50 shadow-lg data-[state=closed]:duration-150 data-[state=open]:duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out',
-    borderStrength(),
   ),
   {
     variants: {

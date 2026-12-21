@@ -22,11 +22,13 @@ import { Eyebrow } from '../typography/eyebrow'
 import { Heading } from '../typography/heading'
 import { Text } from '../typography/text'
 import { SemanticText } from '../typography/semantic-text/semantic-text'
+import { InlineInactiveStatus } from '../status/inline-inactive-status.client'
 import { StatusDot } from '../status/status-dot'
 import { StatusIcon } from '../status/status-icon.client'
 import type { StatusIconVariant } from '../status/status-icon.variants'
 import { InlineMetadata } from '../typography/inline-metadata'
 import { MetadataList } from '../metadata-list/metadata-list'
+import { plainTextFromStoredContent } from '../rich-text/rich-text-html'
 import type {
   PreviewRailAvailability,
   PreviewRailChrome,
@@ -36,7 +38,7 @@ import type {
   PreviewRailStatusPanelVariant,
   PreviewRailStatusTone,
 } from './preview-rail.types'
-import { previewRailLayoutVariants, previewRailSectionInsetVariants } from './preview-rail.variants'
+import { previewRailSectionInsetVariants } from './preview-rail.variants'
 
 const PreviewRailContext = React.createContext<PreviewRailChrome>('card')
 
@@ -51,17 +53,13 @@ export type PreviewRailProps = React.ComponentPropsWithoutRef<'aside'> & {
 
 function PreviewRailRoot({
   chrome = 'card',
-  layout = 'default',
+  // Retained for callers; fill is the base `.ui-preview-rail` contract, not a modifier.
+  layout: _layout = 'default',
   className,
   children,
   ...props
 }: PreviewRailProps) {
-  const classes = cn(
-    'ui-preview-rail flex min-w-0 w-full flex-col',
-    previewRailLayoutVariants({ layout }),
-    chrome === 'card' && 'text-card-foreground',
-    className,
-  )
+  const classes = cn('ui-preview-rail', className)
 
   return (
     <PreviewRailContext.Provider value={chrome}>
@@ -87,7 +85,7 @@ function PreviewRailHeader({ title, badge }: PreviewRailHeaderProps) {
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__header ui-border--subtle">
+    <div className="ui-preview-rail__header">
       <div
         className={cn(
           'flex items-center justify-between gap-2',
@@ -159,13 +157,15 @@ function PreviewRailAvailabilityLine({
 }: PreviewRailAvailabilityLineProps) {
   return (
     <Text as="p" variant="caption" className="mt-1 flex min-w-0 items-center gap-1.5">
-      {available ? (
-        <StatusDot tone="success" size="sm" />
-      ) : (
-        <Icon name="circle-slash" size="md" className="shrink-0 text-semantic-warning" />
-      )}
+      {available ? <StatusDot tone="success" size="sm" /> : null}
       <InlineMetadata role="supporting" density="compact" wrap={false} className="min-w-0 flex-1">
-        <InlineMetadata.Item className="font-medium">{statusLabel}</InlineMetadata.Item>
+        {available ? (
+          <InlineMetadata.Item className="font-medium">{statusLabel}</InlineMetadata.Item>
+        ) : (
+          <InlineMetadata.Item>
+            <InlineInactiveStatus label={statusLabel} size="sm" />
+          </InlineMetadata.Item>
+        )}
         {detail ? (
           <InlineMetadata.Item truncate className="truncate">
             {detail}
@@ -188,7 +188,7 @@ function PreviewRailIdentity({ media, name, status, facts }: PreviewRailIdentity
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__identity ui-border--subtle" data-slot="preview-rail-identity">
+    <div className="ui-preview-rail__identity" data-slot="preview-rail-identity">
       <div
         className={cn('flex flex-col gap-4', previewRailSectionInsetVariants({ chrome }), 'pt-4')}
       >
@@ -211,7 +211,7 @@ function PreviewRailIdentity({ media, name, status, facts }: PreviewRailIdentity
         </div>
         {facts && facts.length > 0 ? (
           <>
-            <div className="border-t ui-border--subtle" />
+            <div className="ui-preview-rail__facts-rule" />
             <PreviewRailFacts facts={facts} />
           </>
         ) : null}
@@ -275,7 +275,7 @@ function PreviewRailSections({
         value={value}
         onValueChange={onValueChange}
         defaultValue={defaultValue}
-        className="ui-preview-rail__accordion ui-border--subtle"
+        className="ui-preview-rail__accordion"
       >
         {children}
       </Accordion>
@@ -289,6 +289,8 @@ export type PreviewRailSectionProps = {
   marker?: PreviewRailSectionMarker
   status?: string
   statusTone?: PreviewRailStatusTone
+  /** Optional row under the section label (for example modification counts). */
+  supporting?: React.ReactNode
   /** When false, the row is static — no chevron and no accordion panel. Default: true. */
   expandable?: boolean
   children?: React.ReactNode
@@ -340,24 +342,76 @@ function PreviewRailSectionRowChrome({
   )
 }
 
+function PreviewRailSectionSupporting({
+  marker,
+  supporting,
+}: {
+  marker?: PreviewRailSectionMarker
+  supporting: React.ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'ui-preview-rail__section-supporting',
+        marker && 'ui-preview-rail__section-supporting--indented',
+      )}
+    >
+      {supporting}
+    </div>
+  )
+}
+
+function PreviewRailSectionLabelStack({
+  label,
+  marker,
+  status,
+  statusTone,
+  supporting,
+  trailing,
+}: {
+  label: string
+  marker?: PreviewRailSectionMarker
+  status?: string
+  statusTone?: PreviewRailStatusTone
+  supporting?: React.ReactNode
+  trailing?: React.ReactNode
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-0 leading-none">
+      <div className="flex w-full items-center gap-2 leading-none">
+        <PreviewRailSectionRowChrome
+          label={label}
+          marker={marker}
+          status={status}
+          statusTone={statusTone}
+          trailing={trailing}
+        />
+      </div>
+      {supporting ? <PreviewRailSectionSupporting marker={marker} supporting={supporting} /> : null}
+    </div>
+  )
+}
+
 function PreviewRailSection({
   id,
   label,
   marker,
   status,
   statusTone,
+  supporting,
   expandable = true,
   children,
 }: PreviewRailSectionProps) {
   if (!expandable) {
     return (
-      <div className="ui-preview-rail__accordion-item ui-border--subtle">
-        <div className="flex w-full cursor-default items-center justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-inherit">
-          <PreviewRailSectionRowChrome
+      <div className="ui-preview-rail__accordion-item">
+        <div className="flex w-full cursor-default flex-col justify-start gap-0 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-inherit">
+          <PreviewRailSectionLabelStack
             label={label}
             marker={marker}
             status={status}
             statusTone={statusTone}
+            supporting={supporting}
             trailing={<span aria-hidden className="size-[length:var(--icon-glyph-md)] shrink-0" />}
           />
         </div>
@@ -366,13 +420,14 @@ function PreviewRailSection({
   }
 
   return (
-    <AccordionItem value={id} className="ui-preview-rail__accordion-item ui-border--subtle">
-      <AccordionTrigger className="flex flex-1 items-center justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis hover:text-foreground/80 hover:no-underline">
-        <PreviewRailSectionRowChrome
+    <AccordionItem value={id} className="ui-preview-rail__accordion-item">
+      <AccordionTrigger className="flex flex-1 items-start justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-foreground/80 hover:no-underline">
+        <PreviewRailSectionLabelStack
           label={label}
           marker={marker}
           status={status}
           statusTone={statusTone}
+          supporting={supporting}
         />
       </AccordionTrigger>
       <AccordionContent className="[&>div]:px-3 [&>div]:pb-3 [&>div]:pt-1">
@@ -388,12 +443,19 @@ export type PreviewRailSectionBodyProps = {
   children?: React.ReactNode
 }
 
+function resolvePreviewRailDescription(description: React.ReactNode): React.ReactNode {
+  if (typeof description !== 'string') return description
+  return plainTextFromStoredContent(description, { collapseWhitespace: true })
+}
+
 function PreviewRailSectionBody({ description, facts, children }: PreviewRailSectionBodyProps) {
+  const plainDescription = resolvePreviewRailDescription(description)
+
   return (
-    <div className="ui-preview-rail__section-body ui-border--subtle">
-      {description ? (
+    <div className="ui-preview-rail__section-body">
+      {plainDescription ? (
         <Text as="p" variant="caption" className="line-clamp-2">
-          {description}
+          {plainDescription}
         </Text>
       ) : null}
       {facts && facts.length > 0 ? <PreviewRailFacts facts={facts} density="compact" /> : null}
@@ -494,7 +556,7 @@ function PreviewRailFooter({
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__footer ui-border--subtle">
+    <div className="ui-preview-rail__footer">
       <div
         className={cn(
           'flex flex-col gap-4 py-4',

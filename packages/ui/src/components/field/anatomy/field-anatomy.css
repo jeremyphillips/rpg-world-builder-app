@@ -22,7 +22,22 @@
   .ui-field-anatomy {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
     row-gap: var(--field-region-gap, calc(var(--spacing) * 1.5));
+  }
+
+  .ui-field-anatomy--legend-out-of-flow {
+    row-gap: 0;
+  }
+
+  .ui-field-set {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
   }
 
   .ui-field-anatomy--xs,
@@ -36,7 +51,29 @@
   }
 
   [data-field-row-participant] {
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-row: span 3;
     row-gap: var(--field-region-gap, calc(var(--spacing) * 1.5));
+  }
+
+  [data-field-row-participant] > .ui-field__heading {
+    grid-row-start: 1;
+    grid-row-end: 2;
+    align-self: end;
+    min-width: 0;
+  }
+
+  [data-field-row-participant] > [data-field-control-region] {
+    grid-row-start: 2;
+    grid-row-end: 3;
+    min-width: 0;
+  }
+
+  [data-field-row-participant] > .ui-field__message {
+    grid-row-start: 3;
+    grid-row-end: 4;
+    min-width: 0;
   }
 
   .ui-field__message {
@@ -71,5 +108,9 @@
     flex-direction: column;
     min-width: 0;
     width: 100%;
+  }
+
+  [data-field-recommendation] .ui-button--text {
+    text-decoration-line: none;
   }
 }

@@ -99,6 +99,8 @@ export function EquipmentDetail({ family }: EquipmentDetailProps) {
       isError={isError}
       items={equipment}
       itemId={equipmentId}
+      contentTypeKey="equipment"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('equipment')}
       notFoundLabel={formatContentNotFoundMessage('equipment')}
     >

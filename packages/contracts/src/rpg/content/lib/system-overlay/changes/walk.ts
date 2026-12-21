@@ -10,6 +10,7 @@ import {
   overlayTouchesField,
   storedCollectionAt,
 } from '../resolve-core'
+import { overlayBodyRowAvailabilityValuesDiffer } from '../../campaign-access/body-row-availability'
 import { overlayValueEqual } from '../value-equal'
 import type { OverlayChangeSink } from './sinks'
 import { createFieldChangeCollector } from './sinks'
@@ -85,11 +86,19 @@ function indexRowsById(
   return map
 }
 
+function fieldPathEndsWithAvailability(path: string): boolean {
+  return path === 'available' || path.endsWith('.available')
+}
+
 function valuesDiffer(
   seedValue: unknown,
   effectiveValue: unknown,
   presence: OverlayPresence,
+  path?: string,
 ): boolean {
+  if (path && fieldPathEndsWithAvailability(path)) {
+    return overlayBodyRowAvailabilityValuesDiffer(seedValue, effectiveValue)
+  }
   if (presence === 'nullable' || presence === 'nullish') {
     return !overlayValueEqual(seedValue, effectiveValue)
   }
@@ -137,7 +146,7 @@ function walkScalarOrAtomic(
   path: string,
   sink: OverlayChangeSink,
 ): void {
-  if (valuesDiffer(seedValue, effectiveValue, policy.presence)) {
+  if (valuesDiffer(seedValue, effectiveValue, policy.presence, path)) {
     emitValueChange(sink, path, seedValue, effectiveValue)
   }
 }
@@ -149,7 +158,7 @@ function walkValueList(
   path: string,
   sink: OverlayChangeSink,
 ): void {
-  if (valuesDiffer(seedValue, effectiveValue, policy.presence)) {
+  if (valuesDiffer(seedValue, effectiveValue, policy.presence, path)) {
     emitValueChange(sink, path, seedValue, effectiveValue)
   }
 }

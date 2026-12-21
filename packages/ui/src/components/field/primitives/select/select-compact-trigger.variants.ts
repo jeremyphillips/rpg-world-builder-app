@@ -1,14 +1,11 @@
 import { cn } from '../../../../lib/utils'
 import type { FieldDigits } from '../../anatomy/field-digit-metrics'
 import type { FieldSize } from '../../anatomy/field-root.lib'
-import { fieldSizeTypographyClasses } from '../../anatomy/field-sizing.variants'
-import {
-  fieldControlTriggerCursorClasses,
-  fieldControlTriggerVariants,
-} from '../../anatomy/field-control.variants'
+import { fieldControlTriggerVariants } from '../../anatomy/field-control.variants'
 import {
   resolveFieldGroupCaretSlotClass,
   resolveFieldGroupSizeClass,
+  UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
 } from '../../groups/field-group.styles'
 import {
   groupedSegmentShellClasses,
@@ -21,20 +18,9 @@ import {
   type GroupedValueSlotTrailing,
 } from '../../groups/grouped-segment.variants'
 
-export const selectDigitValueMinWidthVariants = {
-  1: 'min-w-[calc(1*1ch)]',
-  2: 'min-w-[calc(2*1ch)]',
-  3: 'min-w-[calc(3*1ch)]',
-  4: 'min-w-[calc(4*1ch)]',
-  5: 'min-w-[calc(5*1ch)]',
-} as const satisfies Record<FieldDigits, string>
-
-const selectValueSlotGridClasses = 'grid items-center'
-
-const SELECT_VALUE_SLOT_GHOST =
-  'invisible col-start-1 row-start-1 whitespace-nowrap pointer-events-none select-none'
-
-const SELECT_VALUE_SLOT_OVERLAY = 'col-start-1 row-start-1 min-w-0 truncate text-left'
+function selectValueDigitsClass(digits: FieldDigits): string {
+  return `ui-select-value--digits-${digits}`
+}
 
 export type { GroupedValueSlotPosition, GroupedValueSlotTrailing }
 
@@ -66,12 +52,9 @@ export function selectTriggerShellClasses(
   options: { grouped: boolean; groupedPosition: 'start' | 'end' },
 ): string {
   if (options.grouped) {
-    return cn(
-      groupedSelectSegmentShellClasses(size, options.groupedPosition, {
-        surfaceRole: options.groupedPosition === 'end' ? 'unit' : 'value',
-      }),
-      fieldControlTriggerCursorClasses,
-    )
+    return groupedSelectSegmentShellClasses(size, options.groupedPosition, {
+      surfaceRole: options.groupedPosition === 'end' ? 'unit' : 'value',
+    })
   }
 
   return cn(fieldControlTriggerVariants({ size }), 'items-stretch')
@@ -92,30 +75,27 @@ export function groupedValueSlotClasses(
   })
 
   if (options.digits != null) {
-    return cn(
-      'flex shrink-0 items-center text-left tabular-nums',
-      padding,
-      selectDigitValueMinWidthVariants[options.digits],
-    )
+    return cn(padding, 'shrink-0 tabular-nums', selectValueDigitsClass(options.digits))
   }
 
   if (options.textSizing) {
-    return cn(padding, selectValueSlotGridClasses, 'shrink-0 items-center')
+    return cn(padding, 'ui-select-value', 'shrink-0')
   }
 
+  // Fill only for standalone prose triggers; grouped slots stay content-sized so joined
+  // pairs keep intrinsic segment width and caret columns inside the shell.
   return cn(
-    'flex min-h-0 min-w-0 w-full items-center text-left',
     padding,
-    options.prose && 'flex-1',
+    options.prose && options.position === 'standalone' && UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
   )
 }
 
-export function selectValueSlotGhostClasses(size: FieldSize): string {
-  return cn(SELECT_VALUE_SLOT_GHOST, fieldSizeTypographyClasses[size])
+export function selectValueSlotGhostClasses(_size: FieldSize): string {
+  return 'ui-select-value__ghost'
 }
 
 export function selectValueSlotOverlayClasses(): string {
-  return SELECT_VALUE_SLOT_OVERLAY
+  return 'ui-select-value__overlay'
 }
 
 export function selectCaretSlotClasses(

@@ -621,7 +621,7 @@ describe('optional disclosure group context', () => {
 
     render(<Harness />)
     const add = screen.getByRole('button', { name: 'Add bonus' })
-    expect(add.className).toContain('ui-button__text--sm')
+    expect(add.className).toContain('ui-button--sm')
     await user.click(add)
     expectLegendCompact('Bonus')
     expect(screen.getByRole('textbox', { name: 'Amount' })).toHaveClass('ui-field-control--sm')

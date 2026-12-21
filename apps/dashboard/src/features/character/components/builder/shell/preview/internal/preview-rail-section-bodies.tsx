@@ -32,7 +32,7 @@ import {
 } from './preview-section-content'
 function PreviewStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border px-2 py-1.5">
+    <div className="dash-builder-stat dash-builder-stat--compact">
       <dt className="text-style-caption">{label}</dt>
       <dd className="text-style-label">{value}</dd>
     </div>
@@ -138,7 +138,7 @@ export function CharacterBuilderPreviewAbilitiesBody({
         {ABILITY_IDS.map((ability) => {
           const entry = preview.abilityScores[ability]
           return (
-            <div key={ability} className="rounded-md border border-border px-2 py-1.5">
+            <div key={ability} className="dash-builder-stat dash-builder-stat--compact">
               <dt className="text-style-caption">{ability.toUpperCase()}</dt>
               <dd className="text-style-label">
                 {formatPreviewAbilityCell(entry?.score, entry?.modifier)}

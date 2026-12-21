@@ -1,6 +1,7 @@
 import {
   createTableBuilderColumnKey,
   createTableBuilderRowKey,
+  densifyTableBuilderRowCells,
   type TableBuilderColumnDraft,
   type TableBuilderFormValues,
 } from './table-builder-draft'
@@ -42,11 +43,14 @@ export function createFixedLevelsTableBuilderDraft(
     rows: allowedLevels.map((level) => ({
       key: createTableBuilderRowKey(),
       level: String(level),
-      cells: Object.fromEntries(
-        columns.map((column) => {
-          const seeded = options.seedRowCells?.(level, column.key)
-          return [column.key, seeded === undefined ? undefined : seeded]
-        }),
+      cells: densifyTableBuilderRowCells(
+        columns,
+        Object.fromEntries(
+          columns.flatMap((column) => {
+            const seeded = options.seedRowCells?.(level, column.key)
+            return seeded === undefined ? [] : [[column.key, seeded]]
+          }),
+        ),
       ),
     })),
   }

@@ -87,7 +87,7 @@ export const Default: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open picker
         </Button>
         <CatalogPickerSheet
@@ -101,7 +101,11 @@ export const Default: Story = {
               </Text>
             ),
           }}
-          footer={<Button onClick={() => setOpen(false)}>Done</Button>}
+          footer={
+            <Button variant="primary" onClick={() => setOpen(false)}>
+              Done
+            </Button>
+          }
         />
       </>
     )
@@ -180,7 +184,7 @@ export const AuxiliaryActionWithFooter: Story = {
       onAction: () => undefined,
     },
     footer: (
-      <Button type="button" disabled>
+      <Button variant="primary" type="button" disabled>
         Link location
       </Button>
     ),

@@ -207,7 +207,7 @@
     {
       "kind": "subclass-choice",
       "id": "barbarian-subclass",
-      "name": "Barbarian Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

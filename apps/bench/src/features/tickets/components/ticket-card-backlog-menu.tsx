@@ -27,8 +27,8 @@ export function TicketCardBacklogMenu({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-7 shrink-0"
+          size="icon-md"
+          className="shrink-0"
           aria-label={`Actions for ${ticket.key}`}
           disabled={isPending}
           onClick={(event) => event.stopPropagation()}

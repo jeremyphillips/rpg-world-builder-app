@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { SemanticText, Text } from '@rpg/ui'
-import { FormItems, type FormItem } from '@rpg/ui/form'
+import type { FormItem } from '@rpg/ui/form'
 
 import { AvailabilityAlert, type Availability } from '@/lib/availability'
 import type { FacingHostConfig } from '../../../facing/facing-host-config.types'
 import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from '../../../lib/master-detail/field-array/use-master-detail-array'
 import { MasterDetailRowPrefixProvider } from '../../../lib/master-detail/detail-body/master-detail-row-prefix.context'
-import type { DetailOverflowMenuEntry } from '../../../lib/detail/detail-overflow-actions'
+import type { MasterDetailAvailabilityDialogHost } from '../../../lib/master-detail/availability/master-detail-availability-dialog-host.types'
+import type { MasterDetailRowMenuExtensions } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
 import {
   MasterDetailEditorShell,
   type MasterDetailEditorIdentity,
@@ -53,13 +54,9 @@ export interface MasterDetailEditorPanelProps {
   selectedIdentity?: MasterDetailEditorIdentity
   campaignId?: string
   rowAvailability?: Availability
-  /** Availability-only dialog fields — rendered sr-only beside the row form. */
-  availabilityFormItems?: FormItem[]
-  /** Override RHF prefix for availability dialog fields (defaults to row prefix). */
-  availabilityNamePrefix?: string
+  availabilityDialogHost?: MasterDetailAvailabilityDialogHost
   availabilityDialogRef?: RefObject<HTMLDivElement | null>
-  /** Extra overflow entries, such as Move to, rendered after availability and duplicate. */
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
   /** Shell-rendered notice and focus anchor outside the detail-body rhythm stack. */
   contextNotice?: MasterDetailContextNotice
   /** Shell-owned player-facing preview for the selected structured row. */
@@ -102,9 +99,6 @@ interface MasterDetailSelectedRowEditorProps {
   selectedIndex: number
   campaignId?: string
   rowAvailability?: Availability
-  availabilityFormItems?: FormItem[]
-  availabilityNamePrefix?: string
-  availabilityDialogRef?: RefObject<HTMLDivElement | null>
   contextNotice?: MasterDetailContextNotice
   facing?: FacingHostConfig
   inlineTitleField?: MasterDetailInlineTitle['field']
@@ -120,17 +114,13 @@ function MasterDetailSelectedRowEditor({
   selectedIndex,
   campaignId,
   rowAvailability,
-  availabilityFormItems,
-  availabilityNamePrefix,
-  availabilityDialogRef,
   contextNotice,
   facing,
   inlineTitleField,
   fieldSections,
   spellPicker,
-}: MasterDetailSelectedRowEditorProps) {
-  const resolvedAvailabilityNamePrefix = availabilityNamePrefix ?? `${fieldName}.${selectedIndex}`
-
+  detailFieldsDisabled = false,
+}: MasterDetailSelectedRowEditorProps & { detailFieldsDisabled?: boolean }) {
   const rowPrefix = `${fieldName}.${selectedIndex}`
 
   const leadingItemFields = fieldSections?.leading ?? []
@@ -140,15 +130,6 @@ function MasterDetailSelectedRowEditor({
     <MasterDetailRowPrefixProvider value={rowPrefix}>
       {rowAvailability?.status === 'inactive' && campaignId ? (
         <AvailabilityAlert availability={rowAvailability} context={{ campaignId }} />
-      ) : null}
-      {availabilityFormItems ? (
-        <div ref={availabilityDialogRef} className="sr-only" aria-hidden={false}>
-          <FormItems
-            items={availabilityFormItems}
-            idPrefix={`${idPrefix}-${selectedFieldId}-availability`}
-            namePrefix={resolvedAvailabilityNamePrefix}
-          />
-        </div>
       ) : null}
       {renderContextNotice(contextNotice)}
       <MasterDetailDetailBody
@@ -160,6 +141,7 @@ function MasterDetailSelectedRowEditor({
         namePrefix={rowPrefix}
         inlineTitleField={inlineTitleField}
         spellPicker={spellPicker}
+        detailFieldsDisabled={detailFieldsDisabled}
       />
     </MasterDetailRowPrefixProvider>
   )
@@ -180,10 +162,9 @@ export function MasterDetailEditorPanel({
   selectedIdentity,
   campaignId,
   rowAvailability,
-  availabilityFormItems,
-  availabilityNamePrefix,
+  availabilityDialogHost,
   availabilityDialogRef,
-  overflowActions,
+  rowMenuExtensions,
   contextNotice,
   facing,
   fieldSections,
@@ -227,6 +208,11 @@ export function MasterDetailEditorPanel({
   }, [acknowledgeAcquisition, awaitingTitle, lastAddedFieldId, selectedFieldId])
 
   const visibleFields = omitInlineTitleField(itemFields, inlineTitle?.field)
+  const detailFieldsDisabled = Boolean(
+    selectedIdentity &&
+    selectedIdentity.availabilityCapability.kind !== 'unsupported' &&
+    !selectedIdentity.availabilityCapability.presentation.isAvailable,
+  )
 
   return (
     <MasterDetailEditorShell
@@ -244,7 +230,9 @@ export function MasterDetailEditorPanel({
         })
       }
       onDuplicate={onDuplicate}
-      overflowActions={overflowActions}
+      rowMenuExtensions={rowMenuExtensions}
+      availabilityDialogHost={availabilityDialogHost}
+      availabilityDialogRef={availabilityDialogRef}
       bodyRef={bodyRef}
     >
       {hasSelectedRow && selectedFieldId && selectedIndex !== null ? (
@@ -256,14 +244,12 @@ export function MasterDetailEditorPanel({
           selectedIndex={selectedIndex}
           campaignId={campaignId}
           rowAvailability={rowAvailability}
-          availabilityFormItems={availabilityFormItems}
-          availabilityNamePrefix={availabilityNamePrefix}
-          availabilityDialogRef={availabilityDialogRef}
           contextNotice={contextNotice}
           facing={facing}
           inlineTitleField={inlineTitle?.field}
           fieldSections={fieldSections}
           spellPicker={spellPicker}
+          detailFieldsDisabled={detailFieldsDisabled}
         />
       ) : null}
     </MasterDetailEditorShell>

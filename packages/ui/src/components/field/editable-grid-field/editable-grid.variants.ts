@@ -1,19 +1,23 @@
-export const editableGridTableVariants = 'table-fixed w-auto caption-bottom text-sm'
+import {
+  UI_TABLE_COMPACT_CELL_CLASS,
+  UI_TABLE_COMPACT_COL_HEAD_CLASS,
+  UI_TABLE_COMPACT_COL_HEAD_INNER_CLASS,
+  UI_TABLE_COMPACT_STICKY_CELL_CLASS,
+  UI_TABLE_COMPACT_STICKY_HEAD_CLASS,
+} from '../../data-table/table-compact.styles'
 
-/** Compact column width for level labels and numeric/select cells (~70px). */
+/** Fixed-layout table — width comes from column cells; caption below the grid. */
+export const editableGridTableVariants = 'ui-table ui-table--fixed w-auto'
 
-export const editableGridStickyHeaderVariants =
-  'sticky left-0 z-20 w-[70px] max-w-[70px] bg-background px-2 text-center font-semibold text-foreground shadow-[1px_0_0_0_var(--border)]'
+export const editableGridStickyHeaderVariants = UI_TABLE_COMPACT_STICKY_HEAD_CLASS
 
-export const editableGridStickyCellVariants =
-  'sticky left-0 z-10 w-[70px] max-w-[70px] bg-background px-2 text-center font-medium text-foreground shadow-[1px_0_0_0_var(--border)] group-hover:bg-row-hover'
+export const editableGridStickyCellVariants = UI_TABLE_COMPACT_STICKY_CELL_CLASS
 
-export const editableGridDataCellVariants = 'w-[70px] max-w-[70px] p-2 text-center'
+export const editableGridDataCellVariants = UI_TABLE_COMPACT_CELL_CLASS
 
-export const editableGridHeaderCellVariants = 'w-[70px] max-w-[70px] px-2 text-center align-top'
+export const editableGridHeaderCellVariants = UI_TABLE_COMPACT_COL_HEAD_CLASS
 
-export const editableGridColumnHeaderVariants =
-  'flex flex-col items-center gap-1 text-xs leading-tight'
+export const editableGridColumnHeaderVariants = UI_TABLE_COMPACT_COL_HEAD_INNER_CLASS
 
 /** Fills the fixed-width table cell without growing the column. */
 export const editableGridControlVariants = 'w-full min-w-0'

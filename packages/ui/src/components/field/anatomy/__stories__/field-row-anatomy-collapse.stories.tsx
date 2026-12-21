@@ -42,9 +42,11 @@ function AnatomyRow({
         style={
           {
             ...presentation.style,
-            '--row-cols': fieldRowCollapsed
+            '--field-row-cols': fieldRowCollapsed
               ? collapsedGridColumns
-              : (presentation.style as Record<string, string | number | undefined>)['--row-cols'],
+              : (presentation.style as Record<string, string | number | undefined>)[
+                  '--field-row-cols'
+                ],
           } as React.CSSProperties
         }
         data-field-row-collapsed={fieldRowCollapsedAttr}

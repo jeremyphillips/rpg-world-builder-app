@@ -514,7 +514,7 @@ describe('classFormDef round-trips', () => {
     const features = classFormDef.createDefaultValues?.features ?? []
     expect(features.map((f) => f.level)).toEqual(['3', '4', '8', '12', '16'])
     expect(features.map((f) => f.name)).toEqual([
-      'New Class Subclass',
+      'Subclass Choice',
       'Ability Score Improvement',
       'Ability Score Improvement',
       'Ability Score Improvement',

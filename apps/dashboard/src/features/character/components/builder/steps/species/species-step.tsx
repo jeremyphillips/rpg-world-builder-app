@@ -305,6 +305,7 @@ export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: 
                     {SELECTED_SPECIES_LABEL}
                   </Badge>
                   <Button
+                    variant="primary"
                     type="button"
                     onClick={() => {
                       setDetailsSpeciesId(null)
@@ -321,6 +322,7 @@ export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: 
               )
             ) : (
               <Button
+                variant="primary"
                 type="button"
                 onClick={() => {
                   if (!detailsSpeciesId) return

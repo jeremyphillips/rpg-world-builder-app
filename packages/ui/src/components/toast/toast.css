@@ -20,6 +20,12 @@
     --ui-surface-bg: var(--surface-lift);
     --surface-current: var(--surface-lift);
     background-color: var(--ui-surface-bg);
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 
   .ui-toast--success {

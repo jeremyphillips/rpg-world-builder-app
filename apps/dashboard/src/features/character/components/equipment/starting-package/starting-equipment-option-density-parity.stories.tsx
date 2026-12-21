@@ -1,13 +1,7 @@
 import * as React from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import {
-  Button,
-  RadioGroup,
-  RadioOptionCard,
-  SelectionOptionCard,
-  SelectionOptionCardHeaderAction,
-} from '@rpg/ui'
+import { Button, RadioGroup, RadioOptionCard, SelectionOptionCard } from '@rpg/ui'
 
 import {
   EQUIPMENT_CHANGE_PACKAGE_LABEL,
@@ -42,13 +36,10 @@ function StartingEquipmentDensityParityDemo() {
           selected
           density="compact"
           headerEyebrow={EQUIPMENT_SELECTED_PACKAGE_EYEBROW}
-          headerEndSlot={
-            <SelectionOptionCardHeaderAction
-              label={EQUIPMENT_CHANGE_PACKAGE_LABEL}
-              density="compact"
-              onClick={() => setSelected(false)}
-            />
-          }
+          headerAction={{
+            label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
+            onClick: () => setSelected(false),
+          }}
           label={PACKAGE_LABEL}
           description={PACKAGE_DESCRIPTION}
           summaryLines={PACKAGE_SUMMARY_LINES}

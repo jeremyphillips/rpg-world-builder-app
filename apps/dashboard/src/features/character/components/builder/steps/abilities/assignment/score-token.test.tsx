@@ -26,7 +26,11 @@ describe('ScoreToken', () => {
     )
 
     const token = screen.getByRole('button', { name: 'Score 15' })
-    expect(token).toHaveClass('bg-card', 'border-border', 'cursor-grab')
+    expect(token).toHaveClass(
+      'dash-score-token',
+      'dash-score-token--surface-token',
+      'dash-score-token--interactive',
+    )
     expect(token).toHaveTextContent('15')
   })
 
@@ -44,9 +48,9 @@ describe('ScoreToken', () => {
     )
 
     const token = screen.getByRole('button', { name: 'Dexterity score 14' })
-    expect(token).toHaveClass('bg-transparent', 'px-0', 'w-fit', 'hover:px-4', 'hover:py-2')
-    expect(token).not.toHaveClass('bg-card', 'px-4')
-    expect(token).toHaveClass('cursor-grab')
+    expect(token).toHaveClass('dash-score-token--plain', 'dash-score-token--assigned')
+    expect(token).not.toHaveClass('dash-score-token--surface-token')
+    expect(token).toHaveClass('dash-score-token--interactive')
   })
 
   it('renders placeholder without grab affordance or button role', () => {
@@ -61,7 +65,9 @@ describe('ScoreToken', () => {
 
     expect(screen.getByText(abilitiesFormCopy.dropScoreHere)).toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
-    expect(screen.getByText(abilitiesFormCopy.dropScoreHere)).not.toHaveClass('cursor-grab')
+    expect(screen.getByText(abilitiesFormCopy.dropScoreHere)).not.toHaveClass(
+      'dash-score-token--interactive',
+    )
   })
 
   it('hides the drag source visually while keeping it mounted', () => {
@@ -79,8 +85,8 @@ describe('ScoreToken', () => {
     )
 
     const token = screen.getByRole('button', { name: 'Dexterity score 14' })
-    expect(token).toHaveClass('invisible', 'opacity-0')
-    expect(token).not.toHaveClass('bg-card')
+    expect(token).toHaveClass('dash-score-token--source-hidden')
+    expect(token).not.toHaveClass('dash-score-token--surface-token')
   })
 
   it('applies token surface when dragging assigned score', () => {
@@ -98,7 +104,7 @@ describe('ScoreToken', () => {
     )
 
     const token = screen.getByRole('button', { name: 'Dexterity score 14' })
-    expect(token).toHaveClass('bg-card', 'border-border', 'opacity-40', 'px-4', 'py-2')
+    expect(token).toHaveClass('dash-score-token--surface-token', 'dash-score-token--dragging')
   })
 
   it('renders drag overlay with token surface and no button role', () => {
@@ -107,7 +113,7 @@ describe('ScoreToken', () => {
     )
 
     const token = container.querySelector('[aria-hidden="true"]')
-    expect(token).toHaveClass('bg-card', 'shadow-lg', 'pointer-events-none')
+    expect(token).toHaveClass('dash-score-token--surface-token', 'dash-score-token--overlay')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 

@@ -159,7 +159,14 @@ export function QuickNpcPackageCustomizationPanel({
           <Button type="button" variant="text" size="xs" onClick={onCancel}>
             {QUICK_NPC_CANCEL_LABEL}
           </Button>
-          <Button ref={saveButtonRef} type="button" size="xs" disabled={!dirty} onClick={onSave}>
+          <Button
+            variant="primary"
+            ref={saveButtonRef}
+            type="button"
+            size="xs"
+            disabled={!dirty}
+            onClick={onSave}
+          >
             {QUICK_NPC_SAVE_CUSTOMIZATION_LABEL}
           </Button>
         </div>

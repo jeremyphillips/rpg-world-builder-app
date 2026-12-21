@@ -20,8 +20,19 @@ describe('OptionalDisclosureAction', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Add note' })
-    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button__text--sm')
-    expect(button).not.toHaveClass('hover:bg-accent')
+    expect(button).toHaveClass(
+      'ui-button',
+      'ui-button--text',
+      'ui-button--sm',
+      'ui-button--content-align-start',
+      'shrink-0',
+    )
+    expect(button).not.toHaveClass(
+      'text-foreground',
+      'text-action-standalone',
+      'font-body-emphasis',
+      'hover:bg-accent',
+    )
   })
 
   it('renders inline clear styling and invokes click', async () => {
@@ -40,7 +51,12 @@ describe('OptionalDisclosureAction', () => {
     )
 
     const button = screen.getByRole('button', { name: 'Remove note' })
-    expect(button).toHaveClass('text-foreground', 'text-action-standalone', 'ui-button__text--xs')
+    expect(button).toHaveClass('ui-button', 'ui-button--text', 'ui-button--xs', 'shrink-0')
+    expect(button).not.toHaveClass(
+      'text-foreground',
+      'text-action-standalone',
+      'font-body-emphasis',
+    )
     await user.click(button)
     expect(onClick).toHaveBeenCalledOnce()
   })

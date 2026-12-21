@@ -14,10 +14,11 @@ describe('Tabs', () => {
     )
 
     const tablist = screen.getByRole('tablist', { name: 'Sections' })
-    expect(tablist).toHaveClass('ui-tabs__list', 'ui-tabs__list--line', 'ui-border--default')
+    expect(tablist).toHaveClass('ui-tabs__list', 'ui-tabs__list--line')
+    expect(tablist).not.toHaveClass('ui-border--default')
 
     const tab = screen.getByRole('tab', { name: 'A' })
-    expect(tab).toHaveClass('ui-tabs__trigger', 'ui-tabs__trigger--line', 'ui-focus-ring')
+    expect(tab).toHaveClass('ui-tabs__trigger', 'ui-tabs__trigger--line')
   })
 
   it('omits appearance modifiers for none variant', () => {
@@ -34,7 +35,7 @@ describe('Tabs', () => {
     expect(tablist).not.toHaveClass('ui-tabs__list--line', 'ui-tabs__list--pill')
 
     const tab = screen.getByRole('tab', { name: 'A' })
-    expect(tab).toHaveClass('ui-tabs__trigger', 'ui-focus-ring')
+    expect(tab).toHaveClass('ui-tabs__trigger')
     expect(tab).not.toHaveClass('ui-tabs__trigger--line', 'ui-tabs__trigger--pill')
   })
 

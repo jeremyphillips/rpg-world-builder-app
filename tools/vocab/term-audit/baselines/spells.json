@@ -2863,7 +2863,7 @@
       "column": 32,
       "context": "test_expectation",
       "disposition": "unknown",
-      "value": "spell-level-tabs__trigger",
+      "value": "dash-spell-level-tabs__trigger",
       "variantForms": ["singular"]
     },
     {
@@ -2881,7 +2881,7 @@
       "column": 54,
       "context": "unknown",
       "disposition": "unknown",
-      "value": "spell-level-tabs__trigger ui-border--default",
+      "value": "dash-spell-level-tabs__trigger",
       "variantForms": ["singular"]
     },
     {
@@ -2890,7 +2890,7 @@
       "column": 23,
       "context": "unknown",
       "disposition": "unknown",
-      "value": "spell-level-tabs__ordinal",
+      "value": "dash-spell-level-tabs__ordinal",
       "variantForms": ["singular"]
     },
     {

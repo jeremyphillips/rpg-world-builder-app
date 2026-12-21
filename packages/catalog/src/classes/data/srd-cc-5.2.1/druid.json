@@ -316,7 +316,7 @@
     {
       "kind": "subclass-choice",
       "id": "druid-subclass",
-      "name": "Druid Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

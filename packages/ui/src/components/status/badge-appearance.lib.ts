@@ -33,10 +33,9 @@ export function badgeAppearanceToneClasses(appearance: BadgeAppearance, tone: Ba
   return BADGE_APPEARANCE_TONE_CLASSES[appearance][tone]
 }
 
-/** Neutral borders use the surface-relative mix from `ui-border--default`. */
+/** Neutral pill borders resolve `--ui-border-color` from appearance modifiers in `badge.css`. */
 export function badgeSurfaceClasses(appearance: BadgeAppearance, tone: BadgeTone): string {
-  const appearanceClass = badgeAppearanceToneClasses(appearance, tone)
-  return tone === 'neutral' ? `${appearanceClass} ui-border--default` : appearanceClass
+  return badgeAppearanceToneClasses(appearance, tone)
 }
 
 /** twMerge group — badge appearance × tone modifiers. */

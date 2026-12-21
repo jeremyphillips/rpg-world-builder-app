@@ -17,7 +17,7 @@ export type SortMenuProps<T extends string = string> = {
   /** Accessible context for the trigger; default `Sort by`. Current selection is appended. */
   label?: string
   variant?: 'ghost' | 'outline'
-  size?: 'default' | 'sm'
+  size?: 'md' | 'sm'
   disabled?: boolean
   className?: string
 }

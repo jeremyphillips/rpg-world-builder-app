@@ -1,3 +1,4 @@
+import { collectActiveFormItemBindings, findFormItemBindingConflict } from '@rpg/ui/form'
 import {
   MONSTER_ACTION_KINDS,
   monsterSectionAllowsKind,
@@ -117,6 +118,15 @@ describe('monster action authoring route coverage', () => {
           section,
           action,
         } as unknown as MonsterActionDetailFieldsInput)
+
+        const row = { ...action, omittedComponents: ['verbal'] }
+        const path = section === 'legendaryActions' ? 'legendaryActions.actions' : section
+        const values =
+          section === 'legendaryActions'
+            ? { legendaryActions: { actions: [row] } }
+            : { [section]: [row] }
+        const bindings = collectActiveFormItemBindings(fields, values, `${path}.0`)
+        expect(findFormItemBindingConflict(bindings), `${section} → ${kind}`).toBeUndefined()
 
         if (fields.length === 0) {
           gaps.push(waiverKey)

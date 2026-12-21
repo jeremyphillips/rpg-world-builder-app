@@ -53,6 +53,7 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
   const rows = useEmbeddedMasterDetailRows<TRow>({
     formCtx,
     fieldName,
+    idPrefix,
     editor,
     itemFields,
     itemNoun,
@@ -69,17 +70,30 @@ export function useFormEmbeddedMasterDetailEditorBody<TRow = Record<string, unkn
   )
 
   const handleAvailabilitySelectionChange = useCallback(
-    (rowId: string) => {
+    (rowId: string | null) => {
+      if (!rowId) return
       const row = rows.allRows.find((entry) => entry.item.id === rowId)
       if (row) editor.select(row.formIndex)
     },
     [editor, rows.allRows],
   )
 
+  const panelVisibilitySession = useMemo(
+    () =>
+      access
+        ? {
+            scopeKey: `${input.formCtx.entityId ?? 'draft'}:${fieldName}`,
+            resetEpoch: input.formCtx.masterDetailVisibilityResetEpoch ?? 0,
+          }
+        : undefined,
+    [access, fieldName, input.formCtx.entityId, input.formCtx.masterDetailVisibilityResetEpoch],
+  )
+
   const collection = useMasterDetailCollectionAvailability({
     items: availabilityItems,
     selectedId: access ? rows.selectedDomainId : null,
     onSelectedIdChange: access ? handleAvailabilitySelectionChange : undefined,
+    panelVisibilitySession,
   })
 
   const visibleRows = useMemo(() => {

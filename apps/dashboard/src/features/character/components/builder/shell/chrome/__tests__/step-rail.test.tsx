@@ -46,6 +46,29 @@ describe('CharacterBuilderStepRail', () => {
     )
   })
 
+  it('keeps step chrome on dash-character-builder hosts without utility weight or focus recipes', () => {
+    render(
+      <CharacterBuilderStepRail
+        draft={createEmptyCharacterBuilderDraft()}
+        currentStepId="species"
+        {...railProps}
+      />,
+    )
+
+    const activeStep = screen.getByRole('button', { name: /Species, current step/i })
+    expect(activeStep).toHaveClass(
+      'dash-character-builder__step',
+      'dash-character-builder__step--active',
+    )
+    expect(activeStep).not.toHaveClass('font-medium', 'min-w-0', 'ui-focus-ring')
+    expect(activeStep.className).not.toMatch(/focus-visible:ring/)
+
+    const label = activeStep.querySelector('.dash-character-builder__step-label')
+    expect(label).toBeTruthy()
+    expect(label).toHaveClass('dash-character-builder__step-label')
+    expect(label).not.toHaveClass('font-medium', 'min-w-0')
+  })
+
   it('maps step statuses to shared StatusIcon variants', () => {
     const { container } = render(
       <CharacterBuilderStepRail

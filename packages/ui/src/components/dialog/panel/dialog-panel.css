@@ -3,6 +3,12 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
   }
 
   .ui-dialog-panel--fill-background {

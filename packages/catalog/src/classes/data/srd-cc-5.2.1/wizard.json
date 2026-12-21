@@ -356,7 +356,7 @@
     {
       "kind": "subclass-choice",
       "id": "wizard-subclass",
-      "name": "Wizard Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

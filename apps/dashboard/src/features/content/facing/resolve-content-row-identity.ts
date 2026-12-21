@@ -11,7 +11,7 @@ import {
   resolveCreatureTraitAssignmentDisplayName,
   resolveLabeledDefinitionDisplayName,
   resolveTraitDisplayName,
-  subclassChoiceFeatureLabel,
+  resolveClassFeatureName,
   type ContentTrait,
   presentActionReference,
 } from '@rpg/contracts'
@@ -250,7 +250,10 @@ function classFeatureBinding(
   if (row.kind === 'subclass-choice') {
     return {
       identity: resolveLabeledDefinitionDisplayName(
-        subclassChoiceFeatureLabel(className ?? 'Class'),
+        resolveClassFeatureName(
+          { kind: 'subclass-choice', name: typeof row.name === 'string' ? row.name : undefined },
+          className ?? '',
+        ),
       ),
       editField: null,
     }

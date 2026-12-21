@@ -68,7 +68,7 @@ const TabsContent = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <TabsPrimitive.Content
     ref={ref}
-    className={cn('ui-tabs__content ui-focus-ring data-[state=inactive]:hidden', className)}
+    className={cn('ui-tabs__content data-[state=inactive]:hidden', className)}
     {...props}
   />
 ))

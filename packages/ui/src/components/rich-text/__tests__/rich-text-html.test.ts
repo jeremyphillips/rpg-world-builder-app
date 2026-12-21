@@ -4,6 +4,7 @@ import {
   extractRichTextContent,
   looksLikeRichTextHtml,
   normalizeRichTextHtml,
+  plainTextFromStoredContent,
   richTextHtmlEquals,
 } from '../rich-text-html'
 
@@ -52,5 +53,20 @@ describe('looksLikeRichTextHtml', () => {
 
   it('returns false for markdown', () => {
     expect(looksLikeRichTextHtml('## Heading')).toBe(false)
+  })
+})
+
+describe('plainTextFromStoredContent', () => {
+  it('strips TipTap HTML and leaves plain strings', () => {
+    expect(plainTextFromStoredContent('<p>Animated bones that serve necromancers.</p>')).toBe(
+      'Animated bones that serve necromancers.',
+    )
+    expect(plainTextFromStoredContent('Plain description')).toBe('Plain description')
+  })
+
+  it('collapses whitespace for compact previews', () => {
+    expect(
+      plainTextFromStoredContent('<p>Line one</p><p>Line two</p>', { collapseWhitespace: true }),
+    ).toBe('Line one Line two')
   })
 })

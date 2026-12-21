@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-import { Button, cn, Icon } from '@rpg/ui'
+import { Button, Icon } from '@rpg/ui'
 
 import { GLOBAL_SEARCH_COPY } from '../../lib/global-search-copy'
 
@@ -28,20 +28,19 @@ export const GlobalSearchTrigger = React.forwardRef<HTMLButtonElement, GlobalSea
         ref={ref}
         type="button"
         variant="ghost"
-        size="icon"
+        size="icon-md"
         aria-label={GLOBAL_SEARCH_COPY.triggerLabel}
         aria-controls={ariaControls}
         aria-expanded={ariaExpanded}
         disabled={disabled}
         onClick={onOpen}
-        className={cn(
-          'relative shrink-0 hover:bg-accent hover:text-accent-foreground md:w-auto md:min-w-[7.5rem] md:justify-start md:gap-2 md:px-3',
-          className,
-        )}
+        className={
+          className ? `dash-global-search-trigger ${className}` : 'dash-global-search-trigger'
+        }
       >
         <Icon name="search" size="owner" className="dash-global-search-trigger__icon" />
-        <span className="hidden text-sm md:inline">{GLOBAL_SEARCH_COPY.triggerLabel}</span>
-        <span className="hidden text-style-caption md:inline">
+        <span className="dash-global-search-trigger__label">{GLOBAL_SEARCH_COPY.triggerLabel}</span>
+        <span className="dash-global-search-trigger__hint">
           {GLOBAL_SEARCH_COPY.triggerShortcutHint}
         </span>
       </Button>

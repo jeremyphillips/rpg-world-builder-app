@@ -3,9 +3,20 @@ import { describe, expect, it } from 'vitest'
 import {
   AVAILABILITY_STATUS_AVAILABLE,
   AVAILABILITY_STATUS_UNAVAILABLE,
+  resolveAvailabilityStatusLabel,
   resolveAvailabilityStatusSummary,
   resolveVocabularyAvailabilitySummary,
+  selectAvailabilityStatus,
 } from './availability-status-summary.lib'
+
+describe('selectAvailabilityStatus', () => {
+  it('returns shared status metadata for broad presentation', () => {
+    expect(selectAvailabilityStatus(true)).toBe(AVAILABILITY_STATUS_AVAILABLE)
+    expect(selectAvailabilityStatus(false)).toBe(AVAILABILITY_STATUS_UNAVAILABLE)
+    expect(resolveAvailabilityStatusLabel(true)).toBe(AVAILABILITY_STATUS_AVAILABLE.label)
+    expect(resolveAvailabilityStatusLabel(false)).toBe(AVAILABILITY_STATUS_UNAVAILABLE.label)
+  })
+})
 
 describe('resolveAvailabilityStatusSummary', () => {
   it('returns shared available status with optional detail', () => {

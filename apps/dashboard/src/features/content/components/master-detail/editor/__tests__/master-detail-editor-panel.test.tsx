@@ -5,12 +5,16 @@ import type { ComponentProps } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
 import { TestFormShell } from '@/test/form-shell'
+import { MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE } from '../../../../lib/master-detail/availability/master-detail-availability-copy'
 import { TRAIT_MASTER_DETAIL_ITEM_NOUN } from '../../../../species/lib/species-trait-form-labels'
 import {
   masterDetailEmptySelectionHeading,
   masterDetailEmptySelectionSubhead,
 } from '../../../../lib/master-detail/master-detail-constants'
 import type { UseMasterDetailArrayResult } from '../../../../lib/master-detail/field-array/use-master-detail-array'
+import { MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY } from '../../../../lib/master-detail/availability/master-detail-availability-capability.types'
+import { resolveEmbeddedMasterDetailAvailabilityCapability } from '../../../../lib/master-detail/availability/resolve-master-detail-availability-capability'
+import { buildMasterDetailAvailabilityPresentation } from '../../../../lib/master-detail/collection-availability/master-detail-availability.types'
 import type { MasterDetailEditorIdentity } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import { MasterDetailEditorPanel } from '../master-detail-editor-panel'
 
@@ -34,6 +38,7 @@ function makeEditor(
     lastAddedFieldId: null,
     acknowledgeAcquisition: vi.fn(),
     deleteIndex: null,
+    isUntouchedNewRow: () => false,
     requestRemove: vi.fn(),
     cancelRemove: vi.fn(),
     confirmRemove: vi.fn(),
@@ -66,7 +71,43 @@ describe('MasterDetailEditorPanel', () => {
       captionFacts: { level: 1 },
     },
     deletable: true,
+    availabilityCapability: MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY,
   }
+
+  it('disables detail fields and blocks inline title edit for excluded rows', () => {
+    const presentation = buildMasterDetailAvailabilityPresentation('field-a', false)
+    const fieldsWithTagline = [{ type: 'text' as const, name: 'tagline', label: 'Tagline' }]
+
+    render(
+      <PanelShell
+        editor={makeEditor()}
+        itemFields={fieldsWithTagline}
+        fieldName="traits"
+        idPrefix="species-trait"
+        itemNoun={TRAIT_MASTER_DETAIL_ITEM_NOUN}
+        selectedIdentity={{
+          ...selectedIdentity,
+          availabilityCapability: {
+            kind: 'boolean',
+            presentation,
+            checked: false,
+            onCheckedChange: vi.fn(),
+          },
+          inlineTitle: {
+            field: 'name',
+            mode: 'authored',
+            fallback: 'Unnamed Trait',
+            placeholder: 'Unnamed Trait',
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText(MASTER_DETAIL_ROW_EXCLUDED_EDIT_NOTICE)).toBeInTheDocument()
+    expect(screen.getByText('Rage')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox', { name: 'Name' })).not.toBeInTheDocument()
+    expect(screen.getByTestId('detail-form')).toBeInTheDocument()
+  })
 
   it('renders the identity header and selected row form', () => {
     render(
@@ -124,7 +165,8 @@ describe('MasterDetailEditorPanel', () => {
 
   it('opens campaign availability from the overflow menu', async () => {
     const user = userEvent.setup()
-    const onAvailabilityChange = vi.fn()
+    const onOpenSettings = vi.fn()
+    const presentation = buildMasterDetailAvailabilityPresentation('field-a', true)
 
     render(
       <PanelShell
@@ -133,14 +175,29 @@ describe('MasterDetailEditorPanel', () => {
         fieldName="traits"
         idPrefix="species-trait"
         itemNoun={TRAIT_MASTER_DETAIL_ITEM_NOUN}
-        selectedIdentity={{ ...selectedIdentity, onAvailabilityChange }}
+        selectedIdentity={{
+          ...selectedIdentity,
+          availabilityCapability: resolveEmbeddedMasterDetailAvailabilityCapability({
+            access: {
+              kind: 'campaignAccess',
+              fieldName: 'campaignAccess',
+              resolveParentAccess: () => ({}) as never,
+            },
+            presentation,
+            namePrefix: 'traits.0',
+            usesSpecializedAccessDialog: true,
+            openAccessDialog: onOpenSettings,
+            getValues: vi.fn(() => ({})) as never,
+            setValue: vi.fn(),
+          }),
+        }}
       />,
     )
 
     await user.click(screen.getByRole('button', { name: /Actions for Rage/i }))
     await user.click(screen.getByRole('menuitem', { name: 'Campaign availability' }))
 
-    expect(onAvailabilityChange).toHaveBeenCalledOnce()
+    expect(onOpenSettings).toHaveBeenCalledOnce()
   })
 
   it('opens delete through the overflow menu', async () => {
@@ -228,7 +285,7 @@ describe('MasterDetailEditorPanel', () => {
       />,
     )
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Duplicate master–detail field binding "traits.0.name" (inline title, primary)',
+      'This section could not be loaded. Refresh and try again.',
     )
   })
 

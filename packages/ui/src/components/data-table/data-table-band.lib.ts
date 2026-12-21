@@ -26,14 +26,14 @@ export type DataTableClassSpec = {
 export const DATA_TABLE_CLASS_SPECS: DataTableClassSpec[] = [
   {
     key: 'table-wrap',
-    className: 'ui-data-table__table-wrap ui-border--default',
-    keyValues: 'bg --background, --surface-current --background, ui-border--default',
+    className: 'ui-data-table__table-wrap',
+    keyValues: 'bg --background, --surface-current --background, default border mix on wrap',
     useCase: 'Card plane around the grid.',
   },
   {
     key: 'header-row',
-    className: 'ui-data-table__header-row ui-border--default',
-    keyValues: 'bg --surface-strong, --surface-current --surface-strong, ui-border--default',
+    className: 'ui-data-table__header-row',
+    keyValues: 'bg --surface-strong, --surface-current --surface-strong, default border mix on row',
     useCase: 'Header band; not an interactive row.',
   },
   {
@@ -74,15 +74,23 @@ export const DATA_TABLE_CLASS_SPECS: DataTableClassSpec[] = [
   },
   {
     key: 'select',
-    className: 'ui-data-table__select ui-border--default',
-    keyValues: 'width 2.5rem, checkbox column, ui-border--default',
+    className: 'ui-data-table__select',
+    keyValues:
+      'width 2.5rem, checkbox column, default border mix on inline-end (--surface-current on th)',
     useCase: 'Row selection column.',
   },
   {
     key: 'actions',
-    className: 'ui-data-table__actions ui-border--default',
-    keyValues: 'sticky end, --ui-data-table-row-bg on body, ui-border--default',
+    className: 'ui-data-table__actions',
+    keyValues:
+      'sticky end, --ui-data-table-row-bg on body, default border mix on inline-start (--surface-current on th)',
     useCase: 'Trailing actions column.',
+  },
+  {
+    key: 'sort-trigger',
+    className: 'ui-data-table__sort-trigger',
+    keyValues: 'ghost sm sort control in column header',
+    useCase: 'SortableHeader trigger — layout nudge owned by data-table CSS.',
   },
   {
     key: 'sort-icon-idle',

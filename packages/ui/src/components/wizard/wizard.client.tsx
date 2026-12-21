@@ -182,7 +182,13 @@ export function WizardFooter({
           Back
         </Button>
       )}
-      <Button type="submit" className="ml-auto" disabled={!isValid || pending} aria-busy={pending}>
+      <Button
+        variant="primary"
+        type="submit"
+        className="ml-auto"
+        disabled={!isValid || pending}
+        aria-busy={pending}
+      >
         {label}
       </Button>
     </div>

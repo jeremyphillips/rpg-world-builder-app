@@ -39,7 +39,6 @@ export function MessageThreadSharedCampaigns({
                 type="button"
                 variant="text"
                 size="sm"
-                className="inline"
                 aria-label={MESSAGES_A11Y_COPY.showMoreSharedCampaigns(overflowCount)}
               >
                 {formatMessageThreadSharedCampaignOverflowTriggerLabel(overflowCount)}

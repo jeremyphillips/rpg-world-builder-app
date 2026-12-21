@@ -116,7 +116,7 @@ export function CharactersOverview() {
       <ButtonLink link={<Link to={ROUTES.characters.import} />} variant="outline">
         {CHARACTERS_OVERVIEW_COPY.importLabel}
       </ButtonLink>
-      <ButtonLink link={<Link to={ROUTES.characters.new} />}>
+      <ButtonLink variant="primary" link={<Link to={ROUTES.characters.new} />}>
         {CHARACTERS_OVERVIEW_COPY.createLabel}
       </ButtonLink>
     </>

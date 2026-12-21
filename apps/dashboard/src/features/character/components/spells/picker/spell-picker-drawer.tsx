@@ -4,11 +4,7 @@ import {
   PICKER_DISABLED_REASON_SELECTION_FULL,
   vocabularyTermLabel,
 } from '@rpg/contracts'
-import {
-  CatalogPickerSelectionActions,
-  resolveCatalogPickerRowActionPhase,
-  SegmentedControl,
-} from '@rpg/ui'
+import { resolveCatalogPickerRowActionPhase, SegmentedControl } from '@rpg/ui'
 
 import {
   CatalogEntityPickerSheet,
@@ -279,31 +275,34 @@ export function SpellPickerDrawer({
             ...(status.length > 0 ? { status, statusComposition: 'metadata' as const } : {}),
           }
         },
-        buildTrailing: (item) => ({
-          kind: 'action',
-          content: (
-            <CatalogPickerSelectionActions
-              phase={resolveCatalogPickerRowActionPhase({
-                isSelected: item.state.isAlreadySelected,
-              })}
-              canSelect={item.state.canSelect}
-              addLabel={addLabel}
-              removeLabel={removeLabel}
-              pendingDirection={item.state.isAlreadySelected ? 'release' : 'acquire'}
-              pendingLabel={
-                item.state.isAlreadySelected ? releasePendingLabel : acquirePendingLabel
-              }
-              entityKey={item.spell.id}
-              tooltip={
-                getSpellPickerDisabledNote(item) === PICKER_DISABLED_REASON_SELECTION_FULL
-                  ? capacityTooltip
-                  : undefined
-              }
-              onAdd={() => onSelectSpell(mode, item.spell.id)}
-              onRemove={() => onRemoveSpell(mode, item.spell.id)}
-            />
-          ),
-        }),
+        buildTrailing: (item) => {
+          const pendingDirection = item.state.isAlreadySelected ? 'release' : 'acquire'
+          const phase = resolveCatalogPickerRowActionPhase({
+            isSelected: item.state.isAlreadySelected,
+          })
+          const pending = phase === 'pending'
+          const releasing = phase === 'remove' || (pending && pendingDirection === 'release')
+          const actionLabel = releasing ? removeLabel : addLabel
+          const inactive = pending || (!releasing && !item.state.canSelect)
+          const disabledNote = getSpellPickerDisabledNote(item)
+
+          return {
+            kind: 'action',
+            label: actionLabel,
+            intent: releasing ? 'remove' : 'add',
+            onClick: releasing
+              ? () => onRemoveSpell(mode, item.spell.id)
+              : () => onSelectSpell(mode, item.spell.id),
+            pendingLabel: item.state.isAlreadySelected ? releasePendingLabel : acquirePendingLabel,
+            loading: pending,
+            disabled: inactive,
+            entityKey: item.spell.id,
+            tooltip:
+              inactive && !pending && disabledNote === PICKER_DISABLED_REASON_SELECTION_FULL
+                ? capacityTooltip
+                : undefined,
+          }
+        },
       })}
       renderItemDetails={(item) => (
         <SpellPickerItemDetails item={item} displayVocabulary={displayVocabulary} />

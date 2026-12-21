@@ -1,4 +1,4 @@
-import { NavigationChevron, RowAnatomyCell, Text } from '@rpg/ui'
+import { NavigationChevron, RowAnatomyCell, Text, type ContentCardDensity } from '@rpg/ui'
 
 import type { EntityAnatomyColumn } from './entity-anatomy.types'
 import { resolveEntityAnatomyTrailingCells } from './entity-anatomy-trailing.lib'
@@ -14,8 +14,11 @@ import {
   entityAnatomyTrailingQuantityLabelVariants,
 } from './entity-anatomy-trailing.variants'
 
+import { EntityAnatomyTrailingLabeledAction } from './entity-anatomy-trailing-labeled-action.client'
+
 type EntityAnatomyTrailingCellsProps = {
   trailing?: EntityAnatomyTrailing
+  density?: ContentCardDensity
 }
 
 function quantityIndicatorText(
@@ -72,9 +75,21 @@ function EntityAnatomyTrailingMeta({ meta }: { meta?: string }) {
   )
 }
 
-function EntityAnatomyTrailingPrimary({ trailing }: { trailing: EntityAnatomyTrailing }) {
+function EntityAnatomyTrailingPrimary({
+  trailing,
+  density,
+}: {
+  trailing: EntityAnatomyTrailing
+  density?: ContentCardDensity
+}) {
   switch (trailing.kind) {
     case 'action':
+      return (
+        <div className={entityAnatomyTrailingActionVariants}>
+          <EntityAnatomyTrailingMeta meta={trailing.meta} />
+          <EntityAnatomyTrailingLabeledAction action={trailing} density={density} />
+        </div>
+      )
     case 'utility':
       return (
         <div className={entityAnatomyTrailingActionVariants}>
@@ -126,7 +141,7 @@ function EntityAnatomyTrailingPrimary({ trailing }: { trailing: EntityAnatomyTra
 }
 
 /** Internal trailing renderer — one RowAnatomy cell per trailing part; kind selects the cell. */
-export function EntityAnatomyTrailingCells({ trailing }: EntityAnatomyTrailingCellsProps) {
+export function EntityAnatomyTrailingCells({ trailing, density }: EntityAnatomyTrailingCellsProps) {
   if (!trailing) {
     return null
   }
@@ -139,7 +154,7 @@ export function EntityAnatomyTrailingCells({ trailing }: EntityAnatomyTrailingCe
       data-entity-item-slot="trailing"
       data-entity-trailing-kind={trailing.kind}
     >
-      <EntityAnatomyTrailingPrimary trailing={trailing} />
+      <EntityAnatomyTrailingPrimary trailing={trailing} density={density} />
     </RowAnatomyCell>
   )
 }

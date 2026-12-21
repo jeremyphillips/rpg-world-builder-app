@@ -41,7 +41,7 @@ export const Default: Story = {
 
     return (
       <>
-        <Button className="m-8" onClick={() => setOpen(true)}>
+        <Button variant="primary" className="m-8" onClick={() => setOpen(true)}>
           Open proficiency picker
         </Button>
         <ProficiencyPickerDrawer {...args} open={open} onOpenChange={setOpen} />

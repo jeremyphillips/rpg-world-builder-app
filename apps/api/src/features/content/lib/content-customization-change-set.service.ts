@@ -2,6 +2,7 @@ import type {
   CatalogOverlayListFailure,
   ContentCustomizationSummary,
   OverlayChangeEntry,
+  OverlayChangeSetIdentityContext,
   OverlayReadDiagnostics,
   SystemOverlayParticipantId,
 } from '@rpg/contracts'
@@ -37,6 +38,7 @@ export type ContentCustomizationResolvedChangeSet = {
   summary: ContentCustomizationSummary
   changes: OverlayChangeEntry[]
   diagnostics: OverlayReadDiagnostics
+  identityContext?: OverlayChangeSetIdentityContext
 }
 
 export type ContentCustomizationChangeSetResult =
@@ -99,6 +101,7 @@ async function resolvedSystemChangeSetForRecord<T extends { id: string }>(input:
     summary: resolved.summary,
     changes: resolved.changes,
     diagnostics: resolved.diagnostics,
+    identityContext: resolved.identityContext,
   }
 }
 

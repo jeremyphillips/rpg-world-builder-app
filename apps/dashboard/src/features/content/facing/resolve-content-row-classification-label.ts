@@ -4,9 +4,11 @@ import {
   contentTraitKindSchema,
   getMonsterActionKindLabel,
   isPrimarySpellcastingAction,
+  isSenseCreatureTraitTemplateId,
   monsterActionKindSchema,
   readRegisteredIdentity,
   resolvedDisplayNameDefaultName,
+  SENSE_TERM,
   type ClassFeatureKind,
   type ContentTraitKind,
 } from '@rpg/contracts'
@@ -52,6 +54,19 @@ function resolveMonsterPresetTraitClassificationLabel(
   return undefined
 }
 
+function senseGrantKindFromRow(row: Record<string, unknown>): boolean {
+  const groups = row.grantGroups
+  if (!Array.isArray(groups) || groups.length === 0) return false
+  const firstGroup = groups[0]
+  if (!firstGroup || typeof firstGroup !== 'object') return false
+  const grants = (firstGroup as { grants?: unknown }).grants
+  if (!Array.isArray(grants) || grants.length === 0) return false
+  const grant = grants[0]
+  return Boolean(
+    grant && typeof grant === 'object' && (grant as { kind?: unknown }).kind === 'sense',
+  )
+}
+
 function resolveSpeciesTraitClassificationLabel(row: unknown): string | undefined {
   if (!isRecord(row)) return undefined
   const kindParse = contentTraitKindSchema.safeParse(row.kind)
@@ -62,6 +77,8 @@ function resolveSpeciesTraitClassificationLabel(row: unknown): string | undefine
   if (kind === 'save') return 'Saving throw'
 
   if (kind === 'grant') {
+    // Sense grants use the instance name as the row title; meta shows the category.
+    if (senseGrantKindFromRow(row)) return SENSE_TERM.label
     const { identity } = resolveSpeciesTraitRowIdentity(row)
     if (identity.source === 'definition' || identity.source === 'override') {
       return resolvedDisplayNameDefaultName(identity)
@@ -70,6 +87,8 @@ function resolveSpeciesTraitClassificationLabel(row: unknown): string | undefine
   }
 
   if (kind === 'template' && isTemplateTraitRow(row)) {
+    // sense-* templates title as Darkvision / Blindsight; meta is the Sense category.
+    if (isSenseCreatureTraitTemplateId(row.templateId)) return SENSE_TERM.label
     if (typeof row.familyId === 'string') {
       const familyRegistered = readRegisteredIdentity(
         { namespace: 'creature-trait', definitionId: row.templateId },

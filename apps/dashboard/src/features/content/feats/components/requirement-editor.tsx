@@ -7,7 +7,7 @@ import {
   useWatch,
 } from 'react-hook-form'
 import {
-  ActionIcon,
+  ActionButton,
   Badge,
   Button,
   cn,
@@ -376,16 +376,14 @@ function ConditionSentenceRow({
         ) : null}
 
         {canRemove ? (
-          <Button
-            type="button"
+          <ActionButton
+            action="remove"
             variant="ghost"
-            size="sm"
-            className="size-8 shrink-0 p-0"
+            size="icon-md"
+            className="shrink-0"
             aria-label={removeConditionLabel(setIndex, conditionIndex)}
             onClick={onRemove}
-          >
-            <ActionIcon action="remove" size="md" />
-          </Button>
+          />
         ) : null}
       </div>
     </div>
@@ -442,7 +440,7 @@ function ConditionSetEditor({
   return (
     <fieldset
       aria-label={conditionSetAriaLabel(setIndex)}
-      className={cn(fieldArrayItemVariants({ variant: 'detailed' }), 'space-y-4')}
+      className={cn(fieldArrayItemVariants(), 'space-y-4')}
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
@@ -458,16 +456,14 @@ function ConditionSetEditor({
             size={size}
           />
         </div>
-        <Button
-          type="button"
+        <ActionButton
+          action="remove"
           variant="ghost"
-          size="sm"
-          className="size-8 shrink-0 p-0"
+          size="icon-md"
+          className="shrink-0"
           aria-label={removeConditionSetLabel(setIndex)}
           onClick={onRemove}
-        >
-          <ActionIcon action="remove" size="md" />
-        </Button>
+        />
       </div>
 
       <div className="space-y-2">

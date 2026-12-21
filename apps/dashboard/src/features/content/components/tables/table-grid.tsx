@@ -20,6 +20,7 @@ import {
   tableGridRowHeaderCellClasses,
   tableGridRowHeaderHeaderClasses,
   tableGridEmbeddedTableClasses,
+  tableGridReadOnlyFrameClasses,
   tableGridTableClasses,
   tableGridValueCellClasses,
 } from './table-grid.variants'
@@ -60,12 +61,17 @@ export function TableGrid({
       <TableHeader>
         <TableRow className={tableHeaderRowVariants}>
           {showRowHeader ? (
-            <TableHead scope="col" className={tableGridRowHeaderHeaderClasses}>
+            <TableHead scope="col" paint="none" className={tableGridRowHeaderHeaderClasses}>
               {rowHeaderLabel}
             </TableHead>
           ) : null}
           {presentation.columns.map((column) => (
-            <TableHead key={column.key} scope="col" className={tableGridHeaderCellClasses}>
+            <TableHead
+              key={column.key}
+              scope="col"
+              paint="none"
+              className={tableGridHeaderCellClasses}
+            >
               {column.label ?? column.key}
             </TableHead>
           ))}
@@ -74,7 +80,7 @@ export function TableGrid({
       <TableBody>
         {presentation.rows.length === 0 && emptyBodyMessage ? (
           <TableRow>
-            <TableCell colSpan={columnCount} className={tableGridEmptyBodyCellClasses}>
+            <TableCell colSpan={columnCount} paint="none" className={tableGridEmptyBodyCellClasses}>
               {emptyBodyMessage}
             </TableCell>
           </TableRow>
@@ -96,12 +102,12 @@ export function TableGrid({
             return (
               <TableRow key={row.rowHeader ?? `row-${index}`}>
                 {showRowHeader ? (
-                  <TableHead scope="row" className={tableGridRowHeaderCellClasses}>
+                  <TableHead scope="row" paint="none" className={tableGridRowHeaderCellClasses}>
                     {row.rowHeader ?? MISSING_VALUE}
                   </TableHead>
                 ) : null}
                 {presentation.columns.map((column) => (
-                  <TableCell key={column.key} className={tableGridValueCellClasses}>
+                  <TableCell key={column.key} paint="none" className={tableGridValueCellClasses}>
                     {row.cells[column.key] ?? MISSING_VALUE}
                   </TableCell>
                 ))}
@@ -117,5 +123,9 @@ export function TableGrid({
     return <table className={tableGridEmbeddedTableClasses}>{tableBody}</table>
   }
 
-  return <Table className={tableGridTableClasses}>{tableBody}</Table>
+  return (
+    <Table wrapClassName={tableGridReadOnlyFrameClasses} className={tableGridTableClasses}>
+      {tableBody}
+    </Table>
+  )
 }

@@ -14,7 +14,7 @@ describe('DetailEntityRow', () => {
           heading="The Silver Eel"
           headingHref="/locations/silver-eel"
           classification="Building · Tavern"
-          trailing={{ kind: 'action', content: <button type="button">Actions</button> }}
+          trailing={{ kind: 'action', label: 'Actions', onClick: () => undefined }}
         />
       </MemoryRouter>,
     )
@@ -58,7 +58,7 @@ describe('DetailEntityRow', () => {
           heading="Verna Stormcaller"
           headingHref="/characters/verna"
           classification="PC · Elf (Drow) · Level 8 · Fighter 5 (Battle Master) / Rogue 3 (Assassin)"
-          trailing={{ kind: 'action', content: <button type="button">Actions</button> }}
+          trailing={{ kind: 'action', label: 'Actions', onClick: () => undefined }}
         />
       </MemoryRouter>,
     )
@@ -153,7 +153,7 @@ describe('DetailEntityRow', () => {
         <DetailEntityRow
           heading="Dock Ward"
           headingHref="/locations/dock-ward"
-          trailing={{ kind: 'action', content: <button type="button">Actions</button> }}
+          trailing={{ kind: 'action', label: 'Actions', onClick: () => undefined }}
           disclosure={{
             mode: 'expandable',
             label: 'locations in Dock Ward',

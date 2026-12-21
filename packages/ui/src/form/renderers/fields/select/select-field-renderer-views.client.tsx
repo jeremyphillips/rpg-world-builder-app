@@ -58,9 +58,10 @@ export function SelectFieldCommittedView({
       className="px-0"
       controlEnd={
         <Button
+          variant="primary"
           {...formMicroActionButtonProps}
           ref={changeButtonRef}
-          className="shrink-0 font-normal"
+          className="shrink-0"
           disabled={disabled}
           aria-label={`${changeLabel} ${fieldLabel}`}
           onClick={onBeginChange}

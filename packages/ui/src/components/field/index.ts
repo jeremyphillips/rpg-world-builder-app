@@ -26,7 +26,6 @@ export {
 } from './primitives/number-stepper/number-stepper.client'
 export { Textarea, type TextareaProps } from './primitives/textarea/textarea.client'
 export {
-  fieldControlTriggerCursorClasses,
   fieldControlVariants,
   textareaVariants,
   fieldWidthVariants,
@@ -44,8 +43,6 @@ export {
 export {
   fieldControlSizeClasses,
   fieldDigitSizeClasses,
-  fieldDigitTrailingColumnClasses,
-  fieldDigitTrailingPaddingClasses,
   buttonTextSizeToComboboxFieldSize,
   COMBOBOX_SEARCH_FIELD_SIZE_FOR_ICON_BUTTON,
   resolveComboboxSearchFieldSizeForButtonSize,
@@ -54,7 +51,6 @@ export {
   INLINE_HEADER_ACTION_BUTTON_SIZE,
   resolveArrayAddButtonSize,
   resolveAttachedButtonSize,
-  fieldSizeTypographyClasses,
   fieldTextareaSizeClasses,
   type FieldSizeToken,
 } from './anatomy/field-sizing.variants'
@@ -70,7 +66,6 @@ export {
   type FieldControlProps,
   type FieldHintProps,
   type FieldErrorProps,
-  fieldRowParticipationClasses,
 } from './anatomy/field.client'
 export {
   FloatingLabelField,

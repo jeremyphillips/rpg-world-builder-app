@@ -4,6 +4,7 @@ import { Text } from '@rpg/ui'
 
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../../../../classes/lib/class-feature-form-labels'
 import type { MasterDetailListItem } from '../../../../lib/master-detail/master-detail-list-item.types'
+import { masterDetailEditorIdentityWithoutAvailability } from '../../../../lib/master-detail/metadata/master-detail-editor-identity.types'
 import { NestedResourceMasterDetailEditor } from '../nested-resource-master-detail-editor'
 
 const stubItems: MasterDetailListItem[] = [
@@ -49,32 +50,25 @@ function EditorStory({
       ariaLabel="Subclasses"
       addLabel="Add subclass"
       itemNoun={CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN}
-      countSupplement={
-        items.length > 5
-          ? {
-              scope: {
-                availableCount: items.length,
-                unavailableCount: 0,
-                visibleCount: items.length,
-              },
-              showUnavailable: false,
-              onShow: () => {},
-              onHide: () => {},
-            }
-          : undefined
-      }
+      countSupplement={undefined}
       selectedIdentity={
         selectedItem
-          ? {
+          ? masterDetailEditorIdentityWithoutAvailability({
               title: selectedItem.title,
               meta: selectedItem.meta,
               deletable: selectedItem.deletable,
-            }
+            })
           : undefined
       }
       onDelete={() => undefined}
-      renderDetail={
-        renderDetail ?? (({ rowId }) => <Text variant="supporting">Detail body for {rowId}</Text>)
+      renderDetail={({ rowId, renderShell }) =>
+        renderShell(
+          renderDetail ? (
+            renderDetail({ rowId })
+          ) : (
+            <Text variant="supporting">Detail body for {rowId}</Text>
+          ),
+        )
       }
     />
   )

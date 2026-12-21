@@ -1,0 +1,176 @@
+/*
+ * NumberStepper — inline row, bordered shell perimeter (field-group.css), value slot, step buttons.
+ */
+@layer components {
+  .ui-number-stepper {
+    display: inline-flex;
+    flex: none;
+    align-self: flex-start;
+    align-items: center;
+  }
+
+  .ui-number-stepper--xs {
+    height: calc(var(--spacing) * 6);
+  }
+
+  .ui-number-stepper--sm {
+    height: calc(var(--spacing) * 8);
+  }
+
+  .ui-number-stepper--md {
+    height: calc(var(--spacing) * 9);
+  }
+
+  .ui-number-stepper--lg {
+    height: calc(var(--spacing) * 10);
+  }
+
+  .ui-number-stepper--bordered {
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: transparent;
+  }
+
+  .ui-number-stepper--locked {
+    background-color: var(--sunken);
+  }
+
+  .ui-number-stepper__button {
+    display: inline-flex;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted-foreground);
+    background-color: var(--input);
+    transition-property: color, background-color, border-color;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
+  }
+
+  .ui-number-stepper__button:hover:not(:disabled) {
+    background-color: var(--background);
+    color: var(--primary);
+  }
+
+  .ui-number-stepper__button:active:not(:disabled) {
+    background-color: var(--background);
+    color: var(--primary);
+  }
+
+  .ui-number-stepper__button:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-embedded);
+  }
+
+  .ui-number-stepper__button:disabled {
+    pointer-events: none;
+    background-color: var(--sunken);
+    color: var(--input-disabled);
+  }
+
+  .ui-number-stepper__button:disabled svg {
+    color: var(--input-disabled);
+  }
+
+  .ui-number-stepper--xs .ui-number-stepper__button {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    --icon-size: var(--icon-glyph-xs);
+  }
+
+  .ui-number-stepper--sm .ui-number-stepper__button {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    --icon-size: var(--icon-glyph-sm);
+  }
+
+  .ui-number-stepper--md .ui-number-stepper__button {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    --icon-size: var(--icon-glyph-md);
+  }
+
+  .ui-number-stepper--lg .ui-number-stepper__button {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    --icon-size: var(--icon-glyph-md);
+  }
+
+  .ui-number-stepper__button--isolated {
+    border-radius: calc(var(--radius) - 2px);
+    border-width: 1px;
+    border-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
+    background-color: transparent;
+  }
+
+  .ui-number-stepper__button--isolated:hover:not(:disabled) {
+    background-color: var(--surface-faint);
+  }
+
+  .ui-number-stepper__button--isolated:active:not(:disabled) {
+    background-color: var(--surface-subtle);
+  }
+
+  .ui-number-stepper__button--remove:hover:not(:disabled) {
+    color: var(--destructive);
+  }
+
+  .ui-number-stepper__button--remove:active:not(:disabled) {
+    color: var(--destructive);
+  }
+
+  .ui-number-stepper__button--remove:focus-visible {
+    color: var(--destructive);
+  }
+
+  .ui-number-stepper__value {
+    height: 100%;
+    flex-shrink: 0;
+    border-block-width: 0;
+    border-inline-width: 1px;
+    border-style: solid;
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-subtle),
+      var(--surface-current)
+    );
+    border-color: var(--ui-border-color);
+    background-color: var(--input);
+    padding-inline: calc(var(--spacing) * 1.5);
+    text-align: center;
+    color: var(--foreground);
+    outline: none;
+  }
+
+  .ui-number-stepper__value:focus-visible {
+    box-shadow: none;
+  }
+
+  .ui-number-stepper__value--locked {
+    background-color: var(--sunken);
+    color: var(--input-disabled);
+  }
+
+  .ui-number-stepper--xs .ui-number-stepper__value,
+  .ui-number-stepper--sm .ui-number-stepper__value {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .ui-number-stepper--md .ui-number-stepper__value {
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  .ui-number-stepper--lg .ui-number-stepper__value {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+}

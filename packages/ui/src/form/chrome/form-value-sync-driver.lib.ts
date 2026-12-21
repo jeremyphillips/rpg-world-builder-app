@@ -70,6 +70,12 @@ export function mergeDefaultsIntoCurrentValues(
     const defaultValue = base[key]
     const subtreeDirty = isDirtyFieldSubtree(dirtyFields, key)
 
+    // RHF marks whole unregistered branches dirty when another field changes.
+    // An absent parent with descendant flags is not an explicit clear.
+    if (!(key in current) && isMergeableFormRecord(dirtyFields?.[key])) {
+      merged[key] = defaultValue
+      continue
+    }
     if (subtreeDirty) {
       if (currentValue === undefined) {
         merged[key] = undefined

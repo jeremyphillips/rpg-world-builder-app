@@ -48,6 +48,31 @@ describe('useRunnerFormSubmit', () => {
     expect(form.getFieldState('name').error?.message).toBe('Name is required.')
   })
 
+  it('rejects a binding conflict without persisting or disclosing field paths', async () => {
+    const persist = vi.fn()
+    const values = { rows: [{ name: 'Example' }] }
+    const rowSchema = z.object({ rows: z.array(schema) })
+    const { result } = renderHook(() =>
+      useRunnerFormSubmit<typeof values>({
+        schema: rowSchema,
+        resolverFields: [{ kind: 'array', name: 'rows', fields: [...fields, ...fields] }],
+        fallbackMessage: 'Could not save.',
+        persist,
+        mountProducerChrome: false,
+      }),
+    )
+    const form = renderHook(() => useForm({ defaultValues: values })).result.current
+
+    await act(async () => {
+      await expect(result.current.onSubmit(values, form)).rejects.toThrow(
+        'Changes could not be saved. Refresh and try again.',
+      )
+    })
+
+    expect(result.current.formError).toBe('Changes could not be saved. Refresh and try again.')
+    expect(persist).not.toHaveBeenCalled()
+  })
+
   it('calls persist for valid campaign settings values', async () => {
     const persist = vi.fn()
     const campaign = makeCampaign({

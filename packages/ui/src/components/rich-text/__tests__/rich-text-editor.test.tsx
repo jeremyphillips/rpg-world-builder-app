@@ -60,14 +60,14 @@ describe('RichTextEditor', () => {
   it('applies prose-md to the editable surface by default', async () => {
     render(<RichTextEditor aria-label="Biography" />)
     const surface = await screen.findByRole('textbox')
-    expect(surface).toHaveClass('prose', 'prose-md', 'max-w-none')
+    expect(surface).toHaveClass('ui-rich-text', 'ui-rich-text--md')
   })
 
   it('applies prose-sm when field size is sm', async () => {
     render(<RichTextEditor aria-label="Biography" size="sm" />)
     const surface = await screen.findByRole('textbox')
-    expect(surface).toHaveClass('prose', 'prose-sm', 'max-w-none')
-    expect(surface).not.toHaveClass('prose-md')
+    expect(surface).toHaveClass('ui-rich-text', 'ui-rich-text--sm')
+    expect(surface).not.toHaveClass('ui-rich-text--md')
   })
 
   it('does not call onChange when mounted with an empty value', async () => {

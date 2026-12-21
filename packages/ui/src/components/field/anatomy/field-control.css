@@ -61,6 +61,14 @@
     color: var(--field-control-placeholder);
   }
 
+  .ui-field-control::file-selector-button {
+    border-width: 0;
+    background-color: transparent;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+  }
+
   .ui-field-control:-webkit-autofill,
   .ui-field-control:-webkit-autofill:hover,
   .ui-field-control:-webkit-autofill:focus {
@@ -281,6 +289,18 @@
   .ui-field-control--digits-lg {
     padding-inline-start: var(--field-padding-lg);
     padding-inline-end: calc(var(--spacing) * 8);
+  }
+
+  /* --- Numeric appearance (type=number, stepper value slots) --- */
+
+  .ui-field-control--numeric {
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+  }
+
+  .ui-field-control--numeric::-webkit-inner-spin-button,
+  .ui-field-control--numeric::-webkit-outer-spin-button {
+    appearance: none;
   }
 
   /* --- SearchBar --- */

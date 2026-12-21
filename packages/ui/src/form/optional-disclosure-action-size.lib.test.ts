@@ -36,12 +36,12 @@ describe('resolveOptionalDisclosureActionButtonSize', () => {
         placement: 'standalone',
         fieldSize: 'md',
       }),
-    ).toBe('default')
+    ).toBe('md')
     expect(
       resolveOptionalDisclosureActionButtonSize({
         placement: 'standalone',
         fieldSize: 'lg',
       }),
-    ).toBe('default')
+    ).toBe('md')
   })
 })

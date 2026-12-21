@@ -7,7 +7,7 @@ export function resolveChipSizeClassName(size: ChipSize, removable = false): str
   return cn(chipSizeClass(size), removable ? chipRemovablePaddingClass(size) : null)
 }
 
-export const chipRemoveButtonVariants = cva('ui-chip__remove ui-focus-ring', {
+export const chipRemoveButtonVariants = cva('ui-chip__remove', {
   variants: {
     size: {
       xs: 'ui-chip__remove--xs',

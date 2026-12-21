@@ -78,7 +78,7 @@ describe('EntityCardDisclosureRenderer', () => {
     const article = container.querySelector('article') as HTMLElement
     expect(article).toHaveClass('dash-entity-surface--leading-1')
     expect(article).toHaveClass('dash-entity-surface--start-utility')
-    expect(article).toHaveClass('dash-entity-surface--end-default')
+    expect(article).not.toHaveClass('dash-entity-surface--end-default')
     expect(article).not.toHaveAttribute('style')
 
     const shell = container.querySelector('[role="group"]') as HTMLElement
@@ -95,14 +95,15 @@ describe('EntityCardDisclosureRenderer', () => {
       },
       {
         id: 'add',
-        trailing: { kind: 'action' as const, content: <button type="button">Add</button> },
+        trailing: { kind: 'action' as const, label: 'Add', onClick: () => undefined },
         label: 'Body add',
       },
       {
         id: 'wide',
         trailing: {
           kind: 'action' as const,
-          content: <button type="button">Add to inventory · 105 GP</button>,
+          label: 'Add to inventory · 105 GP',
+          onClick: () => undefined,
         },
         label: 'Body wide',
       },
@@ -149,7 +150,7 @@ describe('EntityCardDisclosureRenderer', () => {
 
     const shell = container.querySelector('[role="group"]') as HTMLElement
     const article = container.querySelector('article') as HTMLElement
-    expect(article).toHaveClass('dash-entity-surface--compact')
+    expect(article).toHaveClass('ui-card--compact')
     expect(article).toHaveClass('dash-entity-surface--start-utility')
     expect(article).toHaveClass('dash-entity-surface--end-utility')
     expect(shell.className).not.toContain('--entity-surface-inline-start')
@@ -422,9 +423,7 @@ describe('EntityCardDisclosureRenderer', () => {
     expect(container.querySelector('.dash-entity-anatomy')).toHaveClass(
       'dash-entity-anatomy--comfortable',
     )
-    expect(container.querySelector('.dash-entity-surface')).toHaveClass(
-      'dash-entity-surface--comfortable',
-    )
+    expect(container.querySelector('article')).toHaveClass('ui-card--comfortable')
     expect(leadingSlot.className).not.toMatch(/\bmr-/)
     expect(leadingSlot.querySelectorAll('.dash-entity-leading__column')).toHaveLength(2)
 

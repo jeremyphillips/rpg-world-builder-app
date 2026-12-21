@@ -17,7 +17,9 @@ describe('MenuChoiceRow', () => {
     render(
       <DropdownMenu defaultOpen>
         <DropdownMenuTrigger asChild>
-          <Button type="button">Open</Button>
+          <Button variant="primary" type="button">
+            Open
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <MenuChoiceRow heading="Add parent" onSelect={() => {}} />
@@ -48,7 +50,9 @@ describe('MenuChoiceRow', () => {
     render(
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button type="button">Open menu</Button>
+          <Button variant="primary" type="button">
+            Open menu
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent>
           <MenuChoiceRow heading="First" onSelect={() => {}} />

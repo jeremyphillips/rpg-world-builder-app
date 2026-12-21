@@ -32,8 +32,8 @@ function MarkdownLink({
 }
 
 /**
- * Renders markdown with `@tailwindcss/typography` prose styles matching
- * `RichTextContent`. Does not enable raw HTML — markdown only.
+ * Renders markdown with `ui-rich-text` styles matching `RichTextContent`.
+ * Does not enable raw HTML — markdown only.
  */
 export function MarkdownContent({
   markdown,

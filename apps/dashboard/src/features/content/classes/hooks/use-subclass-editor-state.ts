@@ -35,12 +35,14 @@ function syncSubclassSelection(
   selectedId: string | null,
   setSelectedId: (id: string | null) => void,
 ): void {
-  if (listItems.length === 0) return
+  if (listItems.length === 0) {
+    if (selectedId !== null) setSelectedId(null)
+    return
+  }
 
   const selectedMissing = selectedId !== null && !listItems.some((item) => item.id === selectedId)
-
-  if (selectedId === null || selectedMissing) {
-    setSelectedId(listItems[0]?.id ?? null)
+  if (selectedMissing) {
+    setSelectedId(null)
   }
 }
 
@@ -69,6 +71,14 @@ export function useSubclassEditorState(
   useEffect(() => {
     syncSubclassSelection(listItems, selectedId, setSelectedId)
   }, [listItems, selectedId])
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset editor state when switching classes.
+    setSelectedId(null)
+    setDrafts([])
+    setEdits({})
+    setDeleteTargetId(null)
+  }, [classId])
 
   const handleAdd = useCallback(() => {
     if (!classId) return

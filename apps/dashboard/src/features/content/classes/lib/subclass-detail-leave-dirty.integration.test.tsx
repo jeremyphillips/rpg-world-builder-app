@@ -12,18 +12,13 @@ import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content
 import { CHAMPION } from '../fixtures'
 import { SubclassUnsavedEditsProvider } from '../hooks/subclass-unsaved-edits-context'
 import { useSubclassUnsavedEditsBlocking } from '../hooks/use-subclass-unsaved-edits'
+import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
 import { SubclassDetailEditor } from '../components/subclasses/subclass-detail-editor'
 import type { SubclassFormValues } from './subclasses/subclass-form-fields'
 import { featureToFormRow } from './class-feature-form-fields'
 
-vi.mock('../../lib/campaign-access/campaign-access-form-state', () => ({
-  useCampaignAccessForm: () => ({
-    isDirty: false,
-  }),
-}))
-
 vi.mock('../components/subclasses/subclass-editor-campaign-access-field', () => ({
-  SubclassEditorCampaignAccessField: () => null,
+  SubclassStagedCampaignAccessDialog: () => null,
 }))
 
 vi.mock('../components/subclasses/subclass-usage-references-section', () => ({
@@ -107,19 +102,22 @@ describe('subclass detail leave dirty reporter', () => {
         <QueryClientProvider client={makeTestQueryClient()}>
           <SubclassUnsavedEditsProvider>
             <SubclassUnsavedProbe />
-            <SubclassDetailEditor
-              subclassId="sub_existing"
-              classId={CHAMPION.classId}
-              campaignId={formCtx.campaignId ?? TEST_CAMPAIGN_ID}
-              entity={CHAMPION}
-              defaultValues={defaultValues}
-              formCtx={formCtx}
-              defaultFeatureLevel={3}
-              campaignAccessDialogRef={campaignAccessDialogRef}
-              onValuesChange={() => undefined}
-              onAvailabilityChange={() => undefined}
-              onSave={async () => undefined}
-            />
+            <CampaignAccessFormProvider>
+              <SubclassDetailEditor
+                renderShell={(body) => body}
+                subclassId="sub_existing"
+                classId={CHAMPION.classId}
+                campaignId={formCtx.campaignId ?? TEST_CAMPAIGN_ID}
+                entity={CHAMPION}
+                defaultValues={defaultValues}
+                formCtx={formCtx}
+                defaultFeatureLevel={3}
+                campaignAccessDialogRef={campaignAccessDialogRef}
+                onValuesChange={() => undefined}
+                onAvailabilityChange={() => undefined}
+                onSave={async () => undefined}
+              />
+            </CampaignAccessFormProvider>
           </SubclassUnsavedEditsProvider>
         </QueryClientProvider>
       )

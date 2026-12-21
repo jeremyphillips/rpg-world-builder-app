@@ -2,12 +2,12 @@
 
 Class features are a persisted discriminated union on `kind`:
 
-| Kind              | Role                                                          | Grants                                       |
-| ----------------- | ------------------------------------------------------------- | -------------------------------------------- |
-| `custom`          | Named features with prose, tables, and authored `grantGroups` | Stored                                       |
-| `asi`             | Ability Score Improvement milestones                          | Projected (`resolveClassFeatureGrantGroups`) |
-| `spellcasting`    | Unlocks `Class.spellcasting` at `level`                       | None                                         |
-| `subclass-choice` | Subclass milestone                                            | None                                         |
+| Kind              | Role                                                                | Grants                                       |
+| ----------------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| `custom`          | Named features with prose, tables, and authored `grantGroups`       | Stored                                       |
+| `asi`             | Ability Score Improvement milestones                                | Projected (`resolveClassFeatureGrantGroups`) |
+| `spellcasting`    | Unlocks `Class.spellcasting` at `level`                             | None                                         |
+| `subclass-choice` | Subclass Choice milestone with class-specific generated rules prose | None                                         |
 
 Spellcasting mechanics live only on `Class.spellcasting`. Player-facing headings for spellcasting
 rows live on `feature.name` and are not rewritten when `slotProgressionId` changes.
@@ -20,7 +20,7 @@ Structured row collections share one master-detail anatomy: inline title from `r
 (outside the rhythm stack). Detail in
 [apps/dashboard/docs/master-detail-detail-body.md](../apps/dashboard/docs/master-detail-detail-body.md).
 
-- Add menu: Custom feature, ASI, Subclass (`ClassFeatureAddMenu`).
+- Add menu: Custom feature, ASI, Subclass Choice (`ClassFeatureAddMenu`).
 - Spellcasting rows are created only from the Spellcasting tab (`reconcileSpellcastingOnEnable`).
 - Per-kind **field lists** live in `class-feature-form-fields.ts` (`CLASS_FEATURE_KIND_FIELDS` /
   `resolveClassFeatureItemFields`). **Title policy** is `createClassFeatureRowTitleConfig` in

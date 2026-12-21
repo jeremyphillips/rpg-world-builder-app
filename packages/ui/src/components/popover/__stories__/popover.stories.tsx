@@ -17,7 +17,9 @@ export const WithArrowRight: Story = {
   render: () => (
     <Popover>
       <PopoverTrigger asChild>
-        <Button type="button">Open right</Button>
+        <Button variant="primary" type="button">
+          Open right
+        </Button>
       </PopoverTrigger>
       <PopoverContent side="right" arrow className="p-3">
         Popover with arrow
@@ -31,7 +33,9 @@ export const WithArrowLeft: Story = {
     <div className="flex w-[min(100vw,48rem)] justify-end">
       <Popover>
         <PopoverTrigger asChild>
-          <Button type="button">Open left</Button>
+          <Button variant="primary" type="button">
+            Open left
+          </Button>
         </PopoverTrigger>
         <PopoverContent side="left" arrow className="p-3">
           Flipped to the left
@@ -50,7 +54,9 @@ export const ArrowPlacements: Story = {
       {arrowSides.map((side) => (
         <Popover key={side} defaultOpen>
           <PopoverTrigger asChild>
-            <Button type="button">{side}</Button>
+            <Button variant="primary" type="button">
+              {side}
+            </Button>
           </PopoverTrigger>
           <PopoverContent side={side} arrow className="p-3">
             {side}

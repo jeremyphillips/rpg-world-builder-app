@@ -121,6 +121,7 @@ export function ClassStep({ context, draft, validationIssues, applyGraphChange }
               </Badge>
             ) : (
               <Button
+                variant="primary"
                 onClick={() => {
                   if (!detailsClassId) return
                   selectClass(detailsClassId)

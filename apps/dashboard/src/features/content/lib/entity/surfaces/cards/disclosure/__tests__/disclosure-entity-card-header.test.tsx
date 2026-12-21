@@ -50,7 +50,7 @@ describe('DisclosureEntityCardHeader', () => {
       <DisclosureEntityCardHeader
         entity={HARBOR_DISTRICT_ENTITY}
         density="compact"
-        trailing={{ kind: 'action', content: <button type="button">Add</button> }}
+        trailing={{ kind: 'action', label: 'Add', onClick: () => undefined }}
       />,
     )
 

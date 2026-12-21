@@ -43,7 +43,11 @@ export const Warning: Story = {
     title: 'Subclass choices are disabled',
     description:
       'This feature is saved, but characters will not be prompted to choose a subclass until subclasses are enabled.',
-    actions: <Button size="sm">Enable subclasses</Button>,
+    actions: (
+      <Button variant="primary" size="sm">
+        Enable subclasses
+      </Button>
+    ),
   },
 }
 
@@ -121,7 +125,11 @@ export const WithLeading: Story = {
     announcement: 'none',
     title: 'Reconnect to Stormwatch',
     description: 'Your campaign connection needs to be restored.',
-    actions: <Button size="sm">Reconnect character</Button>,
+    actions: (
+      <Button variant="primary" size="sm">
+        Reconnect character
+      </Button>
+    ),
   },
   render: (args) => (
     <Alert
@@ -142,6 +150,10 @@ export const PersistentDashboardWarning: Story = {
     announcement: 'none',
     title: 'Stormwatch — connection needs restore',
     description: 'Your campaign character connection needs to be restored.',
-    actions: <Button size="sm">Reconnect character</Button>,
+    actions: (
+      <Button variant="primary" size="sm">
+        Reconnect character
+      </Button>
+    ),
   },
 }

@@ -26,8 +26,8 @@ function resolveChromeMetricsTier(size: ButtonSize): ControlActionMetricsTier {
  * Icon-only button sizes map to tiers for completeness; flex gap has no effect with a single child.
  */
 export function resolveControlActionMetricsTier(
-  size: ButtonSize = 'default',
-  variant: ButtonVariant = 'default',
+  size: ButtonSize = 'md',
+  variant: ButtonVariant = 'primary',
 ): ControlActionMetricsTier {
   if (variant === 'text') return resolveTextMetricsTier(size)
   if (variant === 'attached') return resolveAttachedMetricsTier(size)

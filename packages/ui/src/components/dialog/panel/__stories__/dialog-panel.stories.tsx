@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ClassReferenceTable } from '../../../../stories/semantic-classes/class-reference-table'
-import { borderStrength } from '../../../border-strength/border-strength'
 import {
   DIALOG_PANEL_GEOMETRIES,
   dialogPanelFill,
@@ -32,11 +31,11 @@ export const ClassReference: Story = {
           sample: (
             <div
               data-semantic-class-target
-              className={`ui-dialog-panel ${dialogPanelFill(fill)} ${dialogPanelGeometry('frame')} ${borderStrength()} h-16 w-40`}
+              className={`ui-dialog-panel ${dialogPanelFill(fill)} ${dialogPanelGeometry('frame')} h-16 w-40`}
             />
           ),
           propsLabel: fill,
-          className: `${dialogPanelFill(fill)} ${borderStrength()}`,
+          className: dialogPanelFill(fill),
           keyValues: 'fill, foreground, surface-current',
           useCase: FILL_USE[fill],
         })),
@@ -45,7 +44,7 @@ export const ClassReference: Story = {
           sample: (
             <div
               data-semantic-class-target
-              className={`ui-dialog-panel ${dialogPanelFill('background')} ${dialogPanelGeometry(geometry)} ${borderStrength()} h-16 w-40`}
+              className={`ui-dialog-panel ${dialogPanelFill('background')} ${dialogPanelGeometry(geometry)} h-16 w-40`}
             />
           ),
           propsLabel: geometry,

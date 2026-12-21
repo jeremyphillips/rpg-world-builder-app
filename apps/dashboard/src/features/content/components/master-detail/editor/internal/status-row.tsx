@@ -1,33 +1,63 @@
-import type { MasterDetailAvailabilityPresentation } from '../../../../lib/master-detail/collection-availability/master-detail-availability.types'
-import { MasterDetailAvailabilityHeaderLine } from './availability-header-line'
+import { Button, InlineInactiveStatus } from '@rpg/ui'
+import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
+
+import type { MasterDetailAvailabilityCapability } from '../../../../lib/master-detail/availability/master-detail-availability-capability.types'
 import { MasterDetailEditorIssueSummary } from './issue-summary'
 
 export interface MasterDetailEditorStatusRowProps {
-  availability?: MasterDetailAvailabilityPresentation
-  onAvailabilityChange?: () => void
+  availabilityCapability: MasterDetailAvailabilityCapability
   issueCount?: number
   headerIssues?: readonly { path: string; message: string }[]
+  /** Returns the row ellipsis trigger after a recovery action disappears. */
+  onRecoveryFocusReturn?: () => void
 }
 
-/** Broad availability and selected-row validation summary on one header line. */
+/** Unavailable list parity, validation summary, and row-owned header issues. */
 export function MasterDetailEditorStatusRow({
-  availability,
-  onAvailabilityChange,
+  availabilityCapability,
   issueCount = 0,
   headerIssues = [],
+  onRecoveryFocusReturn,
 }: MasterDetailEditorStatusRowProps) {
-  const showAvailability = Boolean(availability && onAvailabilityChange)
+  const showUnavailable =
+    availabilityCapability.kind !== 'unsupported' &&
+    !availabilityCapability.presentation.isAvailable
   const showIssues = issueCount > 0
+  const recovery =
+    availabilityCapability.kind === 'boolean' || availabilityCapability.kind === 'access-settings'
+      ? availabilityCapability.recovery
+      : undefined
 
-  if (!showAvailability && !showIssues && headerIssues.length === 0) return null
+  if (!showUnavailable && !showIssues && headerIssues.length === 0) return null
+
+  const inactiveLabel = showUnavailable
+    ? availabilityCapability.presentation.statusLabel
+    : undefined
 
   return (
     <div className="flex flex-wrap items-center gap-x-6 pt-0.5 text-style-caption">
-      {showAvailability && availability && onAvailabilityChange ? (
-        <MasterDetailAvailabilityHeaderLine
-          availability={availability}
-          onAvailabilityChange={onAvailabilityChange}
-        />
+      {inactiveLabel ? (
+        <span className="inline-flex flex-wrap items-center gap-1">
+          <InlineInactiveStatus label={inactiveLabel} size="sm" />
+          {recovery ? (
+            <>
+              <span className="text-muted-foreground" aria-hidden>
+                {INLINE_METADATA_SEPARATOR}
+              </span>
+              <Button
+                type="button"
+                variant="text"
+                size="sm"
+                onClick={() => {
+                  recovery.onActivate()
+                  onRecoveryFocusReturn?.()
+                }}
+              >
+                {recovery.label}
+              </Button>
+            </>
+          ) : null}
+        </span>
       ) : null}
       {showIssues ? <MasterDetailEditorIssueSummary count={issueCount} /> : null}
       {headerIssues.length > 0 ? (

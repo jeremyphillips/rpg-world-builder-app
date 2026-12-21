@@ -27,7 +27,7 @@ export function HomebrewHubCard({
             View
           </ButtonLink>
           {showCreate && createHref ? (
-            <ButtonLink link={<Link to={createHref} />} size="sm">
+            <ButtonLink variant="primary" link={<Link to={createHref} />} size="sm">
               Create
             </ButtonLink>
           ) : null}

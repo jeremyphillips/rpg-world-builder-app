@@ -7,12 +7,14 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuToggleItem,
   DropdownMenuTrigger,
   DropdownMenuItemContent,
 } from '@rpg/ui'
 
 import {
   isDetailOverflowActionGroup,
+  isDetailOverflowMenuToggleEntry,
   type DetailOverflowAction,
   type DetailOverflowMenuEntry,
 } from './detail-overflow-actions'
@@ -31,28 +33,34 @@ function OverflowMenuItem({ action }: { action: DetailOverflowAction }) {
   )
 }
 
+export type DetailOverflowMenuTriggerSize = 'icon-xs' | 'icon-md'
+
 export type DetailOverflowMenuProps = {
   actions: readonly DetailOverflowMenuEntry[]
   triggerLabel: string
   triggerIcon?: 'horizontal' | 'vertical'
+  /** Compact card and detail-row hosts use `icon-xs`; editor chrome keeps the default `icon-md`. */
+  triggerSize?: DetailOverflowMenuTriggerSize
 }
 
 export function DetailOverflowMenu({
   actions,
   triggerLabel,
   triggerIcon = 'horizontal',
+  triggerSize = 'icon-md',
 }: DetailOverflowMenuProps) {
   if (actions.length === 0) {
     return null
   }
 
   const triggerAction = triggerIcon === 'vertical' ? 'overflowVertical' : 'overflow'
+  const triggerGlyphSize = triggerSize === 'icon-xs' ? 'owner' : 'md'
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon" aria-label={triggerLabel}>
-          <ActionIcon action={triggerAction} size="md" />
+        <Button type="button" variant="ghost" size={triggerSize} aria-label={triggerLabel}>
+          <ActionIcon action={triggerAction} size={triggerGlyphSize} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -66,6 +74,14 @@ export function DetailOverflowMenu({
                 ))}
               </DropdownMenuGroup>
             ) : null
+          ) : isDetailOverflowMenuToggleEntry(entry) ? (
+            <DropdownMenuToggleItem
+              key={entry.id}
+              label={entry.label}
+              checked={entry.checked}
+              disabled={entry.disabled}
+              onCheckedChange={entry.onCheckedChange}
+            />
           ) : (
             <div key={entry.id}>
               {entry.separatorBefore ? <DropdownMenuSeparator /> : null}

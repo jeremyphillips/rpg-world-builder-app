@@ -16,33 +16,19 @@ export type FieldControlBand = 'single-line' | 'content-sized'
 /** `grid` is settings-style only in v1 — no multi-column label grid yet. */
 export type FieldRowLayout = 'flow' | 'grid'
 
-const singleLineMinHeights = {
-  xs: 'min-h-6',
-  sm: 'min-h-8',
-  md: 'min-h-9',
-  lg: 'min-h-11',
-} as const satisfies Record<FieldSizeToken, string>
-
-export const fieldControlBandVariants = cva('flex w-full min-w-0', {
+export const fieldControlBandVariants = cva('ui-field-control-band', {
   variants: {
     size: {
-      xs: '',
-      sm: '',
-      md: '',
-      lg: '',
+      xs: 'ui-field-control-band--xs',
+      sm: 'ui-field-control-band--sm',
+      md: 'ui-field-control-band--md',
+      lg: 'ui-field-control-band--lg',
     } satisfies Record<FieldSizeToken, string>,
     band: {
-      'single-line': 'items-center',
-      'content-sized': 'min-h-0 h-auto items-start',
+      'single-line': 'ui-field-control-band--single-line',
+      'content-sized': 'ui-field-control-band--content-sized',
     },
   },
-  compoundVariants: (Object.entries(singleLineMinHeights) as [FieldSizeToken, string][]).map(
-    ([size, className]) => ({
-      band: 'single-line' as const,
-      size,
-      className,
-    }),
-  ),
   defaultVariants: {
     size: 'md',
     band: 'single-line',

@@ -5,5 +5,5 @@ import type { GenericCardDensity } from '../card/card.variants'
 export function resolveSurfaceActionButtonSize(
   density: GenericCardDensity = 'comfortable',
 ): NonNullable<ButtonVariantProps['size']> {
-  return density === 'spacious' ? 'default' : 'sm'
+  return density === 'spacious' ? 'md' : 'sm'
 }

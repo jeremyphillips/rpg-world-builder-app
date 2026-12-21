@@ -27,7 +27,9 @@ function FacingBlockView({
     case 'rules':
       return <StatBlockProseView document={block.document} />
     case 'table':
-      return renderTable ? <>{renderTable(block.table)}</> : null
+      return renderTable ? (
+        <div className="facing-body__table">{renderTable(block.table)}</div>
+      ) : null
   }
 
   const unsupported: never = block
@@ -40,7 +42,7 @@ export function FacingBody({ blocks, proseTone = 'muted', renderTable }: FacingB
   if (visible.length === 0) return null
 
   return (
-    <div className="facing-body flex flex-col gap-1">
+    <div className="facing-body">
       {visible.map((block, index) => (
         <FacingBlockView
           key={index}

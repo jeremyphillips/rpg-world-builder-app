@@ -1,6 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
+import {
+  UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS,
+  UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS,
+} from '@rpg/ui'
+
 import type { TableGridPresentation } from '../../lib/tables/table-grid-presentation'
 import { TableGrid } from './table-grid'
 
@@ -42,15 +47,64 @@ describe('TableGrid', () => {
     expect(screen.getAllByRole('columnheader')).toHaveLength(3)
   })
 
-  it('renders an embedded table without the Table scroll wrapper', () => {
-    const { container } = render(
+  it('paints progression headers and cells with ui-table-compact only', () => {
+    render(<TableGrid presentation={samplePresentation} rowHeaderLabel="Level" />)
+
+    const levelHeader = screen.getByRole('columnheader', { name: 'Level' })
+    expect(levelHeader).toHaveClass('ui-table-compact__sticky-head')
+    expect(levelHeader).not.toHaveClass('ui-table__head')
+
+    expect(screen.getByRole('columnheader', { name: 'Uses' })).toHaveClass(
+      'ui-table-compact__head-band',
+    )
+    expect(screen.getByRole('columnheader', { name: 'Uses' })).not.toHaveClass('ui-table__head')
+
+    const rowHeader = screen.getByRole('rowheader', { name: '1' })
+    expect(rowHeader).toHaveClass('ui-table-compact__sticky-cell')
+    expect(rowHeader).not.toHaveClass('ui-table__head', 'ui-table__cell')
+
+    const valueCell = screen.getByRole('cell', { name: '2' })
+    expect(valueCell).toHaveClass('ui-table-compact__cell')
+    expect(valueCell).not.toHaveClass('ui-table__cell')
+
+    const dataRows = screen
+      .getAllByRole('row')
+      .filter((row) => row.querySelector('th[scope="row"]'))
+    for (const row of dataRows) {
+      expect(row).not.toHaveClass('ui-table__row')
+    }
+  })
+
+  it('applies shared read-only frame on table-shell and read-only host on embedded', () => {
+    const { container: shell } = render(
+      <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" />,
+    )
+    const shellWrap = shell.querySelector('.ui-table-wrap')
+    expect(shellWrap).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS)
+    expect(shell.querySelector('table')).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS)
+    expect(shell.querySelectorAll(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)).toHaveLength(1)
+
+    const { container: embedded } = render(
       <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" scrollMode="embedded" />,
     )
+    expect(embedded.querySelector('table')).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS)
+    expect(embedded.querySelector('.ui-table-wrap')).toBeNull()
+    expect(embedded.querySelector(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)).toBeNull()
+  })
 
-    const table = container.querySelector('table')
+  it('renders shell and embedded tables at full width', () => {
+    const { container: shell } = render(
+      <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" />,
+    )
+    expect(shell.querySelector('table')?.className).toMatch(/w-full/)
+
+    const { container: embedded } = render(
+      <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" scrollMode="embedded" />,
+    )
+    const table = embedded.querySelector('table')
     expect(table).toBeTruthy()
     expect(table?.className).toMatch(/w-full/)
-    expect(container.querySelector('[class*="overflow-auto"] table')).toBeNull()
+    expect(embedded.querySelector('[class*="overflow-auto"] table')).toBeNull()
   })
 
   it('renders a centered empty-body message when rows are absent', () => {

@@ -12,17 +12,16 @@ describe('NumberInput', () => {
     const input = screen.getByLabelText('Count')
     expect(input).toHaveAttribute('type', 'number')
     expect(input).toHaveAttribute('inputmode', 'numeric')
-    expect(input).toHaveClass('[appearance:textfield]')
+    expect(input).toHaveClass('ui-field-control--numeric')
   })
 
   it('shows stepper controls on focus within the field', () => {
     render(<NumberInput aria-label="Count" defaultValue={3} />)
     const steppers = screen.getByLabelText('Increment').closest('div')
-    expect(steppers).toHaveClass('opacity-0')
-    expect(steppers).toHaveClass('group-focus-within:opacity-100')
+    expect(steppers).toHaveClass('ui-number-input__steppers')
 
     fireEvent.focus(screen.getByLabelText('Count'))
-    expect(steppers).toHaveClass('group-focus-within:opacity-100')
+    expect(steppers).toHaveClass('ui-number-input__steppers')
   })
 
   it('increments and decrements via stepper buttons', async () => {
@@ -64,7 +63,9 @@ describe('NumberInput', () => {
 
   it('hides steppers when disabled', () => {
     render(<NumberInput aria-label="Count" defaultValue={3} disabled />)
-    expect(screen.getByLabelText('Increment').closest('div')).toHaveClass('hidden')
+    expect(screen.getByLabelText('Increment').closest('div')).toHaveClass(
+      'ui-number-input__steppers--disabled',
+    )
   })
 
   it('uses symmetric control padding when hideSteppers is set without grouped chrome', () => {

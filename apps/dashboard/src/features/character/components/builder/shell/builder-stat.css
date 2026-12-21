@@ -1,0 +1,24 @@
+/*
+ * Builder review / preview caption-over-value stat tiles and section dividers.
+ */
+@layer components {
+  .dash-builder-stat {
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border);
+    padding-inline: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2);
+  }
+
+  .dash-builder-stat--compact {
+    padding-inline: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 1.5);
+  }
+
+  .dash-builder-divider {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--border);
+  }
+}

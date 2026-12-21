@@ -315,7 +315,7 @@ export function SortableHeader<TData, TValue>({
   const ariaLabel = `Sort by ${headerLabel}`
   const sorted = column.getIsSorted()
   const toggleSort = () => column.toggleSorting(column.getIsSorted() === 'asc')
-  const sortButtonClassName = '-ml-2 h-7 data-[state=open]:bg-accent'
+  const sortButtonClassName = 'ui-data-table__sort-trigger'
 
   const sortIcon =
     sorted === 'asc' ? (
@@ -541,8 +541,9 @@ export function RowActionsMenu({
   contentClassName = 'w-48',
   triggerRef,
 }: RowActionsMenuProps) {
-  const triggerClassName =
-    triggerSize === 'compact' || triggerVariant === 'outline-icon' ? undefined : 'size-8 p-0'
+  const triggerButtonSize =
+    triggerSize === 'compact' ? 'icon-xs' : triggerVariant === 'outline-icon' ? 'sm' : 'icon-sm'
+  const triggerGlyphSize = triggerSize === 'compact' ? 'owner' : 'md'
 
   return (
     <DropdownMenu>
@@ -550,12 +551,11 @@ export function RowActionsMenu({
         <Button
           ref={triggerRef}
           variant={triggerVariant === 'outline-icon' ? 'outline' : 'ghost'}
-          size={triggerSize === 'compact' ? 'icon-xs' : 'sm'}
-          className={triggerClassName}
+          size={triggerButtonSize}
           aria-label={triggerLabel}
           disabled={disabled}
         >
-          <ActionIcon action="overflowMenu" size="md" />
+          <ActionIcon action="overflowMenu" size={triggerGlyphSize} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={contentClassName}>
@@ -918,7 +918,7 @@ export function DataTable<TData>({
       )}
       <TableHeader>
         {table.getHeaderGroups().map((headerGroup) => (
-          <tr key={headerGroup.id} className={cn('ui-data-table__header-row', borderStrength())}>
+          <tr key={headerGroup.id} className="ui-data-table__header-row">
             {headerGroup.headers.map((header) => {
               const sorted = header.column.getIsSorted()
               const canSort = header.column.getCanSort()
@@ -957,10 +957,7 @@ export function DataTable<TData>({
               className={cn(
                 'ui-data-table__row',
                 borderStrength('subtle'),
-                interactiveRowVariants({
-                  interaction: 'hoverable',
-                  selectedData: 'selected',
-                }),
+                interactiveRowVariants(),
                 getRowClassName?.(row),
               )}
               data-state={row.getIsSelected() ? 'selected' : undefined}
@@ -1002,14 +999,14 @@ export function DataTable<TData>({
   return (
     <div className="flex w-full flex-col gap-3">
       {utilityStrip ? (
-        <div className={cn('ui-data-table__table-wrap', borderStrength())}>
+        <div className="ui-data-table__table-wrap">
           <div className="w-full">{utilityStrip(utilityControls)}</div>
           {tableElement}
         </div>
       ) : (
         <>
           <DataTableToolbar table={table} onColumnChange={onColumnChange} />
-          <div className={cn('ui-data-table__table-wrap', borderStrength())}>{tableElement}</div>
+          <div className="ui-data-table__table-wrap">{tableElement}</div>
         </>
       )}
 

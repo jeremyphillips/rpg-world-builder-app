@@ -17,14 +17,22 @@ describe('RichTextContent', () => {
       <RichTextContent html="<p>Hello <strong>world</strong></p>" size="md" tone="muted" />,
     )
     expect(container.querySelector('p')).toHaveTextContent('Hello world')
-    expect(container.firstChild).toHaveClass('prose', 'prose-md', 'max-w-none')
+    expect(container.firstChild).toHaveClass(
+      'ui-rich-text',
+      'ui-rich-text--md',
+      'ui-rich-text--muted',
+    )
   })
 
   it('renders compact prose when size is sm', () => {
     const { container } = render(
       <RichTextContent html="<p>Compact copy.</p>" size="sm" tone="muted" />,
     )
-    expect(container.firstChild).toHaveClass('prose', 'prose-sm', 'max-w-none')
+    expect(container.firstChild).toHaveClass(
+      'ui-rich-text',
+      'ui-rich-text--sm',
+      'ui-rich-text--muted',
+    )
   })
 
   it('renders multiple paragraphs inside prose', () => {
@@ -32,7 +40,7 @@ describe('RichTextContent', () => {
       <RichTextContent html="<p>First paragraph.</p><p>Second paragraph.</p>" size="md" />,
     )
     expect(container.querySelectorAll('p')).toHaveLength(2)
-    expect(container.firstChild).toHaveClass('prose')
+    expect(container.firstChild).toHaveClass('ui-rich-text')
   })
 
   it('returns null for empty html', () => {
@@ -72,7 +80,7 @@ describe('RichTextContent', () => {
       <RichTextContent html={'<p>See <a href="/docs">Rules</a> for details.</p>'} size="md" />,
     )
 
-    expect(container.firstChild).toHaveClass('prose')
+    expect(container.firstChild).toHaveClass('ui-rich-text')
     expect(screen.getByRole('link', { name: 'Rules' })).toBeInTheDocument()
   })
 

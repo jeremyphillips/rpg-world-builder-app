@@ -18,10 +18,7 @@ import {
   resolvePersistedSpellcastingClassFeatureFacing,
   resolveSpellcastingClassFeatureFacing,
 } from './resolvers/spellcasting-class-feature-facing'
-import {
-  resolvePersistedSubclassChoiceClassFeatureFacing,
-  resolveSubclassChoiceClassFeatureFacing,
-} from './resolvers/subclass-choice-class-feature-facing'
+import { resolveSubclassChoiceClassFeatureFacing } from './resolvers/subclass-choice-class-feature-facing'
 import type { ClassFacingHostContext } from './class-facing-host'
 
 function classFeatureGrantContext(host: ClassFacingHostContext) {
@@ -53,7 +50,7 @@ export function resolveClassFeatureDraftFacing(
         host,
       )
     case 'subclass-choice':
-      return resolveSubclassChoiceClassFeatureFacing(row as FeatureRowForm & { id: string }, host)
+      return resolveSubclassChoiceClassFeatureFacing(row, host)
   }
 }
 
@@ -69,7 +66,7 @@ export function resolveClassFeaturePersistedFacing(
     case 'spellcasting':
       return resolvePersistedSpellcastingClassFeatureFacing(feature, host)
     case 'subclass-choice':
-      return resolvePersistedSubclassChoiceClassFeatureFacing(feature, host)
+      return resolveSubclassChoiceClassFeatureFacing(feature, host)
   }
   const unsupported: never = feature
   void unsupported

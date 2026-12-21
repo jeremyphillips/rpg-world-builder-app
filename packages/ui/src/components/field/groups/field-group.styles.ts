@@ -80,6 +80,10 @@ export const UI_FIELD_GROUP_CARET_SLOT_CLASS = 'ui-field-group__caret-slot' as c
 const UI_FIELD_GROUP_CARET_SLOT_GROUPED_START_CLASS =
   'ui-field-group__caret-slot--grouped-start' as const
 
+export const UI_FIELD_GROUP_VALUE_SLOT_CLASS = 'ui-field-group__value-slot' as const
+
+export const UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS = 'ui-field-group__value-slot--fill' as const
+
 export const UI_FIELD_GROUP_VALUE_SLOT_START_CLASS = 'ui-field-group__value-slot--start' as const
 
 export const UI_FIELD_GROUP_VALUE_SLOT_START_COMPACT_CLASS =
@@ -104,8 +108,22 @@ export function resolveFieldGroupCaretSlotClass(options: { groupedStart?: boolea
     : UI_FIELD_GROUP_CARET_SLOT_CLASS
 }
 
+const FIELD_GROUP_INPUT_SEGMENT_DIGITS_CLASS: Record<FieldGroupSizeKey, string> = {
+  xs: 'ui-field-group__input-segment--digits-xs',
+  sm: 'ui-field-group__input-segment--digits-sm',
+  md: 'ui-field-group__input-segment--digits-md',
+  lg: 'ui-field-group__input-segment--digits-lg',
+}
+
 export function resolveFieldGroupInputSegmentClasses(size: FieldGroupSizeKey = 'md'): string {
   return `${resolveFieldGroupSizeClass(size)} ${UI_FIELD_GROUP_SEGMENT_RESET_CLASS} ${UI_FIELD_GROUP_INPUT_SEGMENT_CLASS}`
+}
+
+/** Grouped numeric input segment trailing reserve (stepper/caret column). */
+export function resolveFieldGroupInputSegmentDigitsTrailingClass(
+  size: FieldGroupSizeKey = 'md',
+): string {
+  return FIELD_GROUP_INPUT_SEGMENT_DIGITS_CLASS[size]
 }
 
 export function resolveFieldGroupActionSegmentClasses(size: FieldGroupSizeKey = 'md'): string {

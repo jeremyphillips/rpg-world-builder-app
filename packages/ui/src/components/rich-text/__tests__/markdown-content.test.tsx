@@ -24,7 +24,7 @@ Hello **world**.`}
     )
     expect(screen.getByRole('heading', { level: 2, name: 'Heading' })).toBeInTheDocument()
     expect(screen.getByText('world')).toHaveProperty('tagName', 'STRONG')
-    expect(container.firstChild).toHaveClass('prose', 'prose-md', 'max-w-none')
+    expect(container.firstChild).toHaveClass('ui-rich-text', 'ui-rich-text--md')
   })
 
   it('renders GFM tables', () => {
@@ -56,7 +56,7 @@ Hello **world**.`}
       <MarkdownContent markdown="See [Rules](/docs) for details." size="md" />,
     )
 
-    expect(container.firstChild).toHaveClass('prose')
+    expect(container.firstChild).toHaveClass('ui-rich-text')
     expect(screen.getByRole('link', { name: 'Rules' })).toBeInTheDocument()
   })
 

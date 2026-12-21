@@ -1,43 +1,23 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { fieldSizeTypographyClasses } from '../anatomy/field-sizing.variants'
 
-/** Summary disclosure legend + status copy — follows resolved section control scale. */
-export const fieldGroupSummaryDisclosureLegendVariants = cva('', {
-  variants: {
-    size: fieldSizeTypographyClasses,
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
+/** Summary disclosure legend — inherits `--field-present-summary-size` from the presentation host. */
+export const fieldGroupSummaryDisclosureLegendVariants = cva('ui-field-summary')
 
 /** Collapsed legend + summary trigger stack inside inline disclosure groups. */
 export const fieldGroupSummaryDisclosureShellClasses = 'flex min-w-0 flex-col gap-1'
 
-/** Status row container — indicator, label, and detail at field label scale. */
-export const fieldGroupSummaryStatusLineVariants = cva('flex min-w-0 items-center gap-1.5', {
-  variants: {
-    size: fieldSizeTypographyClasses,
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
+/** Status row container — indicator, label, and detail at field summary scale. */
+export const fieldGroupSummaryStatusLineVariants = cva(
+  'ui-field-summary flex min-w-0 items-center gap-1.5',
+)
 
 /** Primary summary line when no structured status row is present. */
-export const fieldGroupSummaryPrimaryVariants = cva('', {
-  variants: {
-    size: fieldSizeTypographyClasses,
-  },
-  defaultVariants: {
-    size: 'md',
-  },
-})
+export const fieldGroupSummaryPrimaryVariants = cva('ui-field-summary')
 
 /** Expanded field stack top divider when `panelDivider` is enabled (default). */
-export const fieldGroupSummaryDisclosurePanelDividerClasses = 'border-t border-border'
+export const fieldGroupSummaryDisclosurePanelDividerClasses = 'ui-field-group-summary__divider'
 
 /** Spacing between expanded header and field stack. */
 export const fieldGroupSummaryDisclosurePanelPaddingClasses = 'pt-3'

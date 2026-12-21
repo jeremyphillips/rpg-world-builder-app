@@ -20,9 +20,10 @@ describe('SpellLevelTabs', () => {
     expect(tablist).toBeInTheDocument()
 
     const active = screen.getByRole('tab', { selected: true })
-    expect(active).toHaveClass('spell-level-tabs__trigger')
+    expect(active).toHaveClass('dash-spell-level-tabs__trigger')
+    expect(active).not.toHaveClass('ui-border--default')
     expect(active).toHaveTextContent('1st')
-    expect(active.querySelector('.text-style-caption')).toHaveTextContent('0 / 2')
+    expect(active.querySelector('.dash-spell-level-tabs__caption')).toHaveTextContent('0 / 2')
   })
 
   it('returns null when only one level is present', () => {

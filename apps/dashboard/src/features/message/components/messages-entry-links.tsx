@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ButtonLink, cn } from '@rpg/ui'
+import { ButtonLink } from '@rpg/ui'
 
 import { ROUTES } from '@/app/routes'
 
@@ -14,10 +14,6 @@ type MessagesEntryLinksProps = {
   layout?: MessagesEntryLinksLayout
 }
 
-function stackedLayoutClassName(layout: MessagesEntryLinksLayout): string | undefined {
-  return layout === 'stacked' ? 'w-full justify-start' : undefined
-}
-
 /** Campaign-scoped and global message entry links for nav chrome, overview, and bell footer. */
 export function MessagesEntryLinks({
   campaignId,
@@ -26,7 +22,7 @@ export function MessagesEntryLinks({
 }: MessagesEntryLinksProps) {
   const containerClassName =
     layout === 'stacked' ? 'flex flex-col gap-1' : 'flex flex-wrap items-center gap-2'
-  const layoutClassName = stackedLayoutClassName(layout)
+  const stacked = layout === 'stacked'
   const primaryVariant = tone === 'overview' ? 'outline' : 'ghost'
 
   if (!campaignId) {
@@ -35,7 +31,7 @@ export function MessagesEntryLinks({
         link={<Link to={ROUTES.messages.list} />}
         variant={primaryVariant}
         size="sm"
-        className={cn(layoutClassName)}
+        width={stacked ? 'full' : undefined}
       >
         {MESSAGES_ACTION_COPY.viewAll}
       </ButtonLink>
@@ -48,7 +44,7 @@ export function MessagesEntryLinks({
         link={<Link to={ROUTES.messages.listScoped(campaignId)} />}
         variant={primaryVariant}
         size="sm"
-        className={cn(layoutClassName)}
+        width={stacked ? 'full' : undefined}
       >
         {MESSAGES_ACTION_COPY.viewForCampaign}
       </ButtonLink>
@@ -56,7 +52,7 @@ export function MessagesEntryLinks({
         link={<Link to={ROUTES.messages.list} />}
         variant="ghost"
         size="sm"
-        className={cn(layoutClassName)}
+        width={stacked ? 'full' : undefined}
       >
         {MESSAGES_ACTION_COPY.viewAll}
       </ButtonLink>

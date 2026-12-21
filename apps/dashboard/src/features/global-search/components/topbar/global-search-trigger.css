@@ -1,9 +1,43 @@
 @layer components {
+  .dash-global-search-trigger {
+    position: relative;
+    flex-shrink: 0;
+  }
+
   .dash-global-search-trigger__icon {
     --icon-size: var(--icon-glyph-xl);
 
     @variant md {
       --icon-size: var(--icon-glyph-lg);
+    }
+  }
+
+  .dash-global-search-trigger__label,
+  .dash-global-search-trigger__hint {
+    display: none;
+  }
+
+  @variant md {
+    .dash-global-search-trigger {
+      width: auto;
+      min-width: 7.5rem;
+      height: var(--control-height-sm);
+      padding-inline: calc(var(--spacing) * 3);
+      justify-content: flex-start;
+      gap: var(--control-gap-sm);
+    }
+
+    .dash-global-search-trigger__label {
+      display: inline;
+      font-size: var(--text-sm);
+      line-height: var(--text-sm--line-height);
+    }
+
+    .dash-global-search-trigger__hint {
+      display: inline;
+      font-size: var(--text-fine-sm);
+      line-height: var(--text-fine-sm--line-height);
+      color: var(--muted-foreground);
     }
   }
 }

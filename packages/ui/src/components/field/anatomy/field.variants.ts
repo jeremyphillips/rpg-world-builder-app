@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../lib/utils'
-import { borderStrength, type BorderStrength } from '../../border-strength/border-strength'
+import type { BorderStrength } from '../../border-strength/border-strength'
 import { type FieldSizeToken } from './field-sizing.variants'
 
 /**
@@ -18,9 +18,9 @@ import { type FieldSizeToken } from './field-sizing.variants'
  * - `fieldControlRegionClasses` — control region shell (no intrinsic spacing)
  * - `fieldLabelContentClusterClasses` — `ui-field-label__cluster` (label + required + info)
  * - `fieldLabelHintStackClasses` — label cluster + hint when hint sits below the label (2px)
- * - `fieldSetResetClasses` — strip UA fieldset chrome from leaf field wrappers
+ * - `ui-field-set` — UA fieldset reset for non-anatomy fieldsets (`field-anatomy.css`)
  * - `fieldSetChromeContainClasses` — column stack for borderless leaf fieldset anatomy
- * - `fieldSetInFlowLegendClasses` — structural contents legends (not leaf field labels)
+ * - `ui-field-legend--in-flow` — structural contents legends (`field-legend.css`)
  * - `fieldChipWrapGapClasses` — chip pill row gap only (no vertical pad) inside `ChipsField`
  * - structural section hints use `ui-field-description` modifiers
  * - `fieldGroupLegendHeaderStackClasses` — vertical gap between a group legend and its hint
@@ -98,25 +98,8 @@ export function resolveFieldAnatomyHeaderBodyStackClassName(size: FieldSizeToken
   return fieldAnatomyStackVariants({ size })
 }
 
-/** Subgrid row track for label regions inside {@link fieldRowParticipationClasses} columns. */
-export const fieldAnatomyLabelRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-1 in-data-[field-row-participant]:row-end-2'
-
-/** Subgrid row track for control regions inside row participants. */
-export const fieldAnatomyControlRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-2 in-data-[field-row-participant]:row-end-3'
-
-/** Subgrid row track for message regions inside row participants. */
-export const fieldAnatomyMessageRegionRowTrackClasses =
-  'in-data-[field-row-participant]:row-start-3 in-data-[field-row-participant]:row-end-4'
-
 /** Heading region for flat three-region anatomy (`ui-field` owns region gap). */
-export const fieldHeadingRegionVariants = cva(
-  cn(
-    'ui-field__heading min-w-0 in-data-[field-row-participant]:self-end',
-    fieldAnatomyLabelRegionRowTrackClasses,
-  ),
-)
+export const fieldHeadingRegionVariants = cva('ui-field__heading')
 
 /** @deprecated Import {@link fieldHeadingRegionVariants}. */
 export const fieldLabelRegionVariants = fieldHeadingRegionVariants
@@ -125,24 +108,21 @@ export const fieldLabelRegionVariants = fieldHeadingRegionVariants
  * Message region for flat three-region anatomy.
  * Column spacing is owned by {@link fieldHeadingRegionVariants} parent `ui-field` row-gap.
  */
-export const fieldMessageRegionVariants = cva(
-  cn('ui-field__message min-w-0', fieldAnatomyMessageRegionRowTrackClasses),
-  {
-    variants: {
-      /** Heading region omitted — message owns the control→meta gap in composition. */
-      controlLeadingEdge: {
-        true: 'ui-field__message--control-leading-edge',
-        false: '',
-      },
-    },
-    defaultVariants: {
-      controlLeadingEdge: false,
+export const fieldMessageRegionVariants = cva('ui-field__message', {
+  variants: {
+    /** Heading region omitted — message owns the control→meta gap in composition. */
+    controlLeadingEdge: {
+      true: 'ui-field__message--control-leading-edge',
+      false: '',
     },
   },
-)
+  defaultVariants: {
+    controlLeadingEdge: false,
+  },
+})
 
 /** Control region — no intrinsic spacing; band sizing lives on the control band. */
-export const fieldControlRegionClasses = cn('min-w-0', fieldAnatomyControlRegionRowTrackClasses)
+export const fieldControlRegionClasses = ''
 
 /** Comfortable default — prefer {@link fieldAnatomyStackVariants} when `size` is known. */
 export const fieldAnatomyStackClasses = fieldAnatomyStackVariants({ size: 'md' })
@@ -155,7 +135,6 @@ export const fieldRecommendationRowClasses = 'mt-1 flex flex-wrap items-center g
 /** Caption scale with foreground ink — same size as field hints, not muted. */
 export const fieldRecommendationSupportingTextClasses = 'text-style-caption text-foreground'
 /** Decoration overrides for recommendation text actions — geometry stays on `Button` text tokens. */
-export const fieldRecommendationActionVariants = 'no-underline hover:no-underline'
 
 /** Field recommendation group — internal layout only; field band spacing is `fieldRecommendationRowClasses`. */
 export const fieldRecommendationFieldGroupClasses =
@@ -191,36 +170,16 @@ export const fieldGroupLegendHeaderStackVariants = cva('flex flex-col', {
 export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVariants({
   rhythm: 'comfortable',
 })
-export type FieldArrayItemLayoutVariant = 'compact' | 'detailed'
-
 /**
  * Legacy array item chrome — used by hand-built array UIs outside the schema `<Form>` renderer.
  * Schema-driven arrays use `arrayItemShellClasses` in `array-item-toolbar.variants.ts`.
  */
-export const fieldArrayItemVariants = cva('relative rounded-md border border-border pl-2', {
-  variants: {
-    variant: {
-      compact: 'py-[calc(var(--spacing)*2)] pr-2',
-      detailed: 'py-[calc(var(--spacing)*2)] pr-2',
-    },
-    nested: {
-      true: '',
-      false: '',
-    },
-  },
-  defaultVariants: {
-    variant: 'detailed',
-    nested: false,
-  },
-})
+export const fieldArrayItemVariants = cva('ui-field-array-item')
 
 export type FieldArrayItemVariantProps = VariantProps<typeof fieldArrayItemVariants>
 
-export const fieldSetResetClasses = 'min-w-0 border-0 p-0 m-0'
 /** Column stack for a reset leaf `<fieldset>` whose chrome lives on a wrapping shell. */
 export const fieldSetChromeContainClasses = 'flex flex-col'
-/** `contents` so legend children participate in fieldset flex gap. */
-export const fieldSetInFlowLegendClasses = 'contents min-w-0 p-0'
 /** Prose connectors share a row with compact controls — center on the control band, not the box bottom. */
 export const fieldInlineSentenceClasses = 'flex flex-wrap items-center gap-x-2 gap-y-2'
 /** Inline sentence inside an anatomy row — same cross-axis alignment with row min-width guard. */
@@ -363,17 +322,17 @@ export const chooseFromChipsSentenceClasses = fieldInlineSentenceClasses
 export type FieldSeparator = BorderStrength
 
 const fieldSeparatorStrengthClasses = {
-  subtle: borderStrength('subtle'),
-  default: borderStrength(),
-  strong: borderStrength('strong'),
+  subtle: 'ui-field-separator--tone-subtle',
+  default: 'ui-field-separator--tone-default',
+  strong: 'ui-field-separator--tone-strong',
 } satisfies Record<FieldSeparator, string>
 
-export const fieldSeparatorVariants = cva('border-b', {
+export const fieldSeparatorVariants = cva('ui-field-separator', {
   variants: {
     tone: fieldSeparatorStrengthClasses,
     rhythm: {
-      compact: 'pb-2',
-      comfortable: 'pb-7',
+      compact: 'ui-field-separator--rhythm-compact',
+      comfortable: 'ui-field-separator--rhythm-comfortable',
     },
   },
   defaultVariants: {
@@ -438,24 +397,17 @@ export type FieldGroupLegendSize = 'section' | 'subsection'
  * Legend-row disclosure trigger inside `<FieldGroupLegend>`.
  * Title scale is on the label span inside the trigger, not on `<legend>`.
  */
-export const fieldGroupLegendDisclosureTriggerVariants = cva(
-  cn(
-    'flex min-w-0 flex-1 items-center justify-between gap-2 text-left transition-all',
-    'hover:text-foreground/80',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-  ),
-  {
-    variants: {
-      rhythm: {
-        comfortable: 'py-2',
-        compact: 'py-0',
-      },
-    },
-    defaultVariants: {
-      rhythm: 'comfortable',
+export const fieldGroupLegendDisclosureTriggerVariants = cva('ui-field-legend-disclosure', {
+  variants: {
+    rhythm: {
+      comfortable: 'ui-field-legend-disclosure--rhythm-comfortable',
+      compact: 'ui-field-legend-disclosure--rhythm-compact',
     },
   },
-)
+  defaultVariants: {
+    rhythm: 'comfortable',
+  },
+})
 
 /** Collapsible panel for legend disclosure — animation only; spacing comes from the field stack. */
 export const fieldGroupLegendDisclosureContentVariants =

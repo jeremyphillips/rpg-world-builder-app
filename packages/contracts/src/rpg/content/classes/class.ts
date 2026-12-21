@@ -65,7 +65,7 @@ export const CLASS_FEATURE_KIND_ENTRIES = {
     description: 'Pairs the class spell list and progression with spellcasting configuration.',
   },
   'subclass-choice': {
-    label: 'Subclass',
+    label: 'Subclass Choice',
     description: 'A level where the character chooses a subclass for this class.',
   },
 } as const satisfies Record<string, GameTermEntry>
@@ -240,8 +240,8 @@ export const classBodySchema = classStoredBodySchema
 export type ClassBody = z.infer<typeof classBodySchema>
 
 /** Display label for the subclass choice milestone on class progression tables. */
-export function subclassChoiceFeatureLabel(className: string): string {
-  return `${className} Subclass`
+export function subclassChoiceFeatureLabel(): string {
+  return CLASS_FEATURE_KIND_ENTRIES['subclass-choice'].label
 }
 
 /** Stable class feature id for the subclass choice milestone. */
@@ -285,8 +285,10 @@ export function resolveClassFeatureName(
   className: string,
 ): string {
   switch (feature.kind) {
-    case 'subclass-choice':
-      return feature.name ?? subclassChoiceFeatureLabel(className)
+    case 'subclass-choice': {
+      const name = feature.name?.trim()
+      return name && name !== `${className.trim()} Subclass` ? name : subclassChoiceFeatureLabel()
+    }
     case 'custom':
     case 'asi':
     case 'spellcasting':

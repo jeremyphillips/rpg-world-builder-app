@@ -2,14 +2,28 @@ import type { FieldGroupSummary } from '@rpg/ui/form'
 
 export const AVAILABILITY_STATUS_AVAILABLE = {
   label: 'Available',
-  tone: 'success' as const,
-  indicator: 'dot' as const,
-}
+  tone: 'success',
+  indicator: 'dot',
+} as const
 
 export const AVAILABILITY_STATUS_UNAVAILABLE = {
   label: 'Unavailable',
-  tone: 'warning' as const,
-  indicator: 'inactive' as const,
+  tone: 'warning',
+  indicator: 'inactive',
+} as const
+
+export type AvailabilityBroadStatusLabel =
+  | typeof AVAILABILITY_STATUS_AVAILABLE.label
+  | typeof AVAILABILITY_STATUS_UNAVAILABLE.label
+
+/** Selects the shared broad Available / Unavailable status chip metadata. */
+export function selectAvailabilityStatus(available: boolean) {
+  return available ? AVAILABILITY_STATUS_AVAILABLE : AVAILABILITY_STATUS_UNAVAILABLE
+}
+
+/** Plain broad status label for lists, filters, overlays, and master-detail headers. */
+export function resolveAvailabilityStatusLabel(available: boolean): AvailabilityBroadStatusLabel {
+  return selectAvailabilityStatus(available).label
 }
 
 /** Shared Available / Unavailable status chip for campaign and vocabulary availability. */

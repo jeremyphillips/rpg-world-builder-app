@@ -5,8 +5,9 @@ import {
   groupedSelectSegmentShellClasses,
   groupedValueSlotClasses,
   selectCaretSlotClasses,
-  selectDigitValueMinWidthVariants,
   selectTriggerShellClasses,
+  selectValueSlotGhostClasses,
+  selectValueSlotOverlayClasses,
 } from '../select-compact-trigger.variants'
 
 describe('select-compact-trigger variants', () => {
@@ -42,10 +43,20 @@ describe('select-compact-trigger variants', () => {
 
   it('applies digit min-width only in the value slot', () => {
     const classes = groupedValueSlotClasses('md', { position: 'start', digits: 2 })
-    expect(classes).toContain(selectDigitValueMinWidthVariants[2])
+    expect(classes).toContain('ui-select-value--digits-2')
     expect(classes).toContain('tabular-nums')
+    expect(classes).toContain('ui-field-group__value-slot')
     expect(classes).toContain('ui-field-group__value-slot--start')
     expect(classes).not.toContain('pe-1')
+  })
+
+  it('names the value-slot ghost, overlay, and sizing grid', () => {
+    expect(selectValueSlotGhostClasses('md')).toBe('ui-select-value__ghost')
+    expect(selectValueSlotGhostClasses('sm')).not.toMatch(/\btext-(xs|sm|md|base)\b/)
+    expect(selectValueSlotOverlayClasses()).toBe('ui-select-value__overlay')
+    expect(
+      groupedValueSlotClasses('md', { position: 'end', trailing: 'slot', textSizing: true }),
+    ).toContain('ui-select-value')
   })
 
   it('uses end trailing-slot padding for grouped end selects', () => {
@@ -54,7 +65,7 @@ describe('select-compact-trigger variants', () => {
       trailing: 'slot',
       textSizing: true,
     })
-    expect(classes).toContain('grid')
+    expect(classes).toContain('ui-select-value')
     expect(classes).toContain('ui-field-group__value-slot--end-slot')
     expect(classes).not.toContain('pe-2.5')
   })
@@ -69,9 +80,14 @@ describe('select-compact-trigger variants', () => {
     expect(groupedEndLabelSegmentShellClasses('md')).toContain('ui-field-group--md')
   })
 
-  it('uses flex-1 for prose value slots', () => {
-    const classes = groupedValueSlotClasses('md', { position: 'standalone', prose: true })
-    expect(classes).toContain('flex-1')
-    expect(classes).toContain('ui-field-group__value-slot--standalone')
+  it('uses fill modifier for standalone prose value slots only', () => {
+    const standalone = groupedValueSlotClasses('md', { position: 'standalone', prose: true })
+    expect(standalone).toContain('ui-field-group__value-slot--fill')
+    expect(standalone).toContain('ui-field-group__value-slot--standalone')
+    expect(standalone).not.toContain('flex-1')
+
+    const groupedEnd = groupedValueSlotClasses('md', { position: 'end', prose: true })
+    expect(groupedEnd).toContain('ui-field-group__value-slot--end')
+    expect(groupedEnd).not.toContain('ui-field-group__value-slot--fill')
   })
 })

@@ -5,6 +5,7 @@ import {
   buildResolutionRequirementAddMenu,
   formatResolutionRequirementSummary,
   formatResolutionTargetAuthoringPreview,
+  resolutionOccupantRequirementsFields,
   resolveResolutionRequirementCollapsible,
 } from './resolution-target-authoring-fields'
 
@@ -144,5 +145,31 @@ describe('resolution target authoring fields', () => {
     expect(resolveDependsOnWatchName('../kind', 'resolution.target.requirements')).toBe(
       'resolution.target.kind',
     )
+  })
+
+  it('owns one group legend for occupant requirements without repeating the array heading', () => {
+    const items = resolutionOccupantRequirementsFields({
+      requirementsPath: 'resolution.occupantRequirements',
+      creatureTypeOptions: creatureTypes,
+    })
+    expect(items).toHaveLength(1)
+    const group = items[0]
+    expect(group).toMatchObject({
+      kind: 'group',
+      heading: {
+        label: 'Creatures in the area',
+        hint: 'Optional restrictions on who can be targeted.',
+      },
+    })
+    if (!group || !('kind' in group) || group.kind !== 'group') {
+      throw new Error('expected a named group')
+    }
+    expect(group.fields).toHaveLength(1)
+    const arrayField = group.fields[0]
+    expect(arrayField).toMatchObject({
+      kind: 'array',
+      name: 'resolution.occupantRequirements',
+    })
+    expect(arrayField && 'heading' in arrayField ? arrayField.heading : undefined).toBeUndefined()
   })
 })

@@ -130,9 +130,9 @@ describe('SwitchField', () => {
     const { container } = render(<SwitchField id="notify" label="Email reminders" />)
     const band = container.querySelector('[data-field-control-region] > div')
     expect(band).not.toBeNull()
-    expect(band).toHaveClass('min-h-0', 'h-auto', 'items-start')
-    expect(band).not.toHaveClass('min-h-9')
-    expect(band).not.toHaveClass('items-center')
+    expect(band).toHaveClass('ui-field-control-band', 'ui-field-control-band--content-sized')
+    expect(band).not.toHaveClass('ui-field-control-band--single-line')
+    expect(band).not.toHaveClass('min-h-9', 'min-h-0', 'h-auto', 'items-start', 'items-center')
   })
 
   it('uses a single-line control band inside anatomy rows', () => {
@@ -142,8 +142,12 @@ describe('SwitchField', () => {
       </FieldRowAnatomyProvider>,
     )
     const band = container.querySelector('[data-field-control-region] > div')
-    expect(band).toHaveClass('min-h-9')
-    expect(band).not.toHaveClass('min-h-0')
-    expect(band).toHaveClass('items-center')
+    expect(band).toHaveClass(
+      'ui-field-control-band',
+      'ui-field-control-band--single-line',
+      'ui-field-control-band--md',
+    )
+    expect(band).not.toHaveClass('ui-field-control-band--content-sized')
+    expect(band).not.toHaveClass('min-h-9', 'min-h-0', 'items-center')
   })
 })

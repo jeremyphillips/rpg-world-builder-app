@@ -8,5 +8,5 @@ export type SchemaFormSubmitHandler<TFieldValues extends FieldValues> = (
 /** Imperative submit entry point — optional handler defaults to the wired form `onSubmit`. */
 export type SchemaFormRequestSubmit<TFieldValues extends FieldValues = FieldValues> = (
   handler?: SchemaFormSubmitHandler<TFieldValues>,
-  onInvalid?: () => void,
+  onInvalid?: (firstMessage?: string) => void,
 ) => void

@@ -1,32 +1,25 @@
 'use client'
+
 import { Icon } from '../icon/icon'
 
-import { cn } from '../../lib/utils'
 import {
-  fieldGroupSummaryStatusIndicatorVariants,
-  fieldGroupSummaryStatusLabelVariants,
-} from '../field/groups/field-group-summary-disclosure-collapsed.variants'
+  inlineInactiveStatusVariants,
+  type InlineInactiveStatusSize,
+} from './inline-inactive-status.variants'
+
+export type { InlineInactiveStatusSize } from './inline-inactive-status.variants'
 
 export type InlineInactiveStatusProps = {
   label: string
-  className?: string
+  size?: InlineInactiveStatusSize
 }
 
-/** Circle-slash inactive status inline with primary labels — matches overview table metadata. */
-export function InlineInactiveStatus({ label, className }: InlineInactiveStatusProps) {
+/** Circle-slash unavailable status inline with primary labels. */
+export function InlineInactiveStatus({ label, size = 'sm' }: InlineInactiveStatusProps) {
   return (
-    <span className={cn('inline-flex shrink-0 items-center gap-1 text-xs', className)}>
-      <Icon
-        name="circle-slash"
-        size="md"
-        className={fieldGroupSummaryStatusIndicatorVariants({
-          indicator: 'inactive',
-          tone: 'warning',
-        })}
-      />
-      <span className={cn(fieldGroupSummaryStatusLabelVariants({ tone: 'warning' }), 'text-xs')}>
-        {label}
-      </span>
+    <span className={inlineInactiveStatusVariants({ size })}>
+      <Icon name="circle-slash" size={size} />
+      <span className="ui-status-label__text">{label}</span>
     </span>
   )
 }

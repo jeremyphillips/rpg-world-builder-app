@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 
-import type { DetailOverflowMenuEntry } from '../../../lib/detail/detail-overflow-actions'
 import { MasterDetailDetailFormScope } from '../../../lib/master-detail/detail-body/master-detail-detail-form-scope'
+import { MASTER_DETAIL_ROW_MENU_EXTENSIONS_NONE } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
+import type { MasterDetailRowMenuExtensions } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
 import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
 import {
   MasterDetailEditorShell,
@@ -29,9 +30,9 @@ export interface NestedResourceMasterDetailEditorProps {
   selectedIdentity?: MasterDetailEditorIdentity
   onDelete?: () => void
   onDuplicate?: () => void
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
   invalidItemCount?: number
-  renderDetail: (ctx: { rowId: string }) => ReactNode
+  renderDetail: (ctx: { rowId: string; renderShell: (body: ReactNode) => ReactNode }) => ReactNode
   deleteDialog?: ReactNode
 }
 
@@ -53,24 +54,29 @@ export function NestedResourceMasterDetailEditor({
   selectedIdentity,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions = MASTER_DETAIL_ROW_MENU_EXTENSIONS_NONE,
   invalidItemCount,
   renderDetail,
   deleteDialog,
 }: NestedResourceMasterDetailEditorProps) {
   const detailColumn =
     selectedRowId && selectedIdentity ? (
-      <MasterDetailEditorShell
-        itemNoun={itemNoun}
-        selectedIdentity={selectedIdentity}
-        onDelete={onDelete}
-        onDuplicate={onDuplicate}
-        overflowActions={overflowActions}
-      >
-        <MasterDetailDetailFormScope>
-          {renderDetail({ rowId: selectedRowId })}
-        </MasterDetailDetailFormScope>
-      </MasterDetailEditorShell>
+      renderDetail({
+        rowId: selectedRowId,
+        renderShell: (body) => (
+          <MasterDetailEditorShell
+            itemNoun={itemNoun}
+            selectedIdentity={selectedIdentity}
+            namePrefix=""
+            selectedFieldId={selectedRowId}
+            onDelete={onDelete}
+            onDuplicate={onDuplicate}
+            rowMenuExtensions={rowMenuExtensions}
+          >
+            <MasterDetailDetailFormScope>{body}</MasterDetailDetailFormScope>
+          </MasterDetailEditorShell>
+        ),
+      })
     ) : (
       <MasterDetailEditorShell itemNoun={itemNoun} />
     )

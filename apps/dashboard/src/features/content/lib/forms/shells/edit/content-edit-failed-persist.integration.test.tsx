@@ -1,6 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
+import type { FormItem } from '@rpg/ui/form'
 import { ApiError } from '@rpg/contracts'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
@@ -42,7 +43,7 @@ const layoutCtx = {
   rulesetId: 'srd-cc-5.2.1',
 } as ContentFormCtx
 
-function renderEditPersistHarness() {
+function renderEditPersistHarness(resolverFields?: FormItem[]) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
   function Harness() {
@@ -52,7 +53,7 @@ function renderEditPersistHarness() {
       commitValidationIntent: 'publish',
       fallbackMessage: 'Could not save.',
       invalidPresentation: {
-        resolverFields: [{ name: 'name', label: 'Name', type: 'text' }],
+        resolverFields: resolverFields ?? [{ name: 'name', label: 'Name', type: 'text' }],
         formId: 'feat-a-harness',
       },
       prepareWrite: () => prepareWriteMock() as ContentPreparedWrite<unknown>,
@@ -74,8 +75,12 @@ function renderEditPersistHarness() {
 
     return (
       <StampEditProbeLayout
-        schema={z.object({ name: z.string().min(1) })}
-        defaultValues={{ name: 'Feat A' }}
+        schema={z.object({
+          name: z.string().min(1),
+          rows: z.array(z.object({ name: z.string() })).optional(),
+        })}
+        mergeDefaultValuesOnSubmit
+        defaultValues={{ name: 'Feat A', ...(resolverFields ? { rows: [{ name: 'Row' }] } : {}) }}
         formKey="feat-a-harness"
         formError={contentSubmit.formError ?? null}
         onSubmit={contentSubmit.onSubmit as never}
@@ -99,6 +104,31 @@ describe('edit shell failed persist producer projection', () => {
       payload: { name: 'Feat A!' },
       provenance: {},
     })
+  })
+
+  it('explains a duplicate row binding and keeps the edited draft without writing', async () => {
+    const user = userEvent.setup()
+    const nameField = { name: 'name', label: 'Row name', type: 'text' } as const
+    renderEditPersistHarness([
+      {
+        kind: 'array',
+        name: 'rows',
+        heading: { label: 'Rows' },
+        fields: [nameField, nameField],
+      },
+    ])
+
+    const name = screen.getByRole('textbox', { name: 'Name' })
+    await user.type(name, '!')
+    const save = screen.getByRole('button', { name: /save changes/i })
+    await user.click(save)
+
+    expect(
+      await screen.findByText('Changes could not be saved. Refresh and try again.'),
+    ).toBeInTheDocument()
+    expect(name).toHaveValue('Feat A!')
+    expect(save).toBeEnabled()
+    expect(mutateAsync).not.toHaveBeenCalled()
   })
 
   it('keeps api producer issues and field copy after persistContentEditUpdate rejection', async () => {

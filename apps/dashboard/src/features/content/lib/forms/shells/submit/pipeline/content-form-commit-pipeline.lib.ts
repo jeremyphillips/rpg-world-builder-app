@@ -85,13 +85,18 @@ function createFormEvaluateStage<TValues extends FieldValues>(
         formValues,
       )
       if (missingDeclaration) {
-        return { kind: 'operation-failure', message: missingDeclaration }
+        console.error(missingDeclaration)
+        return {
+          kind: 'operation-failure',
+          message: 'Changes could not be saved. Refresh and try again.',
+        }
       }
       const bindingConflict = findContentFormBindingConflict(resolverFields, formValues)
       if (bindingConflict) {
+        console.error(formatFormItemBindingConflictMessage(bindingConflict))
         return {
           kind: 'operation-failure',
-          message: formatFormItemBindingConflictMessage(bindingConflict),
+          message: 'Changes could not be saved. Refresh and try again.',
         }
       }
       const evaluated = evaluateContentFormSchema(formSchema, input.values, resolverFields)

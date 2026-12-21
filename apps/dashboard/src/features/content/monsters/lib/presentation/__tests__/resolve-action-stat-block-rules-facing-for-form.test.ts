@@ -18,7 +18,11 @@ import { loadSeedMonsters } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
 import { describe, expect, it } from 'vitest'
 
+import { makeEquipment } from '@/test/fixtures/factories'
 import { pickEquipment, pickMonster, pickSpell } from '@/test/fixtures/pick'
+
+import { excludeSkeletonShortswordDraft } from '../../../../lib/customization/__tests__/b8-monster-availability-fixtures.lib'
+import { catalogOverlaySeed } from '../../../../lib/customization/__tests__/pilot-form-ctx.lib'
 
 import { resolveFacingWithFacts } from '../../../../facing/resolve-facing'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
@@ -934,6 +938,107 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
         section: 'bonusActions',
       }),
     ).toEqual({ status: 'incomplete', reason: { code: 'missing-attack-input', field: 'damage' } })
+  })
+
+  it('resolves rules for an unavailable selected weapon from the full section draft', () => {
+    const catalog = pickMonster('skeleton')
+    const excluded = excludeSkeletonShortswordDraft(
+      catalogOverlaySeed(catalog as unknown as Record<string, unknown>),
+    )
+    const shortswordEquipment = makeEquipment({
+      id: 'srd-cc-5.2.1:shortsword',
+      kind: 'weapon',
+      name: 'Shortsword',
+      damage: { dice: { count: 1, faces: 6 } },
+      damageType: 'piercing',
+    })
+    const ctx = baseCtx({
+      equipmentCatalogById: new Map([[shortswordEquipment.id, shortswordEquipment]]),
+    })
+    const values = excluded as unknown as MonsterFormValues
+    const resolveDamage = (damage: Record<string, unknown>) =>
+      resolveActionStatBlockRulesFacingForForm({
+        values: {
+          ...values,
+          actions: values.actions?.map((action) =>
+            action.id === 'shortsword' ? { ...action, damage } : action,
+          ) as MonsterFormValues['actions'],
+        },
+        ctx,
+        actionId: 'shortsword',
+        section: 'actions',
+      })
+    const catalogDamage = resolveDamage({})
+    expect(catalogDamage.status).toBe('ready')
+    if (catalogDamage.status === 'ready') {
+      const text = joinStatBlockProseDocument(catalogDamage.facing.rulesProse ?? [])
+      expect(text).toMatch(/Melee Attack Roll/i)
+      expect(text).toMatch(/\(1d6\) Piercing damage/i)
+    }
+    expect(resolveDamage({ dice: { count: 2 } })).toMatchObject({
+      status: 'incomplete',
+      reason: { code: 'missing-attack-input', field: 'damage' },
+    })
+    const override = resolveDamage({ dice: { count: 2, faces: 8 } })
+    expect(override.status).toBe('ready')
+    if (override.status === 'ready') {
+      expect(joinStatBlockProseDocument(override.facing.rulesProse ?? [])).toMatch(
+        /\(2d8\) Piercing damage/i,
+      )
+    }
+    const published = buildMonsterDetailViewModel({
+      monster: excluded as unknown as Monster,
+      creatureTypeLabel: 'Undead',
+      equipmentById: ctx.equipmentCatalogById,
+      catalogState: 'ready',
+    })
+    expect(published.actions.some((row) => row.id === 'shortsword')).toBe(false)
+  })
+
+  it('keeps multiattack dependency resolution on full draft actions when a referenced weapon is unavailable', () => {
+    const monster = pickMonster('kobold-warrior')
+    const weapon = monster.actions.find((row) => row.kind === 'weapon')
+    if (!weapon) throw new Error('Missing weapon fixture')
+    const dagger = pickEquipment('dagger')
+    const body: Monster = {
+      ...monster,
+      actions: [
+        { ...weapon, available: false, damage: {} },
+        {
+          id: 'combo',
+          kind: 'multiattack',
+          name: 'Multiattack',
+          steps: [{ actionIds: [weapon.id], count: 2 }],
+        },
+      ],
+    }
+    const ctx = baseCtx({ equipmentCatalogById: new Map([[dagger.id, dagger]]) })
+    const unavailableWeaponPreview = resolveActionStatBlockRulesFacingForForm({
+      values: body as unknown as MonsterFormValues,
+      ctx,
+      actionId: weapon.id,
+      section: 'actions',
+    })
+    expect(unavailableWeaponPreview.status).toBe('ready')
+
+    const multiattackPreview = resolveActionStatBlockRulesFacingForForm({
+      values: body as unknown as MonsterFormValues,
+      ctx,
+      actionId: 'combo',
+      section: 'actions',
+    })
+    expect(multiattackPreview.status).toBe('ready')
+    if (multiattackPreview.status === 'ready') {
+      expect(multiattackPreview.facing.descriptionHtml).toMatch(/dagger/i)
+    }
+    const detail = buildMonsterDetailViewModel({
+      monster: body,
+      creatureTypeLabel: 'Dragon',
+      equipmentById: ctx.equipmentCatalogById,
+      catalogState: 'ready',
+    })
+    expect(detail.actions.some((row) => row.id === weapon.id)).toBe(false)
+    expect(detail.actions.some((row) => row.id === 'combo')).toBe(true)
   })
 
   it('keeps a finished attack ready when a sibling attack has no damage', () => {

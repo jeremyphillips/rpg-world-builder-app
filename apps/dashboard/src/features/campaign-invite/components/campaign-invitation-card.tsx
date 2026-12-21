@@ -17,7 +17,7 @@ export function CampaignInvitationCard({ promotion }: CampaignInvitationCardProp
       header={{ title: promotion.title, description: promotion.body }}
       footer={
         promotion.href && promotion.actionLabel ? (
-          <ButtonLink link={<a href={promotion.href} />} size={actionSize}>
+          <ButtonLink variant="primary" link={<a href={promotion.href} />} size={actionSize}>
             {promotion.actionLabel}
           </ButtonLink>
         ) : null

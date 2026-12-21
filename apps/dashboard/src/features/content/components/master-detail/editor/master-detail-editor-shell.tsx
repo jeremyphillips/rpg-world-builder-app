@@ -1,14 +1,18 @@
 import type { ReactNode, RefObject } from 'react'
 import { useFormContext } from 'react-hook-form'
+import { MasterDetailStagedAccessDialog } from './internal/master-detail-staged-access-dialog.client'
 import { cn, panelVariants } from '@rpg/ui'
 
+import { masterDetailStagedAccessFormItemsFromHost } from '../../../lib/master-detail/availability/master-detail-staged-access-form-items.lib'
 import { DetailOverflowMenu } from '../../../lib/detail/detail-overflow-menu'
 import {
-  detailOverflowAvailabilityAction,
   detailOverflowDeleteAction,
   detailOverflowDuplicateAction,
   type DetailOverflowMenuEntry,
 } from '../../../lib/detail/detail-overflow-actions'
+import type { MasterDetailAvailabilityDialogHost } from '../../../lib/master-detail/availability/master-detail-availability-dialog-host.types'
+import type { MasterDetailRowMenuExtensions } from '../../../lib/master-detail/availability/master-detail-row-menu-extensions.types'
+import { buildMasterDetailAvailabilityMenuEntries } from './internal/availability-menu-entries'
 import { projectMasterDetailCaption } from '../../../lib/master-detail/metadata/master-detail-item-meta'
 import { masterDetailItemNounLabel } from '../../../lib/master-detail/master-detail-constants'
 import type { MasterDetailItemNounTerm } from '../../../lib/master-detail/master-detail-item-noun'
@@ -23,13 +27,16 @@ export type { MasterDetailEditorIdentity, MasterDetailInlineTitle }
 export interface MasterDetailEditorShellProps {
   itemNoun: MasterDetailItemNounTerm
   selectedIdentity?: MasterDetailEditorIdentity
-  /** RHF prefix for the selected row, required when `inlineTitle` is set. */
+  /** RHF prefix for the selected row. An empty prefix binds to a standalone form. */
   namePrefix?: string
   onDelete?: () => void
   /** Copies the selected row as a new homebrew row. */
   onDuplicate?: () => void
-  /** Extra overflow entries, rendered after availability and duplicate. */
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  /** Closed semantic row menu extensions (for example monster Move groups). */
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
+  /** Internal access-settings dialog host — not constructible outside lib. */
+  availabilityDialogHost?: MasterDetailAvailabilityDialogHost
+  availabilityDialogRef?: RefObject<HTMLDivElement | null>
   bodyRef?: RefObject<HTMLDivElement | null>
   /** RHF field id for the selected row; required when `inlineTitle` is set. */
   selectedFieldId?: string
@@ -42,7 +49,7 @@ function MasterDetailEditorIdentityChrome({
   itemNoun,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions,
   nameActions,
   title,
 }: {
@@ -50,24 +57,31 @@ function MasterDetailEditorIdentityChrome({
   itemNoun: MasterDetailItemNounTerm
   onDelete?: () => void
   onDuplicate?: () => void
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
   nameActions?: readonly DetailOverflowMenuEntry[]
   title: ReactNode
 }) {
+  const focusOverflowTrigger = () => {
+    const trigger = document.querySelector<HTMLButtonElement>(
+      `button[aria-label="Actions for ${identity.title}"]`,
+    )
+    trigger?.focus()
+  }
   const metaLine = identity.meta
     ? projectMasterDetailCaption(identity.meta, identity.sourceName).detailCaption
     : undefined
   const deletable = identity.deletable !== false && Boolean(onDelete)
   const itemNounLabel = masterDetailItemNounLabel(itemNoun)
+  const extensionEntries: DetailOverflowMenuEntry[] = rowMenuExtensions?.moveGroup
+    ? [rowMenuExtensions.moveGroup]
+    : []
   const leadingActions: DetailOverflowMenuEntry[] = [
     ...(nameActions ?? []),
-    ...(identity.onAvailabilityChange
-      ? [detailOverflowAvailabilityAction(identity.onAvailabilityChange)]
-      : []),
+    ...buildMasterDetailAvailabilityMenuEntries(identity.availabilityCapability),
     ...(onDuplicate
       ? [detailOverflowDuplicateAction(`Duplicate ${itemNounLabel}`, onDuplicate)]
       : []),
-    ...(overflowActions ?? []),
+    ...extensionEntries,
   ]
   const menuActions: DetailOverflowMenuEntry[] = [
     ...leadingActions,
@@ -87,10 +101,10 @@ function MasterDetailEditorIdentityChrome({
         {title}
         {metaLine ? <div className="truncate text-style-caption">{metaLine}</div> : null}
         <MasterDetailEditorStatusRow
-          availability={identity.availability}
-          onAvailabilityChange={identity.onAvailabilityChange}
+          availabilityCapability={identity.availabilityCapability}
           issueCount={identity.issueCount}
           headerIssues={identity.headerIssues}
+          onRecoveryFocusReturn={focusOverflowTrigger}
         />
       </div>
       {menuActions.length > 0 ? (
@@ -109,7 +123,7 @@ function MasterDetailEditableIdentityHeader({
   itemNoun,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions,
 }: {
   identity: MasterDetailEditorIdentity
   namePrefix: string
@@ -119,7 +133,7 @@ function MasterDetailEditableIdentityHeader({
   itemNoun: MasterDetailItemNounTerm
   onDelete?: () => void
   onDuplicate?: () => void
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
 }) {
   const { getValues, setValue } = useFormContext()
   const parentPath = namePrefix
@@ -177,7 +191,7 @@ function MasterDetailEditableIdentityHeader({
       itemNoun={itemNoun}
       onDelete={onDelete}
       onDuplicate={onDuplicate}
-      overflowActions={overflowActions}
+      rowMenuExtensions={rowMenuExtensions}
       nameActions={nameActions}
       title={
         <MasterDetailInlineTitleEditor
@@ -201,7 +215,7 @@ function MasterDetailEditorIdentityHeader({
   itemNoun,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions,
 }: {
   identity: MasterDetailEditorIdentity
   namePrefix?: string
@@ -210,9 +224,13 @@ function MasterDetailEditorIdentityHeader({
   itemNoun: MasterDetailItemNounTerm
   onDelete?: () => void
   onDuplicate?: () => void
-  overflowActions?: readonly DetailOverflowMenuEntry[]
+  rowMenuExtensions?: MasterDetailRowMenuExtensions
 }) {
-  if (identity.inlineTitle && namePrefix && selectedFieldId) {
+  const rowExcluded =
+    identity.availabilityCapability.kind !== 'unsupported' &&
+    !identity.availabilityCapability.presentation.isAvailable
+
+  if (identity.inlineTitle && namePrefix !== undefined && selectedFieldId && !rowExcluded) {
     return (
       <MasterDetailEditableIdentityHeader
         identity={identity}
@@ -223,7 +241,7 @@ function MasterDetailEditorIdentityHeader({
         itemNoun={itemNoun}
         onDelete={onDelete}
         onDuplicate={onDuplicate}
-        overflowActions={overflowActions}
+        rowMenuExtensions={rowMenuExtensions}
       />
     )
   }
@@ -234,8 +252,27 @@ function MasterDetailEditorIdentityHeader({
       itemNoun={itemNoun}
       onDelete={onDelete}
       onDuplicate={onDuplicate}
-      overflowActions={overflowActions}
+      rowMenuExtensions={rowMenuExtensions}
       title={<div className="truncate text-lg font-medium text-foreground">{identity.title}</div>}
+    />
+  )
+}
+
+function MasterDetailShellAvailabilityDialog({
+  host,
+  dialogRef,
+}: {
+  host: MasterDetailAvailabilityDialogHost
+  dialogRef?: RefObject<HTMLDivElement | null>
+}) {
+  return (
+    <MasterDetailStagedAccessDialog
+      dialogRef={dialogRef ?? { current: null }}
+      namePrefix={host.namePrefix}
+      idPrefix={host.idPrefix}
+      fieldId={host.fieldId}
+      formItems={masterDetailStagedAccessFormItemsFromHost(host)}
+      rowTitle={host.rowTitle}
     />
   )
 }
@@ -252,7 +289,9 @@ export function MasterDetailEditorShell({
   onAcquisitionEditApplied,
   onDelete,
   onDuplicate,
-  overflowActions,
+  rowMenuExtensions,
+  availabilityDialogHost,
+  availabilityDialogRef,
   bodyRef,
   children,
 }: MasterDetailEditorShellProps) {
@@ -279,9 +318,15 @@ export function MasterDetailEditorShell({
             itemNoun={itemNoun}
             onDelete={onDelete}
             onDuplicate={onDuplicate}
-            overflowActions={overflowActions}
+            rowMenuExtensions={rowMenuExtensions}
           />
           <div ref={bodyRef} className="px-4 py-4">
+            {availabilityDialogHost ? (
+              <MasterDetailShellAvailabilityDialog
+                host={availabilityDialogHost}
+                dialogRef={availabilityDialogRef}
+              />
+            ) : null}
             {children}
           </div>
         </>

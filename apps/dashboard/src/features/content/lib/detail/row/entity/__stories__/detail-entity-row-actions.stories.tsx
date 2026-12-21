@@ -28,12 +28,13 @@ export const UtilityAndOverflow: Story = {
             <Button
               type="button"
               variant="ghost"
-              size="icon"
+              size="icon-md"
               aria-label="Add location to Dock Ward"
             >
               <Icon name="plus" size="owner" />
             </Button>
             <DetailOverflowMenu
+              triggerSize="icon-xs"
               triggerLabel="Actions for Dock Ward"
               actions={[
                 { id: 'view', label: 'View location', onSelect: () => undefined },

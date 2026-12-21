@@ -92,7 +92,11 @@ describe('Alert', () => {
       <Alert
         variant="warning"
         title="Subclass choices are disabled"
-        actions={<Button size="sm">Enable subclasses</Button>}
+        actions={
+          <Button variant="primary" size="sm">
+            Enable subclasses
+          </Button>
+        }
       />,
     )
     expect(screen.getByRole('button', { name: 'Enable subclasses' })).toBeInTheDocument()
@@ -201,7 +205,11 @@ describe('Alert', () => {
         variant="warning"
         title="Subclass choices are disabled"
         description="Enable subclasses to prompt players."
-        actions={<Button size="sm">Enable subclasses</Button>}
+        actions={
+          <Button variant="primary" size="sm">
+            Enable subclasses
+          </Button>
+        }
       />,
     )
     await expectNoAxeViolations(container)

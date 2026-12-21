@@ -16,7 +16,6 @@ import { FieldGroupLegend } from './field-group-legend.client'
 import {
   fieldAnatomyStackVariants,
   fieldGroupLegendDisclosureContentVariants,
-  fieldSetResetClasses,
   fieldStackRhythmVariants,
   resolveFieldGroupBodyRelationshipClassName,
   type FieldGroupLegendSize,
@@ -121,8 +120,7 @@ export function StandardFieldGroupBody({
       : undefined
 
   const fieldsetClassName = cn(
-    fieldSetResetClasses,
-    'min-w-0',
+    legend && !useLeafAnatomyStack && 'ui-field-set',
     chromeClasses.fieldset,
     useLeafAnatomyStack && fieldAnatomyStackVariants({ size: fieldSize }),
     className,

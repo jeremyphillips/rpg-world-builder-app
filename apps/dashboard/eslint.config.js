@@ -702,6 +702,71 @@ const dashboardMasterDetailDomainImportGuard = masterDetailBoundaries.buildInsid
   },
 })
 
+const masterDetailAvailabilityVisibilityOwnerMessage =
+  'Availability Show/Hide supplements are owned under src/lib/campaign-availability — reuse resolveAvailabilityVisibilitySummary and AvailabilityVisibilitySupplement.'
+
+const masterDetailAvailabilityVisibilityRestrictedImportOptions = {
+  paths: [
+    {
+      name: '@/features/content/lib/campaign-access/availability-count-supplement-actions',
+      message: masterDetailAvailabilityVisibilityOwnerMessage,
+    },
+  ],
+  patterns: [
+    {
+      group: [
+        '**/availability-count-supplement-actions',
+        '**/availability-count-supplement-actions.*',
+      ],
+      message: masterDetailAvailabilityVisibilityOwnerMessage,
+    },
+  ],
+}
+
+const masterDetailAvailabilityDialogHostFactoryMessage =
+  'createMasterDetailAvailabilityDialogHost is sealed — construct dialog hosts only in use-embedded-master-detail-rows.ts'
+
+const masterDetailAvailabilityDialogHostRestrictedImportOptions = {
+  paths: [
+    {
+      name: '@/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types',
+      importNames: ['createMasterDetailAvailabilityDialogHost'],
+      message: masterDetailAvailabilityDialogHostFactoryMessage,
+    },
+  ],
+  patterns: [
+    {
+      group: [
+        '**/master-detail/availability/master-detail-availability-dialog-host.types',
+        '**/master-detail-availability-dialog-host.types',
+      ],
+      importNames: ['createMasterDetailAvailabilityDialogHost'],
+      message: masterDetailAvailabilityDialogHostFactoryMessage,
+    },
+  ],
+}
+
+const masterDetailAvailabilityVisibilityInferenceMessage =
+  'Derive availability Show/Hide next mode from resolveAvailabilityVisibilitySummary — do not compare action labels.'
+
+const dashboardMasterDetailAvailabilityVisibilitySyntaxGuard = {
+  files: [
+    'src/features/content/**/*.{ts,tsx}',
+    'src/lib/overview/**/*.{ts,tsx}',
+    'src/lib/data-table/**/*.{ts,tsx}',
+  ],
+  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}', 'src/lib/campaign-availability/**'],
+  rules: {
+    'no-restricted-syntax': [
+      'error',
+      {
+        selector: "BinaryExpression[left.property.name='actionLabel'][operator='===']",
+        message: masterDetailAvailabilityVisibilityInferenceMessage,
+      },
+    ],
+  },
+}
+
 const characterBuilderBarrelPatternGroup = [
   ...characterBuilderBoundaries.barrelAliasPatterns,
   characterBuilderBoundaries.subsystemGlob,
@@ -893,6 +958,29 @@ const dashboardContentSubsystemImportGuard = {
       mergeRestrictedImportOptions(
         subsystemOutsideRestrictedImportOptions,
         contentTableBuilderBridgeRestrictedImportOptions,
+        masterDetailAvailabilityVisibilityRestrictedImportOptions,
+      ),
+    ],
+  },
+}
+
+const dashboardMasterDetailAvailabilityDialogHostImportGuard = {
+  files: ['src/features/content/**/*.{ts,tsx}'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/features/content/lib/master-detail/embedded/use-embedded-master-detail-rows.ts',
+    'src/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types.ts',
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      mergeRestrictedImportOptions(
+        mergeRestrictedImportOptions(
+          subsystemOutsideRestrictedImportOptions,
+          contentTableBuilderBridgeRestrictedImportOptions,
+          masterDetailAvailabilityVisibilityRestrictedImportOptions,
+        ),
+        masterDetailAvailabilityDialogHostRestrictedImportOptions,
       ),
     ],
   },
@@ -1562,6 +1650,8 @@ export default [
   dashboardCampaignSubsystemImportGuard,
   dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
+  dashboardMasterDetailAvailabilityDialogHostImportGuard,
+  dashboardMasterDetailAvailabilityVisibilitySyntaxGuard,
   dashboardCharacterBuilderShellStepWiringGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,
   dashboardCharacterBuilderCardRecipesImportGuard,

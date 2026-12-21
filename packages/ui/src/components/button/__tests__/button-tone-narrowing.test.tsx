@@ -24,7 +24,9 @@ describe('Button tone narrowing', () => {
   it('rejects tone when variant is omitted at compile time', () => {
     render(
       // @ts-expect-error tone only applies when variant is text
-      <Button tone="accent">Bad</Button>,
+      <Button variant="primary" tone="accent">
+        Bad
+      </Button>,
     )
   })
 })

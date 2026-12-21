@@ -17,11 +17,9 @@ describe('Chip', () => {
       'aria-checked',
       'false',
     )
-    expect(screen.getByRole('checkbox', { name: 'Option' })).toHaveClass(
-      'ui-pill',
-      'ui-chip',
-      'ui-chip--interactive',
-    )
+    const option = screen.getByRole('checkbox', { name: 'Option' })
+    expect(option).toHaveClass('ui-pill', 'ui-chip', 'ui-chip--interactive')
+    expect(option).not.toHaveClass('ui-focus-ring')
   })
 
   it('selectable selected renders check icon and aria-checked true', () => {
@@ -63,8 +61,10 @@ describe('Chip', () => {
       'ui-chip--removable',
       'ui-chip--removable-sm',
     )
+    expect(chip).not.toHaveClass('ui-border--default')
     const remove = screen.getByRole('button', { name: 'Remove Tag' })
     expect(remove).toHaveClass('ui-chip__remove', 'ui-chip__remove--sm')
+    expect(remove).not.toHaveClass('ui-focus-ring')
     expect(remove.querySelector('svg')).toHaveClass('ui-icon--owner')
     expect(remove).not.toHaveClass('ui-compact-control', 'ui-chip')
   })

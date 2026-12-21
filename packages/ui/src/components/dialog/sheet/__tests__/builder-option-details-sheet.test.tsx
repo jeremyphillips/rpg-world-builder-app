@@ -82,7 +82,10 @@ describe('BuilderOptionDetailsSheet', () => {
 
   it('renders a primary action in the header by default', () => {
     render(
-      <BuilderOptionDetailsSheet {...baseProps} primaryAction={<Button>Select species</Button>} />,
+      <BuilderOptionDetailsSheet
+        {...baseProps}
+        primaryAction={<Button variant="primary">Select species</Button>}
+      />,
     )
 
     const action = screen.getByRole('button', { name: 'Select species' })
@@ -93,7 +96,7 @@ describe('BuilderOptionDetailsSheet', () => {
     render(
       <BuilderOptionDetailsSheet
         {...baseProps}
-        primaryAction={<Button>Select species</Button>}
+        primaryAction={<Button variant="primary">Select species</Button>}
         primaryActionPlacement="footer"
       />,
     )

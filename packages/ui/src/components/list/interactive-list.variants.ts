@@ -1,7 +1,6 @@
 import { cva } from 'class-variance-authority'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 import { listShellClasses } from './list-density.lib'
 import type { ListDensity } from './list-density.tokens'
 import {
@@ -17,7 +16,7 @@ import {
 } from './interactive-row.variants'
 
 /** List surface. Adjacent-sibling borders live on `.ui-interactive-list`. */
-export const interactiveListSurfaceClasses = cn('ui-interactive-list', borderStrength('subtle'))
+export const interactiveListSurfaceClasses = 'ui-interactive-list'
 
 /** Row-list shell — wrap row adapters only (not labels/separators). */
 export function interactiveListVariants(density: ListDensity = 'comfortable'): string {
@@ -25,20 +24,17 @@ export function interactiveListVariants(density: ListDensity = 'comfortable'): s
 }
 
 /** Shared panel shell for combobox popovers and choice menus (animation composed per host). */
-export const interactiveListPanelVariants = cva(
-  cn('ui-interactive-list__panel shadow-md', borderStrength()),
-  {
-    variants: {
-      triggerWidth: {
-        match: 'ui-interactive-list__panel--match',
-        fit: 'ui-interactive-list__panel--fit',
-      },
-    },
-    defaultVariants: {
-      triggerWidth: 'match',
+export const interactiveListPanelVariants = cva('ui-interactive-list__panel shadow-md', {
+  variants: {
+    triggerWidth: {
+      match: 'ui-interactive-list__panel--match',
+      fit: 'ui-interactive-list__panel--fit',
     },
   },
-)
+  defaultVariants: {
+    triggerWidth: 'match',
+  },
+})
 
 /** Popover open/close animation — combobox and similar Popover hosts only. */
 export const interactiveListPopoverHostClasses =

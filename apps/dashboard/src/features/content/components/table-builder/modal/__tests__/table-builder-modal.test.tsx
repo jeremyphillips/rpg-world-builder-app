@@ -88,14 +88,22 @@ describe('TableBuilderModal', () => {
     expect(screen.getByLabelText('Rage Damage, level 3')).toHaveValue('')
   })
 
-  it('round-trips an unchanged draft through save', async () => {
+  it('disables edit save until the draft diverges from baseline', async () => {
     const user = userEvent.setup()
     const { onSave, onOpenChange } = renderModal()
 
-    await user.click(screen.getByRole('button', { name: 'Save table' }))
+    const save = screen.getByRole('button', { name: 'Save table' })
+    expect(save).toBeDisabled()
+
+    await user.type(screen.getByLabelText(/^table name/i), ' (updated)')
+    expect(save).toBeEnabled()
+
+    await user.click(save)
 
     expect(onSave).toHaveBeenCalledTimes(1)
-    expect(onSave.mock.calls[0]?.[0]).toEqual(rageProgressionTableFixture)
+    expect(onSave.mock.calls[0]?.[0]).toMatchObject({
+      name: 'Rage progression (updated)',
+    })
     expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 
@@ -220,6 +228,7 @@ describe('TableBuilderModal', () => {
     const user = userEvent.setup()
     const { onOpenChange } = renderModal()
 
+    expect(screen.getByRole('button', { name: 'Save table' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -317,6 +326,8 @@ describe('TableBuilderModal', () => {
     const user = userEvent.setup()
     const { onSave } = renderModal()
 
+    // Edit save is dirty-gated; touch the name so Save enables without filling blanks.
+    await user.type(screen.getByLabelText(/^table name/i), '!')
     await user.click(screen.getByRole('button', { name: 'Save table' }))
 
     const saved = onSave.mock.calls[0]?.[0] as ProgressionTable

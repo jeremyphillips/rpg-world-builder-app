@@ -6,14 +6,23 @@ import {
 } from '../field-row-divider.variants'
 
 describe('fieldRowDividerVariants', () => {
-  it('maps comfortable rhythm to mx-8 gutter flanking the pipe', () => {
-    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain('mx-8')
-    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain('border-l')
-    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain('ui-border--subtle')
+  it('maps comfortable rhythm to semantic divider geometry and tone', () => {
+    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain('ui-field-row-divider')
+    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain(
+      'ui-field-row-divider--comfortable',
+    )
+    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).not.toContain('mx-8')
+    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).not.toContain('border-l')
+    expect(fieldRowDividerVariants({ rhythm: 'comfortable' })).toContain(
+      'ui-field-row-divider--tone-subtle',
+    )
   })
 
-  it('maps compact rhythm to mx-6 gutter flanking the pipe', () => {
-    expect(fieldRowDividerVariants({ rhythm: 'compact' })).toContain('mx-6')
+  it('maps compact rhythm to compact inline margin modifier', () => {
+    expect(fieldRowDividerVariants({ rhythm: 'compact' })).toContain(
+      'ui-field-row-divider--compact',
+    )
+    expect(fieldRowDividerVariants({ rhythm: 'compact' })).not.toContain('mx-6')
   })
 })
 

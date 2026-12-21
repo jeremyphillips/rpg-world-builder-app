@@ -1,0 +1,27 @@
+/*
+ * Field clear affordance — inset trailing control and grouped caret-column clears.
+ */
+@layer components {
+  .ui-field-clear {
+    cursor: pointer;
+    color: var(--muted-foreground);
+  }
+
+  .ui-field-clear:hover {
+    color: var(--foreground);
+  }
+
+  .ui-field-clear:focus-visible {
+    outline: none;
+    box-shadow: var(--ui-focus-ring-embedded);
+  }
+
+  .ui-field-clear--inset {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

@@ -43,6 +43,8 @@ describe('ClassDetailBody', () => {
 
     expect(screen.getByRole('heading', { name: FIGHTER.name })).toBeInTheDocument()
     expect(screen.getByText(CLASS_STAT_LABELS.hitDie)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Subclass Choice' })).toBeInTheDocument()
+    expect(screen.getByText(/^You gain a Fighter subclass of your choice\./)).toBeInTheDocument()
     expect(
       screen.getByRole('heading', { name: CLASS_SECTION_LABELS.proficiencies }),
     ).toBeInTheDocument()

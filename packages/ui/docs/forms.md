@@ -212,7 +212,11 @@ the acknowledged values.
 - Late registration: `useLateBaselineRegistration` / `establishLateBaseline` may call public
   `resetField(path, { defaultValue })` once per path per baseline generation when the path is
   eligible (missing/`undefined` on baseline, not touched, live value `undefined` or already equals
-  the authored default).
+  the authored default). Repeatable array controls register their empty default on existing
+  parents only. Registering a nested array must never insert a new row into the baseline.
+- With unregistering forms, an absent object with only descendant dirty flags inherits its defaults.
+  An explicitly cleared field still participates. Read unsaved state inside the form providers and
+  pass the resulting boolean to external UI so it sees the same document and nested edit flags.
 
 **Mutation classes.**
 
@@ -970,6 +974,12 @@ Deliberate-failure Storybook stories use `storybook-test-runner-skip`; Vitest an
 Historical audit pack (pre-fix baselines, waivers): [archive/form-anatomy-recovery-phase0/](./archive/form-anatomy-recovery-phase0/README.md).
 
 ## Storybook
+
+**Master-detail campaign access (dashboard):** multi-setting rows open a staged modal
+(`MasterDetailStagedAccessDialog`) with **Cancel** / **Apply**. The isolated draft commits
+only to the selected row’s `namePrefix` on Apply; simple boolean rows use the overflow
+menu switch without a dialog. `FieldGroupDialogDisclosure` `commitMode: 'staged'` is
+reserved for future shared-form staging; master-detail uses the dashboard host today.
 
 Runnable recipes beat copying from docs. Start at `Forms/Form`, `Forms/TabbedForm`, and
 `FieldRow/*` in UI Storybook (`:6006`).

@@ -19,9 +19,11 @@ import type { TableBuilderKind } from './table-builder-kind'
 // column-owned sparse persistence shape (`ProgressionTable`) or dense
 // general-table rows.
 //
-// Identity rule: `key` is an ephemeral authoring identity (React lists, cell
-// addressing, drag reorder) and is NEVER persisted. Progression column ids are
-// derived from the label once when first saved; general ids are opaque UUIDs.
+// Identity rule: `key` is an ephemeral authoring identity (React lists,
+// useFieldArray keyName, cell addressing, drag reorder) and is NEVER persisted.
+// Authoring drafts densify blank cells so registered inputs match baseline;
+// save still omits blanks (carry-forward). Progression column ids are derived
+// from the label once when first saved; general ids are opaque UUIDs.
 // ---------------------------------------------------------------------------
 
 export type TableBuilderDiceCellDraft = {
@@ -45,7 +47,10 @@ export type TableBuilderColumnDraft = {
 }
 
 export type TableBuilderRowDraft = {
-  /** Ephemeral authoring identity for general rows. */
+  /**
+   * Ephemeral authoring identity (React lists / field-array keyName). Never
+   * persisted. Prefer seeding on every row so RHF does not inject domain `id`.
+   */
   key?: string
   /** Stable persisted id for general rows. */
   id?: string
@@ -53,6 +58,9 @@ export type TableBuilderRowDraft = {
   level?: string
   cells: Record<string, TableBuilderCellDraft | undefined>
 }
+
+/** RHF `useFieldArray` keyName — authoring `key`, never domain `id`. */
+export const TABLE_BUILDER_FIELD_ARRAY_KEY = 'key' as const
 
 export type TableBuilderFormValues = {
   kind: TableBuilderKind
@@ -120,6 +128,22 @@ export function hasMeaningfulTableBuilderDraftContent(draft: TableBuilderFormVal
 
 export function emptyCellDraftForValueType(valueType: TableColumnValueType): TableBuilderCellDraft {
   return valueType === 'dice' ? { count: '', faces: '' } : ''
+}
+
+/**
+ * Ensures every column has a cell draft so registered inputs match the session
+ * baseline (missing keys become `""` / empty dice on mount and look dirty).
+ */
+export function densifyTableBuilderRowCells(
+  columns: readonly Pick<TableBuilderColumnDraft, 'key' | 'valueType'>[],
+  cells: Record<string, TableBuilderCellDraft | undefined> = {},
+): Record<string, TableBuilderCellDraft> {
+  return Object.fromEntries(
+    columns.map((column) => [
+      column.key,
+      cells[column.key] ?? emptyCellDraftForValueType(column.valueType),
+    ]),
+  )
 }
 
 /** Display fallback for unnamed draft columns — never the ephemeral `key`. */
@@ -276,10 +300,13 @@ export function tableToDraft(table: ProgressionTable): TableBuilderFormValues {
       table.columns.forEach((column, index) => {
         const entry = column.entries.find((candidate) => candidate.level === level)
         const draftColumn = columns[index]
-        if (entry === undefined || draftColumn === undefined) return
-        cells[draftColumn.key] = cellDraftFromEntryValue(column, entry.value)
+        if (draftColumn === undefined) return
+        cells[draftColumn.key] =
+          entry === undefined
+            ? emptyCellDraftForValueType(draftColumn.valueType)
+            : cellDraftFromEntryValue(column, entry.value)
       })
-      return { level: String(level), cells }
+      return { key: createTableBuilderRowKey(), level: String(level), cells }
     })
 
   return { kind: 'levelProgression', name: table.name, columns, rows }

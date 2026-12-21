@@ -4,6 +4,10 @@ import * as React from 'react'
 
 import { cn } from '../../../../lib/utils'
 import {
+  fieldGroupedSegmentResetClasses,
+  fieldGroupedSegmentStartClasses,
+} from '../../anatomy/field-input-chrome.variants'
+import {
   fieldControlVariants,
   type FieldControlVariantProps,
 } from '../../anatomy/field-control.variants'
@@ -15,8 +19,11 @@ export interface InputProps
   grouped?: boolean
 }
 
-const inputGroupedClasses =
-  'border-0 bg-transparent shadow-none rounded-l-md rounded-r-none focus-visible:ring-0 focus-visible:ring-offset-0 w-full min-w-0'
+const inputGroupedClasses = cn(
+  fieldGroupedSegmentResetClasses,
+  fieldGroupedSegmentStartClasses,
+  'w-full min-w-0',
+)
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ className, type = 'text', size, grouped, ...props }, ref) => {
@@ -28,7 +35,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         className={cn(
           fieldControlVariants({ size: resolvedSize }),
           grouped && inputGroupedClasses,
-          'file:border-0 file:bg-transparent file:text-sm file:font-medium',
           className,
         )}
         {...props}

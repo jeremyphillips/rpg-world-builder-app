@@ -52,7 +52,7 @@ export function CharacterBuilderLevelChangeConfirmationModal({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               {formatFieldMessage(characterBuilderLevelMessages.changeCancelLabel())}
             </Button>
-            <Button type="button" onClick={onConfirm}>
+            <Button variant="primary" type="button" onClick={onConfirm}>
               {formatFieldMessage(characterBuilderLevelMessages.changeConfirmLabel())}
             </Button>
           </Modal.FooterActions>

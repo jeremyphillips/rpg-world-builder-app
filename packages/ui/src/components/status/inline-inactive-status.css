@@ -1,0 +1,36 @@
+/*
+ * Inline inactive (unavailable) status label — icon + copy at paired type/icon steps.
+ */
+@layer components {
+  .ui-status-label {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    font-weight: 500;
+    color: inherit;
+  }
+
+  .ui-status-label--inactive {
+    color: var(--semantic-warning);
+  }
+
+  .ui-status-label--inactive .ui-icon {
+    color: inherit;
+  }
+
+  .ui-status-label__text {
+    min-width: 0;
+  }
+
+  .ui-status-label--xs {
+    gap: calc(var(--spacing) * 1);
+    font-size: var(--text-fine-xs);
+    line-height: var(--text-fine-xs--line-height);
+  }
+
+  .ui-status-label--sm {
+    gap: calc(var(--spacing) * 1);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+}

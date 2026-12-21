@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { buildMasterDetailAvailabilityPresentation } from '../master-detail-availability.types'
 import {
   deriveMasterDetailAvailabilityScope,
   filterMasterDetailItems,
-  resolveMasterDetailPinnedRowId,
 } from '../master-detail-availability-filter.lib'
-import { buildMasterDetailAvailabilityPresentation } from '../master-detail-availability.types'
 
 const items = [
   buildMasterDetailAvailabilityPresentation('a', true),
@@ -14,29 +13,20 @@ const items = [
 ]
 
 describe('master-detail-availability-filter.lib', () => {
-  it('derives stable count scope for hidden unavailable rows', () => {
-    expect(deriveMasterDetailAvailabilityScope(items, false)).toEqual({
-      availableCount: 2,
-      unavailableCount: 1,
-      visibleCount: 2,
-    })
+  it('filters to available rows only when Show is inactive', () => {
+    expect(filterMasterDetailItems(items, { showUnavailable: false })).toEqual([items[0], items[1]])
   })
 
-  it('hides unavailable rows by default and keeps pinned unavailable rows visible', () => {
-    expect(filterMasterDetailItems(items, { showUnavailable: false, pinnedRowId: 'c' })).toEqual([
-      items[0],
-      items[1],
-      items[2],
-    ])
-    expect(filterMasterDetailItems(items, { showUnavailable: false, pinnedRowId: null })).toEqual([
-      items[0],
-      items[1],
-    ])
+  it('includes unavailable rows when Show is active', () => {
+    expect(filterMasterDetailItems(items, { showUnavailable: true })).toEqual(items)
   })
 
-  it('pins the selected unavailable row while hidden', () => {
-    expect(resolveMasterDetailPinnedRowId(items, 'c', false)).toBe('c')
-    expect(resolveMasterDetailPinnedRowId(items, 'c', true)).toBeNull()
-    expect(resolveMasterDetailPinnedRowId(items, 'a', false)).toBeNull()
+  it('derives campaign scope for master-detail modes', () => {
+    const availableScope = deriveMasterDetailAvailabilityScope(items, false)
+    const allScope = deriveMasterDetailAvailabilityScope(items, true)
+
+    expect(availableScope.unavailableCount).toBe(1)
+    expect(allScope.unavailableCount).toBe(1)
+    expect(allScope.visibleCount).toBe(3)
   })
 })

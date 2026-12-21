@@ -61,15 +61,17 @@ describe('PreviewRail', () => {
     )
 
     expect(screen.getByRole('complementary')).toHaveClass(
-      'flex-1',
-      'min-h-0',
-      'min-w-0',
-      'w-full',
+      'ui-preview-rail',
       'ui-panel',
       'ui-panel--quiet',
+      'ui-panel--comfortable',
       'ui-panel--bleed',
-      'ui-border--default',
     )
+    expect(screen.getByRole('complementary')).not.toHaveClass(
+      'ui-preview-rail--fill',
+      'ui-preview-rail--card',
+    )
+    expect(screen.getByRole('complementary').className).not.toContain('flex-col')
     expect(screen.getByRole('complementary')).not.toHaveClass(
       'border-border-subtle',
       'rounded-card',
@@ -107,6 +109,41 @@ describe('PreviewRail', () => {
     ).toBeInTheDocument()
     await user.click(basicsTrigger)
     expect(basicsTrigger).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('folds preview-rail band borders without ui-border--subtle companions', () => {
+    const { container } = render(
+      <PreviewRail>
+        <PreviewRail.Header title="Header" />
+        <PreviewRail.Identity name="Name" status="Status" facts={[{ label: 'Fact', value: '1' }]} />
+        <PreviewRail.ScrollRegion>
+          <PreviewRail.Sections defaultValue="one">
+            <PreviewRail.Section id="one" label="One">
+              <PreviewRail.SectionBody description="Body" />
+            </PreviewRail.Section>
+          </PreviewRail.Sections>
+        </PreviewRail.ScrollRegion>
+        <PreviewRail.Footer>
+          <PreviewRail.Action label="Act" />
+        </PreviewRail.Footer>
+      </PreviewRail>,
+    )
+
+    const bandClasses = [
+      'ui-preview-rail__header',
+      'ui-preview-rail__identity',
+      'ui-preview-rail__facts-rule',
+      'ui-preview-rail__accordion',
+      'ui-preview-rail__accordion-item',
+      'ui-preview-rail__section-body',
+      'ui-preview-rail__footer',
+    ]
+
+    for (const bandClass of bandClasses) {
+      const node = container.querySelector(`.${bandClass}`)
+      expect(node, bandClass).toBeTruthy()
+      expect(node?.className).not.toContain('ui-border--subtle')
+    }
   })
 
   it('leaves the perimeter to the host when chrome is plain', () => {
@@ -155,7 +192,9 @@ describe('PreviewRail', () => {
       </PreviewRail>,
     )
 
-    expect(container.querySelector('[data-slot="preview-rail-identity"] .border-t')).toBeNull()
+    expect(
+      container.querySelector('[data-slot="preview-rail-identity"] .ui-preview-rail__facts-rule'),
+    ).toBeNull()
   })
 
   it('renders identity subheadline copy with shared typography', () => {
@@ -184,7 +223,7 @@ describe('PreviewRail', () => {
     )
 
     expect(
-      container.querySelector('[data-slot="preview-rail-identity"] .border-t'),
+      container.querySelector('[data-slot="preview-rail-identity"] .ui-preview-rail__facts-rule'),
     ).toBeInTheDocument()
     expect(screen.getByText('Hit die')).toBeInTheDocument()
   })
@@ -230,11 +269,11 @@ describe('PreviewRail', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('applies layout fill inside a bounded flex column aside slot', () => {
+  it('fills a bounded flex column aside slot as the base rail contract', () => {
     render(
       <div className="flex h-64 flex-col overflow-hidden">
         <div className="flex min-h-0 flex-col">
-          <PreviewRail layout="fill">
+          <PreviewRail>
             <PreviewRail.Header title="Class Preview" />
             <PreviewRail.ScrollRegion data-testid="preview-rail-scroll">
               <PreviewRail.Sections>
@@ -247,15 +286,9 @@ describe('PreviewRail', () => {
     )
 
     const rail = screen.getByRole('complementary')
-    expect(rail).toHaveClass(
-      'flex-1',
-      'min-h-0',
-      'min-w-0',
-      'w-full',
-      'flex',
-      'flex-col',
-      'overflow-hidden',
-    )
+    expect(rail).toHaveClass('ui-preview-rail', 'ui-panel')
+    expect(rail).not.toHaveClass('ui-preview-rail--fill', 'ui-preview-rail--card')
+    expect(rail.className).not.toContain('overflow-hidden')
     expect(screen.getByTestId('preview-rail-scroll')).toHaveClass('min-h-0', 'flex-1')
   })
 
@@ -288,10 +321,49 @@ describe('PreviewRail', () => {
     )
 
     const trigger = screen.getByRole('button', { name: /Basics/ })
-    expect(trigger).toHaveClass('flex', 'items-center')
+    expect(trigger).toHaveClass('flex', 'items-start', 'leading-none')
     const status = screen.getByText('Needs attention for a very long status label')
     expect(status.parentElement).toHaveClass('text-style-micro', 'shrink-0')
     expect(status).toHaveClass('ui-semantic-text--warning', 'ui-semantic-text--emphasis-medium')
+  })
+
+  it('renders an optional supporting row under the section label', () => {
+    render(
+      <PreviewRail>
+        <PreviewRail.Sections defaultValue="basics">
+          <PreviewRail.Section
+            id="basics"
+            label="Basics"
+            marker="ready"
+            status="Ready"
+            supporting={<span data-testid="supporting-slot">Supporting</span>}
+          />
+        </PreviewRail.Sections>
+      </PreviewRail>,
+    )
+
+    const supporting = screen.getByTestId('supporting-slot')
+    expect(supporting).toBeInTheDocument()
+    expect(supporting.closest('.ui-preview-rail__section-supporting')).toHaveClass(
+      'ui-preview-rail__section-supporting--indented',
+    )
+    expect(supporting.closest('.leading-none')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /Basics/ })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('strips stored HTML in section body descriptions', () => {
+    render(
+      <PreviewRail>
+        <PreviewRail.Sections defaultValue="identity">
+          <PreviewRail.Section id="identity" label="Identity" marker="ready">
+            <PreviewRail.SectionBody description="<p>Animated bones that serve necromancers.</p>" />
+          </PreviewRail.Section>
+        </PreviewRail.Sections>
+      </PreviewRail>,
+    )
+
+    expect(screen.getByText('Animated bones that serve necromancers.')).toBeInTheDocument()
+    expect(screen.queryByText(/<p>/)).not.toBeInTheDocument()
   })
 
   it('renders non-expandable sections as static rows without a chevron', () => {

@@ -25,7 +25,7 @@ export const Basic: Story = {
   render: () => (
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>Open modal</Button>
+        <Button variant="primary">Open modal</Button>
       </Modal.Trigger>
       <Modal.Content>
         <Modal.Header
@@ -39,7 +39,7 @@ export const Basic: Story = {
               <Button variant="outline">Cancel</Button>
             </Modal.Close>
             <Modal.Close asChild>
-              <Button>Send invite</Button>
+              <Button variant="primary">Send invite</Button>
             </Modal.Close>
           </Modal.FooterActions>
         </Modal.Footer>
@@ -53,7 +53,7 @@ export const LeadIcon: Story = {
   render: () => (
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>Open modal</Button>
+        <Button variant="primary">Open modal</Button>
       </Modal.Trigger>
       <Modal.Content size="lg">
         <Modal.Header
@@ -71,7 +71,7 @@ export const LeadIcon: Story = {
             <Modal.Close asChild>
               <Button variant="outline">Cancel</Button>
             </Modal.Close>
-            <Button>Save</Button>
+            <Button variant="primary">Save</Button>
           </Modal.FooterActions>
         </Modal.Footer>
       </Modal.Content>
@@ -94,7 +94,7 @@ export const Sizes: StoryObj = {
             <Modal.Footer>
               <Modal.FooterActions>
                 <Modal.Close asChild>
-                  <Button>Done</Button>
+                  <Button variant="primary">Done</Button>
                 </Modal.Close>
               </Modal.FooterActions>
             </Modal.Footer>
@@ -140,7 +140,7 @@ export const NonDismissable: StoryObj = {
   render: () => (
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>Start import</Button>
+        <Button variant="primary">Start import</Button>
       </Modal.Trigger>
       <Modal.Content closeOnOutsideClick={false} closeOnEscape={false}>
         <Modal.Header
@@ -151,7 +151,7 @@ export const NonDismissable: StoryObj = {
         <Modal.Footer>
           <Modal.FooterActions>
             <Modal.Close asChild>
-              <Button>Finish</Button>
+              <Button variant="primary">Finish</Button>
             </Modal.Close>
           </Modal.FooterActions>
         </Modal.Footer>
@@ -170,7 +170,9 @@ export const GuardedClose: StoryObj = {
     const modal = useModal({ shouldConfirmClose: value.length > 0 })
     return (
       <>
-        <Button onClick={modal.openModal}>Edit name</Button>
+        <Button variant="primary" onClick={modal.openModal}>
+          Edit name
+        </Button>
         <Modal.Root open={modal.open} onOpenChange={modal.onOpenChange}>
           <Modal.Content size="sm">
             <Modal.Header headline="Edit campaign" description="Type to make the form dirty." />
@@ -188,6 +190,7 @@ export const GuardedClose: StoryObj = {
                   Cancel
                 </Button>
                 <Button
+                  variant="primary"
                   onClick={() => {
                     setValue('')
                     modal.closeModal()
@@ -222,7 +225,7 @@ export const LongContent: StoryObj = {
   render: () => (
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>Open changelog</Button>
+        <Button variant="primary">Open changelog</Button>
       </Modal.Trigger>
       <Modal.Content>
         <Modal.Header headline="Changelog" description="Everything new in this release." />
@@ -236,7 +239,7 @@ export const LongContent: StoryObj = {
         <Modal.Footer>
           <Modal.FooterActions>
             <Modal.Close asChild>
-              <Button>Close</Button>
+              <Button variant="primary">Close</Button>
             </Modal.Close>
           </Modal.FooterActions>
         </Modal.Footer>
@@ -249,7 +252,9 @@ function StableLayoutDemo({ stableSize }: { stableSize?: 'default' | 'tall' }) {
   return (
     <Modal.Root>
       <Modal.Trigger asChild>
-        <Button>{stableSize === 'tall' ? 'Open tall stable' : 'Open stable'}</Button>
+        <Button variant="primary">
+          {stableSize === 'tall' ? 'Open tall stable' : 'Open stable'}
+        </Button>
       </Modal.Trigger>
       <Modal.Content layout="stable" stableSize={stableSize}>
         <Modal.Header
@@ -271,7 +276,7 @@ function StableLayoutDemo({ stableSize }: { stableSize?: 'default' | 'tall' }) {
             <Modal.Close asChild>
               <Button variant="outline">Cancel</Button>
             </Modal.Close>
-            <Button>Create</Button>
+            <Button variant="primary">Create</Button>
           </Modal.FooterActions>
         </Modal.Footer>
       </Modal.Content>

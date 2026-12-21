@@ -109,7 +109,12 @@ function VocabularyOverviewPage({
 
   const newAction =
     canManage && overview.capabilities.create ? (
-      <Button type="button" size="sm" onClick={() => setSheet({ mode: 'create' })}>
+      <Button
+        variant="primary"
+        type="button"
+        size="sm"
+        onClick={() => setSheet({ mode: 'create' })}
+      >
         New {singularLabel.toLowerCase()}
       </Button>
     ) : undefined

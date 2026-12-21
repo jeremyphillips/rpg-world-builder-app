@@ -16,7 +16,11 @@ import { entityCardFrameClassName } from '../entity-card-frame.lib'
 
 const button = () => createElement('button', { type: 'button' })
 const utilityTrailing: EntityAnatomyTrailing = { kind: 'utility', content: button() }
-const actionTrailing: EntityAnatomyTrailing = { kind: 'action', content: button() }
+const actionTrailing: EntityAnatomyTrailing = {
+  kind: 'action',
+  label: 'Action',
+  onClick: () => undefined,
+}
 const groupTrailing: EntityAnatomyTrailing = {
   kind: 'group',
   primary: button(),
@@ -43,8 +47,8 @@ describe('entity card surface contract', () => {
 
     expect(frame).not.toMatch(/\bpy-\d/)
     expect(frame).not.toMatch(/\bp[xytblr]-\d/)
-    expect(frame).toContain('dash-entity-card')
-    expect(frame).toContain('dash-entity-surface--compact')
+    expect(frame).toBe('dash-entity-card')
+    expect(frame).not.toContain('dash-entity-surface')
     expect(frame).not.toContain('dash-entity-card--compact')
     expect(frame).not.toMatch(/pl-\[var\(--entity-surface-inline-start\)\]/)
     expect(frame).not.toMatch(/\[--entity-surface-inset:/)
@@ -127,6 +131,14 @@ describe('entity card surface contract', () => {
           ],
         },
         {
+          modifierPrefix: 'dash-entity-card.ui-card--compact',
+          requiredProperties: [
+            '--entity-surface-inset',
+            '--entity-surface-utility-inset',
+            '--entity-leading-content-gap',
+          ],
+        },
+        {
           modifierPrefix: 'dash-entity-surface--comfortable',
           requiredProperties: [
             '--entity-surface-inset',
@@ -179,9 +191,9 @@ describe('edge-aware surface inset', () => {
     ]) {
       const edges = resolveEntitySurfaceEdges({ leadingUtilityCount: 0, trailing })
       expect(edges.end).toBe('default')
-      expect(
-        entityCardFrameClassName({ density: 'compact', edges, leadingUtilityCount: 0 }),
-      ).toContain('dash-entity-surface--end-default')
+      expect(entityCardFrameClassName({ density: 'compact', edges, leadingUtilityCount: 0 })).toBe(
+        'dash-entity-card',
+      )
     }
   })
 

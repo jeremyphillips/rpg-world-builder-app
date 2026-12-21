@@ -30,7 +30,7 @@ export function CampaignsOverview() {
   const campaignRowsPresent = hasCampaignRows(campaigns)
 
   const newCampaignAction = (
-    <NewCampaignLink variant={campaignRowsPresent ? 'outline' : 'default'} />
+    <NewCampaignLink variant={campaignRowsPresent ? 'outline' : 'primary'} />
   )
 
   return (

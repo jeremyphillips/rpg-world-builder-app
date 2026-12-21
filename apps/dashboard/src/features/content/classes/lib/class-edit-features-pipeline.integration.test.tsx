@@ -186,7 +186,7 @@ describe('class edit features validation pipeline', () => {
     await user.click(sections.getByRole('button', { name: /^Features/i }))
     const features = within(screen.getByRole('navigation', { name: 'Features' }))
     await user.click(features.getByRole('button', { name: /Thieves' Cant/i }))
-    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grant groups' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(persist).toHaveBeenCalled())

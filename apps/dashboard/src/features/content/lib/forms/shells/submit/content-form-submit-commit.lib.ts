@@ -54,6 +54,7 @@ export type ContentFormCommitRunInput<TValues extends FieldValues> = {
 export type ContentFormCommitRunResult =
   | { kind: 'success'; session: FormValidationProducerSession }
   | { kind: 'validation-blocked'; session: FormValidationProducerSession }
+  | { kind: 'operation-blocked'; session: FormValidationProducerSession; message: string }
   | { kind: 'superseded'; session: FormValidationProducerSession }
   | { kind: 'persist-failed'; session: FormValidationProducerSession; error: unknown }
 
@@ -91,7 +92,14 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
       return { kind: 'superseded', session: input.producerSession }
     }
 
-    const session = applyCommitValidationBlocked(input, pipeline, stamp, readCurrent)
+    if (pipeline.message) {
+      return {
+        kind: 'operation-blocked',
+        session: input.producerSession,
+        message: pipeline.message,
+      }
+    }
+    const session = applyCommitValidationBlocked(input, pipeline, readCurrent)
     return { kind: 'validation-blocked', session }
   }
 
@@ -145,8 +153,7 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
 
 function applyCommitValidationBlocked<TValues extends FieldValues>(
   input: ContentFormCommitRunInput<TValues>,
-  pipeline: { stageId: string; issues?: readonly FormIssue[]; message?: string },
-  _stamp: number,
+  pipeline: { stageId: string; issues?: readonly FormIssue[] },
   readCurrent: () => FormActionAttempt,
 ): FormValidationProducerSession {
   if (input.commitValidationIntent === 'publish') {
@@ -159,20 +166,8 @@ function applyCommitValidationBlocked<TValues extends FieldValues>(
   const slot =
     pipeline.stageId === CONTENT_FORM_COMMIT_STAGE_FORM ? input.producerSlot : 'serialization'
 
-  let canonicalIssues: readonly FormIssue[] = []
-
-  if (pipeline.issues?.length) {
-    canonicalIssues = pipeline.issues
-    applyCanonicalFormIssuesToRhf(input.form, pipeline.issues)
-    session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, pipeline.issues)
-  } else if (pipeline.message) {
-    canonicalIssues = [
-      {
-        path: '',
-        message: pipeline.message,
-        severity: 'crossRow' as const,
-      },
-    ]
+  const canonicalIssues = pipeline.issues ?? []
+  if (canonicalIssues.length) {
     applyCanonicalFormIssuesToRhf(input.form, canonicalIssues)
     session = ingestContentFormValidationIssues(session, slot, readCurrent().stamp, canonicalIssues)
   }

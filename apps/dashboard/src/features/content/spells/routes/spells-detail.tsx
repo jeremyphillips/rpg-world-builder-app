@@ -87,6 +87,8 @@ export function SpellDetail() {
       isError={isError}
       items={spells}
       itemId={spellId}
+      contentTypeKey="spells"
+      campaignId={campaignId}
       loadErrorLabel={formatContentListLoadErrorMessage('spells')}
       notFoundLabel={formatContentNotFoundMessage('spells')}
     >

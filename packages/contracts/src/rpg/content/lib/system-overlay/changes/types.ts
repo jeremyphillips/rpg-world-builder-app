@@ -2,6 +2,8 @@ import { z } from 'zod'
 
 import type { OverlayReadDiagnostics } from '../overlay-failures'
 
+import type { OverlayChangeSetIdentityContext } from './identity-context'
+
 export const overlayChangeKindSchema = z.enum(['changed', 'added', 'removed'])
 export const overlayChangeUnitSchema = z.enum(['value', 'row', 'order'])
 
@@ -103,6 +105,7 @@ export type ContentCustomizationSummary = z.infer<typeof contentCustomizationSum
 export type OverlayChangeSet = {
   entries: OverlayChangeEntry[]
   diagnostics: OverlayReadDiagnostics
+  identityContext?: OverlayChangeSetIdentityContext
 }
 
 export type WalkTouchedOption = { touched: import('../stored').StoredOverlay | 'all' }

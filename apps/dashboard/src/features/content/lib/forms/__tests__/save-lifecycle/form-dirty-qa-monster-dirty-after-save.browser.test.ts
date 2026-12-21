@@ -79,6 +79,7 @@ async function saveMonster(page: Page, entityPath: string, label: string) {
       traits: { name: string; description?: string }[]
       catalogLayer: string
       overlayRevision?: number
+      legendaryActions?: { actions: { id: string; available?: boolean }[] }
     }
   }
   await assertCleanFooter(page, label)
@@ -278,7 +279,7 @@ afterAll(async () => {
   await afterAllBrowser?.close()
 })
 
-async function clickTab(page: Page, name: 'Identity' | 'Traits') {
+async function clickTab(page: Page, name: 'Identity' | 'Traits' | 'Actions') {
   await page
     .getByRole('group', { name: TABBED_FORM_SECTIONS_ARIA_LABEL })
     .getByRole('button', { name, exact: true })
@@ -405,3 +406,98 @@ async function waitForMonsterEditChrome(page: Page): Promise<void> {
   })
   await page.getByRole('textbox', { name: 'Name' }).waitFor({ state: 'visible', timeout: 60_000 })
 }
+
+it('saves and reloads Lich Deathly Teleport availability and Sizes', async () => {
+  const { browser, creds, origin, page } = await resolveFormValidationProxyHarness({
+    viewport: { width: 1440, height: 1000 },
+  })
+  if (!browser || !page || !creds) throw new Error('The dev proxy and agent browser are required')
+
+  try {
+    page.setDefaultTimeout(10_000)
+    page.setDefaultNavigationTimeout(30_000)
+    await seedFormValidationProxySession({ request: page.request, origin, creds })
+    const campaignId = await resolveOverlayQaCampaign(page.request, origin)
+    const id = 'srd-cc-5.2.1:lich'
+    const entityPath = `/api/campaigns/${campaignId}/content/monsters/${id}`
+    await page.goto(
+      buildCampaignContentAppUrl(origin, campaignId, `monsters/${encodeURIComponent(id)}/edit`),
+      {
+        waitUntil: 'domcontentloaded',
+      },
+    )
+    const openDeathlyTeleport = async () => {
+      await clickTab(page, 'Actions')
+      const row = page.getByRole('button', { name: /Deathly Teleport.*Custom/i })
+      if (!(await row.isVisible())) {
+        await page
+          .getByRole('button', { name: /show all.*(availability|available)|^show all$/i })
+          .click()
+      }
+      await row.click()
+    }
+    const toggleOff = async () => {
+      await page.getByRole('button', { name: 'Actions for Deathly Teleport' }).click()
+      const toggle = page.getByRole('switch', { name: 'Available in campaign' })
+      expect(await toggle.getAttribute('aria-checked')).toBe('true')
+      await toggle.click()
+      await page.keyboard.press('Escape')
+    }
+    const reloadClean = async (label: string) => {
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await waitForMonsterEditChrome(page)
+      await assertCleanFooter(page, label)
+    }
+
+    await waitForMonsterEditChrome(page)
+    await assertCleanFooter(page, 'Untouched Lich')
+    await openDeathlyTeleport()
+    const makeAvailable = page.getByRole('button', { name: 'Make available', exact: true })
+    if (await makeAvailable.isVisible()) {
+      await makeAvailable.click()
+      await saveMonster(page, entityPath, 'Restore dedicated QA fixture before testing')
+      await openDeathlyTeleport()
+    }
+    await toggleOff()
+    if (!(await makeAvailable.isVisible())) await openDeathlyTeleport()
+    await makeAvailable.waitFor()
+    expect(await saveButton(page).isEnabled()).toBe(true)
+    await makeAvailable.click()
+    await assertCleanFooter(page, 'Reverting availability before saving')
+    await openDeathlyTeleport()
+    await toggleOff()
+    const disabled = await saveMonster(page, entityPath, 'Make Deathly Teleport unavailable')
+    expect(
+      disabled.legendaryActions?.actions.find((action) => action.id === 'deathly-teleport')
+        ?.available,
+    ).toBe(false)
+    await reloadClean('Reload unavailable Deathly Teleport')
+    await openDeathlyTeleport()
+    await makeAvailable.click()
+    const restored = await saveMonster(page, entityPath, 'Make Deathly Teleport available')
+    expect(
+      restored.legendaryActions?.actions.find((action) => action.id === 'deathly-teleport')
+        ?.available,
+    ).not.toBe(false)
+
+    await clickTab(page, 'Identity')
+    const large = page.getByRole('checkbox', { name: 'Large', exact: true })
+    if ((await large.getAttribute('aria-checked')) === 'true') {
+      await large.click()
+      await saveMonster(page, entityPath, 'Restore dedicated QA fixture Sizes before testing')
+      await clickTab(page, 'Identity')
+    }
+    expect(await large.getAttribute('aria-checked')).toBe('false')
+    await large.click()
+    const changed = await saveMonster(page, entityPath, 'Change Lich Sizes')
+    expect(changed.sizes).toContain('large')
+    await reloadClean('Reload updated Lich Sizes')
+    await clickTab(page, 'Identity')
+    expect(await large.getAttribute('aria-checked')).toBe('true')
+    await large.click()
+    const restoredSizes = await saveMonster(page, entityPath, 'Restore Lich Sizes')
+    expect(restoredSizes.sizes).not.toContain('large')
+  } finally {
+    await browser.close()
+  }
+}, 120_000)

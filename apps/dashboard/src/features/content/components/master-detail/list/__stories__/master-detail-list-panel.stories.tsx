@@ -94,12 +94,6 @@ export const LongCollection: Story = {
     itemNoun: CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN,
     onAdd: () => {},
     onSelectItem: () => {},
-    countSupplement: {
-      scope: { availableCount: 20, unavailableCount: 0, visibleCount: 20 },
-      showUnavailable: false,
-      onShow: () => {},
-      onHide: () => {},
-    },
   },
 }
 
@@ -122,12 +116,6 @@ export const ConstrainedViewport: Story = {
     itemNoun: CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN,
     onAdd: () => {},
     onSelectItem: () => {},
-    countSupplement: {
-      scope: { availableCount: 20, unavailableCount: 0, visibleCount: 20 },
-      showUnavailable: false,
-      onShow: () => {},
-      onHide: () => {},
-    },
   },
 }
 
@@ -151,7 +139,9 @@ export const WithStickyFormFooter: Story = {
         </FormStickyScrollBody>
         <div className="ui-form-actions-bar ui-form-actions-bar--docked">
           <div className="flex justify-end px-6">
-            <Button type="button">Save changes</Button>
+            <Button variant="primary" type="button">
+              Save changes
+            </Button>
           </div>
         </div>
       </div>
@@ -166,12 +156,6 @@ export const WithStickyFormFooter: Story = {
     itemNoun: CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN,
     onAdd: () => {},
     onSelectItem: () => {},
-    countSupplement: {
-      scope: { availableCount: 20, unavailableCount: 0, visibleCount: 20 },
-      showUnavailable: false,
-      onShow: () => {},
-      onHide: () => {},
-    },
   },
 }
 
@@ -279,10 +263,9 @@ export const Grouped: Story = {
     selectedItemId: 'bite',
     onSelectItem: () => {},
     countSupplement: {
-      scope: { availableCount: 2, unavailableCount: 1, visibleCount: 2 },
-      showUnavailable: false,
-      onShow: () => {},
-      onHide: () => {},
+      scope: { unavailableCount: 1 },
+      mode: 'available',
+      onModeChange: () => {},
     },
     groups: [
       {

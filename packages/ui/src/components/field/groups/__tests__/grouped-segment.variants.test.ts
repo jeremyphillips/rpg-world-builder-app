@@ -9,6 +9,8 @@ import {
 
 describe('grouped-segment variants', () => {
   it('maps positional value-slot classes at md', () => {
+    expect(resolveGroupedValueSlotPadding('md', 'start')).toContain('ui-field-group__value-slot')
+    expect(resolveGroupedValueSlotPadding('md', 'start')).not.toContain('ui-field-group--md')
     expect(resolveGroupedValueSlotPadding('md', 'start')).toContain(
       'ui-field-group__value-slot--start',
     )

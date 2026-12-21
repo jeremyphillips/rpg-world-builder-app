@@ -23,7 +23,11 @@ describe('CollapsibleListItem', () => {
         collapsed={false}
         onToggleCollapse={vi.fn()}
         header={<span>Alpha header</span>}
-        actions={<Button type="button">Add</Button>}
+        actions={
+          <Button variant="primary" type="button">
+            Add
+          </Button>
+        }
       />,
     )
 
@@ -66,7 +70,11 @@ describe('CollapsibleListItem', () => {
         onToggleCollapse={vi.fn()}
         header={<span>Alpha header</span>}
         body={<p>Expanded details</p>}
-        actions={<Button type="button">Remove</Button>}
+        actions={
+          <Button variant="primary" type="button">
+            Remove
+          </Button>
+        }
       />,
     )
 
@@ -142,7 +150,11 @@ describe('CollapsibleListItem', () => {
         header={<span>Epsilon header</span>}
         summary={<span>Warning badge</span>}
         body={<p>Expanded details</p>}
-        actions={<Button type="button">Add</Button>}
+        actions={
+          <Button variant="primary" type="button">
+            Add
+          </Button>
+        }
       />,
     )
 
@@ -179,7 +191,11 @@ describe('CollapsibleListItem', () => {
         collapsed
         onToggleCollapse={vi.fn()}
         header={<span>Zeta header</span>}
-        actions={<Button type="button">Add</Button>}
+        actions={
+          <Button variant="primary" type="button">
+            Add
+          </Button>
+        }
       />,
     )
 
@@ -301,7 +317,6 @@ describe('CollapsibleListItem', () => {
     expect(shell).toHaveClass(
       'ui-card',
       'ui-card--quiet',
-      'ui-card--static',
       'ui-collapsible-list-item--catalog',
       'pb-0',
     )
@@ -340,7 +355,11 @@ describe('CollapsibleListItem', () => {
         header={<Text>Delta header</Text>}
         summary={<Text variant="muted">Summary line</Text>}
         body={<p>Detail body</p>}
-        actions={<Button type="button">Remove</Button>}
+        actions={
+          <Button variant="primary" type="button">
+            Remove
+          </Button>
+        }
       />,
     )
 

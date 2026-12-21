@@ -740,19 +740,24 @@ export function resolutionOccupantRequirementsFields(options: {
   requirementsAuthoring?: ResolutionRequirementsAuthoringOptions
 }): FormItem[] {
   const creatureTypeOptions = options.creatureTypeOptions ?? []
+  const legend = options.legend ?? 'Creatures in the area'
+  const hint = options.hint ?? options.description ?? REQUIREMENT_STAT_BLOCK_HINT
   const presentation: ResolutionRequirementsAuthoringOptions = options.requirementsAuthoring ?? {
-    label: options.legend ?? 'Creatures in the area',
-    hint: options.hint ?? options.description ?? REQUIREMENT_STAT_BLOCK_HINT,
+    label: legend,
+    hint,
     fieldChrome: options.requirementsFieldChrome,
   }
+  // Named group owns the subsection legend; array must stay anonymous or the
+  // same label/hint render twice (group heading + array field heading).
+  const wrapInNamedGroup = !options.fieldsOnly && !presentation.optionalDisclosure
   const items = resolutionRequirementItems(
     options.requirementsPath,
     creatureTypeOptions,
     options.visibility,
     { fixedTargetKind: 'creature' },
-    presentation,
+    wrapInNamedGroup ? { ...presentation, anonymousArray: true } : presentation,
   )
-  if (options.fieldsOnly || presentation.optionalDisclosure) {
+  if (!wrapInNamedGroup) {
     return items
   }
   const requirementField = items[0]
@@ -761,8 +766,8 @@ export function resolutionOccupantRequirementsFields(options: {
     {
       kind: 'group',
       heading: {
-        label: options.legend ?? 'Creatures in the area',
-        hint: options.description ?? REQUIREMENT_STAT_BLOCK_HINT,
+        label: presentation.label ?? legend,
+        ...(presentation.hint === false ? {} : { hint: presentation.hint ?? hint }),
       },
       visibility: options.visibility,
       fields: [requirementField],

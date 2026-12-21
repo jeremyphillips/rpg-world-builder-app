@@ -7,7 +7,7 @@ import { AvailabilityAlert, resolveAvailability } from '@/lib/availability'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import { campaignRulesFromCtx } from '../../lib/form-options/content-campaign-rules'
 import { CampaignAccessFormProvider } from '../../lib/campaign-access/campaign-access-form-context'
-import { openCampaignAvailabilityDialog } from '../../lib/campaign-access/open-campaign-availability-dialog.lib'
+import type { SubclassAvailabilityControl } from '../lib/subclasses/subclass-campaign-access.lib'
 import {
   MasterDetailDeleteDialog,
   NestedResourceMasterDetailEditor,
@@ -102,6 +102,12 @@ function ClassSubclassesTabBody({
   const [switchTargetId, setSwitchTargetId] = useState<string | null>(null)
   const [accessOverrides, setAccessOverrides] = useState<Record<string, boolean>>({})
   const campaignAccessDialogRef = useRef<HTMLDivElement>(null)
+  const accessDialogEnableIntentRef = useRef(false)
+  const availabilityControlRef = useRef<SubclassAvailabilityControl | null>(null)
+  const [availabilityControlEpoch, setAvailabilityControlEpoch] = useState(0)
+  const handleAvailabilityControlChange = useCallback(() => {
+    setAvailabilityControlEpoch((epoch) => epoch + 1)
+  }, [])
 
   const availabilityItems = useMemo(
     () =>
@@ -109,11 +115,23 @@ function ClassSubclassesTabBody({
     [accessOverrides, editor.listItems, editor.subclasses],
   )
 
+  const panelVisibilitySession = useMemo(
+    () =>
+      classId
+        ? {
+            scopeKey: `${classId}:subclasses`,
+            resetEpoch: formCtx.masterDetailVisibilityResetEpoch ?? 0,
+          }
+        : undefined,
+    [classId, formCtx.masterDetailVisibilityResetEpoch],
+  )
+
   const { visibleItems, isSelectedVisible, countSupplement } =
     useMasterDetailCollectionAvailability({
       items: availabilityItems,
       selectedId: editor.selectedId,
       onSelectedIdChange: editor.setSelectedId,
+      panelVisibilitySession,
     })
 
   const listItems = useMemo(() => {
@@ -141,29 +159,24 @@ function ClassSubclassesTabBody({
     [editor.listItems, editor.selectedId],
   )
 
-  const handleSelectedAvailabilityChange = useCallback(() => {
-    openCampaignAvailabilityDialog(campaignAccessDialogRef.current)
-  }, [])
-
   const selectedIdentity = useMemo(() => {
-    const identity = buildSubclassSelectedIdentity({
+    return buildSubclassSelectedIdentity({
       selectedId: editor.selectedId,
       selectedValues: editor.selectedValues,
       selectedListItem,
       selectedEntity: editor.selectedEntity,
       selectedAvailability,
       modifiedIds: editor.modifiedIds,
+      availabilityControl: availabilityControlRef.current,
     })
-    if (!identity) return undefined
-    return { ...identity, onAvailabilityChange: handleSelectedAvailabilityChange }
   }, [
     editor.modifiedIds,
     editor.selectedEntity,
     editor.selectedId,
     editor.selectedValues,
-    handleSelectedAvailabilityChange,
     selectedAvailability,
     selectedListItem,
+    availabilityControlEpoch,
   ])
 
   const handleAvailabilityChange = useCallback((subclassId: string, isAvailable: boolean) => {
@@ -246,18 +259,19 @@ function ClassSubclassesTabBody({
           countSupplement={countSupplement}
           selectedIdentity={isSelectedVisible ? selectedIdentity : undefined}
           onDelete={editor.selectedId ? () => handleDeleteRequest(editor.selectedId!) : undefined}
-          renderDetail={({ rowId }) => {
+          renderDetail={({ rowId, renderShell }) => {
             const listItem = editor.listItems.find((item) => item.id === rowId)
             if (listItem?.overlayResolveFailure) {
-              return (
+              return renderShell(
                 <Alert variant="destructive" role="alert">
                   {listItem.overlayResolveFailure.message}
-                </Alert>
+                </Alert>,
               )
             }
             return editor.selectedValues ? (
               <SubclassDetailEditor
                 key={rowId}
+                renderShell={renderShell}
                 subclassId={rowId}
                 classId={classId}
                 campaignId={campaignId}
@@ -268,7 +282,12 @@ function ClassSubclassesTabBody({
                 savePending={savePending}
                 isBodyDirty={isBodyDirty}
                 isAccessDirty={isAccessDirty}
+                isRowCampaignExcluded={selectedAvailability?.isAvailable === false}
+                rowTitle={selectedListItem?.name}
                 campaignAccessDialogRef={campaignAccessDialogRef}
+                accessDialogEnableIntentRef={accessDialogEnableIntentRef}
+                availabilityControlRef={availabilityControlRef}
+                onAvailabilityControlChange={handleAvailabilityControlChange}
                 onValuesChange={editor.handleValuesChange}
                 onAvailabilityChange={handleAvailabilityChange}
                 onSave={handleSave}
@@ -290,7 +309,11 @@ function ClassSubclassesTabBody({
         cancelLabel="Keep editing"
         confirmVariant="destructive"
         onConfirm={() => {
-          if (editor.selectedId) editor.clearEditsFor(editor.selectedId)
+          const discardedId = editor.selectedId
+          if (discardedId) {
+            editor.clearEditsFor(discardedId)
+            setAccessOverrides(({ [discardedId]: _discarded, ...remaining }) => remaining)
+          }
           if (switchTargetId) editor.setSelectedId(switchTargetId)
           setSwitchTargetId(null)
         }}

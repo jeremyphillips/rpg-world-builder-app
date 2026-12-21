@@ -283,7 +283,7 @@
     {
       "kind": "subclass-choice",
       "id": "cleric-subclass",
-      "name": "Cleric Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

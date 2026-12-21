@@ -128,13 +128,7 @@ export function JsonField({
             example !== undefined ? (
               <div className="flex items-center justify-between gap-2">
                 <FormFieldLabel label={label} info={info} required={required} />
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  disabled={disabled}
-                  onClick={handleInsertExample}
-                >
+                <Button variant="ghost" size="xs" disabled={disabled} onClick={handleInsertExample}>
                   Insert example
                 </Button>
               </div>

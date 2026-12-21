@@ -166,7 +166,7 @@ describe('content row identity classification', () => {
     ).toBe('Saving throw')
   })
 
-  it('uses species trait classification for heritage options', () => {
+  it('classifies sense grant traits as Sense category, not the sense name', () => {
     const row = {
       id: 'dv',
       kind: 'grant',
@@ -174,10 +174,31 @@ describe('content row identity classification', () => {
     }
     expect(
       embedClassification({
+        rowTitle: createSpeciesTraitRowTitleConfig(),
+        row,
+      }),
+    ).toBe('Sense')
+    expect(
+      embedClassification({
         rowTitle: HERITAGE_OPTION_ROW_TITLE,
         row,
       }),
-    ).toBe('Darkvision')
+    ).toBe('Sense')
+  })
+
+  it('classifies sense-* templates as Sense category, not the sense name', () => {
+    const row = {
+      id: 'darkvision',
+      kind: 'template',
+      templateId: 'sense-darkvision',
+      config: { range: 120 },
+    }
+    expect(
+      embedClassification({
+        rowTitle: createSpeciesTraitRowTitleConfig(),
+        row,
+      }),
+    ).toBe('Sense')
   })
 
   it('binds class-feature kind labels through content row identity', () => {

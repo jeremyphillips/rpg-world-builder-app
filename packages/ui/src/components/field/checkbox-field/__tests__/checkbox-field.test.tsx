@@ -117,8 +117,13 @@ describe('CheckboxField', () => {
     )
 
     const band = container.querySelector('[data-field-control-region] > div')
-    expect(band).toHaveClass('min-h-9')
-    expect(band).not.toHaveClass('items-start')
+    expect(band).toHaveClass(
+      'ui-field-control-band',
+      'ui-field-control-band--single-line',
+      'ui-field-control-band--md',
+    )
+    expect(band).not.toHaveClass('ui-field-control-band--content-sized')
+    expect(band).not.toHaveClass('min-h-9', 'items-start')
     expect(
       screen
         .getByText('Prepared spells do not count against slots.')
@@ -130,9 +135,9 @@ describe('CheckboxField', () => {
     const { container } = render(<CheckboxField id="plain" label="Plain option" />)
     const band = container.querySelector('[data-field-control-region] > div')
     expect(band).not.toBeNull()
-    expect(band).toHaveClass('min-h-0', 'h-auto', 'items-start')
-    expect(band).not.toHaveClass('min-h-9')
-    expect(band).not.toHaveClass('items-center')
+    expect(band).toHaveClass('ui-field-control-band', 'ui-field-control-band--content-sized')
+    expect(band).not.toHaveClass('ui-field-control-band--single-line')
+    expect(band).not.toHaveClass('min-h-9', 'min-h-0', 'h-auto', 'items-start', 'items-center')
   })
 
   it('renders three-region field anatomy', () => {

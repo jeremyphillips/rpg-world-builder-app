@@ -1,5 +1,5 @@
+import { contentCampaignAccessPatchSchema, slugSchema } from '@rpg/contracts'
 import { z } from 'zod'
-import { slugSchema } from '@rpg/contracts'
 import { type FormItem } from '@rpg/ui/form'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
@@ -19,6 +19,7 @@ export function createSubclassFormSchema() {
     tagline: z.string().optional(),
     description: z.string().optional(),
     features: z.array(createSubclassFeatureRowFormSchema()),
+    campaignAccess: contentCampaignAccessPatchSchema.optional(),
   })
 }
 

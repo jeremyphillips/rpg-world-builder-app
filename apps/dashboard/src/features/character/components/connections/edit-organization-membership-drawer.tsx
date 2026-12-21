@@ -164,6 +164,7 @@ export function EditOrganizationMembershipDrawer({
                 </Button>
               </DrawerShell.Close>
               <Button
+                variant="primary"
                 type="button"
                 disabled={pending}
                 onClick={() => {

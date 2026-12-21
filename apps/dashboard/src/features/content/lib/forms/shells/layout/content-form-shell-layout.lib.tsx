@@ -9,7 +9,7 @@ import type {
 import type { ContentMediaDomain } from '@rpg/contracts'
 import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
-import { FormItems, FormRhythmStack, useFormSectionContext, type FormItem } from '@rpg/ui/form'
+import { FormItems, useFormSectionContext, type FormItem } from '@rpg/ui/form'
 
 import type {
   FormLeaveGuardInFormNavigation,
@@ -137,29 +137,26 @@ export function ContentFormHeader({
       })
     : [nameItem]
 
+  // Shell FormRhythmStack owns vertical gaps with notices/tabs; this row is one sibling.
   return (
-    <FormRhythmStack>
-      <div className="flex items-start justify-between gap-4">
-        {form && mediaConfig ? (
-          <ContentMediaIdentitySlot
-            domain={mediaConfig.domain}
-            form={form}
-            campaignId={campaignId}
-            contentType={def.routeKey as ContentTypeKey}
-            catalogLayer={entityCatalogLayer}
-            entitySlug={ctx.entitySlug}
-            entityRulesetId={ctx.entityRulesetId}
-            campaignRulesetId={ctx.rulesetId}
-            formMode={formMode}
-          />
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <FormRhythmStack>
-            <FormItems items={items} idPrefix={idPrefix} />
-          </FormRhythmStack>
-        </div>
+    <div className="flex items-start justify-between gap-4">
+      {form && mediaConfig ? (
+        <ContentMediaIdentitySlot
+          domain={mediaConfig.domain}
+          form={form}
+          campaignId={campaignId}
+          contentType={def.routeKey as ContentTypeKey}
+          catalogLayer={entityCatalogLayer}
+          entitySlug={ctx.entitySlug}
+          entityRulesetId={ctx.entityRulesetId}
+          campaignRulesetId={ctx.rulesetId}
+          formMode={formMode}
+        />
+      ) : null}
+      <div className="min-w-0 flex-1">
+        <FormItems items={items} idPrefix={idPrefix} />
       </div>
-    </FormRhythmStack>
+    </div>
   )
 }
 

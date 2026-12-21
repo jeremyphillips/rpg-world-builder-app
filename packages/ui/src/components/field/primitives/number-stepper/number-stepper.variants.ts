@@ -1,29 +1,27 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../../lib/utils'
-import { borderStrength } from '../../../border-strength/border-strength'
-import { resolveCompactControlStepperButtonClasses } from '../../../compact-control/compact-control.styles'
+import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import type { FieldSizeToken } from '../../anatomy/field-sizing.variants'
-import { fieldControlSizeClasses } from '../../anatomy/field-sizing.variants'
 
 export type NumberStepperSize = 'xs' | 'sm' | 'md' | 'lg'
 
 export type NumberStepperButtonAppearance = 'default' | 'isolated'
 
-export const numberStepperRootVariants = cva('inline-flex flex-none self-start items-center', {
+export const numberStepperRootVariants = cva('ui-number-stepper', {
   variants: {
     size: {
-      xs: 'h-6',
-      sm: 'h-8',
-      md: 'h-9',
-      lg: 'h-10',
+      xs: 'ui-number-stepper--xs',
+      sm: 'ui-number-stepper--sm',
+      md: 'ui-number-stepper--md',
+      lg: 'ui-number-stepper--lg',
     },
     bordered: {
-      true: 'ui-number-stepper--bordered overflow-hidden rounded-full bg-transparent',
+      true: 'ui-number-stepper--bordered',
       false: '',
     },
     locked: {
-      true: 'bg-sunken',
+      true: 'ui-number-stepper--locked',
       false: '',
     },
   },
@@ -34,62 +32,33 @@ export const numberStepperRootVariants = cva('inline-flex flex-none self-start i
   },
 })
 
-export const numberStepperButtonVariants = cva(
-  cn(
-    'inline-flex shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
-    'disabled:pointer-events-none disabled:bg-sunken disabled:text-input-disabled disabled:[&_svg]:text-input-disabled',
-  ),
-  {
-    variants: {
-      appearance: {
-        default: 'bg-input hover:bg-background active:bg-background',
-        isolated: cn(
-          'rounded-md border bg-transparent hover:bg-surface-faint active:bg-surface-subtle',
-          borderStrength('subtle'),
-        ),
-      },
-      size: {
-        xs: resolveCompactControlStepperButtonClasses('xs'),
-        sm: resolveCompactControlStepperButtonClasses('sm'),
-        md: resolveCompactControlStepperButtonClasses('md'),
-        lg: resolveCompactControlStepperButtonClasses('lg'),
-      },
-      minBoundary: {
-        default: 'hover:text-primary active:text-primary',
-        remove: 'hover:text-destructive active:text-destructive focus-visible:text-destructive',
-      },
+export const numberStepperButtonVariants = cva('ui-number-stepper__button', {
+  variants: {
+    appearance: {
+      default: '',
+      isolated: 'ui-number-stepper__button--isolated',
     },
-    defaultVariants: {
-      appearance: 'default',
-      size: 'md',
-      minBoundary: 'default',
+    minBoundary: {
+      default: '',
+      remove: 'ui-number-stepper__button--remove',
     },
   },
-)
+  defaultVariants: {
+    appearance: 'default',
+    minBoundary: 'default',
+  },
+})
 
 export const numberStepperInputVariants = cva(
-  cn(
-    'shrink-0 border-y-0 bg-input text-center text-foreground tabular-nums outline-none [appearance:textfield]',
-    'border-x',
-    borderStrength('subtle'),
-    '[&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none focus-visible:ring-0',
-  ),
+  cn('ui-number-stepper__value', UI_FIELD_CONTROL_NUMERIC_CLASS),
   {
     variants: {
-      size: {
-        xs: `${fieldControlSizeClasses.sm} h-full px-1.5 text-xs`,
-        sm: `${fieldControlSizeClasses.sm} h-full px-1.5`,
-        md: `${fieldControlSizeClasses.md} h-full px-1.5`,
-        lg: `${fieldControlSizeClasses.lg} h-full px-1.5`,
-      },
       locked: {
-        true: 'bg-sunken text-input-disabled',
+        true: 'ui-number-stepper__value--locked',
         false: '',
       },
     },
     defaultVariants: {
-      size: 'md',
       locked: false,
     },
   },
@@ -236,8 +205,10 @@ export const numberStepperValuePrefixVariants = 'pointer-events-none shrink-0 ta
 
 export const numberStepperPrefixedSlotVariants = 'flex items-center justify-center'
 
-export const numberStepperPrefixedInputVariants =
-  'min-w-0 flex-1 border-0 bg-transparent p-0 text-center text-inherit outline-none [appearance:textfield] focus-visible:ring-0 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none'
+export const numberStepperPrefixedInputVariants = cn(
+  'min-w-0 flex-1 border-0 bg-transparent p-0 text-center text-inherit outline-none focus-visible:ring-0',
+  UI_FIELD_CONTROL_NUMERIC_CLASS,
+)
 
 export type NumberStepperDigits = keyof (typeof numberStepperWidthVariants)['md']
 

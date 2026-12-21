@@ -5,7 +5,7 @@ export type OptionalDisclosureActionPlacement = 'inlineWithLabel' | 'standalone'
 
 export type OptionalDisclosureActionButtonSize = Extract<
   NonNullable<ButtonProps['size']>,
-  'xs' | 'sm' | 'default'
+  'xs' | 'sm' | 'md'
 >
 
 /** Collapsed action-only controls track field control scale; header actions stay xs. */
@@ -16,7 +16,7 @@ export function resolveOptionalDisclosureActionButtonSize(input: {
   if (input.placement === 'inlineWithLabel') return 'xs'
   if (input.fieldSize === 'xs') return 'xs'
   if (input.fieldSize === 'sm') return 'sm'
-  return 'default'
+  return 'md'
 }
 
 export function optionalDisclosureActionButtonProps(input: {

@@ -667,7 +667,13 @@ const DIRECT_ACTION_OFFERS = {
   custom: (id) => ({ id, kind: 'custom' }),
   'shape-shift': (id) => ({ id, kind: 'shape-shift', name: 'Shape-Shift', equipment: 'unchanged' }),
   save: createSaveActionDraft,
-  attack: (id) => ({ id, kind: 'attack', modes: undefined, damage: authoredStartingDamage() }),
+  attack: (id) => ({
+    id,
+    kind: 'attack',
+    modes: undefined,
+    bonusSource: { proficient: false },
+    damage: authoredStartingDamage(),
+  }),
   leap: (id) => ({
     id,
     kind: 'leap',

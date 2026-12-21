@@ -100,7 +100,7 @@ identity contract and one projector (`projectEntitySurfaceConfig` /
 - `DrawerEntityContext` uses the same projection as cards; only drawer band chrome differs.
   Drawer-only utilities pass `trailing` (`EntityAnatomyTrailing`) — not extra fields on
   `EntitySurfaceConfig`.
-- Heading label buttons use **`inlineAction` only** (`label`, `onClick`, `disabled?`, `loading?`). Surfaces render locked compact picker buttons.
+- Heading label buttons use **`inlineAction` on `EntitySurfaceConfig`** or `trailing.kind: 'action'` descriptors (`label`, `onClick`, optional picker `intent`, optional `utility` for overflow). Anatomy renders locked sizes — not caller-built `Button`s. Compact `DetailOverflowMenu` callers pass `triggerSize="icon-xs"` via `utility` (see card guide).
 - **Allowed exceptions:** disclosure-body commit `Button`s inside `details` / disclosure body children; `trailing.kind: 'utility'` for inventory steppers and icon-remove controls; `trailing.kind: 'group'` for commerce stacks.
 
 The host keeps its own navigation, hover, selection, separators, drag behavior, and
@@ -549,7 +549,7 @@ free-form `ReactNode` slots:
 
 ```text
 trailing
-├── action      → ReactElement labeled commit control, optional meta string
+├── action      → descriptor (label, onClick; optional meta, variant, action verb, picker intent, utility beside label) — host renders; no size
 ├── utility     → ReactElement ghost icon utility or utility cluster, optional meta string
 ├── indicator   → chevron | quantity | label
 │                 chevron and quantity accept an optional meta string
@@ -562,14 +562,16 @@ trailing
 never choose their own alignment. `meta` renders as muted `text-xs` before the control
 inside that same cell. It does not add a second cell.
 
-| Kind        | Type contract                                                                         | Cell                                     | Use                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `action`    | `content: ReactElement`, optional `meta`                                              | `band`                                   | Labeled commit — Add, Select, Edit, Release                                                  |
-| `utility`   | `content: ReactElement`, optional `meta`                                              | `full` (row-centered)                    | Remove, overflow menu, quantity stepper, icon edit                                           |
-| `indicator` | `variant: 'chevron'`, optional `meta`                                                 | `full`                                   | Destination chevrons                                                                         |
-| `indicator` | `variant: 'quantity'`, `format` `compact` \| `label` \| `additional`, optional `meta` | `band`                                   | `compact` is `×N` and `label` is `Qty N` (hidden at 1). `additional` is `+N`, including `+1` |
-| `indicator` | `variant: 'label'` (`label: string`)                                                  | `band`                                   | Value-only rows (for example `50 GP value`) with no control                                  |
-| `group`     | `primary: ReactElement`, structured `secondary`                                       | `band` (secondary inline before primary) | Commerce stacks (price/grant preview + Add or quantity stepper)                              |
+| Kind        | Type contract                                                                                                                                                                                                                  | Cell                                     | Use                                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `action`    | `label`, `onClick`; optional `meta`, `variant` (`outline` \| `ghost` \| `secondary`), `action` verb (host `ActionButton` glyph), picker `intent`, optional `utility` `ReactElement` beside the label; no `size` — host renders | `band`                                   | Labeled commit — Add, Select, Edit, Release                                                  |
+| `utility`   | `content: ReactElement`, optional `meta`                                                                                                                                                                                       | `full` (row-centered)                    | Remove, overflow menu, quantity stepper, icon edit                                           |
+| `indicator` | `variant: 'chevron'`, optional `meta`                                                                                                                                                                                          | `full`                                   | Destination chevrons                                                                         |
+| `indicator` | `variant: 'quantity'`, `format` `compact` \| `label` \| `additional`, optional `meta`                                                                                                                                          | `band`                                   | `compact` is `×N` and `label` is `Qty N` (hidden at 1). `additional` is `+N`, including `+1` |
+| `indicator` | `variant: 'label'` (`label: string`)                                                                                                                                                                                           | `band`                                   | Value-only rows (for example `50 GP value`) with no control                                  |
+| `group`     | `primary: ReactElement`, structured `secondary`                                                                                                                                                                                | `band` (secondary inline before primary) | Commerce stacks (price/grant preview + Add or quantity stepper)                              |
+
+Compact **`EntityCard`** and **`DetailEntityRow`** overflow menus pass `triggerSize="icon-xs"` on [`DetailOverflowMenu`](../src/features/content/lib/detail/detail-overflow-menu.tsx) so the ellipsis matches the title-line icon ladder. Master-detail editor chrome keeps the default `icon-md` trigger.
 
 `utility` also tightens the surface end edge (see [Edge geometry contract](#edge-geometry-contract)).
 A 36px stepper in a compact row grows the row through the slack gutters; heading and
@@ -655,6 +657,13 @@ Character builder selection rows always use `metadata` and get their items from
 
 EntitySummary owns badge presentation in the **status lane**. Those badges render through `EntityRowInlineBadge`: **compact / comfortable → `sm`**, **spacious → `md`**. The status descriptor has no `size`. Consumers must not pass a hand-built `<Badge size="…">` or local `mt-1` around entity status.
 
+**Inactive (`kind: 'inactive'`)** items render through `@rpg/ui` `InlineInactiveStatus` (semantic
+`ui-status-label--inactive`). EntitySummary always uses the component default **`sm`** — appropriate
+for card, picker, and summary rows. Dense **nav and list** surfaces that are not EntitySummary
+(master-detail rail rows, campaign-access metadata, vocabulary availability) import
+`InlineInactiveStatus` with **`size="xs"`** directly. Do not duplicate the circle-slash + warning label
+pairing. Size policy and chrome classes: [visual-vocabulary.md](../../../packages/ui/docs/visual-vocabulary.md#inactive-unavailable-label-inlineinactivestatus).
+
 Title-line badges use `IdentityRowHeadingLine` `headingBadge` with the row `density`. `headingEnd` remains for non-badge accessories. Standalone `Badge` outside these slots keeps its own `size`. See [packages/ui/docs/row-anatomy.md](../../../packages/ui/docs/row-anatomy.md#heading-accessories). Generic `Card` footer labeled actions: [ui-architecture.md](../../../packages/ui/docs/ui-architecture.md#card-footer-labeled-actions). **`headingEndValue`** numerals keep title-scale emphasis and are not badge accessories.
 
 ---
@@ -714,27 +723,27 @@ surfaces above rather than composing those internals directly.
 Guards and tests encode ownership — they are not the contract themselves, but they
 prevent regression:
 
-| Guard / test                               | Enforces                                                                                          |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `entity-alignment-matrix.stories.tsx`      | Real-browser geometry: every leading × trailing × depth × media combination                       |
-| `UtilityEdgeParity` story                  | Trailing utility end inset equals leading caret start inset                                       |
-| `card-recipes.stories.tsx` (`AllRecipes`)  | Every row-track recipe passes `expectRowAnatomyAligned`                                           |
-| `card-recipes.registry.test.ts`            | Every entity surface and row primitive has a classified recipe                                    |
-| `row-anatomy-alignment.guard.test.ts`      | Retired align props banned; no self-align / `mt-*` compensation in anatomy                        |
-| `entity-anatomy.guard.test.ts`             | EntityAnatomyHost variants stay inset-free; hosts use Frame + Content                             |
-| `entity-surface.guard.test.ts`             | Entity-backed grants use `EntityCardDisclosureRenderer` shell bridge, not generic ArrayItem card  |
-| `entity-card-surface.contract.test.ts`     | Frame owns perimeter only; Content owns inset                                                     |
-| `entity-card-host.contract.test.tsx`       | Single inset owner per host; CLI entity-card mode padding-free                                    |
-| `collapsible-row-rhythm.contract.test.tsx` | Shared content inset across EntityCard static/disclosure/catalog; form-array CLI rhythm preserved |
-| `entity-card-disclosure-renderer.test.tsx` | Disclosure body present; CLI legacy indent absent; leading offset on frame                        |
-| `grant-array-disclosure-shell.test.tsx`    | Grant integration: disclosure alignment, no CLI `content-column-indent`                           |
-| `collapsible-list-item.variants.test.ts`   | Entity-card body classes exclude legacy inset                                                     |
-| `catalog-card.stories.tsx`                 | Flat + disclosure rhythm side-by-side; location picker drawer context                             |
-| `content-card.variants.test.ts`            | Mixed-heading title must not use `flex-1`, `%` caps, or right-push hacks                          |
-| `entity-summary.test.tsx`                  | Compact title 14px; classification, dot, and end text 12px; no track offsets                      |
-| `entity-summary-status.type.test.ts`       | Status prop is structured data, not ReactNode                                                     |
-| `entity-anatomy-trailing.type.test.ts`     | Trailing action/group primary require ReactElement; closed secondary                              |
-| AGENTS.md component rule                   | No consumer padding overrides on entity surfaces                                                  |
+| Guard / test                               | Enforces                                                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `entity-alignment-matrix.stories.tsx`      | Real-browser geometry: every leading × trailing × depth × media combination                          |
+| `UtilityEdgeParity` story                  | Trailing utility end inset equals leading caret start inset                                          |
+| `card-recipes.stories.tsx` (`AllRecipes`)  | Every row-track recipe passes `expectRowAnatomyAligned`                                              |
+| `card-recipes.registry.test.ts`            | Every entity surface and row primitive has a classified recipe                                       |
+| `row-anatomy-alignment.guard.test.ts`      | Retired align props banned; no self-align / `mt-*` compensation in anatomy                           |
+| `entity-anatomy.guard.test.ts`             | EntityAnatomyHost variants stay inset-free; hosts use Frame + Content                                |
+| `entity-surface.guard.test.ts`             | Entity-backed grants use `EntityCardDisclosureRenderer` shell bridge, not generic ArrayItem card     |
+| `entity-card-surface.contract.test.ts`     | Frame owns perimeter only; Content owns inset                                                        |
+| `entity-card-host.contract.test.tsx`       | Single inset owner per host; CLI entity-card mode padding-free                                       |
+| `collapsible-row-rhythm.contract.test.tsx` | Shared content inset across EntityCard static/disclosure/catalog; form-array CLI rhythm preserved    |
+| `entity-card-disclosure-renderer.test.tsx` | Disclosure body present; CLI legacy indent absent; leading offset on frame                           |
+| `grant-array-disclosure-shell.test.tsx`    | Grant integration: disclosure alignment, no CLI `content-column-indent`                              |
+| `collapsible-list-item.variants.test.ts`   | Entity-card body classes exclude legacy inset                                                        |
+| `catalog-card.stories.tsx`                 | Flat + disclosure rhythm side-by-side; location picker drawer context                                |
+| `content-card.variants.test.ts`            | Mixed-heading title must not use `flex-1`, `%` caps, or right-push hacks                             |
+| `entity-summary.test.tsx`                  | Compact title 14px; classification, dot, and end text 12px; no track offsets                         |
+| `entity-summary-status.type.test.ts`       | Status prop is structured data, not ReactNode                                                        |
+| `entity-anatomy-trailing.type.test.ts`     | Trailing action is a descriptor (no `content`); group `primary` stays ReactElement; closed secondary |
+| AGENTS.md component rule                   | No consumer padding overrides on entity surfaces                                                     |
 
 ---
 
@@ -748,6 +757,36 @@ for cleanup — do not weaken docs to match legacy patterns:
 | Non-entity ArrayItem CLI content-column indent | **Intentional** for anonymous form arrays only                                                  |
 | `DetailEntityRow.endSlot`                      | **Intentional** for non-entity detail hosts — not for EntityAnatomyHost/disclosure `EntityCard` |
 | Catalog picker entity rows                     | `CatalogEntityPickerSheet` → `CatalogCard`                                                      | Mandatory; perimeter on `EntityCardFrame`, inset on `EntityCardContent` |
+
+---
+
+## Campaign customization surfaces (managers)
+
+Overlay-participant catalog content shares one customization stack under
+`features/content/lib/customization/`. Managers see the affordances below when
+`customization.state === 'modified'` on list rows; players see none and detail
+bodies stay unchanged.
+
+| Surface                   | Component / wiring                                               | Placement                                                                                                                                             |
+| ------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Edit heading badge        | `ContentCatalogLayerBadge` + `ModificationIndicator`             | System layer label with uncounted **Modified** inside the catalog-layer `Badge` (`InlineMetadata` middle dot)                                         |
+| List catalog layer column | `buildContentColumns` cell override → `ContentCatalogLayerBadge` | Same badge treatment as edit heading (M3)                                                                                                             |
+| Edit header notice        | `CampaignChangesCard`                                            | Above image / name / availability header — see [card-guide.md § Campaign changes card](./card-guide.md#campaign-changes-card-system-content-overlays) |
+| Detail actions            | `ViewChangesAction` via `ContentDetailLayout` `actions`          | **View Changes** before **Edit** when modified                                                                                                        |
+| Preview rail              | `PreviewRail.Section` `supporting` + `ModificationIndicator`     | Per-tab counted `{N} modified` rows; section totals must match the drawer                                                                             |
+| Drawer                    | `CampaignChangesDrawer`                                          | Shared host from card, detail, and edit — anatomy in [drawer-shell.md § Campaign changes drawer](./drawer-shell.md#campaign-changes-drawer)           |
+
+List filtering uses contracts `matchesContentCustomizationFilter` and vocabulary
+`CONTENT_CUSTOMIZATION_FILTER` (**All** / **Modified** / **Unmodified**) on overlay-participant
+types only — see [catalog-overview-tables.md § Customization filter](./catalog-overview-tables.md#customization-filter-content-overviews).
+
+**Documented initial-release limitations:**
+
+- **Subclass UI deferred** — only class-owned paths appear in class surfaces; the Subclasses PreviewRail section never shows a supporting modification row (subclass overlay foundation is separate).
+- **`unresolved` state** — no dedicated customization chrome; rows match **Customization → All** only. Overlay failures keep using existing list/detail failure presentation.
+- **Rich-text comparisons** — four-line plain-text clamp in the drawer with no expand control; editors still show full HTML.
+
+Stories and tests: `lib/customization/components/__stories__/customization-compositions.stories.tsx`, `customization-acceptance-matrix.test.tsx`, `pilot-customization-surface-parity.test.tsx`, optional dev-proxy checks in `customization-pilot-proxy.browser.test.ts` (requires `pnpm dev` — see [agent-browser.md](../../../docs/agent-browser.md)).
 
 ---
 

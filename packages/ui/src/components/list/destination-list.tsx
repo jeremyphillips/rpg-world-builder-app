@@ -1,7 +1,6 @@
 import * as React from 'react'
 
 import { cn } from '../../lib/utils'
-import { borderStrength } from '../border-strength/border-strength'
 import { NavigationChevron } from '../card/card.lib'
 import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
 import { interactiveRowVariants } from './interactive-row.variants'
@@ -155,10 +154,7 @@ export function DestinationItem(props: DestinationItemProps) {
     link,
     cn(
       'ui-destination-item__link',
-      interactiveRowVariants({
-        interaction: 'hoverable',
-        hitTarget: 'pointer',
-      }),
+      interactiveRowVariants({ hitTarget: 'pointer' }),
       interactiveFocusVariants({ context: 'embedded' }),
     ),
     interior,
@@ -166,5 +162,5 @@ export function DestinationItem(props: DestinationItemProps) {
     null,
   )
 
-  return <li className={cn('ui-destination-item', borderStrength('subtle'))}>{navigableLink}</li>
+  return <li className="ui-destination-item">{navigableLink}</li>
 }

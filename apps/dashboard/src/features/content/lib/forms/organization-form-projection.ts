@@ -41,7 +41,11 @@ import {
 import { toOptions, type FormItem, type FormValueSync } from '@rpg/ui/form'
 
 import type { ContentFormCtx, ContentFormInputCtx } from './registry/content-form-registry'
-import { draftOptionalSelect, formSelectNumberSchema } from './validation/draft-form-schema-helpers'
+import {
+  draftOptionalSelect,
+  formSelectNumberSchema,
+  formSelectNumberToFormValue,
+} from './validation/draft-form-schema-helpers'
 import { descriptionField, nameField } from './fields/content-identity-form-fields'
 import { finalizeContentInput, slugForInputParse } from './registry/content-form-key-helpers'
 import { rankOrganizationPracticeComboboxOptions } from '../../organizations/lib/authoring/organization-practice-combobox-ranking'
@@ -51,6 +55,7 @@ import { buildNpcTemplateFieldOptions } from '@/lib/npc-template/npc-template-fo
 import {
   buildOrganizationMembershipTitlesArrayField,
   normalizeOrganizationMembershipTitleFormRows,
+  type OrganizationMembershipTitleFormRow,
 } from '../../organizations/lib/membership-titles/organization-membership-titles-form.lib'
 import { OrganizationUseFamiliarTypeAction } from '../../organizations/components/edit/organization-use-familiar-type-action'
 import { OrganizationQuickCreateProfileSections } from '../../organizations/components/create/organization-quick-create-profile-sections'
@@ -206,7 +211,12 @@ export const organizationDraftFormSchema = withManagedContentMediaFormSchema(
   }),
 )
 
-export type OrganizationFormValues = z.infer<typeof organizationFormSchema>
+type ParsedOrganization = z.infer<typeof organizationFormSchema>
+export type OrganizationFormValues = Omit<ParsedOrganization, 'members'> & {
+  members: Omit<ParsedOrganization['members'], 'titles'> & {
+    titles?: OrganizationMembershipTitleFormRow[]
+  }
+}
 
 export function createOrganizationCreateDefaultValues(): Partial<OrganizationFormValues> {
   return {
@@ -588,7 +598,11 @@ export function organizationToFormValues(entity: Organization): Partial<Organiza
       ...(entity.members.npcTemplateId !== undefined
         ? { npcTemplateId: entity.members.npcTemplateId }
         : {}),
-      titles: entity.members.titles,
+      titles: entity.members.titles.map((title) => ({
+        ...title,
+        priority: formSelectNumberToFormValue(title.priority),
+        npcRecommendation: title.npcRecommendation ?? {},
+      })),
     },
   }
 }

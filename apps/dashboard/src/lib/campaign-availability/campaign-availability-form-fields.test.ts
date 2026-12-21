@@ -24,7 +24,11 @@ describe('buildCampaignAvailabilityFields', () => {
       )
     }
     expect(availabilityGroup.fields).toHaveLength(1)
-    expect(availabilityGroup.fields?.[0]).toMatchObject({ name: 'available', type: 'switch' })
+    expect(availabilityGroup.fields?.[0]).toMatchObject({
+      name: 'available',
+      type: 'switch',
+      omitImplicitDefault: true,
+    })
   })
 
   it('maps dialog presentation to the dialog disclosure variant and info tooltip', () => {

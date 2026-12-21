@@ -14,6 +14,8 @@
   .ui-select-item-text,
   [role='option'] > span:last-of-type {
     display: flex;
+    grid-column: 1;
+    grid-row: 1;
     min-width: 0;
     width: 100%;
   }

@@ -341,7 +341,7 @@
     {
       "kind": "subclass-choice",
       "id": "sorcerer-subclass",
-      "name": "Sorcerer Subclass",
+      "name": "Subclass Choice",
       "level": 3
     },
     {

@@ -54,7 +54,7 @@ export function ContentCampaignAvailabilityAction({
                 <StatusDot tone="success" size="sm" label={statusLabel} />
               </span>
             ) : (
-              <InlineInactiveStatus label={statusLabel} />
+              <InlineInactiveStatus label={statusLabel} size="sm" />
             )}
           </div>
           <Text as="p" variant="caption" className="leading-snug">

@@ -18,11 +18,11 @@ const EXPLICIT_ICON_STEPS = [
 const ACTION_BUTTON_SIZE_HOSTS = [
   { size: 'xs', host: 'ui-button--xs', label: 'Add' },
   { size: 'sm', host: 'ui-button--sm', label: 'Add' },
-  { size: 'default', host: 'ui-button--md', label: 'Add' },
+  { size: 'md', host: 'ui-button--md', label: 'Add' },
   { size: 'lg', host: 'ui-button--lg', label: 'Add' },
   { size: 'icon-xs', host: 'ui-button--icon-xs' },
   { size: 'icon-sm', host: 'ui-button--icon-sm' },
-  { size: 'icon', host: 'ui-button--icon-md' },
+  { size: 'icon-md', host: 'ui-button--icon-md' },
   { size: 'icon-lg', host: 'ui-button--icon-lg' },
 ] as const satisfies readonly (
   | { size: ButtonSize; host: string; label: string }
@@ -74,7 +74,7 @@ describe('ActionButton', () => {
   })
 
   it('forwards aria-label for icon-only buttons', () => {
-    render(<ActionButton action="edit" variant="ghost" size="icon" aria-label="Edit entry" />)
+    render(<ActionButton action="edit" variant="ghost" size="icon-md" aria-label="Edit entry" />)
 
     expect(screen.getByRole('button', { name: 'Edit entry' })).toBeInTheDocument()
   })
@@ -87,7 +87,7 @@ describe('ActionButton', () => {
     )
 
     const button = screen.getByRole('button', { name: /reset/i })
-    expect(button).toHaveClass('ui-button__text--xs')
+    expect(button).toHaveClass('ui-button--text', 'ui-button--xs')
     const svg = container.querySelector('svg')
     expect(svg).toHaveClass('ui-icon--owner')
     expect(svg).not.toHaveClass('ui-icon--lg')

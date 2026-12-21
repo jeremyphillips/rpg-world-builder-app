@@ -54,7 +54,11 @@ export const Default: Story = {
     onCancel: action('onCancel'),
     onRemove: action('onRemove'),
     internalOptions: demoInternalOptions,
-    trigger: <Button type="button">Link</Button>,
+    trigger: (
+      <Button variant="primary" type="button">
+        Link
+      </Button>
+    ),
   },
   render: (args) => {
     const [open, setOpen] = React.useState(args.open)
@@ -64,7 +68,11 @@ export const Default: Story = {
           {...args}
           open={open}
           onOpenChange={setOpen}
-          trigger={<Button type="button">Link</Button>}
+          trigger={
+            <Button variant="primary" type="button">
+              Link
+            </Button>
+          }
         />
       </div>
     )
@@ -84,7 +92,11 @@ export const ExternalTab: Story = {
       displayText: 'House rules',
       openInNewWindow: true,
     },
-    trigger: <Button type="button">Link</Button>,
+    trigger: (
+      <Button variant="primary" type="button">
+        Link
+      </Button>
+    ),
   },
 }
 
@@ -108,6 +120,10 @@ export const EditExistingInternalLink: Story = {
         linkKind: 'detail',
       },
     },
-    trigger: <Button type="button">Link</Button>,
+    trigger: (
+      <Button variant="primary" type="button">
+        Link
+      </Button>
+    ),
   },
 }

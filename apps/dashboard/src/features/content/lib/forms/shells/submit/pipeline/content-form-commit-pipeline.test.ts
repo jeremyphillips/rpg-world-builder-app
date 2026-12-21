@@ -87,11 +87,11 @@ describe('runContentFormCommitPipeline', () => {
       expect.objectContaining({
         kind: 'blocked',
         stageId: 'form-evaluate',
-        message: expect.stringMatching(/Missing detail slot binding declaration/),
+        message: 'Changes could not be saved. Refresh and try again.',
       }),
     )
     if (pipeline.kind === 'blocked') {
-      expect(pipeline.message).toContain('Editor configuration conflict')
+      expect(pipeline.message).not.toContain('Editor configuration conflict')
       expect(pipeline.issues).toBeUndefined()
     }
   })
@@ -130,11 +130,11 @@ describe('runContentFormCommitPipeline', () => {
       expect.objectContaining({
         kind: 'blocked',
         stageId: 'form-evaluate',
-        message: expect.stringContaining('Overlapping detail array bindings'),
+        message: 'Changes could not be saved. Refresh and try again.',
       }),
     )
     if (pipeline.kind === 'blocked') {
-      expect(pipeline.message).toContain('Editor configuration conflict')
+      expect(pipeline.message).not.toContain('Editor configuration conflict')
       expect(pipeline.issues).toBeUndefined()
       expect(pipeline.message).not.toBe('Validation could not complete. Refresh and try again.')
     }

@@ -41,7 +41,7 @@ describe('EntityAnatomyHost', () => {
         <EntityAnatomyHost
           entity={GREY_COAST_ENTITY}
           leading={{ kind: 'title', content: <span data-testid="leading">Grip</span> }}
-          trailing={{ kind: 'action', content: <button type="button">Select</button> }}
+          trailing={{ kind: 'action', label: 'Select', onClick: () => undefined }}
           density="compact"
         />
       </MemoryRouter>,

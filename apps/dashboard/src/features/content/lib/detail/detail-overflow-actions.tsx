@@ -19,12 +19,30 @@ export type DetailOverflowActionGroup = {
   items: readonly DetailOverflowAction[]
 }
 
-export type DetailOverflowMenuEntry = DetailOverflowAction | DetailOverflowActionGroup
+export type DetailOverflowMenuToggleEntry = {
+  kind: 'toggle'
+  id: string
+  label: string
+  checked: boolean
+  disabled?: boolean
+  onCheckedChange: (checked: boolean) => void
+}
+
+export type DetailOverflowMenuEntry =
+  | DetailOverflowAction
+  | DetailOverflowActionGroup
+  | DetailOverflowMenuToggleEntry
 
 export function isDetailOverflowActionGroup(
   entry: DetailOverflowMenuEntry,
 ): entry is DetailOverflowActionGroup {
-  return 'items' in entry
+  return 'items' in entry && !('kind' in entry)
+}
+
+export function isDetailOverflowMenuToggleEntry(
+  entry: DetailOverflowMenuEntry,
+): entry is DetailOverflowMenuToggleEntry {
+  return 'kind' in entry && entry.kind === 'toggle'
 }
 
 const OVERFLOW_MENU_ICON_STEP = 'md' as const
@@ -39,15 +57,6 @@ export function detailOverflowDeleteAction(
     label,
     icon: <ActionIcon action="delete" size={OVERFLOW_MENU_ICON_STEP} />,
     destructive: true,
-    onSelect,
-  }
-}
-
-export function detailOverflowAvailabilityAction(onSelect: () => void): DetailOverflowAction {
-  return {
-    id: 'campaign-availability',
-    label: 'Campaign availability',
-    icon: <ActionIcon action="edit" size={OVERFLOW_MENU_ICON_STEP} />,
     onSelect,
   }
 }

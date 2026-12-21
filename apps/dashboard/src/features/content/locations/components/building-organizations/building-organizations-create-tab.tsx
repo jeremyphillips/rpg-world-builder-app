@@ -125,6 +125,7 @@ export function BuildingOrganizationsCreateTab(props: BuildingOrganizationsCreat
               kind: 'utility',
               content: (
                 <DetailOverflowMenu
+                  triggerSize="icon-xs"
                   triggerLabel={BUILDING_ORGANIZATIONS_OVERFLOW_LABEL}
                   actions={[
                     {

@@ -306,7 +306,7 @@ export const CARD_RECIPES: readonly CardRecipe[] = [
           description: 'Located in Grey Coast',
         }}
         density="compact"
-        trailing={{ kind: 'action', content: <SelectAction /> }}
+        trailing={{ kind: 'action', label: 'Select', onClick: () => undefined }}
       />
     ),
   },

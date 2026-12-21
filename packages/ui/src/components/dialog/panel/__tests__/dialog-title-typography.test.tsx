@@ -55,7 +55,7 @@ describe('dialog title typography ownership', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <DialogPanelHeader headline="Panel title" />
@@ -72,7 +72,7 @@ describe('dialog title typography ownership', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header headline="Invite a player" />
@@ -89,7 +89,7 @@ describe('dialog title typography ownership', () => {
     render(
       <Sheet.Root>
         <Sheet.Trigger asChild>
-          <Button>Open sheet</Button>
+          <Button variant="primary">Open sheet</Button>
         </Sheet.Trigger>
         <Sheet.Content>
           <Sheet.Header headline="Edit entry" />
@@ -108,7 +108,7 @@ describe('dialog title typography ownership', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open</Button>
+          <Button variant="primary">Open</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header
@@ -130,7 +130,7 @@ describe('dialog title typography ownership', () => {
     render(
       <Modal.Root>
         <Modal.Trigger asChild>
-          <Button>Open lead icon</Button>
+          <Button variant="primary">Open lead icon</Button>
         </Modal.Trigger>
         <Modal.Content>
           <Modal.Header

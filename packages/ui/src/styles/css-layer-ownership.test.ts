@@ -53,8 +53,14 @@ const FONTSOURCE = '@fontsource-variable/inter'
  * non-custom property fails. Custom-property-only rules (tokens) are allowed.
  */
 const UNLAYERED_CHROME: Record<string, readonly string[]> = {
-  'packages/ui/src/styles/prose.utilities.css .prose.prose-sm': ['font-size', 'line-height'],
-  'packages/ui/src/styles/prose.utilities.css .prose.prose-md': ['font-size', 'line-height'],
+  'packages/ui/src/components/rich-text/rich-text.css .ui-rich-text.ui-rich-text--sm': [
+    'font-size',
+    'line-height',
+  ],
+  'packages/ui/src/components/rich-text/rich-text.css .ui-rich-text.ui-rich-text--md': [
+    'font-size',
+    'line-height',
+  ],
 }
 
 const SOURCE_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts'])
@@ -449,8 +455,8 @@ const PROBE_HTML = `<!doctype html>
     <button id="outline" class="ui-button ui-button--outline ui-button--sm">Import</button>
     <button id="utility" class="ui-button ui-button--outline ui-button--sm p-0 border-0">Reset</button>
     <span id="badge" class="ui-badge ui-badge--sm">Active</span>
-    <div id="prose-only" class="prose prose-sm">Size</div>
-    <div id="prose" class="prose prose-sm text-xs">Size</div>
+    <div id="prose-only" class="ui-rich-text ui-rich-text--sm">Size</div>
+    <div id="prose" class="ui-rich-text ui-rich-text--sm text-xs">Size</div>
     <div id="xs" class="text-xs">Size</div>
     <div id="probe">Probe</div>
   </body>

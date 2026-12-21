@@ -8,12 +8,15 @@
 import * as React from 'react'
 import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
 
+import { useLateBaselineRegistration } from '../../session/form-session-baseline.client'
 import { registerArrayFieldMutators } from '../../context/array-field-mutators.registry'
 import type { FormSectionContextValue } from '../../context/form-section.context'
 import type { ArrayConfig } from '../../field-config'
 import { type ArrayFieldItemContentProps } from './item/content/array-field-item-content.client'
 import { ArrayFieldRendererFieldset } from './array-field-renderer-fieldset.client'
 import { useArrayFieldRendererState } from './use-array-field-renderer-state.client'
+
+const EMPTY_ARRAY_DEFAULT: readonly unknown[] = []
 
 export type { ArrayFieldItemContentProps }
 
@@ -53,6 +56,7 @@ export function ArrayFieldRenderer({
     name: fullName,
     ...(config.keyName ? { keyName: config.keyName } : {}),
   })
+  useLateBaselineRegistration(fullName, EMPTY_ARRAY_DEFAULT)
   const { getValues } = form
   const watchedItems = useWatch({ name: fullName }) as unknown[] | undefined
 

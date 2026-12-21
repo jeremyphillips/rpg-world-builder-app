@@ -98,7 +98,7 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
 
 function ReviewRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border px-3 py-2">
+    <div className="dash-builder-stat">
       <dt className="text-style-caption">{label}</dt>
       <dd className="text-style-label">{value}</dd>
     </div>
@@ -107,7 +107,7 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 
 function ReviewStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border px-2 py-1.5">
+    <div className="dash-builder-stat dash-builder-stat--compact">
       <dt className="text-style-caption">{label}</dt>
       <dd className="text-style-label">{value}</dd>
     </div>
