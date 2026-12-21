@@ -543,6 +543,7 @@ export function RowActionsMenu({
 }: RowActionsMenuProps) {
   const triggerButtonSize =
     triggerSize === 'compact' ? 'icon-xs' : triggerVariant === 'outline-icon' ? 'sm' : 'icon-sm'
+  const triggerGlyphSize = triggerSize === 'compact' ? 'owner' : 'md'
 
   return (
     <DropdownMenu>
@@ -554,7 +555,7 @@ export function RowActionsMenu({
           aria-label={triggerLabel}
           disabled={disabled}
         >
-          <ActionIcon action="overflowMenu" size="md" />
+          <ActionIcon action="overflowMenu" size={triggerGlyphSize} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className={contentClassName}>
