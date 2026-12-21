@@ -30,6 +30,41 @@ function renderDrawerRoutes(
 }
 
 describe('ContentFormDrawer', () => {
+  it('keeps submit enabled on create while the form is clean', () => {
+    renderDrawerRoutes(
+      <ContentFormDrawer
+        open
+        onOpenChange={() => undefined}
+        title="Add item"
+        pending={false}
+        mode="create"
+        submitLabel="Create"
+        form={formProps}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Create' })).toBeEnabled()
+  })
+
+  it('disables submit on edit while the form is clean', () => {
+    renderDrawerRoutes(
+      <ContentFormDrawer
+        open
+        onOpenChange={() => undefined}
+        title="Edit item"
+        pending={false}
+        mode="edit"
+        submitLabel="Save"
+        form={formProps}
+        onSubmit={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
+  })
+
   it('disables cancel and submit while pending', () => {
     renderDrawerRoutes(
       <ContentFormDrawer

@@ -152,6 +152,7 @@ export function VocabularyEntrySheet(props: VocabularyEntrySheetProps) {
               : 'Custom entries appear as Custom in this campaign.'
         }
         pending={props.isPending}
+        mode={props.mode}
         submitDisabled={saveConflict}
         submitLabel={sheet.isEdit ? 'Save' : 'Create'}
         formError={saveConflict ? CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE : null}

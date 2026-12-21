@@ -214,7 +214,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
       name: 'monsterRecommendations.alignments',
       label: 'Alignments',
       hint: fieldHintWithSuffix(
-        'Choose the alignments that fit this creature type. Each monster has one alignment.',
+        'Choose the alignments that fit this creature type.',
         alignmentRestore.hintSuffix,
       ),
       options: alignmentOptions,
@@ -382,27 +382,19 @@ export function buildCreatureTypeMonsterRecommendationsGroup(
 ): FormItem {
   return {
     kind: 'group',
-    heading: { label: 'Monster recommendations' },
-    hint: 'Choose what to suggest when someone creates or edits a monster of this type. Nothing is added automatically.',
-    defaultExpanded: true,
+    fieldChrome: { variant: 'container' },
+    heading: {
+      label: 'Monster recommendations',
+      hint: 'Each field recommends choices for that part of a monster when someone creates or edits this creature type. Nothing is added automatically.',
+    },
     fields: [
-      ...(ctx.isSystemEntry
+      ...(ctx.isSystemEntry && ctx.seedDefaultsError
         ? [
             {
               kind: 'display' as const,
-              name: 'creatureTypeRecommendationHelp',
-              content:
-                'Remove all choices in a field to stop suggesting them. Restore defaults to use the original suggestions.',
+              name: 'creatureTypeSeedDefaultsUnavailable',
+              content: CREATURE_TYPE_SHEET_DEFAULTS_UNAVAILABLE_MESSAGE,
             },
-            ...(ctx.seedDefaultsError
-              ? [
-                  {
-                    kind: 'display' as const,
-                    name: 'creatureTypeSeedDefaultsUnavailable',
-                    content: CREATURE_TYPE_SHEET_DEFAULTS_UNAVAILABLE_MESSAGE,
-                  },
-                ]
-              : []),
           ]
         : []),
       ...buildCreatureTypeMonsterRecommendationFields(ctx),

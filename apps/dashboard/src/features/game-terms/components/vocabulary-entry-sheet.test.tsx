@@ -216,8 +216,38 @@ describe('VocabularyEntrySheet', () => {
     )
 
     expect(screen.getByRole('dialog', { name: 'Edit Fey Kin' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled()
     expect(screen.getByDisplayValue('Fey Kin')).toBeInTheDocument()
+  })
+
+  it('enables save on edit after the body diverges from baseline', async () => {
+    const user = userEvent.setup()
+
+    renderWithProviders(
+      <VocabularyEntrySheet
+        open
+        onOpenChange={vi.fn()}
+        mode="edit"
+        campaignId="camp_1"
+        setId="damage-types"
+        createHeadline="New damage type"
+        entry={{
+          id: 'fey-kin',
+          label: 'Fey Kin',
+          description: 'Otherworldly ancestry.',
+          source: 'campaign',
+          status: 'active',
+          usedBy: 0,
+        }}
+        isPending={false}
+        onResult={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'x')
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()
   })
 
   it('disables submit while pending', () => {
@@ -478,6 +508,12 @@ describe('VocabularyEntrySheet creature type recommendations', () => {
         onResult={onResult}
       />,
     )
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
+    })
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'x')
 
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled()

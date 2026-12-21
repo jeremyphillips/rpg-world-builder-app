@@ -5,7 +5,7 @@ import type {
   VocabularyUsageReference,
 } from '@rpg/contracts'
 import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
-import type { FormItem } from '@rpg/ui/form'
+import type { FormItem, GroupFieldItem } from '@rpg/ui/form'
 
 import { UsageReferencesSection } from '@/lib/usage-references/usage-references-section'
 
@@ -17,6 +17,33 @@ import {
 
 import { CreatureTypeMonsterRecommendationsSlot } from '../../components/slots/creature-type-monster-recommendations.slot'
 import type { CreatureTypeVocabularySheetFieldCtx } from './creature-type-vocabulary-entry-sheet-fields.lib'
+
+function identityLeafFieldsWithoutChrome(fields: FormItem[]): GroupFieldItem[] {
+  return fields.map((field) => ({
+    ...field,
+    chrome: { variant: 'none' as const },
+  })) as GroupFieldItem[]
+}
+
+function nestCampaignAvailabilityWithoutContainer(availability: FormItem[]): GroupFieldItem[] {
+  return availability.map((field) =>
+    field.kind === 'group' ? { ...field, fieldChrome: { variant: 'none' as const } } : field,
+  ) as GroupFieldItem[]
+}
+
+function buildCreatureTypeIdentityContainer(
+  nameAndDescription: FormItem[],
+  availability: FormItem[],
+): FormItem {
+  return {
+    kind: 'group',
+    fieldChrome: { variant: 'container' },
+    fields: [
+      ...identityLeafFieldsWithoutChrome(nameAndDescription),
+      ...nestCampaignAvailabilityWithoutContainer(availability),
+    ],
+  }
+}
 
 export function buildVocabularyEntrySheetFieldItems(input: {
   setId: VocabularyOptionSetId
@@ -53,7 +80,11 @@ export function buildVocabularyEntrySheetFieldItems(input: {
         ]
       : []
 
-  const sheetFields = [...nameAndDescription, ...creatureTypeBlock, ...availability]
+  const isCreatureTypeSheet = input.setId === CREATURE_TYPE_SET_ID && input.creatureType != null
+
+  const sheetFields: FormItem[] = isCreatureTypeSheet
+    ? [buildCreatureTypeIdentityContainer(nameAndDescription, availability), ...creatureTypeBlock]
+    : [...nameAndDescription, ...availability, ...creatureTypeBlock]
 
   if (!input.isEdit || !input.usageResolution) {
     return sheetFields

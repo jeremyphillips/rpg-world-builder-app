@@ -205,7 +205,7 @@ On mismatch return an explicit 409 conflict distinct from an in-use blocker. Kee
 
 ### Structure and interaction
 
-Use the existing Game Terms drawer from the overview and term detail routes. Keep **Name** and **Description** first. Replace the standalone Language affinities control with one named, initially expanded **Monster recommendations** group. Follow it with **Campaign availability** and existing usage references. Keep one scrolling column, one form, one footer and the existing unsaved-change guard. Keep the group visible on disabled creature types so authors can prepare suggestions before enabling them. Other vocabulary sets retain their current layout.
+Use the existing Game Terms drawer from the overview and term detail routes. On creature-type sheets only, **Name**, **Description**, and **Campaign availability** share one identity container; a boxed **Monster recommendations** group follows with suggestions above existing usage references. Keep one scrolling column, one form, one footer and the existing unsaved-change guard. Keep the recommendations group visible on disabled creature types so authors can prepare suggestions before enabling them. Other vocabulary sets retain separate **Name** and **Description** containers, then **Campaign availability**, then usage references when applicable.
 
 Use [the sheet field builder](../../apps/dashboard/src/features/game-terms/lib/vocabulary/vocabulary-entry-sheet-fields.lib.ts) and schema-driven FormItem groups. Replace positional slicing around the first two fields with explicit composition at the common vocabulary field owner. Field order inside the group matches the monster editor: Alignments → Sizes → Senses → Skills → Languages → Actions. Use chips for alignments and sizes, searchable multi-comboboxes for senses, skills and languages, and a single optional checkbox labeled **Breath Weapon** for the only supported action family. Checked maps to `[{ definitionId: "save", familyId: "breath-weapon" }]`; unchecked maps to `[]` when that field is part of the dirty payload. In this drawer a checked chip means “suggest this value”. Never show recommendations _about_ the recommended values. The sheet checkbox configures the offer; the monster editor uses the inline chooser — that asymmetry is intentional.
 
@@ -218,26 +218,25 @@ Use [the sheet field builder](../../apps/dashboard/src/features/game-terms/lib/v
 
 Quoted text is literal. Braces denote substitutions from existing term, label or count owners. Generate choice and search placeholders through [semantic copy](../../packages/ui/docs/forms/semantic-copy.md) and dashboard [form-lib conventions](../../apps/dashboard/docs/form-lib-conventions.md#field-copy-placeholders-hints-validation). Use sentence case for interface labels and preserve canonical capitalization of values. A dash means no copy.
 
-| Element                      | Exact copy                                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create title and description | “New creature type” · “Custom entries appear as Custom in this campaign.”                                                                   |
-| Edit title                   | “Edit {creature type}” (e.g. “Edit Dragon”)                                                                                                 |
-| Base fields                  | “Name” · “Description”                                                                                                                      |
-| Group heading                | “Monster recommendations”                                                                                                                   |
-| Group hint                   | “Choose what to suggest when someone creates or edits a monster of this type. Nothing is added automatically.”                              |
-| System-only help             | “Remove all choices in a field to stop suggesting them. Restore defaults to use the original suggestions.”                                  |
-| Availability                 | “Campaign availability” · “Available in this campaign” · “When unavailable, this content is removed from campaign selection and discovery.” |
-| Footer                       | “Create” or “Save” · “Cancel”                                                                                                               |
-| Clear                        | “Clear” · accessible name “Clear {field} recommendations”                                                                                   |
-| Restore                      | “Restore defaults” · accessible name “Restore defaults for {field}”                                                                         |
-| Removable selection          | “Remove {value}”                                                                                                                            |
-| No recommendations selected  | No extra empty-state sentence. Empty chips or the choice placeholder are sufficient.                                                        |
+| Element                      | Exact copy                                                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create title and description | “New creature type” · “Custom entries appear as Custom in this campaign.”                                                                    |
+| Edit title                   | “Edit {creature type}” (e.g. “Edit Dragon”)                                                                                                  |
+| Base fields                  | “Name” · “Description”                                                                                                                       |
+| Group heading                | “Monster recommendations”                                                                                                                    |
+| Group hint                   | “Each field recommends choices for that part of a monster when someone creates or edits this creature type. Nothing is added automatically.” |
+| Availability                 | “Campaign availability” · “Available in this campaign” · “When unavailable, this content is removed from campaign selection and discovery.”  |
+| Footer                       | “Create” or “Save” · “Cancel”                                                                                                                |
+| Clear                        | “Clear” · accessible name “Clear {field} recommendations”                                                                                    |
+| Restore                      | “Restore defaults” · accessible name “Restore defaults for {field}”                                                                          |
+| Removable selection          | “Remove {value}”                                                                                                                             |
+| No recommendations selected  | No extra empty-state sentence. Empty chips or the choice placeholder are sufficient.                                                         |
 
 Field order follows the monster editor. Use lower-case field nouns in accessible action templates, e.g. “Restore defaults for senses”.
 
 | Label      | Control                          | Hint                                                                                                                                        | Closed placeholder  | Search placeholder  |
 | ---------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------- |
-| Alignments | Multiple chips                   | “Choose the alignments that fit this creature type. Each monster has one alignment.”                                                        | —                   | —                   |
+| Alignments | Multiple chips                   | “Choose the alignments that fit this creature type.”                                                                                        | —                   | —                   |
 | Sizes      | Multiple chips in size order     | “Choose the sizes common for this creature type. A monster can have more than one size.”                                                    | —                   | —                   |
 | Senses     | Multi-combobox                   | “Suggest special senses. Set each range when editing the monster.”                                                                          | “Choose senses…”    | “Search senses…”    |
 | Skills     | Multi-combobox                   | “Suggest skills this creature type often uses. Set proficiency or expertise on the monster.”                                                | “Choose skills…”    | “Search skills…”    |
