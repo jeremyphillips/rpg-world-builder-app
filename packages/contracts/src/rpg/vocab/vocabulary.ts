@@ -3,6 +3,10 @@ import { addCustomRefinementIssue } from '../../lib/add-custom-refinement-issue'
 
 import { contentMediaSchema } from '../primitives/media/content-media'
 import { vocabularyValidationMessages } from './vocabulary-messages'
+import {
+  monsterRecommendationsPatchSchema,
+  monsterRecommendationsSchema,
+} from './monster-recommendations'
 import { vocabularyUsageReferenceSchema } from './vocabulary-usage'
 
 // ---------------------------------------------------------------------------
@@ -71,6 +75,8 @@ export const vocabularyOptionSchema = z.object({
   allowedCreatureTypes: z.array(vocabularyOptionIdSchema).min(1).optional(),
   /** Creature-type seed or patch only — recommended monster languages. */
   languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+  /** Creature-type seed or patch only — non-language monster recommendations. */
+  monsterRecommendations: monsterRecommendationsPatchSchema.optional(),
 })
 
 export type VocabularyOption = z.infer<typeof vocabularyOptionSchema>
@@ -146,6 +152,7 @@ export const vocabularySystemEntryPatchSchema = z
     status: vocabularyOptionStatusSchema.optional(),
     media: contentMediaSchema.optional(),
     languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+    monsterRecommendations: monsterRecommendationsPatchSchema.optional(),
   })
   .strict()
 
@@ -165,6 +172,7 @@ export const vocabularyCampaignEntrySchema = z
     status: vocabularyOptionStatusSchema.default('active'),
     media: contentMediaSchema.optional(),
     languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+    monsterRecommendations: monsterRecommendationsPatchSchema.optional(),
   })
   .strict()
 
@@ -197,6 +205,7 @@ export const createVocabularyCampaignEntryRequestSchema = z
     id: vocabularyOptionIdSchema.optional(),
     status: vocabularyOptionStatusSchema.optional(),
     languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+    monsterRecommendations: monsterRecommendationsSchema.optional(),
   })
   .strict()
 
@@ -213,6 +222,7 @@ export const createVocabularyCampaignEntryInputSchema = z
     description: z.string().optional(),
     status: vocabularyOptionStatusSchema.optional(),
     languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+    monsterRecommendations: monsterRecommendationsSchema.optional(),
   })
   .strict()
 
@@ -228,6 +238,7 @@ export const updateVocabularyEntryInputSchema = z
     media: contentMediaSchema.optional(),
     expectedMediaRevision: z.number().int().min(0).optional(),
     languageAffinities: z.array(vocabularyOptionIdSchema).optional(),
+    monsterRecommendations: monsterRecommendationsPatchSchema.optional(),
   })
   .strict()
   .superRefine((value, ctx) => {
@@ -279,4 +290,35 @@ export function vocabularyOptionContentSource(
   source: VocabularyOptionSource,
 ): 'system' | 'homebrew' {
   return source === 'system' ? 'system' : 'homebrew'
+}
+
+const CREATURE_TYPE_METADATA_KEYS = ['languageAffinities', 'monsterRecommendations'] as const
+
+export type VocabularyCreatureTypeMetadataPatch = Pick<
+  UpdateVocabularyEntryInput,
+  (typeof CREATURE_TYPE_METADATA_KEYS)[number]
+>
+
+/** True when the patch changes creature-type metadata beyond media fields. */
+export function vocabularyEntryPatchHasCreatureTypeMetadata(
+  entryPatch: VocabularyCreatureTypeMetadataPatch,
+): boolean {
+  return (
+    entryPatch.languageAffinities !== undefined || entryPatch.monsterRecommendations !== undefined
+  )
+}
+
+export function assertCreatureTypeMetadataSetOnly(
+  setId: VocabularyOptionSetId,
+  metadata: VocabularyCreatureTypeMetadataPatch,
+): void {
+  if (!vocabularyEntryPatchHasCreatureTypeMetadata(metadata)) {
+    return
+  }
+
+  if (setId !== 'creature-types') {
+    throw new Error(
+      'languageAffinities and monsterRecommendations are only supported for creature-types vocabulary entries.',
+    )
+  }
 }

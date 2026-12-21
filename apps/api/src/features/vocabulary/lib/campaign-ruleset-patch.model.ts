@@ -14,6 +14,25 @@ import {
   VOCABULARY_OPTION_STATUSES,
 } from '@rpg/contracts'
 
+const monsterActionFamilyRecommendationSchema = new Schema(
+  {
+    definitionId: { type: String, required: true, trim: true },
+    familyId: { type: String, required: true, trim: true },
+  },
+  { _id: false },
+)
+
+const monsterRecommendationsSchema = new Schema(
+  {
+    alignments: { type: [String], default: undefined },
+    sizeIds: { type: [String], default: undefined },
+    senseIds: { type: [String], default: undefined },
+    skillRefs: { type: [String], default: undefined },
+    actionFamilies: { type: [monsterActionFamilyRecommendationSchema], default: undefined },
+  },
+  { _id: false },
+)
+
 const vocabularySystemEntryPatchEntrySchema = new Schema(
   {
     id: { type: String, required: true, trim: true },
@@ -22,6 +41,7 @@ const vocabularySystemEntryPatchEntrySchema = new Schema(
     status: { type: String, enum: VOCABULARY_OPTION_STATUSES },
     media: { type: Schema.Types.Mixed },
     languageAffinities: { type: [String], default: undefined },
+    monsterRecommendations: { type: monsterRecommendationsSchema, default: undefined },
   },
   { _id: false },
 )
@@ -34,6 +54,7 @@ const vocabularyCampaignEntrySchema = new Schema(
     status: { type: String, enum: VOCABULARY_OPTION_STATUSES, default: 'active' },
     media: { type: Schema.Types.Mixed },
     languageAffinities: { type: [String], default: undefined },
+    monsterRecommendations: { type: monsterRecommendationsSchema, default: undefined },
   },
   { _id: false },
 )

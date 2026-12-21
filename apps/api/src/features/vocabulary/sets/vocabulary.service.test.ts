@@ -212,6 +212,61 @@ describe('vocabulary write rules', () => {
     ).toBeUndefined()
   })
 
+  it('patches dragon monster recommendations with partial fields and seed reset semantics', async () => {
+    const campaign = await makeTestCampaign()
+    const ctx = vocabularyUsageContextForCampaign(campaign.id)
+
+    const partial = await updateVocabularyEntry(ctx, CREATURE_TYPE_SET_ID, 'dragon', {
+      monsterRecommendations: {
+        senseIds: ['darkvision'],
+        actionFamilies: [],
+      },
+    })
+
+    const dragon = partial.options.find((option) => option.id === 'dragon')
+    expect(dragon?.monsterRecommendations).toEqual({
+      senseIds: ['darkvision'],
+      skillRefs: ['perception', 'stealth'],
+      actionFamilies: [],
+    })
+
+    const doc = await CampaignRulesetPatchModel.findOne({ campaignId: campaign.id }).lean()
+    const patch = doc?.vocabulary?.find((entry) => entry.setId === CREATURE_TYPE_SET_ID)
+    expect(
+      patch?.systemEntryPatches?.find((entry) => entry.id === 'dragon')?.monsterRecommendations,
+    ).toEqual({
+      actionFamilies: [],
+      senseIds: ['darkvision'],
+    })
+
+    const restored = await updateVocabularyEntry(ctx, CREATURE_TYPE_SET_ID, 'dragon', {
+      monsterRecommendations: {
+        senseIds: ['darkvision', 'blindsight'],
+        actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+      },
+    })
+    expect(
+      restored.options.find((option) => option.id === 'dragon')?.monsterRecommendations,
+    ).toEqual({
+      senseIds: ['darkvision', 'blindsight'],
+      skillRefs: ['perception', 'stealth'],
+      actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+    })
+  })
+
+  it('rejects monsterRecommendations on non-creature-type vocabulary sets', async () => {
+    const campaign = await makeTestCampaign()
+
+    await expect(
+      updateVocabularyEntry(
+        vocabularyUsageContextForCampaign(campaign.id),
+        'conditions',
+        'blinded',
+        { monsterRecommendations: { senseIds: ['darkvision'] } },
+      ),
+    ).rejects.toMatchObject({ status: 400 })
+  })
+
   it('clears and restores dragon seed language affinities through patches', async () => {
     const campaign = await makeTestCampaign()
     const ctx = vocabularyUsageContextForCampaign(campaign.id)

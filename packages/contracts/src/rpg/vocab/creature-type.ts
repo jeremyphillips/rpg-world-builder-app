@@ -2,11 +2,25 @@ import { z } from 'zod'
 
 import type { VocabularyTerm } from './types'
 import { languageIdSchema } from './language'
+import { monsterRecommendationsSchema } from './monster-recommendations'
 import {
   vocabularyOptionIdSchema,
   vocabularySeedOptionSchema,
   type VocabularyOptionSetId,
 } from './vocabulary'
+
+export {
+  monsterActionFamilyRecommendationSchema,
+  monsterRecommendationsPatchSchema,
+  monsterRecommendationsSchema,
+  monsterActionFamilySetsEqual,
+  vocabularyStringSetsEqual,
+} from './monster-recommendations'
+export type {
+  MonsterActionFamilyRecommendation,
+  MonsterRecommendations,
+  MonsterRecommendationsPatch,
+} from './monster-recommendations'
 
 // ---------------------------------------------------------------------------
 // Creature types — SRD 5.2.1 taxonomy shared by species, monsters, and character
@@ -36,6 +50,7 @@ export type CreatureTypeId = z.infer<typeof creatureTypeSchema>
 /** Extended catalog seed row — language affinities are validated at catalog load. */
 export const creatureTypeSeedOptionSchema = vocabularySeedOptionSchema.extend({
   languageAffinities: z.array(languageIdSchema).optional(),
+  monsterRecommendations: monsterRecommendationsSchema.optional(),
 })
 
 export type CreatureTypeSeedOption = z.infer<typeof creatureTypeSeedOptionSchema>

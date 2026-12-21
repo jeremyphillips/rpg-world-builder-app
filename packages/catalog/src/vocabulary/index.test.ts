@@ -25,6 +25,7 @@ import {
   WEAPON_PROPERTY_SET_ID,
   WEAPON_PROPERTIES,
   VOCABULARY_OPTION_SET_IDS,
+  monsterRecommendationsSchema,
   vocabularySetIdsWithBrowse,
 } from '@rpg/contracts'
 import { DEFAULT_SYSTEM_RULESET_ID } from '@rpg/contracts/primitives'
@@ -46,6 +47,7 @@ import {
   getSeedConditionEntry,
   getSeedCreatureTypeEntry,
   getSeedCreatureTypeLanguageAffinities,
+  getSeedCreatureTypeMonsterRecommendations,
   getSeedCreatureTypeLabel,
   getSeedDamageTypeEntry,
   getSeedDamageTypeLabel,
@@ -160,6 +162,27 @@ describe('SRD 5.2.1 creature type vocabulary seed', () => {
     ).toMatchObject({
       languageAffinities: ['draconic'],
     })
+  })
+
+  it('seeds monster recommendation defaults from the canonical id matrix', () => {
+    expect(getSeedCreatureTypeMonsterRecommendations(RULESET, 'beast')).toEqual({
+      alignments: ['unaligned'],
+    })
+    expect(getSeedCreatureTypeMonsterRecommendations(RULESET, 'dragon')).toEqual({
+      senseIds: ['darkvision', 'blindsight'],
+      skillRefs: ['perception', 'stealth'],
+      actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+    })
+    expect(getSeedCreatureTypeMonsterRecommendations(RULESET, 'humanoid')).toEqual({
+      sizeIds: ['small', 'medium'],
+    })
+    expect(getSeedCreatureTypeMonsterRecommendations(RULESET, 'plant')).toBeUndefined()
+
+    for (const type of CREATURE_TYPES) {
+      const recommendations = getSeedCreatureTypeMonsterRecommendations(RULESET, type)
+      if (recommendations === undefined) continue
+      expect(monsterRecommendationsSchema.safeParse(recommendations).success).toBe(true)
+    }
   })
 })
 

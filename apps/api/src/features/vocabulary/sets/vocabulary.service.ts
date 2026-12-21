@@ -16,9 +16,13 @@ import {
   activeVocabularyOptionIds,
   CREATURE_TYPE_SET_ID,
   CREATURE_FAMILY_SET_ID,
+  CREATURE_SIZE_SET_ID,
   validateCreatureFamilyDefinitions,
   getVocabularySetCapability,
   LANGUAGE_SET_ID,
+  SENSE_SET_ID,
+  type MonsterRecommendationsPatch,
+  vocabularyEntryPatchHasCreatureTypeMetadata,
   vocabularyEntryUsageSchema,
 } from '@rpg/contracts'
 
@@ -29,7 +33,7 @@ import {
 } from '../../../lib/action-batch-validate'
 import { assertBatchResponseMatchesRequest } from '../../../lib/assert-batch-response-correspondence'
 import { assertVocabularyIdAvailable } from '../lib/assert-vocabulary-id-available'
-import { CampaignRulesetPatchModel } from '../lib/campaign-ruleset-patch.model'
+import { persistVocabularySetPatch } from '../lib/vocabulary-set-patch-persistence.lib'
 import {
   getOrCreatePatchDocument,
   loadPatchDocument,
@@ -49,10 +53,12 @@ import {
   withAuthoritativeGuardPurpose,
 } from '../lib/vocabulary-usage-context'
 import { applyVocabularyEntryMediaPatch } from '../lib/apply-vocabulary-entry-media-patch.lib'
+import { assertMonsterRecommendationSkillRefsInCampaign } from '../lib/assert-campaign-skill-slugs-for-reference'
+import { assertVocabularyIdsActiveInCampaign } from '../lib/assert-vocabulary-ids-active-in-campaign'
 import {
-  assertCreatureTypeLanguageAffinitiesSetOnly,
-  mergeSystemEntryLanguageAffinitiesPatch,
-} from '../lib/creature-type-language-affinities.lib'
+  assertCreatureTypeMetadataSetOnly,
+  mergeSystemCreatureTypeEntryMetadataPatch,
+} from '../lib/creature-type-entry-metadata.lib'
 
 function assertSeedSetAvailable(rulesetId: SystemRulesetId, setId: VocabularyOptionSetId): void {
   if (!listSeedVocabularySetIds(rulesetId).includes(setId)) {
@@ -102,17 +108,50 @@ async function assertLanguageAffinitiesActiveInCampaign(
   }
 }
 
-function rejectLanguageAffinitiesOnUnsupportedSet(
+function rejectCreatureTypeMetadataOnUnsupportedSet(
   setId: VocabularyOptionSetId,
-  languageAffinities: string[] | undefined,
+  metadata: Pick<UpdateVocabularyEntryInput, 'languageAffinities' | 'monsterRecommendations'>,
 ): void {
   try {
-    assertCreatureTypeLanguageAffinitiesSetOnly(setId, languageAffinities)
+    assertCreatureTypeMetadataSetOnly(setId, metadata)
   } catch {
     throw new HttpError(
       400,
       'bad_request',
-      'languageAffinities is only supported for creature-types vocabulary entries.',
+      'languageAffinities and monsterRecommendations are only supported for creature-types vocabulary entries.',
+    )
+  }
+}
+
+async function assertMonsterRecommendationsActiveInCampaign(
+  ctx: VocabularyUsageResolverContext,
+  monsterRecommendations: MonsterRecommendationsPatch | undefined,
+): Promise<void> {
+  if (monsterRecommendations === undefined) {
+    return
+  }
+
+  const { campaignId } = ctx
+  if (monsterRecommendations.sizeIds !== undefined) {
+    await assertVocabularyIdsActiveInCampaign(
+      campaignId,
+      CREATURE_SIZE_SET_ID,
+      monsterRecommendations.sizeIds,
+    )
+  }
+
+  if (monsterRecommendations.senseIds !== undefined) {
+    await assertVocabularyIdsActiveInCampaign(
+      campaignId,
+      SENSE_SET_ID,
+      monsterRecommendations.senseIds,
+    )
+  }
+
+  if (monsterRecommendations.skillRefs !== undefined) {
+    await assertMonsterRecommendationSkillRefsInCampaign(
+      campaignId,
+      monsterRecommendations.skillRefs,
     )
   }
 }
@@ -267,24 +306,9 @@ async function saveSetPatch(
   campaignId: string,
   rulesetId: SystemRulesetId,
   setPatch: VocabularyOptionSetPatch,
+  expectedVocabulary: VocabularyOptionSetPatch[],
 ): Promise<void> {
-  const doc = await CampaignRulesetPatchModel.findOne({ campaignId, rulesetId }).lean()
-  const vocabulary: VocabularyOptionSetPatch[] = [
-    ...((doc?.vocabulary ?? []) as VocabularyOptionSetPatch[]),
-  ]
-  const index = vocabulary.findIndex((entry) => entry.setId === setPatch.setId)
-
-  if (index === -1) {
-    vocabulary.push(setPatch)
-  } else {
-    vocabulary[index] = setPatch
-  }
-
-  await CampaignRulesetPatchModel.findOneAndUpdate(
-    { campaignId, rulesetId },
-    { $set: { vocabulary } },
-    { upsert: true },
-  )
+  await persistVocabularySetPatch(campaignId, rulesetId, setPatch, expectedVocabulary)
 }
 
 export async function createCampaignVocabularyEntry(
@@ -302,12 +326,17 @@ export async function createCampaignVocabularyEntry(
     reservedIds: reservedVocabularyOptionIds(current.options),
   })
 
-  rejectLanguageAffinitiesOnUnsupportedSet(input.setId, input.languageAffinities)
+  rejectCreatureTypeMetadataOnUnsupportedSet(input.setId, {
+    languageAffinities: input.languageAffinities,
+    monsterRecommendations: input.monsterRecommendations,
+  })
   if (input.languageAffinities !== undefined) {
     await assertLanguageAffinitiesActiveInCampaign(ctx, input.languageAffinities)
   }
+  await assertMonsterRecommendationsActiveInCampaign(ctx, input.monsterRecommendations)
 
   const patchDoc = await getOrCreatePatchDocument(campaignId, rulesetId)
+  const expectedVocabulary = [...((patchDoc.vocabulary ?? []) as VocabularyOptionSetPatch[])]
   const setPatch = getSetPatch(patchDoc, input.setId)
 
   const campaignEntries = [...(setPatch.campaignEntries ?? [])]
@@ -317,7 +346,14 @@ export async function createCampaignVocabularyEntry(
     description: input.description,
     status: input.status ?? 'active',
     ...(input.setId === CREATURE_TYPE_SET_ID
-      ? { languageAffinities: input.languageAffinities ?? [] }
+      ? {
+          ...(input.languageAffinities !== undefined
+            ? { languageAffinities: input.languageAffinities }
+            : {}),
+          ...(input.monsterRecommendations !== undefined
+            ? { monsterRecommendations: input.monsterRecommendations }
+            : {}),
+        }
       : {}),
   })
 
@@ -325,11 +361,16 @@ export async function createCampaignVocabularyEntry(
     (id) => id !== input.id,
   )
 
-  await saveSetPatch(campaignId, rulesetId, {
-    ...setPatch,
-    campaignEntries,
-    removedCampaignEntryIds,
-  })
+  await saveSetPatch(
+    campaignId,
+    rulesetId,
+    {
+      ...setPatch,
+      campaignEntries,
+      removedCampaignEntryIds,
+    },
+    expectedVocabulary,
+  )
 
   return resolveVocabularySetForCampaign(ctx, input.setId)
 }
@@ -345,10 +386,20 @@ function findResolvedOption(
   return option
 }
 
-function applyVocabularyEntryInput<T extends { id: string }>(
-  existing: T,
-  input: UpdateVocabularyEntryInput,
-): T {
+function applyVocabularyEntryInput<
+  T extends {
+    id: string
+    monsterRecommendations?: MonsterRecommendationsPatch
+  },
+>(existing: T, input: UpdateVocabularyEntryInput): T {
+  const nextMonsterRecommendations =
+    input.monsterRecommendations === undefined
+      ? undefined
+      : {
+          ...(existing.monsterRecommendations ?? {}),
+          ...input.monsterRecommendations,
+        }
+
   return {
     ...existing,
     ...(input.label !== undefined && { label: input.label }),
@@ -358,6 +409,9 @@ function applyVocabularyEntryInput<T extends { id: string }>(
     ...(input.languageAffinities !== undefined && {
       languageAffinities: input.languageAffinities,
     }),
+    ...(nextMonsterRecommendations !== undefined
+      ? { monsterRecommendations: nextMonsterRecommendations }
+      : {}),
   }
 }
 
@@ -370,15 +424,17 @@ function upsertSystemEntryPatch(
   const patches = setPatch.systemEntryPatches ?? []
   const index = patches.findIndex((patch) => patch.id === entryId)
   const existing = index >= 0 ? patches[index]! : { id: entryId }
-  let next = applyVocabularyEntryInput(existing, input)
+  const { languageAffinities, monsterRecommendations, ...entryInput } = input
+  let next = applyVocabularyEntryInput(existing, entryInput)
 
-  if (setPatch.setId === CREATURE_TYPE_SET_ID && input.languageAffinities !== undefined) {
-    next = mergeSystemEntryLanguageAffinitiesPatch(
-      rulesetId,
-      entryId,
-      next,
-      input.languageAffinities,
-    )
+  if (
+    setPatch.setId === CREATURE_TYPE_SET_ID &&
+    (languageAffinities !== undefined || monsterRecommendations !== undefined)
+  ) {
+    next = mergeSystemCreatureTypeEntryMetadataPatch(rulesetId, entryId, next, {
+      languageAffinities,
+      monsterRecommendations,
+    })
   }
 
   const systemEntryPatches =
@@ -425,11 +481,14 @@ async function assertVocabularyEntryPatchAllowed(
   const hasLabelOrDescription = input.label !== undefined || input.description !== undefined
   const hasStatus = input.status !== undefined
   const hasMedia = input.media !== undefined
-  const hasLanguageAffinities = input.languageAffinities !== undefined
+  const hasCreatureTypeMetadata = vocabularyEntryPatchHasCreatureTypeMetadata(input)
 
-  rejectLanguageAffinitiesOnUnsupportedSet(setId, input.languageAffinities)
+  rejectCreatureTypeMetadataOnUnsupportedSet(setId, {
+    languageAffinities: input.languageAffinities,
+    monsterRecommendations: input.monsterRecommendations,
+  })
 
-  if (!hasLabelOrDescription && !hasStatus && !hasMedia && !hasLanguageAffinities) {
+  if (!hasLabelOrDescription && !hasStatus && !hasMedia && !hasCreatureTypeMetadata) {
     throw new HttpError(400, 'bad_request', 'No supported vocabulary patch fields were provided.')
   }
 }
@@ -576,7 +635,7 @@ function vocabularyEntryPatchHasMetadata(
     entryPatch.label !== undefined ||
     entryPatch.description !== undefined ||
     entryPatch.status !== undefined ||
-    entryPatch.languageAffinities !== undefined
+    vocabularyEntryPatchHasCreatureTypeMetadata(entryPatch)
   )
 }
 
@@ -622,6 +681,7 @@ export async function updateVocabularyEntry(
   if (entryPatch.languageAffinities !== undefined) {
     await assertLanguageAffinitiesActiveInCampaign(ctx, entryPatch.languageAffinities)
   }
+  await assertMonsterRecommendationsActiveInCampaign(ctx, entryPatch.monsterRecommendations)
 
   if (media !== undefined) {
     await applyVocabularyEntryMediaPatch({
@@ -643,12 +703,14 @@ export async function updateVocabularyEntry(
   await assertVocabularyDisableTransitionAllowed(ctx, setId, entryId, existing, input)
 
   const patchDoc = await getOrCreatePatchDocument(campaignId, rulesetId)
+  const expectedVocabulary = [...((patchDoc.vocabulary ?? []) as VocabularyOptionSetPatch[])]
   const setPatch = getSetPatch(patchDoc, setId)
 
   await saveSetPatch(
     campaignId,
     rulesetId,
     patchVocabularyEntry(setPatch, existing, entryId, entryPatch, rulesetId),
+    expectedVocabulary,
   )
 
   return resolveVocabularySetForCampaign(ctx, setId)
@@ -688,6 +750,7 @@ export async function deleteCampaignVocabularyEntry(
   }
 
   const patchDoc = await getOrCreatePatchDocument(campaignId, rulesetId)
+  const expectedVocabulary = [...((patchDoc.vocabulary ?? []) as VocabularyOptionSetPatch[])]
   const setPatch = getSetPatch(patchDoc, setId)
 
   const campaignEntries = (setPatch.campaignEntries ?? []).filter((entry) => entry.id !== entryId)
@@ -695,11 +758,16 @@ export async function deleteCampaignVocabularyEntry(
     ...new Set([...(setPatch.removedCampaignEntryIds ?? []), entryId]),
   ]
 
-  await saveSetPatch(campaignId, rulesetId, {
-    ...setPatch,
-    campaignEntries,
-    removedCampaignEntryIds,
-  })
+  await saveSetPatch(
+    campaignId,
+    rulesetId,
+    {
+      ...setPatch,
+      campaignEntries,
+      removedCampaignEntryIds,
+    },
+    expectedVocabulary,
+  )
 
   return resolveVocabularySetForCampaign(ctx, setId)
 }
