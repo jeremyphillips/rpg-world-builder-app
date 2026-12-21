@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { FormProvider, useForm } from 'react-hook-form'
+import { useStandaloneFormBaseline } from '@rpg/ui/form'
 
 import { useContentFormActionState } from './use-content-form-action-state'
 
@@ -26,53 +28,47 @@ function ActionStateProbe({
   )
 }
 
+function FormHarness({
+  defaultValues,
+  children,
+}: {
+  defaultValues: { name: string }
+  children: ReactNode
+}) {
+  const form = useForm({ defaultValues })
+  useStandaloneFormBaseline(form, defaultValues)
+  return <FormProvider {...form}>{children}</FormProvider>
+}
+
 describe('useContentFormActionState', () => {
   it('keeps create submit enabled unless pending or read-only', () => {
-    function Page() {
-      const form = useForm({ defaultValues: { name: '' } })
-
-      return (
-        <FormProvider {...form}>
-          <ActionStateProbe mode="create" pending={false} />
-        </FormProvider>
-      )
-    }
-
-    render(<Page />)
+    render(
+      <FormHarness defaultValues={{ name: '' }}>
+        <ActionStateProbe mode="create" pending={false} />
+      </FormHarness>,
+    )
 
     expect(screen.getByTestId('action-state')).toHaveAttribute('data-submit-disabled', 'false')
     expect(screen.getByTestId('action-state')).toHaveAttribute('data-discard-disabled', 'false')
   })
 
   it('disables create submit while pending', () => {
-    function Page() {
-      const form = useForm({ defaultValues: { name: 'Fireball' } })
-
-      return (
-        <FormProvider {...form}>
-          <ActionStateProbe mode="create" pending={true} />
-        </FormProvider>
-      )
-    }
-
-    render(<Page />)
+    render(
+      <FormHarness defaultValues={{ name: 'Fireball' }}>
+        <ActionStateProbe mode="create" pending={true} />
+      </FormHarness>,
+    )
 
     expect(screen.getByTestId('action-state')).toHaveAttribute('data-submit-disabled', 'true')
     expect(screen.getByTestId('action-state')).toHaveAttribute('data-discard-disabled', 'true')
   })
 
   it('disables create submit when read-only', () => {
-    function Page() {
-      const form = useForm({ defaultValues: { name: 'Fireball' } })
-
-      return (
-        <FormProvider {...form}>
-          <ActionStateProbe mode="create" pending={false} readOnly />
-        </FormProvider>
-      )
-    }
-
-    render(<Page />)
+    render(
+      <FormHarness defaultValues={{ name: 'Fireball' }}>
+        <ActionStateProbe mode="create" pending={false} readOnly />
+      </FormHarness>,
+    )
 
     expect(screen.getByTestId('action-state')).toHaveAttribute('data-submit-disabled', 'true')
   })
@@ -82,6 +78,7 @@ describe('useContentFormActionState', () => {
 
     function Page() {
       const form = useForm({ defaultValues: { name: 'Fireball' } })
+      useStandaloneFormBaseline(form, { name: 'Fireball' })
 
       return (
         <FormProvider {...form}>
@@ -108,6 +105,7 @@ describe('useContentFormActionState', () => {
 
     function Page() {
       const form = useForm({ defaultValues: { name: 'Fireball' } })
+      useStandaloneFormBaseline(form, { name: 'Fireball' })
 
       return (
         <FormProvider {...form}>

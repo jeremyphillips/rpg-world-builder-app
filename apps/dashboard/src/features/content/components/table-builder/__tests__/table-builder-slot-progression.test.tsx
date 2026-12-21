@@ -57,7 +57,7 @@ describe('TableBuilder slot progression (wide fixed columns)', () => {
         <TableBuilderValuesGrid
           allowedLevels={draft.rows.map((_, index) => index + 1)}
           columns={draft.columns}
-          fields={draft.rows.map((row, index) => ({ id: row.key ?? `row-${index}` }))}
+          fields={draft.rows.map((row, index) => ({ key: row.key ?? `row-${index}` }))}
           rowLevels={draft.rows.map((row) => Number(row.level))}
           usedLevels={draft.rows.map((_, index) => index + 1)}
           includeLevel
@@ -88,7 +88,7 @@ describe('TableBuilder slot progression (wide fixed columns)', () => {
         <TableBuilderValuesGrid
           allowedLevels={draft.rows.map((_, index) => index + 1)}
           columns={draft.columns}
-          fields={draft.rows.map((row, index) => ({ id: row.key ?? `row-${index}` }))}
+          fields={draft.rows.map((row, index) => ({ key: row.key ?? `row-${index}` }))}
           rowLevels={draft.rows.map((row) => Number(row.level))}
           usedLevels={draft.rows.map((_, index) => index + 1)}
           includeLevel
