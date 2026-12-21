@@ -329,16 +329,7 @@ const COMPACT_CONTROL_ICON_MODIFIERS = [
   'icon-lg',
 ] as const
 
-const COMPACT_CONTROL_STEPPER_MODIFIERS = [
-  'stepper-button-xs',
-  'stepper-button-sm',
-  'stepper-button-md',
-  'stepper-button-lg',
-] as const
-
 const COMPACT_CONTROL_ICON_REQUIRED = ['width', 'height'] as const
-
-const COMPACT_CONTROL_STEPPER_REQUIRED = ['width', 'height'] as const
 
 const FIELD_GROUP_SIZE_MODIFIERS = ['xs', 'sm', 'md', 'lg'] as const
 
@@ -512,10 +503,6 @@ export const SEMANTIC_CONTROL_CSS_REGISTRY: SemanticControlCssRegistryEntry[] = 
       ...COMPACT_CONTROL_ICON_MODIFIERS.map((name) => ({
         modifierPrefix: `ui-compact-control--${name}`,
         requiredProperties: COMPACT_CONTROL_ICON_REQUIRED,
-      })),
-      ...COMPACT_CONTROL_STEPPER_MODIFIERS.map((name) => ({
-        modifierPrefix: `ui-compact-control--${name}`,
-        requiredProperties: COMPACT_CONTROL_STEPPER_REQUIRED,
       })),
     ],
   },

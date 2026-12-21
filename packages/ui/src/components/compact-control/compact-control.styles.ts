@@ -15,8 +15,6 @@ export type CompactControlSegmentSizeKey = 'sm'
 
 export type CompactControlMenuItemSizeKey = 'sm' | 'md' | 'lg'
 
-export type CompactControlStepperButtonSizeKey = 'xs' | 'sm' | 'md' | 'lg'
-
 export type CompactControlRecipeSpec = {
   recipe: CompactControlRecipeKey
   className: string
@@ -103,13 +101,6 @@ const COMPACT_CONTROL_MENU_ITEM_CLASS: Record<CompactControlMenuItemSizeKey, str
   lg: 'ui-compact-control--menu-item-lg',
 }
 
-const COMPACT_CONTROL_STEPPER_BUTTON_CLASS: Record<CompactControlStepperButtonSizeKey, string> = {
-  xs: 'ui-compact-control--stepper-button-xs',
-  sm: 'ui-compact-control--stepper-button-sm',
-  md: 'ui-compact-control--stepper-button-md',
-  lg: 'ui-compact-control--stepper-button-lg',
-}
-
 export function resolveCompactControlRecipeClasses(
   recipe: CompactControlRecipeKey,
   options: { includeBlock?: boolean } = {},
@@ -131,17 +122,10 @@ export function resolveCompactControlMenuItemClasses(size: CompactControlMenuIte
   return COMPACT_CONTROL_MENU_ITEM_CLASS[size]
 }
 
-export function resolveCompactControlStepperButtonClasses(
-  size: CompactControlStepperButtonSizeKey,
-): string {
-  return `${UI_COMPACT_CONTROL_BLOCK_CLASS} ${COMPACT_CONTROL_STEPPER_BUTTON_CLASS[size]}`
-}
-
 /** twMerge group — compact control geometry modifiers. */
 export const UI_COMPACT_CONTROL_SIZE_CLASSES = [
   ...COMPACT_CONTROL_RECIPE_SPECS.map((spec) => spec.className),
   ...Object.values(COMPACT_CONTROL_SEGMENT_CLASS),
   ...Object.values(COMPACT_CONTROL_MENU_ITEM_CLASS),
-  ...Object.values(COMPACT_CONTROL_STEPPER_BUTTON_CLASS),
   ...Object.values(COMPACT_CONTROL_GAP_CLASS),
 ] as readonly string[]

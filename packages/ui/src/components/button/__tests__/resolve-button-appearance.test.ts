@@ -11,11 +11,11 @@ describe('resolveButtonAppearance', () => {
     )
   })
 
-  it('adds standalone text-action classes for variant text beyond buttonVariants', () => {
+  it('adds text tone modifiers for variant text beyond buttonVariants', () => {
     const textOnly = buttonVariants({ variant: 'text', size: 'sm' })
     const full = resolveButtonAppearance({ variant: 'text', size: 'sm', tone: 'danger' })
-    expect(full).toContain('text-destructive')
-    expect(full).toContain('text-action-standalone')
+    expect(full).toContain('ui-button--tone-danger')
+    expect(full).not.toContain('text-action-standalone')
     expect(full).not.toBe(textOnly)
   })
 

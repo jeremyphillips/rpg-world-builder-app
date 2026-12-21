@@ -123,9 +123,9 @@ export const numberInputFieldVariants = cva('', {
 export const numberInputStepperVariants = cva('ui-number-input__steppers', {
   variants: {
     size: {
-      xs: 'ui-number-input__steppers--xs',
-      sm: 'ui-number-input__steppers--sm',
-      md: 'ui-number-input__steppers--md',
+      xs: '',
+      sm: '',
+      md: '',
       lg: 'ui-number-input__steppers--lg',
     },
     grouped: {

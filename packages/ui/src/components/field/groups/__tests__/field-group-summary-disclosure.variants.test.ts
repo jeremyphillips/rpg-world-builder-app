@@ -10,12 +10,16 @@ describe('resolveFieldGroupSummaryDisclosurePanelClasses', () => {
     expect(resolveFieldGroupSummaryDisclosurePanelClasses()).toBe(
       fieldGroupSummaryDisclosurePanelClasses,
     )
-    expect(resolveFieldGroupSummaryDisclosurePanelClasses(true)).toContain('border-t')
+    expect(resolveFieldGroupSummaryDisclosurePanelClasses(true)).toContain(
+      'ui-field-group-summary__divider',
+    )
     expect(resolveFieldGroupSummaryDisclosurePanelClasses(true)).toContain('pt-3')
   })
 
   it('omits only the panel top border when panelDivider is false', () => {
     expect(resolveFieldGroupSummaryDisclosurePanelClasses(false)).toBe('pt-3')
-    expect(resolveFieldGroupSummaryDisclosurePanelClasses(false)).not.toContain('border-t')
+    expect(resolveFieldGroupSummaryDisclosurePanelClasses(false)).not.toContain(
+      'ui-field-group-summary__divider',
+    )
   })
 })

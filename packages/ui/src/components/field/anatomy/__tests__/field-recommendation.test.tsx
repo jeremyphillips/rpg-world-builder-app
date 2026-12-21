@@ -78,10 +78,15 @@ describe('FieldLayout recommendation', () => {
 
     const addButton = screen.getByRole('button', { name: 'Add Draconic' })
     expect(addButton).toHaveClass(
+      'ui-button--text',
+      'ui-button--tone-accent',
+      'ui-button--xs',
+      'shrink-0',
+    )
+    expect(addButton).not.toHaveClass(
       'text-action-standalone',
       'text-primary',
-      'no-underline',
-      'ui-button--xs',
+      'font-body-emphasis',
     )
     expect(addButton).toHaveTextContent('+ Add')
     expect(addButton.querySelector('span')).toBeNull()

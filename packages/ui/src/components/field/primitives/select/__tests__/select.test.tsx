@@ -5,7 +5,10 @@ import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
+  SelectSeparator,
   SELECT_CARET_SLOT_DATA_ATTR,
   SELECT_CONTENT_SCROLL_CLASS,
   SELECT_SIZING_LABEL_DATA_ATTR,
@@ -115,6 +118,37 @@ function sizingGhost(trigger: HTMLElement) {
 }
 
 describe('Select', () => {
+  it('emits semantic classes on listbox item, label, and separator', () => {
+    render(
+      <Select defaultOpen>
+        <SelectTrigger aria-label="Currency">
+          <SelectValue placeholder="Choose…" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            <SelectLabel>Coin</SelectLabel>
+            <SelectItem value="gp">GP</SelectItem>
+          </SelectGroup>
+          <SelectSeparator />
+          <SelectItem value="pp">PP</SelectItem>
+        </SelectContent>
+      </Select>,
+    )
+
+    const item = screen.getByRole('option', { name: 'GP' })
+    expect(item).toHaveClass('ui-select-item')
+    expect(item.className).not.toMatch(/\bgrid\b/)
+    expect(item.className).not.toMatch(/\bpy-1\.5\b/)
+    expect(item.querySelector('.ui-select-item__indicator')).toBeTruthy()
+
+    expect(screen.getByText('Coin')).toHaveClass('ui-select-label')
+    expect(screen.getByText('Coin').className).not.toContain('text-muted-foreground')
+
+    const separators = document.querySelectorAll('.ui-select-separator')
+    expect(separators).toHaveLength(1)
+    expect(separators[0]?.className).not.toContain('bg-border')
+  })
+
   it('composes select portal content from popover chrome and motion utilities', () => {
     render(
       <Select defaultOpen>

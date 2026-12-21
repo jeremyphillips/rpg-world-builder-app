@@ -29,10 +29,7 @@ export function LocationSettlementStartingDistrictsSlot() {
             const inputId = `starting-district-${district.id}`
 
             return (
-              <li
-                key={district.id}
-                className={cn(fieldArrayItemVariants({ variant: 'detailed' }), 'items-end gap-2')}
-              >
+              <li key={district.id} className={cn(fieldArrayItemVariants(), 'items-end gap-2')}>
                 <div className="min-w-0 flex-1">
                   <TextField
                     id={inputId}

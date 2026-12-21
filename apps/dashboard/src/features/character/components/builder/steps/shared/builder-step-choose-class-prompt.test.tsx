@@ -39,12 +39,8 @@ describe('BuilderStepChooseClassPrompt', () => {
     const action = screen.getByRole('button', {
       name: BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL,
     })
-    expect(action).toHaveClass(
-      'text-action-standalone',
-      'text-primary',
-      'ui-button--text',
-      'ui-button--md',
-    )
+    expect(action).toHaveClass('ui-button--text', 'ui-button--tone-accent', 'ui-button--md')
+    expect(action).not.toHaveClass('text-action-standalone', 'text-primary')
 
     await user.click(action)
 

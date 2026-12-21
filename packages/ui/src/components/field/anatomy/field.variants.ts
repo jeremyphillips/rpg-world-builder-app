@@ -170,28 +170,11 @@ export const fieldGroupLegendHeaderStackVariants = cva('flex flex-col', {
 export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVariants({
   rhythm: 'comfortable',
 })
-export type FieldArrayItemLayoutVariant = 'compact' | 'detailed'
-
 /**
  * Legacy array item chrome — used by hand-built array UIs outside the schema `<Form>` renderer.
  * Schema-driven arrays use `arrayItemShellClasses` in `array-item-toolbar.variants.ts`.
  */
-export const fieldArrayItemVariants = cva('relative rounded-md border border-border pl-2', {
-  variants: {
-    variant: {
-      compact: 'py-[calc(var(--spacing)*2)] pr-2',
-      detailed: 'py-[calc(var(--spacing)*2)] pr-2',
-    },
-    nested: {
-      true: '',
-      false: '',
-    },
-  },
-  defaultVariants: {
-    variant: 'detailed',
-    nested: false,
-  },
-})
+export const fieldArrayItemVariants = cva('ui-field-array-item')
 
 export type FieldArrayItemVariantProps = VariantProps<typeof fieldArrayItemVariants>
 

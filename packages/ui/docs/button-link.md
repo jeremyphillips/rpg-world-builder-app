@@ -30,7 +30,7 @@ Source: `packages/ui/src/components/button/button-link.tsx`, `resolve-button-app
 
 ## Styling parity
 
-`resolveButtonAppearance()` is the shared class resolver for `Button` and `ButtonLink`. It composes `buttonVariants()` with `textActionVariants({ context: 'standalone' })` when `variant="text"`, so link roots match `<Button>` for the same props.
+`resolveButtonAppearance()` is the shared class resolver for `Button` and `ButtonLink`. It composes `buttonVariants()` (base `ui-button`, appearance, and size). For `variant="text"`, presentation is owned by `.ui-button--text` in `button.css`; optional `tone` emits `--tone-accent` or `--tone-danger` (color only). `resolveButtonChrome` does not compose `text-action-*` utilities — `text-action-inline` and `text-action-standalone` stay for `Link` and other non-button text actions. Link roots match `<Button>` for the same `variant`, `size`, and `tone` props.
 
 For styling-only cases (no link root), `buttonVariants()` or `resolveButtonAppearance()` remain valid escape hatches — prefer `ButtonLink` for real navigation.
 

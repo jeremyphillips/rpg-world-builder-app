@@ -1,0 +1,40 @@
+/*
+ * Read-only field value — control height and type scale without input chrome.
+ */
+@layer components {
+  .ui-field-read-only {
+    display: inline-flex;
+    flex-shrink: 0;
+    user-select: none;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .ui-field-read-only--xs {
+    height: var(--control-height-compact);
+    padding-inline: var(--field-padding-xs);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .ui-field-read-only--sm {
+    height: var(--control-height-sm);
+    padding-inline: var(--field-padding-sm);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+  }
+
+  .ui-field-read-only--md {
+    height: var(--control-height-md);
+    padding-inline: var(--field-padding-md);
+    font-size: var(--text-md);
+    line-height: var(--text-md--line-height);
+  }
+
+  .ui-field-read-only--lg {
+    height: var(--control-height-xl);
+    padding-inline: var(--field-padding-lg);
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+}

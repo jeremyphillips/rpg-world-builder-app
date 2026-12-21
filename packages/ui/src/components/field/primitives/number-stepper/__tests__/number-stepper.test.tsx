@@ -219,10 +219,9 @@ describe('NumberStepper', () => {
     render(<Harness />)
 
     const decreaseButton = screen.getByLabelText('Decrease Quantity')
-    expect(decreaseButton).toHaveClass(
-      'ui-number-stepper__button',
-      'ui-number-stepper__button--appearance-default',
-    )
+    expect(decreaseButton).toHaveClass('ui-number-stepper__button')
+    expect(decreaseButton).not.toHaveClass('ui-number-stepper__button--appearance-default')
+    expect(decreaseButton).not.toHaveClass('ui-compact-control')
   })
 
   it('does not focus the value input when the stepper is disabled', async () => {

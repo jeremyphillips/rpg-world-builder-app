@@ -3,10 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { buttonVariants } from '../../button/button.variants'
 import {
   resolveCompactControlRecipeClasses,
-  resolveCompactControlStepperButtonClasses,
   type CompactControlRecipeKey,
-  type CompactControlStepperButtonSizeKey,
 } from '../../compact-control/compact-control.styles'
+import { numberStepperButtonVariants } from '../../field/primitives/number-stepper/number-stepper.variants'
 import { badgeSizeVariants } from '../../status/badge.variants'
 import { chipSizeClass, type ChipSize } from '../../status/chip.lib'
 import { identityFrameFallbackVariants } from '../../list/identity-frame.variants'
@@ -33,10 +32,6 @@ const COMPACT_CONTROL_ICON_SIZE_CLASSES = [
   'ui-compact-control--icon-default',
   'ui-compact-control--icon-lg',
   'ui-compact-control--text-with-icon-compact',
-  'ui-compact-control--stepper-button-xs',
-  'ui-compact-control--stepper-button-sm',
-  'ui-compact-control--stepper-button-md',
-  'ui-compact-control--stepper-button-lg',
 ]
 
 const BADGE_ICON_SIZE_CLASSES = ['ui-badge--sm', 'ui-badge--md', 'ui-badge--lg']
@@ -125,20 +120,18 @@ describe('icon owner class exclusivity', () => {
         ),
       ).toHaveLength(1)
     }
-    const stepperSizes = [
-      'xs',
-      'sm',
-      'md',
-      'lg',
-    ] as const satisfies readonly CompactControlStepperButtonSizeKey[]
-    for (const size of stepperSizes) {
-      expect(
-        matchingClasses(
-          resolveCompactControlStepperButtonClasses(size),
-          COMPACT_CONTROL_ICON_SIZE_CLASSES,
-        ),
-      ).toHaveLength(1)
-    }
+  })
+
+  it('does not emit compact-control icon-size classes on number stepper buttons', () => {
+    expect(
+      matchingClasses(numberStepperButtonVariants(), COMPACT_CONTROL_ICON_SIZE_CLASSES),
+    ).toEqual([])
+    expect(
+      matchingClasses(
+        numberStepperButtonVariants({ appearance: 'isolated' }),
+        COMPACT_CONTROL_ICON_SIZE_CLASSES,
+      ),
+    ).toEqual([])
   })
 
   it('emits one badge and one chip icon-size class per size', () => {

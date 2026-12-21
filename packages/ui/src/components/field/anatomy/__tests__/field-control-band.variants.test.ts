@@ -5,34 +5,35 @@ import type { FieldSizeToken } from '../field-sizing.variants'
 
 const SIZES: FieldSizeToken[] = ['xs', 'sm', 'md', 'lg']
 
-const SIZE_MIN_HEIGHTS: Record<FieldSizeToken, string> = {
-  xs: 'min-h-6',
-  sm: 'min-h-8',
-  md: 'min-h-9',
-  lg: 'min-h-11',
+const SIZE_MODIFIERS: Record<FieldSizeToken, string> = {
+  xs: 'ui-field-control-band--xs',
+  sm: 'ui-field-control-band--sm',
+  md: 'ui-field-control-band--md',
+  lg: 'ui-field-control-band--lg',
 }
 
 describe('fieldControlBandVariants', () => {
-  it.each(SIZES)('single-line %s applies one size min-height and centers', (size) => {
+  it.each(SIZES)('single-line %s applies semantic block, size, and band modifiers', (size) => {
     const className = fieldControlBandVariants({ size, band: 'single-line' })
-    expect(className).toContain(SIZE_MIN_HEIGHTS[size])
-    expect(className).toContain('items-center')
-    expect(className).not.toContain('min-h-0')
-    expect(className).not.toContain('items-start')
+    expect(className).toContain('ui-field-control-band')
+    expect(className).toContain('ui-field-control-band--single-line')
+    expect(className).toContain(SIZE_MODIFIERS[size])
+    expect(className).not.toContain('ui-field-control-band--content-sized')
     for (const other of SIZES) {
       if (other === size) continue
-      expect(className).not.toContain(SIZE_MIN_HEIGHTS[other])
+      expect(className).not.toContain(SIZE_MODIFIERS[other])
     }
   })
 
-  it.each(SIZES)('content-sized %s emits no size min-height', (size) => {
+  it.each(SIZES)('content-sized %s emits band and size without single-line rhythm', (size) => {
     const className = fieldControlBandVariants({ size, band: 'content-sized' })
-    expect(className).toContain('min-h-0')
-    expect(className).toContain('h-auto')
-    expect(className).toContain('items-start')
-    expect(className).not.toContain('items-center')
-    for (const token of Object.values(SIZE_MIN_HEIGHTS)) {
-      expect(className).not.toContain(token)
-    }
+    expect(className).toContain('ui-field-control-band')
+    expect(className).toContain('ui-field-control-band--content-sized')
+    expect(className).toContain(SIZE_MODIFIERS[size])
+    expect(className).not.toContain('ui-field-control-band--single-line')
+    expect(className).not.toContain('min-h-6')
+    expect(className).not.toContain('min-h-8')
+    expect(className).not.toContain('min-h-9')
+    expect(className).not.toContain('min-h-11')
   })
 })

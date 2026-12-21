@@ -288,11 +288,13 @@ Layer 2 utilities remain for **non-migrated** dense chrome and legacy Tailwind c
 Labeled Button `size="xs"` uses `--text-fine-sm` / `--text-fine-sm--line-height` (11px / 14px) on
 `ui-button--xs`. `text-control-action-xs` (10px) remains for residual Tailwind dense chrome only.
 
-**Not on semantic CSS yet:** `segmented-control` default segments, field control bands
-(`field-control-band.variants.ts`), bordered `NumberStepper` root height and side-button chrome
+**Not on semantic CSS yet:** `segmented-control` default segments, spinner sizing. Field control
+bands use `.ui-field-control-band` in `field-control-band.css` (heights from `--control-height-*`).
+Bordered `NumberStepper` row height, button box, and value type scale live in `number-stepper.css`
 (value-slot numeric appearance uses `ui-field-control--numeric`; `NumberInput` steppers use
-`ui-number-input__*` in `number-input.css`), spinner sizing. Tabs `line` / `pill` appearances
-live in `tabs.css`; pill trigger geometry no longer uses `ui-compact-control--tabs-pill`.
+`ui-number-input__*` with shared column width on `.ui-number-input__steppers` and `--lg` override).
+Tabs `line` / `pill` appearances live in `tabs.css`; pill trigger geometry no longer uses
+`ui-compact-control--tabs-pill`.
 
 ### Icon–label gap (labeled controls)
 

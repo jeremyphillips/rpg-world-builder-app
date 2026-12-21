@@ -2,7 +2,6 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../../lib/utils'
 import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
-import { resolveCompactControlStepperButtonClasses } from '../../../compact-control/compact-control.styles'
 import type { FieldSizeToken } from '../../anatomy/field-sizing.variants'
 
 export type NumberStepperSize = 'xs' | 'sm' | 'md' | 'lg'
@@ -36,14 +35,8 @@ export const numberStepperRootVariants = cva('ui-number-stepper', {
 export const numberStepperButtonVariants = cva('ui-number-stepper__button', {
   variants: {
     appearance: {
-      default: 'ui-number-stepper__button--appearance-default',
-      isolated: 'ui-number-stepper__button--appearance-isolated',
-    },
-    size: {
-      xs: resolveCompactControlStepperButtonClasses('xs'),
-      sm: resolveCompactControlStepperButtonClasses('sm'),
-      md: resolveCompactControlStepperButtonClasses('md'),
-      lg: resolveCompactControlStepperButtonClasses('lg'),
+      default: '',
+      isolated: 'ui-number-stepper__button--isolated',
     },
     minBoundary: {
       default: '',
@@ -52,7 +45,6 @@ export const numberStepperButtonVariants = cva('ui-number-stepper__button', {
   },
   defaultVariants: {
     appearance: 'default',
-    size: 'md',
     minBoundary: 'default',
   },
 })
@@ -61,19 +53,12 @@ export const numberStepperInputVariants = cva(
   cn('ui-number-stepper__value', UI_FIELD_CONTROL_NUMERIC_CLASS),
   {
     variants: {
-      size: {
-        xs: 'ui-number-stepper__value--xs',
-        sm: 'ui-number-stepper__value--sm',
-        md: 'ui-number-stepper__value--md',
-        lg: 'ui-number-stepper__value--lg',
-      },
       locked: {
         true: 'ui-number-stepper__value--locked',
         false: '',
       },
     },
     defaultVariants: {
-      size: 'md',
       locked: false,
     },
   },

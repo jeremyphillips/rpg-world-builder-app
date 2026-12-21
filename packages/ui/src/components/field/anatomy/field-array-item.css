@@ -1,0 +1,13 @@
+/*
+ * Legacy array item shell — hand-built repeatable rows outside schema array renderer.
+ */
+@layer components {
+  .ui-field-array-item {
+    position: relative;
+    border-radius: var(--radius-md);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border);
+    padding-inline-start: calc(var(--spacing) * 2);
+  }
+}

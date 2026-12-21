@@ -111,6 +111,41 @@ describe('PreviewRail', () => {
     expect(basicsTrigger).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('folds preview-rail band borders without ui-border--subtle companions', () => {
+    const { container } = render(
+      <PreviewRail>
+        <PreviewRail.Header title="Header" />
+        <PreviewRail.Identity name="Name" status="Status" facts={[{ label: 'Fact', value: '1' }]} />
+        <PreviewRail.ScrollRegion>
+          <PreviewRail.Sections defaultValue="one">
+            <PreviewRail.Section id="one" label="One">
+              <PreviewRail.SectionBody description="Body" />
+            </PreviewRail.Section>
+          </PreviewRail.Sections>
+        </PreviewRail.ScrollRegion>
+        <PreviewRail.Footer>
+          <PreviewRail.Action label="Act" />
+        </PreviewRail.Footer>
+      </PreviewRail>,
+    )
+
+    const bandClasses = [
+      'ui-preview-rail__header',
+      'ui-preview-rail__identity',
+      'ui-preview-rail__facts-rule',
+      'ui-preview-rail__accordion',
+      'ui-preview-rail__accordion-item',
+      'ui-preview-rail__section-body',
+      'ui-preview-rail__footer',
+    ]
+
+    for (const bandClass of bandClasses) {
+      const node = container.querySelector(`.${bandClass}`)
+      expect(node, bandClass).toBeTruthy()
+      expect(node?.className).not.toContain('ui-border--subtle')
+    }
+  })
+
   it('leaves the perimeter to the host when chrome is plain', () => {
     render(
       <PreviewRail chrome="plain">
@@ -157,7 +192,9 @@ describe('PreviewRail', () => {
       </PreviewRail>,
     )
 
-    expect(container.querySelector('[data-slot="preview-rail-identity"] .border-t')).toBeNull()
+    expect(
+      container.querySelector('[data-slot="preview-rail-identity"] .ui-preview-rail__facts-rule'),
+    ).toBeNull()
   })
 
   it('renders identity subheadline copy with shared typography', () => {
@@ -186,7 +223,7 @@ describe('PreviewRail', () => {
     )
 
     expect(
-      container.querySelector('[data-slot="preview-rail-identity"] .border-t'),
+      container.querySelector('[data-slot="preview-rail-identity"] .ui-preview-rail__facts-rule'),
     ).toBeInTheDocument()
     expect(screen.getByText('Hit die')).toBeInTheDocument()
   })

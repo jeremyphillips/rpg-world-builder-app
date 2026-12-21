@@ -85,7 +85,7 @@ function PreviewRailHeader({ title, badge }: PreviewRailHeaderProps) {
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__header ui-border--subtle">
+    <div className="ui-preview-rail__header">
       <div
         className={cn(
           'flex items-center justify-between gap-2',
@@ -188,7 +188,7 @@ function PreviewRailIdentity({ media, name, status, facts }: PreviewRailIdentity
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__identity ui-border--subtle" data-slot="preview-rail-identity">
+    <div className="ui-preview-rail__identity" data-slot="preview-rail-identity">
       <div
         className={cn('flex flex-col gap-4', previewRailSectionInsetVariants({ chrome }), 'pt-4')}
       >
@@ -211,7 +211,7 @@ function PreviewRailIdentity({ media, name, status, facts }: PreviewRailIdentity
         </div>
         {facts && facts.length > 0 ? (
           <>
-            <div className="border-t ui-border--subtle" />
+            <div className="ui-preview-rail__facts-rule" />
             <PreviewRailFacts facts={facts} />
           </>
         ) : null}
@@ -275,7 +275,7 @@ function PreviewRailSections({
         value={value}
         onValueChange={onValueChange}
         defaultValue={defaultValue}
-        className="ui-preview-rail__accordion ui-border--subtle"
+        className="ui-preview-rail__accordion"
       >
         {children}
       </Accordion>
@@ -404,7 +404,7 @@ function PreviewRailSection({
 }: PreviewRailSectionProps) {
   if (!expandable) {
     return (
-      <div className="ui-preview-rail__accordion-item ui-border--subtle">
+      <div className="ui-preview-rail__accordion-item">
         <div className="flex w-full cursor-default flex-col justify-start gap-0 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-inherit">
           <PreviewRailSectionLabelStack
             label={label}
@@ -420,7 +420,7 @@ function PreviewRailSection({
   }
 
   return (
-    <AccordionItem value={id} className="ui-preview-rail__accordion-item ui-border--subtle">
+    <AccordionItem value={id} className="ui-preview-rail__accordion-item">
       <AccordionTrigger className="flex flex-1 items-start justify-start gap-2 px-3 py-2.5 text-left text-sm font-body-emphasis leading-none hover:text-foreground/80 hover:no-underline">
         <PreviewRailSectionLabelStack
           label={label}
@@ -452,7 +452,7 @@ function PreviewRailSectionBody({ description, facts, children }: PreviewRailSec
   const plainDescription = resolvePreviewRailDescription(description)
 
   return (
-    <div className="ui-preview-rail__section-body ui-border--subtle">
+    <div className="ui-preview-rail__section-body">
       {plainDescription ? (
         <Text as="p" variant="caption" className="line-clamp-2">
           {plainDescription}
@@ -556,7 +556,7 @@ function PreviewRailFooter({
   const chrome = usePreviewRailChrome()
 
   return (
-    <div className="ui-preview-rail__footer ui-border--subtle">
+    <div className="ui-preview-rail__footer">
       <div
         className={cn(
           'flex flex-col gap-4 py-4',

@@ -9,11 +9,14 @@ import {
 } from '../../styles/semantic-control-button-consumer.lib'
 import { ButtonContractError } from './button-contract.lib'
 import { buttonVariants, type ButtonVariantProps } from './button.variants'
-import {
-  textActionVariants,
-  type TextActionTone,
-} from '../typography/text-action/text-action.variants'
+import type { TextActionTone } from '../typography/text-action/text-action.variants'
 import { assertButtonAppearance, resolveEffectiveButtonSize } from './button-contract.lib'
+
+function resolveTextButtonToneClass(tone?: TextActionTone): string | null {
+  if (tone === 'accent') return 'ui-button--tone-accent'
+  if (tone === 'danger') return 'ui-button--tone-danger'
+  return null
+}
 
 export type ButtonContentAlign = 'start'
 
@@ -65,7 +68,7 @@ export function resolveButtonChrome({
 
   return cn(
     buttonVariants({ variant: resolvedVariant, size: effectiveSize }),
-    resolvedVariant === 'text' ? textActionVariants({ context: 'standalone', tone }) : null,
+    resolvedVariant === 'text' ? resolveTextButtonToneClass(tone) : null,
     resolveButtonWidthClasses(width),
     contentAlign === 'start' ? 'ui-button--content-align-start' : null,
     className,

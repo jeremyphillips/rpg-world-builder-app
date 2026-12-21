@@ -209,13 +209,28 @@
     width: fit-content;
     padding-inline: 0;
     background-color: transparent;
-    color: inherit;
+    color: var(--foreground);
     box-shadow: none;
+    text-decoration: none;
+    text-underline-offset: 4px;
   }
 
   .ui-button--text:hover,
   .ui-button--text:active {
     background-color: transparent;
+  }
+
+  .ui-button--text:hover:not(:disabled),
+  .ui-button--text:active:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  .ui-button--text.ui-button--tone-accent {
+    color: var(--primary);
+  }
+
+  .ui-button--text.ui-button--tone-danger {
+    color: var(--destructive);
   }
 
   /* Text chrome composes with icon-only sizes. The family rule's fit-content width

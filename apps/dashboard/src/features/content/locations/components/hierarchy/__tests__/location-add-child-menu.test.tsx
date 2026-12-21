@@ -18,7 +18,8 @@ describe('LocationAddChildMenu', () => {
     )
 
     const addButton = screen.getByRole('button', { name: /add location/i })
-    expect(addButton).toHaveClass('text-action-standalone', 'text-foreground')
+    expect(addButton).toHaveClass('ui-button--text')
+    expect(addButton).not.toHaveClass('text-action-standalone', 'text-foreground')
 
     await user.click(addButton)
     await user.click(screen.getByRole('menuitem', { name: /Building/i }))

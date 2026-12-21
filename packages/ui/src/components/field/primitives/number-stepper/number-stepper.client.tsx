@@ -103,7 +103,7 @@ function NumberStepperValueSlot({
         max={fieldBinding.max}
         step={fieldBinding.step}
         className={cn(
-          numberStepperInputVariants({ size: resolvedSize, locked: stepperLocked }),
+          numberStepperInputVariants({ locked: stepperLocked }),
           numberStepperInputSlotWidthClasses[resolvedSize][digits],
         )}
       />
@@ -121,7 +121,7 @@ function NumberStepperValueSlot({
   return (
     <div
       className={cn(
-        numberStepperInputVariants({ size: resolvedSize, locked: stepperLocked }),
+        numberStepperInputVariants({ locked: stepperLocked }),
         numberStepperPrefixedInputSlotWidthClasses[resolvedSize][digits],
         numberStepperPrefixedSlotVariants,
       )}
@@ -216,7 +216,6 @@ function NumberStepperControl({
       aria-invalid={ariaInvalid}
     >
       <NumberStepperDecreaseButton
-        resolvedSize={resolvedSize}
         showRemoveAtMin={interaction.showRemoveAtMin}
         leftDisabled={interaction.leftDisabled}
         leftAriaLabel={interaction.leftAriaLabel}
@@ -243,7 +242,6 @@ function NumberStepperControl({
       />
 
       <NumberStepperIncreaseButton
-        resolvedSize={resolvedSize}
         disabled={interaction.incrementDisabled}
         ariaLabel={interaction.increaseLabel}
         onClick={() => interaction.handleBump('up')}

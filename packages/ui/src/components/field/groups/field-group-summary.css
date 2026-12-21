@@ -1,0 +1,10 @@
+/*
+ * Field group summary disclosure — expanded panel chrome.
+ */
+@layer components {
+  .ui-field-group-summary__divider {
+    border-top-width: 1px;
+    border-top-style: solid;
+    border-top-color: var(--border);
+  }
+}

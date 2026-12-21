@@ -1,0 +1,36 @@
+/*
+ * Field control band — flex row sizing the control region in stacked field rows.
+ */
+@layer components {
+  .ui-field-control-band {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ui-field-control-band--single-line {
+    align-items: center;
+  }
+
+  .ui-field-control-band--single-line.ui-field-control-band--xs {
+    min-height: var(--control-height-compact);
+  }
+
+  .ui-field-control-band--single-line.ui-field-control-band--sm {
+    min-height: var(--control-height-sm);
+  }
+
+  .ui-field-control-band--single-line.ui-field-control-band--md {
+    min-height: var(--control-height-md);
+  }
+
+  .ui-field-control-band--single-line.ui-field-control-band--lg {
+    min-height: var(--control-height-xl);
+  }
+
+  .ui-field-control-band--content-sized {
+    min-height: 0;
+    height: auto;
+    align-items: flex-start;
+  }
+}

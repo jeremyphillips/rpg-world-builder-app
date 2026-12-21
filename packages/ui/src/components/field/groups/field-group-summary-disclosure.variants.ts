@@ -37,7 +37,7 @@ export const fieldGroupSummaryPrimaryVariants = cva('', {
 })
 
 /** Expanded field stack top divider when `panelDivider` is enabled (default). */
-export const fieldGroupSummaryDisclosurePanelDividerClasses = 'border-t border-border'
+export const fieldGroupSummaryDisclosurePanelDividerClasses = 'ui-field-group-summary__divider'
 
 /** Spacing between expanded header and field stack. */
 export const fieldGroupSummaryDisclosurePanelPaddingClasses = 'pt-3'

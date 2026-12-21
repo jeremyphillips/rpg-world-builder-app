@@ -440,7 +440,7 @@ function ConditionSetEditor({
   return (
     <fieldset
       aria-label={conditionSetAriaLabel(setIndex)}
-      className={cn(fieldArrayItemVariants({ variant: 'detailed' }), 'space-y-4')}
+      className={cn(fieldArrayItemVariants(), 'space-y-4')}
     >
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">

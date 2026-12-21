@@ -88,30 +88,4 @@
   .ui-compact-control--menu-item-lg {
     padding-block: calc(var(--spacing) * 2.5);
   }
-
-  /* --- Number stepper buttons --- */
-
-  .ui-compact-control--stepper-button-xs {
-    width: calc(var(--spacing) * 6);
-    height: calc(var(--spacing) * 6);
-    --icon-size: var(--icon-glyph-xs);
-  }
-
-  .ui-compact-control--stepper-button-sm {
-    width: calc(var(--spacing) * 8);
-    height: calc(var(--spacing) * 8);
-    --icon-size: var(--icon-glyph-sm);
-  }
-
-  .ui-compact-control--stepper-button-md {
-    width: calc(var(--spacing) * 8);
-    height: calc(var(--spacing) * 8);
-    --icon-size: var(--icon-glyph-md);
-  }
-
-  .ui-compact-control--stepper-button-lg {
-    width: calc(var(--spacing) * 9);
-    height: calc(var(--spacing) * 9);
-    --icon-size: var(--icon-glyph-md);
-  }
 }

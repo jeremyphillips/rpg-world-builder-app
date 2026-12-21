@@ -518,11 +518,11 @@ describe('ArrayFieldRenderer', () => {
     expect(legend).not.toContainElement(addButton)
     expect(legend).toHaveClass('w-full')
     expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
-    expect(addButton).toHaveClass(
-      'ui-button--text',
-      'ui-button--xs',
+    expect(addButton).toHaveClass('ui-button--text', 'ui-button--xs')
+    expect(addButton).not.toHaveClass(
       'text-action-standalone',
       'text-foreground',
+      'font-body-emphasis',
     )
     expect(addButton).not.toHaveClass('ui-button--outline', 'hover:bg-accent')
     expect(addButton.querySelector('svg')).toBeTruthy()

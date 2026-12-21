@@ -135,8 +135,12 @@ describe('SelectionOptionCard', () => {
     )
 
     const action = screen.getByRole('button', { name: 'Change package' })
-    expect(action.className).toContain('ui-button--sm')
-    expect(action.className).toContain('text-action-standalone')
+    expect(action).toHaveClass('ui-button--text', 'ui-button--sm')
+    expect(action).not.toHaveClass(
+      'text-action-standalone',
+      'text-foreground',
+      'font-body-emphasis',
+    )
     expect(action.className).not.toContain('text-control-action-xs')
   })
 

@@ -42,9 +42,20 @@
     align-items: center;
     justify-content: center;
     color: var(--muted-foreground);
+    background-color: var(--input);
     transition-property: color, background-color, border-color;
     transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
     transition-duration: 150ms;
+  }
+
+  .ui-number-stepper__button:hover:not(:disabled) {
+    background-color: var(--background);
+    color: var(--primary);
+  }
+
+  .ui-number-stepper__button:active:not(:disabled) {
+    background-color: var(--background);
+    color: var(--primary);
   }
 
   .ui-number-stepper__button:focus-visible {
@@ -62,21 +73,31 @@
     color: var(--input-disabled);
   }
 
-  .ui-number-stepper__button--appearance-default {
-    background-color: var(--input);
+  .ui-number-stepper--xs .ui-number-stepper__button {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    --icon-size: var(--icon-glyph-xs);
   }
 
-  .ui-number-stepper__button--appearance-default:hover:not(:disabled) {
-    background-color: var(--background);
-    color: var(--primary);
+  .ui-number-stepper--sm .ui-number-stepper__button {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    --icon-size: var(--icon-glyph-sm);
   }
 
-  .ui-number-stepper__button--appearance-default:active:not(:disabled) {
-    background-color: var(--background);
-    color: var(--primary);
+  .ui-number-stepper--md .ui-number-stepper__button {
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 8);
+    --icon-size: var(--icon-glyph-md);
   }
 
-  .ui-number-stepper__button--appearance-isolated {
+  .ui-number-stepper--lg .ui-number-stepper__button {
+    width: calc(var(--spacing) * 9);
+    height: calc(var(--spacing) * 9);
+    --icon-size: var(--icon-glyph-md);
+  }
+
+  .ui-number-stepper__button--isolated {
     border-radius: calc(var(--radius) - 2px);
     border-width: 1px;
     border-style: solid;
@@ -89,11 +110,11 @@
     background-color: transparent;
   }
 
-  .ui-number-stepper__button--appearance-isolated:hover:not(:disabled) {
+  .ui-number-stepper__button--isolated:hover:not(:disabled) {
     background-color: var(--surface-faint);
   }
 
-  .ui-number-stepper__button--appearance-isolated:active:not(:disabled) {
+  .ui-number-stepper__button--isolated:active:not(:disabled) {
     background-color: var(--surface-subtle);
   }
 
@@ -137,22 +158,18 @@
     color: var(--input-disabled);
   }
 
-  .ui-number-stepper__value--xs {
+  .ui-number-stepper--xs .ui-number-stepper__value,
+  .ui-number-stepper--sm .ui-number-stepper__value {
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
   }
 
-  .ui-number-stepper__value--sm {
-    font-size: var(--text-xs);
-    line-height: var(--text-xs--line-height);
-  }
-
-  .ui-number-stepper__value--md {
+  .ui-number-stepper--md .ui-number-stepper__value {
     font-size: var(--text-md);
     line-height: var(--text-md--line-height);
   }
 
-  .ui-number-stepper__value--lg {
+  .ui-number-stepper--lg .ui-number-stepper__value {
     font-size: var(--text-base);
     line-height: var(--text-base--line-height);
   }

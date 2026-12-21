@@ -162,8 +162,11 @@ describe('Button', () => {
     render(<Button variant="text">Add relationship</Button>)
     const button = screen.getByRole('button', { name: 'Add relationship' })
     expect(button).toHaveClass('ui-button--text', 'ui-button--md')
-    expect(button).toHaveClass('text-action-standalone', 'text-foreground')
-    expect(button).not.toHaveClass('ui-button--primary')
+    expect(button).not.toHaveClass(
+      'text-action-standalone',
+      'text-foreground',
+      'ui-button--primary',
+    )
   })
 
   it('applies xs text variant geometry', () => {
@@ -184,7 +187,9 @@ describe('Button', () => {
         Choose class
       </Button>,
     )
-    expect(screen.getByRole('button', { name: 'Choose class' })).toHaveClass('text-primary')
+    expect(screen.getByRole('button', { name: 'Choose class' })).toHaveClass(
+      'ui-button--tone-accent',
+    )
   })
 
   it('fires onClick when pressed', async () => {
