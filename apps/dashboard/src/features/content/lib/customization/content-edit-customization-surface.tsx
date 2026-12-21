@@ -37,29 +37,29 @@ export function ContentEditCustomizationNotice({
   return <CampaignChangesCard counts={summary.counts} onReviewChanges={onReviewChanges} />
 }
 
-/** Publishes the active edit form instance without remounting customization chrome. */
+/** Publishes the composed leave state from inside the form providers without remounting customization chrome. */
 export function ContentEditCustomizationFormBridge({
   form,
-  onFormChange,
+  onDirtyChange,
 }: {
   form: UseFormReturn<FieldValues>
-  onFormChange: (form: UseFormReturn<FieldValues> | null) => void
+  onDirtyChange: (dirty: boolean | null) => void
 }): null {
+  const dirty = useContentEditCustomizationLeaveDirty(form)
   useLayoutEffect(() => {
-    onFormChange(form)
-    return () => onFormChange(null)
-  }, [form, onFormChange])
+    onDirtyChange(dirty)
+    return () => onDirtyChange(null)
+  }, [dirty, onDirtyChange])
   return null
 }
 
 export function ContentEditCustomizationDrawer({
-  form,
+  hasUnsavedEdits,
   ...input
 }: ContentEditCustomizationChromeProps & {
-  form: UseFormReturn<FieldValues>
+  hasUnsavedEdits: boolean
 }): ReactNode {
   const canManage = useCanManageCampaign(input.campaignId)
-  const hasUnsavedEdits = useContentEditCustomizationLeaveDirty(form)
   if (!canManage || (input.summary.state !== 'modified' && !input.drawerOpen)) {
     return null
   }

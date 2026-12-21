@@ -125,7 +125,16 @@ describe('CampaignChangesDrawer', () => {
       </MemoryRouter>,
     )
     expect(screen.getByRole('button', { name: 'Reset to system defaults' })).toBeDisabled()
-    expect(screen.getByText('Save or discard your changes before resetting.')).toBeInTheDocument()
+    const warning = 'Save or discard your changes before resetting.'
+    expect(screen.getByText(warning)).toBeInTheDocument()
+
+    rerender(
+      <MemoryRouter>
+        <CampaignChangesDrawer {...baseProps} hasUnsavedEdits={false} />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByText(warning)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Reset to system defaults' })).toBeEnabled()
 
     rerender(
       <MemoryRouter>
@@ -210,8 +219,8 @@ describe('CampaignChangesDrawer', () => {
   })
 
   itAxe('has no axe accessibility violations for the complete drawer', async () => {
-    const { container } = renderDrawer(<CampaignChangesDrawer {...baseProps} />)
-    const dialog = within(container).getByRole('dialog')
+    renderDrawer(<CampaignChangesDrawer {...baseProps} />)
+    const dialog = screen.getByRole('dialog')
     await expectNoAxeViolations(dialog)
   })
 })

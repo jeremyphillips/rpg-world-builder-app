@@ -59,8 +59,11 @@ export function membersTitlesFieldPath(prefix?: string): string {
 
 export type OrganizationMembershipTitleFormRow = Omit<
   OrganizationMembershipTitleDefinition,
-  'priority'
+  'priority' | 'npcRecommendation'
 > & {
+  npcRecommendation?: Partial<
+    NonNullable<OrganizationMembershipTitleDefinition['npcRecommendation']>
+  >
   priority?: OrganizationMembershipTitleDefinition['priority'] | string
 }
 

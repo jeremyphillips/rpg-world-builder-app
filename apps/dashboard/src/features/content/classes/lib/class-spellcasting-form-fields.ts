@@ -116,6 +116,7 @@ function spellSelectionLearnedCollectionDependent(ctx: ContentFormCtx) {
     controller: {
       type: 'select',
       name: 'spellSelectionModel',
+      omitImplicitDefault: true,
       label: 'Spell selection',
       options: spellSelectionModelOptions,
       required: true,
@@ -169,6 +170,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         {
           type: 'combobox',
           name: 'spellcasting.slotProgressionId',
+          omitImplicitDefault: true,
           label: 'Slot progression',
           options: spellcastingSlotProgressionOptions(ctx),
           multiple: false,
@@ -179,6 +181,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         {
           type: 'chips',
           name: 'spellcasting.ability',
+          omitImplicitDefault: true,
           label: 'Spellcasting ability',
           options: abilityOptions,
           multiple: false,
@@ -199,6 +202,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
             {
               type: 'select',
               name: 'cantripChangePackage',
+              omitImplicitDefault: true,
               label: 'Replace cantrips',
               options: spellChangePackageOptions,
               required: true,
@@ -219,6 +223,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
             {
               type: 'select',
               name: 'spellSelectionChangePackage',
+              omitImplicitDefault: true,
               label: 'Change prepared spells',
               options: spellChangePackageOptions,
               required: true,
@@ -236,6 +241,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         {
           type: 'combobox',
           name: 'spellcasting.requiredGear',
+          omitImplicitDefault: true,
           label: 'Required gear',
           options: spellcastingGearKindOptions,
           multiple: true,
@@ -245,6 +251,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         {
           type: 'combobox',
           name: 'spellcasting.focusKinds',
+          omitImplicitDefault: true,
           label: 'Focus kinds',
           options: spellcastingFocusKindOptions,
           multiple: true,
@@ -254,6 +261,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
         {
           type: 'combobox',
           name: 'spellcasting.recommendedGear',
+          omitImplicitDefault: true,
           label: 'Recommended gear',
           options: spellcastingGearKindOptions,
           multiple: true,

@@ -8,7 +8,7 @@ import type {
 import { emptyContentMediaSchema, type ContentMedia } from '@rpg/contracts'
 import { Alert, Heading, Spinner, Text } from '@rpg/ui'
 import { useQueryClient } from '@tanstack/react-query'
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import { isFormInstanceDiverged } from '@rpg/ui/form'
 import type { ContentCustomizationSummary } from '@rpg/contracts'
 import type { DefaultValues, FieldValues, UseFormReturn } from 'react-hook-form'
@@ -436,14 +436,15 @@ function ContentEditFormBody({
   const [resetFormEntity, setResetFormEntity] = useState<ContentEditFormBodyProps['entity'] | null>(
     null,
   )
+  // Keep the reset response only until the list catches up or the editor changes.
+  if (
+    resetFormEntity &&
+    (resetFormEntity.id !== entity.id ||
+      readContentOverlayVersion(entity) === readContentOverlayVersion(resetFormEntity))
+  ) {
+    setResetFormEntity(null)
+  }
   const entityForForm = resetFormEntity ?? entity
-
-  useEffect(() => {
-    if (!resetFormEntity || resetFormEntity.id !== entity.id) return
-    if (readContentOverlayVersion(entity) === readContentOverlayVersion(resetFormEntity)) {
-      setResetFormEntity(null)
-    }
-  }, [entity, resetFormEntity])
 
   const loaded = loadContentEditFormState({
     def,
@@ -487,8 +488,7 @@ function ContentEditFormBody({
   const { schema, validationIntent, defaultValues } = loaded
   const [resetGeneration, setResetGeneration] = useState(0)
   const [changesDrawerOpen, setChangesDrawerOpen] = useState(false)
-  const [customizationEditForm, setCustomizationEditForm] =
-    useState<UseFormReturn<FieldValues> | null>(null)
+  const [customizationDirty, setCustomizationDirty] = useState<boolean | null>(null)
   const customizationSummary = readContentCustomizationSummary(entity)
   const overlayVersion = readContentOverlayVersion(entity) ?? null
   const catalogLayerModified =
@@ -662,7 +662,7 @@ function ContentEditFormBody({
             ? (form) => (
                 <ContentEditCustomizationFormBridge
                   form={form}
-                  onFormChange={setCustomizationEditForm}
+                  onDirtyChange={setCustomizationDirty}
                 />
               )
             : undefined
@@ -673,10 +673,10 @@ function ContentEditFormBody({
         formError={formError ?? null}
         onSubmit={onSubmit}
       />
-      {customizationChromeInput && customizationEditForm ? (
+      {customizationChromeInput && customizationDirty !== null ? (
         <ContentEditCustomizationDrawer
           {...customizationChromeInput}
-          form={customizationEditForm}
+          hasUnsavedEdits={customizationDirty}
         />
       ) : null}
     </ArmorClassAuthoringProvider>

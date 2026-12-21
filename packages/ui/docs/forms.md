@@ -212,7 +212,11 @@ the acknowledged values.
 - Late registration: `useLateBaselineRegistration` / `establishLateBaseline` may call public
   `resetField(path, { defaultValue })` once per path per baseline generation when the path is
   eligible (missing/`undefined` on baseline, not touched, live value `undefined` or already equals
-  the authored default).
+  the authored default). Repeatable array controls register their empty default on existing
+  parents only. Registering a nested array must never insert a new row into the baseline.
+- With unregistering forms, an absent object with only descendant dirty flags inherits its defaults.
+  An explicitly cleared field still participates. Read unsaved state inside the form providers and
+  pass the resulting boolean to external UI so it sees the same document and nested edit flags.
 
 **Mutation classes.**
 

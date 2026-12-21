@@ -246,7 +246,11 @@ function assignFieldDefaultValues(field: FieldConfig, values: Record<string, unk
     return
   }
 
-  assignDefaultAtPath(values, field.name, fieldDefaultValue(field))
+  const value = fieldDefaultValue(field)
+  // Writing even an undefined leaf would create its optional parent object.
+  if (value !== undefined || !field.omitImplicitDefault) {
+    assignDefaultAtPath(values, field.name, value)
+  }
   assignDependentFieldDefaults(field, values)
 }
 

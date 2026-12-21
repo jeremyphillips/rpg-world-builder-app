@@ -12,11 +12,12 @@ function OrganizationMembershipTitleDomainIdRegistration({
 }) {
   const idPath = `${membersTitlesFieldPath(prefix)}.${index}.id`
   useController({ name: idPath })
+  useController({ name: `${membersTitlesFieldPath(prefix)}.${index}.sourceTitleId` })
   return null
 }
 
 /**
- * Keeps `members.titles` and each row `id` registered under React Hook Form
+ * Keeps `members.titles` and each row’s identity and preset provenance registered under React Hook Form
  * `shouldUnregister`.
  *
  * Row count comes from `watch`, not `useWatch`. `useWatch` lags a frame after

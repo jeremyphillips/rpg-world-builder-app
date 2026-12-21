@@ -40,6 +40,10 @@ describe('resolution form visibility', () => {
     expect(isResolutionFormConfigured({ 'resolution.methodKind': 'saving-throw' })).toBe(true)
   })
 
+  it('does not treat synthesized nested defaults as an authored resolution', () => {
+    expect(isResolutionFormConfigured({ resolution: { target: {}, areaOfEffect: {} } })).toBe(false)
+  })
+
   it('treats absent resolution as unmodeled', () => {
     expect(isResolutionFormConfigured({})).toBe(false)
     expect(visibleWhenNoResolution().visibleWhen({})).toBe(true)

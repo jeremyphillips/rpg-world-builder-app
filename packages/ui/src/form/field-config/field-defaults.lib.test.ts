@@ -21,6 +21,14 @@ const optionalClearableJoinedPair: JoinedPairFieldConfig = {
 }
 
 describe('buildDefaultValues', () => {
+  it('keeps optional parents absent when their controls omit implicit defaults', () => {
+    expect(
+      buildDefaultValues([
+        { type: 'select', name: 'optional.choice', label: 'Choice', omitImplicitDefault: true },
+      ]),
+    ).toEqual({})
+  })
+
   it('nests dotted joined-pair paths and omits optional clearable select defaults', () => {
     expect(buildDefaultValues([optionalClearableJoinedPair])).toEqual({})
   })
