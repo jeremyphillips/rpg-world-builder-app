@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import type { StartingEquipmentOptionSummary } from '@rpg/contracts'
-import { SelectionOptionCardHeaderAction, SelectionOptionCardTitleMeta } from '@rpg/ui'
+import { SelectionOptionCardTitleMeta } from '@rpg/ui'
 
 import { QuickNpcPackageCustomizationPanel } from '../../../npc/components/quick-npc/quick-npc-package-customization-panel'
 import { EQUIPMENT_CHANGE_PACKAGE_LABEL } from '../../../lib/equipment/equipment-step.lib'
@@ -120,13 +120,10 @@ export const PackageCustomizationEmbedded: Story = {
     showChangePackage: false,
     description: heavyArmorSummary.description,
     titleAdornment: <SelectionOptionCardTitleMeta>Customized</SelectionOptionCardTitleMeta>,
-    headerEndSlot: (
-      <SelectionOptionCardHeaderAction
-        label={EQUIPMENT_CHANGE_PACKAGE_LABEL}
-        density="compact"
-        onClick={() => undefined}
-      />
-    ),
+    headerAction: {
+      label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
+      onClick: () => undefined,
+    },
     embeddedTone: 'panel',
     embedded: (
       <QuickNpcPackageCustomizationPanel

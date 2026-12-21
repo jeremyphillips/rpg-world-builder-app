@@ -30,7 +30,7 @@ export const FlatAndDisclosureRhythm: Story = {
         trailing={{
           kind: 'action',
           content: (
-            <Button variant="primary" type="button">
+            <Button variant="primary" type="button" size="xs">
               Select
             </Button>
           ),
@@ -48,7 +48,7 @@ export const FlatAndDisclosureRhythm: Story = {
         trailing={{
           kind: 'action',
           content: (
-            <Button variant="primary" type="button">
+            <Button variant="primary" type="button" size="xs">
               Add
             </Button>
           ),
@@ -142,7 +142,7 @@ export const DisclosureToggle: Story = {
           trailing={{
             kind: 'action',
             content: (
-              <Button variant="primary" type="button">
+              <Button variant="primary" type="button" size="xs">
                 Add
               </Button>
             ),
@@ -227,7 +227,7 @@ export const MetadataStatusComposition: Story = {
           trailing={{
             kind: 'action',
             content: (
-              <Button variant="primary" type="button">
+              <Button variant="primary" type="button" size="xs">
                 Add
               </Button>
             ),

@@ -34,6 +34,7 @@ export const UtilityAndOverflow: Story = {
               <Icon name="plus" size="owner" />
             </Button>
             <DetailOverflowMenu
+              triggerSize="icon-xs"
               triggerLabel="Actions for Dock Ward"
               actions={[
                 { id: 'view', label: 'View location', onSelect: () => undefined },

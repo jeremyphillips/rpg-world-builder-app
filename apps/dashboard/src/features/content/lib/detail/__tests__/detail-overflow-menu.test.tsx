@@ -10,6 +10,29 @@ import {
 } from '../../../monsters/lib/actions/list/monster-action-list-labels'
 import { MONSTER_MOVE_TO_LABEL } from '../../../monsters/lib/master-detail/monster-master-detail-labels'
 describe('DetailOverflowMenu', () => {
+  it('defaults the trigger to icon-md', () => {
+    render(
+      <DetailOverflowMenu
+        actions={[{ id: 'view', label: 'View', onSelect: vi.fn() }]}
+        triggerLabel="Actions"
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Actions' })).toHaveClass('ui-button--icon-md')
+  })
+
+  it('accepts compact icon-xs triggers for card and detail rows', () => {
+    render(
+      <DetailOverflowMenu
+        actions={[{ id: 'view', label: 'View', onSelect: vi.fn() }]}
+        triggerLabel="Row actions"
+        triggerSize="icon-xs"
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Row actions' })).toHaveClass('ui-button--icon-xs')
+  })
+
   it('returns null when actions are empty', () => {
     const { container } = render(<DetailOverflowMenu actions={[]} triggerLabel="Actions" />)
     expect(container).toBeEmptyDOMElement()

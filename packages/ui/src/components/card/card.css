@@ -188,6 +188,14 @@
     padding-inline: var(--ui-card-inset-inline);
   }
 
+  .ui-card .ui-card__header-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+  }
+
   .ui-card .ui-card__content {
     padding-inline: var(--ui-card-inset-inline);
     padding-block-end: var(--ui-card-inset-block);

@@ -96,6 +96,7 @@ export function FeatureTablesField({ formCtx }: FeatureTablesFieldProps) {
             onEdit={() => setModalState({ mode: 'edit', index, value: table })}
             overflowActions={
               <DetailOverflowMenu
+                triggerSize="icon-xs"
                 triggerLabel={`Actions for ${table.name}`}
                 actions={[
                   {

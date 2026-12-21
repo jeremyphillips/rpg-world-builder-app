@@ -19,8 +19,6 @@ import {
   ComboboxField,
   SharedFilterSelect,
   ConfirmDialog,
-  RowActionsMenu,
-  SelectionOptionCardHeaderAction,
   type ComboboxFieldOption,
   type RowActionMenuItem,
   Text,
@@ -400,6 +398,7 @@ function QuickNpcStartingEquipmentPackageSection({
         <StartingEquipmentOptionSummaryCard
           summary={selectedSummary}
           density="compact"
+          showChangePackage={false}
           onChangePackage={() => {
             setChooserFromDeclined(false)
             setIsPackageChooserExpanded(true)
@@ -413,26 +412,24 @@ function QuickNpcStartingEquipmentPackageSection({
               </Badge>
             ) : undefined
           }
-          headerEndSlot={
-            disclosureOpen ? null : (
-              <span className="flex items-center gap-1">
-                {canChangePackage ? (
-                  <SelectionOptionCardHeaderAction
-                    label={EQUIPMENT_CHANGE_PACKAGE_LABEL}
-                    density="compact"
-                    onClick={() => {
-                      setChooserFromDeclined(false)
-                      setIsPackageChooserExpanded(true)
-                    }}
-                  />
-                ) : null}
-                <RowActionsMenu
-                  triggerLabel={QUICK_NPC_PACKAGE_ACTIONS_LABEL}
-                  triggerSize="compact"
-                  items={menuItems}
-                />
-              </span>
-            )
+          headerAction={
+            disclosureOpen || !canChangePackage
+              ? undefined
+              : {
+                  label: EQUIPMENT_CHANGE_PACKAGE_LABEL,
+                  onClick: () => {
+                    setChooserFromDeclined(false)
+                    setIsPackageChooserExpanded(true)
+                  },
+                }
+          }
+          headerMenu={
+            disclosureOpen
+              ? undefined
+              : {
+                  triggerLabel: QUICK_NPC_PACKAGE_ACTIONS_LABEL,
+                  items: menuItems,
+                }
           }
           embedded={
             disclosureOpen ? (

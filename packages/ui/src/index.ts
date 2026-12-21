@@ -129,7 +129,9 @@ export {
   SelectionOptionCard,
   SelectionOptionCardHeaderAction,
   type SelectionOptionCardDensity,
+  type SelectionOptionCardHeaderActionDescriptor,
   type SelectionOptionCardHeaderActionProps,
+  type SelectionOptionCardHeaderMenuDescriptor,
   type SelectionOptionCardProps,
 } from './components/selection-option-card/selection-option-card.client'
 export {

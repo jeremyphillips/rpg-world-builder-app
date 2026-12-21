@@ -562,14 +562,16 @@ trailing
 never choose their own alignment. `meta` renders as muted `text-xs` before the control
 inside that same cell. It does not add a second cell.
 
-| Kind        | Type contract                                                                         | Cell                                     | Use                                                                                          |
-| ----------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `action`    | `content: ReactElement`, optional `meta`                                              | `band`                                   | Labeled commit — Add, Select, Edit, Release                                                  |
-| `utility`   | `content: ReactElement`, optional `meta`                                              | `full` (row-centered)                    | Remove, overflow menu, quantity stepper, icon edit                                           |
-| `indicator` | `variant: 'chevron'`, optional `meta`                                                 | `full`                                   | Destination chevrons                                                                         |
-| `indicator` | `variant: 'quantity'`, `format` `compact` \| `label` \| `additional`, optional `meta` | `band`                                   | `compact` is `×N` and `label` is `Qty N` (hidden at 1). `additional` is `+N`, including `+1` |
-| `indicator` | `variant: 'label'` (`label: string`)                                                  | `band`                                   | Value-only rows (for example `50 GP value`) with no control                                  |
-| `group`     | `primary: ReactElement`, structured `secondary`                                       | `band` (secondary inline before primary) | Commerce stacks (price/grant preview + Add or quantity stepper)                              |
+| Kind      | Type contract                            | Cell                  | Use                                                |
+| --------- | ---------------------------------------- | --------------------- | -------------------------------------------------- |
+| `action`  | `content: ReactElement`, optional `meta` | `band`                | Labeled commit — Add, Select, Edit, Release        |
+| `utility` | `content: ReactElement`, optional `meta` | `full` (row-centered) | Remove, overflow menu, quantity stepper, icon edit |
+
+Compact **`EntityCard`** and **`DetailEntityRow`** overflow menus pass `triggerSize="icon-xs"` on [`DetailOverflowMenu`](../src/features/content/lib/detail/detail-overflow-menu.tsx) so the ellipsis matches the title-line icon ladder. Master-detail editor chrome keeps the default `icon-md` trigger.
+| `indicator` | `variant: 'chevron'`, optional `meta` | `full` | Destination chevrons |
+| `indicator` | `variant: 'quantity'`, `format` `compact` \| `label` \| `additional`, optional `meta` | `band` | `compact` is `×N` and `label` is `Qty N` (hidden at 1). `additional` is `+N`, including `+1` |
+| `indicator` | `variant: 'label'` (`label: string`) | `band` | Value-only rows (for example `50 GP value`) with no control |
+| `group` | `primary: ReactElement`, structured `secondary` | `band` (secondary inline before primary) | Commerce stacks (price/grant preview + Add or quantity stepper) |
 
 `utility` also tightens the surface end edge (see [Edge geometry contract](#edge-geometry-contract)).
 A 36px stepper in a compact row grows the row through the slack gutters; heading and

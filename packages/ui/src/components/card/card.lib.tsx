@@ -2,6 +2,7 @@ import * as React from 'react'
 import { cn } from '../../lib/utils'
 import { renderNavigableLinkRoot } from '../navigation/navigable-link-root.lib'
 import { interactiveFocusVariants } from '../interactive-focus/interactive-focus.variants'
+import { CardHeaderRegionClient } from './card-header-region.client'
 import type { CardHeaderModel, CardProps } from './card.types'
 import {
   cardSurfaceVariants,
@@ -15,7 +16,17 @@ export function cardHasBody(children: React.ReactNode): boolean {
 
 export { composeRefs } from '../navigation/navigable-link-root.lib'
 
-function CardHeaderRegion({ header }: { header: CardHeaderModel }) {
+function CardHeaderRegion({
+  header,
+  density,
+}: {
+  header: CardHeaderModel
+  density: GenericCardDensity
+}) {
+  if (header.action) {
+    return <CardHeaderRegionClient header={header} density={density} />
+  }
+
   return (
     <div className="ui-card__header">
       <h3 className="ui-card__title">{header.title}</h3>
@@ -63,6 +74,7 @@ export function CardMedia({ leadMedia }: { leadMedia?: React.ReactNode }) {
 
 type DeclarativeInteriorProps = {
   header?: CardHeaderModel
+  density: GenericCardDensity
   footer?: React.ReactNode
   hasBody: boolean
   children?: React.ReactNode
@@ -72,6 +84,7 @@ type DeclarativeInteriorProps = {
 
 export function DeclarativeCardInterior({
   header,
+  density,
   footer,
   hasBody,
   children,
@@ -80,7 +93,7 @@ export function DeclarativeCardInterior({
 }: DeclarativeInteriorProps) {
   const main = (
     <>
-      {header ? <CardHeaderRegion header={header} /> : null}
+      {header ? <CardHeaderRegion header={header} density={density} /> : null}
       {hasBody ? <div className="ui-card__content">{children}</div> : null}
       {footer ? <div className="ui-card__footer">{footer}</div> : null}
     </>

@@ -217,6 +217,7 @@ export function SlotProgressionsField() {
               overflowActions={
                 isSeedSlotProgressionId(progression.id) ? undefined : (
                   <DetailOverflowMenu
+                    triggerSize="icon-xs"
                     triggerLabel={`Actions for ${progression.label}`}
                     actions={[
                       {

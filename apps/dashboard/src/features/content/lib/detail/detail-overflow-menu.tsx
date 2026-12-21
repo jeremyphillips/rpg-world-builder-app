@@ -33,28 +33,34 @@ function OverflowMenuItem({ action }: { action: DetailOverflowAction }) {
   )
 }
 
+export type DetailOverflowMenuTriggerSize = 'icon-xs' | 'icon-md'
+
 export type DetailOverflowMenuProps = {
   actions: readonly DetailOverflowMenuEntry[]
   triggerLabel: string
   triggerIcon?: 'horizontal' | 'vertical'
+  /** Compact card and detail-row hosts use `icon-xs`; editor chrome keeps the default `icon-md`. */
+  triggerSize?: DetailOverflowMenuTriggerSize
 }
 
 export function DetailOverflowMenu({
   actions,
   triggerLabel,
   triggerIcon = 'horizontal',
+  triggerSize = 'icon-md',
 }: DetailOverflowMenuProps) {
   if (actions.length === 0) {
     return null
   }
 
   const triggerAction = triggerIcon === 'vertical' ? 'overflowVertical' : 'overflow'
+  const triggerGlyphSize = triggerSize === 'icon-xs' ? 'owner' : 'md'
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-md" aria-label={triggerLabel}>
-          <ActionIcon action={triggerAction} size="md" />
+        <Button type="button" variant="ghost" size={triggerSize} aria-label={triggerLabel}>
+          <ActionIcon action={triggerAction} size={triggerGlyphSize} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -77,7 +77,11 @@ describe('StartingEquipmentOptionSummaryCard', () => {
         density="compact"
         onChangePackage={vi.fn()}
         description="Chain Mail and 4 GP."
-        headerEndSlot={<button type="button">Package actions</button>}
+        showChangePackage={false}
+        headerMenu={{
+          triggerLabel: 'Package actions',
+          items: [{ kind: 'action', id: 'test', label: 'Test action', onSelect: vi.fn() }],
+        }}
         titleAdornment={<span>Customized</span>}
         embedded={<p>Customize Starting Gold</p>}
       />,
@@ -86,7 +90,9 @@ describe('StartingEquipmentOptionSummaryCard', () => {
     expect(screen.getByText('Chain Mail and 4 GP.')).toBeInTheDocument()
     expect(screen.getByText('Customized')).toBeInTheDocument()
     expect(screen.getByText('Customize Starting Gold')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Package actions' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Package actions' })).toHaveClass(
+      'ui-button--icon-xs',
+    )
     expect(
       screen.queryByRole('button', { name: EQUIPMENT_CHANGE_PACKAGE_LABEL }),
     ).not.toBeInTheDocument()

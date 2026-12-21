@@ -133,7 +133,11 @@ function resolveExpandableRowEndSlot({
   ) : null
   const overflow =
     canManage && actions.length > 0 ? (
-      <DetailOverflowMenu actions={actions} triggerLabel={`Actions for ${row.item.name}`} />
+      <DetailOverflowMenu
+        actions={actions}
+        triggerSize="icon-xs"
+        triggerLabel={`Actions for ${row.item.name}`}
+      />
     ) : null
 
   if (addMenu && overflow) {
@@ -252,7 +256,13 @@ function resolveStructureRowEndSlot({
   }
 
   if (canManage && actions.length > 0) {
-    return <DetailOverflowMenu actions={actions} triggerLabel={`Actions for ${row.item.name}`} />
+    return (
+      <DetailOverflowMenu
+        actions={actions}
+        triggerSize="icon-xs"
+        triggerLabel={`Actions for ${row.item.name}`}
+      />
+    )
   }
 
   return undefined
@@ -405,7 +415,11 @@ function LocationChildRows({
             inset={inset}
             trailing={detailEntityRowUtilityTrailing(
               canManage ? (
-                <DetailOverflowMenu actions={actions} triggerLabel={`Actions for ${item.name}`} />
+                <DetailOverflowMenu
+                  actions={actions}
+                  triggerSize="icon-xs"
+                  triggerLabel={`Actions for ${item.name}`}
+                />
               ) : undefined,
             )}
           />

@@ -5,6 +5,7 @@ import { Slot } from '@radix-ui/react-slot'
 
 import { cn } from '../../lib/utils'
 import { Button } from '../button/button.client'
+import { RowActionsMenu, type RowActionMenuItem } from '../data-table/data-table.client'
 import {
   SelectionOptionCardAnatomy,
   SelectionOptionCardHeaderEyebrow,
@@ -23,6 +24,18 @@ import {
 } from './selection-option-card.lib'
 
 export type { SelectionOptionCardDensity } from './selection-option-card-anatomy.client'
+
+export type SelectionOptionCardHeaderActionDescriptor = {
+  label: string
+  onClick: () => void
+  ariaLabel?: string
+}
+
+export type SelectionOptionCardHeaderMenuDescriptor = {
+  items: RowActionMenuItem[]
+  triggerLabel: string
+  disabled?: boolean
+}
 
 /**
  * Static selected option card — same density scale as radio chooser cards.
@@ -43,7 +56,8 @@ export type SelectionOptionCardProps = {
   /** Renders a density-scaled eyebrow in the header row (preferred over raw `Eyebrow` in `headerStartSlot`). */
   headerEyebrow?: string
   headerEyebrowSize?: EyebrowVariantProps['size']
-  headerEndSlot?: ReactNode
+  headerAction?: SelectionOptionCardHeaderActionDescriptor
+  headerMenu?: SelectionOptionCardHeaderMenuDescriptor
   label: string
   /** Inline content after the title. Callers pass `SelectionOptionCardTitleMeta`. */
   titleAdornment?: ReactNode
@@ -60,15 +74,67 @@ export type SelectionOptionCardProps = {
   className?: string
 }
 
+function resolveSelectionOptionCardHeaderMenuTriggerSize(
+  density: SelectionOptionCardDensity,
+): 'default' | 'compact' {
+  return density === 'spacious' ? 'default' : 'compact'
+}
+
+function SelectionOptionCardHeaderEnd({
+  density,
+  headerAction,
+  headerMenu,
+}: {
+  density: SelectionOptionCardDensity
+  headerAction?: SelectionOptionCardHeaderActionDescriptor
+  headerMenu?: SelectionOptionCardHeaderMenuDescriptor
+}) {
+  if (!headerAction && !headerMenu) {
+    return null
+  }
+
+  const actionSize = resolveSelectionOptionCardHeaderActionSize(density)
+  const menuTriggerSize = resolveSelectionOptionCardHeaderMenuTriggerSize(density)
+
+  return (
+    <div className="ui-selection-option-card__header-action-slot">
+      <span className="flex items-center gap-1">
+        {headerAction ? (
+          <SelectionOptionCardHeaderAction
+            label={headerAction.label}
+            onClick={headerAction.onClick}
+            ariaLabel={headerAction.ariaLabel}
+            size={actionSize}
+          />
+        ) : null}
+        {headerMenu ? (
+          <RowActionsMenu
+            items={headerMenu.items}
+            triggerLabel={headerMenu.triggerLabel}
+            triggerSize={menuTriggerSize}
+            disabled={headerMenu.disabled}
+          />
+        ) : null}
+      </span>
+    </div>
+  )
+}
+
 function SelectionOptionCardHeaderRow({
   density = 'comfortable',
   headerEyebrow,
   headerEyebrowSize,
   headerStartSlot,
-  headerEndSlot,
+  headerAction,
+  headerMenu,
 }: Pick<
   SelectionOptionCardProps,
-  'density' | 'headerEyebrow' | 'headerEyebrowSize' | 'headerStartSlot' | 'headerEndSlot'
+  | 'density'
+  | 'headerEyebrow'
+  | 'headerEyebrowSize'
+  | 'headerStartSlot'
+  | 'headerAction'
+  | 'headerMenu'
 >) {
   const startSlot = headerEyebrow ? (
     <SelectionOptionCardHeaderEyebrow density={density} size={headerEyebrowSize}>
@@ -78,16 +144,22 @@ function SelectionOptionCardHeaderRow({
     headerStartSlot
   )
 
-  if (!startSlot && !headerEndSlot) {
+  const endSlot = (
+    <SelectionOptionCardHeaderEnd
+      density={density}
+      headerAction={headerAction}
+      headerMenu={headerMenu}
+    />
+  )
+
+  if (!startSlot && !headerAction && !headerMenu) {
     return null
   }
 
   return (
     <div className="ui-selection-option-card__header-row">
       {startSlot ? <div className="min-w-0">{startSlot}</div> : null}
-      {headerEndSlot ? (
-        <div className="ui-selection-option-card__header-action-slot">{headerEndSlot}</div>
-      ) : null}
+      {endSlot}
     </div>
   )
 }
@@ -96,8 +168,7 @@ export type SelectionOptionCardHeaderActionProps = {
   label: string
   onClick: () => void
   ariaLabel?: string
-  /** Match the parent card density — compact/comfortable use xs; spacious uses sm. */
-  density?: SelectionOptionCardDensity
+  size: 'xs' | 'sm'
 }
 
 /** Compact link action for the selection card header row. */
@@ -105,15 +176,13 @@ export function SelectionOptionCardHeaderAction({
   label,
   onClick,
   ariaLabel,
-  density = 'comfortable',
+  size,
 }: SelectionOptionCardHeaderActionProps) {
-  const buttonSize = resolveSelectionOptionCardHeaderActionSize(density)
-
   return (
     <Button
       type="button"
       variant="text"
-      size={buttonSize}
+      size={size}
       className="shrink-0"
       aria-label={ariaLabel}
       onClick={onClick}
@@ -132,7 +201,8 @@ export function SelectionOptionCard({
   headerStartSlot,
   headerEyebrow,
   headerEyebrowSize,
-  headerEndSlot,
+  headerAction,
+  headerMenu,
   label,
   titleAdornment,
   description,
@@ -144,13 +214,14 @@ export function SelectionOptionCard({
 }: SelectionOptionCardProps) {
   const Comp = asChild ? Slot : 'div'
   const headerRow =
-    headerStartSlot || headerEyebrow || headerEndSlot ? (
+    headerStartSlot || headerEyebrow || headerAction || headerMenu ? (
       <SelectionOptionCardHeaderRow
         density={density}
         headerEyebrow={headerEyebrow}
         headerEyebrowSize={headerEyebrowSize}
         headerStartSlot={headerStartSlot}
-        headerEndSlot={headerEndSlot}
+        headerAction={headerAction}
+        headerMenu={headerMenu}
       />
     ) : undefined
 

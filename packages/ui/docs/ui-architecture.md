@@ -245,6 +245,8 @@ Heading-line badge accessories use a parallel ladder with `Badge` sizes — see 
 
 Title-line icon actions use a different map: `resolveEntityRowInlineIconActionButtonSize` inside `@rpg/ui` (`compact` and `comfortable` → `icon-xs`, `spacious` → `icon-sm`). `RadioOptionCard` details is the current caller. That resolver is separate from labeled footer `resolveSurfaceActionButtonSize` and stays unexported until a consumer outside this package needs it.
 
+**Header-end labeled actions** on `SelectionOptionCard` and declarative `Card` `header.action` call `resolveSelectionOptionCardHeaderActionSize` (`compact` and `comfortable` → `xs`, `spacious` → `sm`). Callers pass label and click only — not `size` or a second `density`. `SelectionOptionCard` `headerMenu` reuses the title-line icon trigger map via `RowActionsMenu` `triggerSize`. **`md` is only for spacious footer/alert labels (`resolveSurfaceActionButtonSize`) and form submit** — not for compact/comfortable header-end text or trailing icon actions.
+
 ## Surface-relative borders
 
 Neutral border color has one recipe: `ui-border--subtle`, `ui-border--default`, and `ui-border--strong` ([border ladder](./design-tokens.md#border-ladder)). Each class mixes on the element’s `--surface-current` and publishes `--ui-border-color`. Width, style, side, and radius stay on the component. JSX one-offs use the Tailwind utilities (`border-border`, `border-border-subtle`), which mix on the element the same way. Do not add a second recipe.

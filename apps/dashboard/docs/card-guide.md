@@ -119,11 +119,11 @@ Source: [card-recipes.stories.tsx](../src/stories/card-recipes/card-recipes.stor
 
 Managers editing **overlay-participant** catalog content (classes, monsters, spells, species, feats, equipment, skill proficiencies) see a **`Campaign changes`** card in the edit shell **header notice** region when persisted campaign modifications exist (`customization.state === 'modified'`). The card is not shown for homebrew rows, unmodified system content, or pending form edits.
 
-| Region  | Owner                           | Copy / behavior                                                                             |
-| ------- | ------------------------------- | ------------------------------------------------------------------------------------------- |
-| Header  | `CampaignChangesCard` on `Card` | Title **Campaign changes**; description _This content has been modified for this campaign._ |
-| Summary | `formatCustomizationSummary`    | Approved five-category counts (values, items, reorders, adds, removes); zeros omitted       |
-| Footer  | `Review changes`                | Opens the shared [`CampaignChangesDrawer`](./drawer-shell.md#campaign-changes-drawer)       |
+| Region  | Owner                           | Copy / behavior                                                                                                                                                                                                                                     |
+| ------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header  | `CampaignChangesCard` on `Card` | Title **Campaign changes**; description _This content has been modified for this campaign._; **`Review changes`** in `header.action` at compact header-end size (`xs`) — opens [`CampaignChangesDrawer`](./drawer-shell.md#campaign-changes-drawer) |
+| Summary | `formatCustomizationSummary`    | Approved five-category counts (values, items, reorders, adds, removes); zeros omitted                                                                                                                                                               |
+| Footer  | —                               | No footer action on this card                                                                                                                                                                                                                       |
 
 Composition reference: dashboard Storybook **Content / Customization** (`customization-compositions.stories.tsx`). Tests: `customization-compositions.test.tsx`, `customization-acceptance-matrix.test.tsx`.
 

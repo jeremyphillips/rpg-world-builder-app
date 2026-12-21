@@ -244,6 +244,7 @@ export function EntityRowListRow(props: EntityRowListRowProps) {
             content: (
               <DetailOverflowMenu
                 actions={actions}
+                triggerSize="icon-xs"
                 triggerLabel={resolveEntityRowListOverflowTriggerLabel(heading, menu?.label)}
                 triggerIcon={overflowTriggerIcon}
               />

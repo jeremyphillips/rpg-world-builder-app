@@ -20,6 +20,7 @@ export const Default: Story = {
     onEdit: () => undefined,
     overflowActions: (
       <DetailOverflowMenu
+        triggerSize="icon-xs"
         triggerLabel="Actions for Rage"
         actions={[
           {
