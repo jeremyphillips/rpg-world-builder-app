@@ -112,6 +112,7 @@ describe('cell parsing', () => {
     expect(parseSlotCountCellStrict('1.5')).toEqual({ kind: 'invalid' })
     expect(parseSlotCountCellStrict('-1')).toEqual({ kind: 'invalid' })
     expect(parseSlotCountCellStrict('')).toEqual({ kind: 'blank' })
+    expect(parseSlotCountCellStrict('1,234')).toEqual({ kind: 'value', value: 1234 })
   })
 
   it('classifies pact zero pairs and incomplete drafts', () => {

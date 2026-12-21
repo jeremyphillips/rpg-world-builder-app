@@ -1,5 +1,6 @@
 import type { ProgressionExtension } from '../../../vocab/spell/progression-extension'
 import { ABSOLUTE_MAX_CHARACTER_LEVEL } from '../../../primitives/level'
+import { parseGroupedNumber } from '../../../primitives/number-format'
 import { validateExtendedMaxLevel } from '../../campaign-level-validation'
 
 import { normalizeSlotCounts } from './lookup'
@@ -180,8 +181,8 @@ export type ParseSlotCountCellResult =
 /** Strict parse for slot builder cells — rejects non-integers and negatives before coercion. */
 export function parseSlotCountCellStrict(raw: string | undefined): ParseSlotCountCellResult {
   if (raw === undefined || raw.trim() === '') return { kind: 'blank' }
-  const parsed = Number(raw.replace(/,/g, ''))
-  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0) {
+  const parsed = parseGroupedNumber(raw)
+  if (parsed === undefined || !Number.isInteger(parsed) || parsed < 0) {
     return { kind: 'invalid' }
   }
   return { kind: 'value', value: parsed }
