@@ -3,11 +3,21 @@ import { formatFieldMessage, getSlotProgressionKindLabel } from '@rpg/contracts'
 import { loadSpellcastingProgressionSeed } from '@rpg/catalog/spellcasting-progressions'
 
 import {
+  SLOT_PROGRESSION_PREVIEW_HINT_BY_EXTENSION,
+  slotProgressionsStructurallyEqual,
+} from '@rpg/contracts'
+
+import {
+  applySlotProgressionDraft,
   buildLeveledSlotProgressionDraft,
   buildPactSlotProgressionDraft,
+  buildSlotProgressionDraft,
+  buildSlotProgressionHostConfig,
   createCustomSlotProgression,
+  createSlotProgressionBuilderSession,
   defaultSlotProgressionRecovery,
   mapLeveledSlotProgressionDraftToRows,
+  mapSlotProgressionDraftToRows,
   resolveLeveledSlotFixedColumns,
   resolvePactSlotFixedColumns,
   validateLeveledSlotProgressionDraft,
@@ -123,6 +133,20 @@ describe('validatePactSlotProgressionDraft', () => {
 })
 
 describe('mapLeveledSlotProgressionDraftToRows', () => {
+  it('persists explicit single-zero grants from draft cells', () => {
+    const draft = buildLeveledSlotProgressionDraft({
+      label: 'Demo',
+      effectiveMaxLevel: 3,
+    })
+    draft.authoredLevels = [2]
+    draft.rows[1] = {
+      ...draft.rows[1]!,
+      cells: { ...draft.rows[1]!.cells, 'slot-level-1': '0' },
+    }
+
+    expect(mapLeveledSlotProgressionDraftToRows(draft)).toEqual([{ level: 2, slots: [0] }])
+  })
+
   it('normalizes trailing zero slot columns on save mapping', () => {
     const draft = buildLeveledSlotProgressionDraft({
       label: getSlotProgressionKindLabel('full-caster'),
@@ -142,12 +166,201 @@ describe('mapLeveledSlotProgressionDraftToRows', () => {
         'slot-level-3': '0',
       },
     }
+    draft.authoredLevels = [1]
 
     expect(mapLeveledSlotProgressionDraftToRows(draft)[0]).toEqual({ level: 1, slots: [2] })
   })
 })
 
+describe('applySlotProgressionDraft and draft round-trip', () => {
+  it('maps only authored sparse levels from draft rows', () => {
+    const session = createSlotProgressionBuilderSession({
+      progression: {
+        id: 'custom:demo',
+        label: 'Demo',
+        kind: 'leveled',
+        extension: 'carryForward',
+        recovery: { minimumRest: 'long' },
+        rows: [],
+      },
+      frozenEffectiveMaxLevel: 5,
+      maxCharacterLevel: 20,
+    })
+    const draft = buildLeveledSlotProgressionDraft({
+      label: 'Demo',
+      effectiveMaxLevel: 5,
+    })
+    draft.authoredLevels = [1, 3]
+    draft.rows[0] = {
+      ...draft.rows[0]!,
+      cells: { ...draft.rows[0]!.cells, 'slot-level-1': '2' },
+    }
+    draft.rows[2] = {
+      ...draft.rows[2]!,
+      cells: { ...draft.rows[2]!.cells, 'slot-level-1': '3' },
+    }
+
+    expect(mapSlotProgressionDraftToRows(session.progression, draft)).toEqual([
+      { level: 1, slots: [2] },
+      { level: 3, slots: [3] },
+    ])
+
+    const applied = applySlotProgressionDraft(session.progression, draft, session)
+    expect(applied.rows).toEqual([
+      { level: 1, slots: [2] },
+      { level: 3, slots: [3] },
+    ])
+  })
+
+  it('round-trips an authored explicit zero through apply and draft rebuild', () => {
+    const session = createSlotProgressionBuilderSession({
+      progression: {
+        id: 'custom:demo',
+        label: 'Demo',
+        kind: 'leveled',
+        extension: 'carryForward',
+        recovery: { minimumRest: 'long' },
+        rows: [],
+      },
+      frozenEffectiveMaxLevel: 5,
+      maxCharacterLevel: 20,
+    })
+    const draft = buildLeveledSlotProgressionDraft({
+      label: 'Demo',
+      effectiveMaxLevel: 5,
+    })
+    draft.authoredLevels = [2]
+    draft.rows[1] = {
+      ...draft.rows[1]!,
+      cells: { ...draft.rows[1]!.cells, 'slot-level-1': '0' },
+    }
+
+    const applied = applySlotProgressionDraft(session.progression, draft, session)
+    expect(applied.rows).toEqual([{ level: 2, slots: [0] }])
+
+    const reopened = buildSlotProgressionDraft(applied, {
+      frozenEffectiveMaxLevel: 5,
+      maxCharacterLevel: 20,
+    })
+    expect(reopened.authoredLevels).toEqual([2])
+    expect(reopened.rows[1]?.cells['slot-level-1']).toBe('0')
+  })
+})
+
+describe('buildSlotProgressionHostConfig', () => {
+  it('exposes carry-forward preview copy and applies override/revert mutations', () => {
+    const progression = {
+      id: 'custom:demo',
+      label: 'Demo',
+      kind: 'leveled' as const,
+      extension: 'carryForward' as const,
+      recovery: { minimumRest: 'long' as const },
+      rows: [{ level: 1, slots: [2] }],
+    }
+    const session = createSlotProgressionBuilderSession({
+      progression,
+      frozenEffectiveMaxLevel: 3,
+      maxCharacterLevel: 20,
+    })
+    const config = buildSlotProgressionHostConfig(session)
+    expect(config.previewHint).toBe(SLOT_PROGRESSION_PREVIEW_HINT_BY_EXTENSION.carryForward)
+
+    const draft = buildSlotProgressionDraft(progression, {
+      frozenEffectiveMaxLevel: 3,
+      maxCharacterLevel: 20,
+    })
+    const level2RowIndex = draft.rows.findIndex((row) => row.level === '2')
+    expect(level2RowIndex).toBeGreaterThanOrEqual(0)
+
+    const overrideMutation = config.resolveRowRestoreMutation?.({
+      draft,
+      rowIndex: level2RowIndex,
+      level: 2,
+      restoreAction: { kind: 'override', ariaLabel: '', tooltip: '' },
+    })
+    expect(overrideMutation).toEqual({
+      authoredLevels: [1, 2],
+      cells: expect.objectContaining({ 'slot-level-1': '2' }),
+    })
+
+    const authoredDraft = {
+      ...draft,
+      authoredLevels: [1, 2],
+      rows: draft.rows.map((row, index) =>
+        index === level2RowIndex ? { ...row, cells: { ...row.cells, 'slot-level-1': '4' } } : row,
+      ),
+    }
+
+    const revertMutation = config.resolveRowRestoreMutation?.({
+      draft: authoredDraft,
+      rowIndex: level2RowIndex,
+      level: 2,
+      restoreAction: { kind: 'revert', ariaLabel: '', tooltip: '' },
+    })
+    expect(revertMutation).toEqual({
+      authoredLevels: [1],
+      cells: Object.fromEntries(draft.columns.map((column) => [column.key, ''])),
+    })
+  })
+
+  it('surfaces inherited slot placeholders for read-only rows via cell presentation', () => {
+    const progression = {
+      id: 'custom:demo',
+      label: 'Demo',
+      kind: 'leveled' as const,
+      extension: 'carryForward' as const,
+      recovery: { minimumRest: 'long' as const },
+      rows: [{ level: 1, slots: [2] }],
+    }
+    const session = createSlotProgressionBuilderSession({
+      progression,
+      frozenEffectiveMaxLevel: 3,
+      maxCharacterLevel: 20,
+    })
+    const config = buildSlotProgressionHostConfig(session)
+    const draft = buildSlotProgressionDraft(progression, {
+      frozenEffectiveMaxLevel: 3,
+      maxCharacterLevel: 20,
+    })
+    const level2RowIndex = draft.rows.findIndex((row) => row.level === '2')
+
+    const presentation = config.resolveCellPresentation?.({
+      draft,
+      rowIndex: level2RowIndex,
+      level: 2,
+      columnKey: 'slot-level-1',
+      draftValue: '',
+    })
+    expect(presentation).toEqual({ readOnly: true, placeholder: '2' })
+  })
+})
+
+describe('slotProgressionsStructurallyEqual', () => {
+  it('reports equal when slot progression lists match', () => {
+    const left = [createCustomSlotProgression({ id: 'custom:a', label: 'A', kind: 'leveled' })]
+    const right = [createCustomSlotProgression({ id: 'custom:a', label: 'A', kind: 'leveled' })]
+    expect(slotProgressionsStructurallyEqual(left, right)).toBe(true)
+  })
+})
+
 describe('createCustomSlotProgression', () => {
+  it('starts without authored rows', () => {
+    expect(
+      createCustomSlotProgression({
+        id: 'custom:empty',
+        label: 'Empty',
+        kind: 'leveled',
+      }).rows,
+    ).toEqual([])
+    expect(
+      createCustomSlotProgression({
+        id: 'custom:pact-empty',
+        label: 'Empty pact',
+        kind: 'pact',
+      }).rows,
+    ).toEqual([])
+  })
+
   it('defaults recovery by progression kind', () => {
     expect(
       createCustomSlotProgression({

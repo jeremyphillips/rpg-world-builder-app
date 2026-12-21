@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react'
+import { useId, useState } from 'react'
 import { useController, useFormContext, useWatch } from 'react-hook-form'
 import {
   ActionButton,
@@ -6,6 +6,7 @@ import {
   ConfirmDialog,
   Panel,
   SelectField,
+  Text,
   TextField,
   cn,
   fieldAnatomyStackVariants,
@@ -16,25 +17,28 @@ import type { SlotProgression } from '@rpg/contracts'
 
 import { TableBuilderModal } from '@/lib/table-builder/ui'
 import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
+import type { TableBuilderHostConfig } from '@/lib/table-builder/domain'
 import { DetailOverflowMenu, FeatureTableRow } from '@/features/content'
 
 import {
   applySlotProgressionDraft,
   applySlotProgressionRecovery,
-  buildLeveledSlotProgressionHostConfig,
-  buildPactSlotProgressionHostConfig,
   buildSlotProgressionDraft,
+  buildSlotProgressionHostConfig,
   createCustomSlotProgression,
+  createSlotProgressionBuilderSession,
   defaultSlotProgressionRecovery,
   formatSlotProgressionMetadata,
+  resolveSlotProgressionBuilderCapContext,
   SLOT_PROGRESSION_RECOVERY_OPTIONS,
+  SLOT_PROGRESSION_SECTION_CAPTION,
+  slotProgressionsStructurallyEqual,
+  type SlotProgressionBuilderSession,
   type SlotProgressionTableKind,
 } from '../lib/rules/character-configuration/slot-progression-field.lib'
-import { buildEffectiveMaxLevel } from '../lib/rules/character-configuration/xp-thresholds-field.lib'
-import {
-  isSeedSlotProgressionId,
-  type SpellcastingProgressionFormState,
-} from '../lib/rules/character-configuration/spellcasting-progression-form-values'
+import type { SpellcastingProgressionFormState } from '../lib/rules/character-configuration/spellcasting-progression-form-values'
+import { isSeedSlotProgressionId } from '../lib/rules/character-configuration/spellcasting-progression-form-values'
+
 type SlotModalState =
   | { mode: 'edit'; id: string }
   | { mode: 'create'; label: string; kind: SlotProgressionTableKind }
@@ -44,6 +48,13 @@ type SpellcastingRulesFormSlice = SpellcastingProgressionFormState & {
   extendedProgressionEnabled: boolean
   extendedMaxLevel?: number
   extendedTierName?: string
+}
+
+type FrozenSlotBuilderSession = {
+  modalState: SlotModalState
+  builderSession: SlotProgressionBuilderSession
+  hostConfig: TableBuilderHostConfig
+  initialDraft: TableBuilderFormValues
 }
 
 function slugifyId(label: string): string {
@@ -62,9 +73,6 @@ export function SlotProgressionsField() {
   const form = useFormContext<SpellcastingRulesFormSlice>()
   const size = useFieldPresentationSize()
 
-  // useController (not useWatch) so the path registers with react-hook-form:
-  // the schema Form shell mounts with `shouldUnregister: true`, and unregistered
-  // paths are dropped from live form values — seeded records would never render.
   const {
     field: { value: slotProgressionsValue },
   } = useController({ control: form.control, name: 'slotProgressions' })
@@ -76,84 +84,102 @@ export function SlotProgressionsField() {
   const extendedTierName = useWatch({ control: form.control, name: 'extendedTierName' })
 
   const [modalState, setModalState] = useState<SlotModalState | null>(null)
+  const [frozenBuilder, setFrozenBuilder] = useState<FrozenSlotBuilderSession | null>(null)
   const [createLabelDraft, setCreateLabelDraft] = useState('')
   const [createKindDraft, setCreateKindDraft] = useState<SlotProgressionTableKind>('leveled')
   const [createRecoveryDraft, setCreateRecoveryDraft] = useState<RestKind>('long')
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
 
-  const effectiveMaxLevel = buildEffectiveMaxLevel({
+  const capContext = resolveSlotProgressionBuilderCapContext({
     maxCharacterLevel,
     extendedProgressionEnabled,
     extendedMaxLevel,
+    extendedTierName: typeof extendedTierName === 'string' ? extendedTierName : undefined,
   })
 
-  const extendedTierNameValue = typeof extendedTierName === 'string' ? extendedTierName : undefined
+  const effectiveMaxLevel = capContext.ok ? capContext.effectiveMaxLevel : maxCharacterLevel
 
-  const activeProgression =
-    modalState?.mode === 'edit'
-      ? slotProgressions.find((entry) => entry.id === modalState.id)
-      : modalState?.mode === 'create'
-        ? createCustomSlotProgression({
-            id: 'draft',
-            label: modalState.label,
-            kind: modalState.kind,
-            recovery: { minimumRest: createRecoveryDraft },
-          })
-        : undefined
+  const extendedMaxLevelFieldState = form.getFieldState('extendedMaxLevel', form.formState)
+  const extendedTierFieldState = form.getFieldState('extendedTierName', form.formState)
+  const showCapCaption =
+    extendedProgressionEnabled &&
+    !capContext.ok &&
+    extendedMaxLevelFieldState.error === undefined &&
+    extendedTierFieldState.error === undefined
 
-  const hostConfig = useMemo(() => {
-    if (activeProgression === undefined) return undefined
-    const hostInput = {
-      effectiveMaxLevel,
+  function setSlotProgressions(next: SlotProgression[], shouldDirty: boolean) {
+    if (slotProgressionsStructurallyEqual(slotProgressions, next)) return
+    form.setValue('slotProgressions', next, { shouldDirty })
+  }
+
+  function openSlotBuilder(state: SlotModalState, progression: SlotProgression) {
+    if (!capContext.ok) return
+
+    const builderSession = createSlotProgressionBuilderSession({
+      progression,
+      frozenEffectiveMaxLevel: capContext.effectiveMaxLevel,
       maxCharacterLevel,
-      extendedTierName: extendedTierNameValue,
-    }
-    return activeProgression.kind === 'pact'
-      ? buildPactSlotProgressionHostConfig(hostInput)
-      : buildLeveledSlotProgressionHostConfig(hostInput)
-  }, [activeProgression, effectiveMaxLevel, maxCharacterLevel, extendedTierNameValue])
-
-  const initialDraft = useMemo(() => {
-    if (activeProgression === undefined) return undefined
-    return buildSlotProgressionDraft(activeProgression, {
-      effectiveMaxLevel,
-      maxCharacterLevel,
-      extendedTierName: extendedTierNameValue,
+      extendedTierName: capContext.extendedTierName,
+      requirePositiveGrant: state.mode === 'create',
     })
-  }, [activeProgression, effectiveMaxLevel, maxCharacterLevel, extendedTierNameValue])
 
-  function setSlotProgressions(next: SlotProgression[]) {
-    form.setValue('slotProgressions', next, { shouldDirty: true })
+    setFrozenBuilder({
+      modalState: state,
+      builderSession,
+      hostConfig: buildSlotProgressionHostConfig(builderSession),
+      initialDraft: buildSlotProgressionDraft(progression, {
+        frozenEffectiveMaxLevel: capContext.effectiveMaxLevel,
+        maxCharacterLevel,
+        extendedTierName: capContext.extendedTierName,
+      }),
+    })
+    setModalState(state)
   }
 
   function updateProgressionRecovery(id: string, minimumRest: RestKind) {
+    const current = slotProgressions.find((entry) => entry.id === id)
+    if (current === undefined || current.recovery.minimumRest === minimumRest) return
+
     setSlotProgressions(
       slotProgressions.map((entry) =>
         entry.id === id ? applySlotProgressionRecovery(entry, { minimumRest }) : entry,
       ),
+      true,
     )
   }
 
   function handleSaveDraft(draft: TableBuilderFormValues) {
-    if (modalState?.mode === 'edit') {
-      const current = slotProgressions.find((entry) => entry.id === modalState.id)
+    if (frozenBuilder === null) return
+
+    if (frozenBuilder.modalState.mode === 'edit') {
+      const current = slotProgressions.find((entry) => entry.id === frozenBuilder.modalState.id)
       if (current === undefined) return
-      const next = slotProgressions.map((entry) =>
-        entry.id === modalState.id ? applySlotProgressionDraft(current, draft) : entry,
+      const nextProgression = applySlotProgressionDraft(
+        current,
+        draft,
+        frozenBuilder.builderSession,
       )
-      setSlotProgressions(next)
+      const next = slotProgressions.map((entry) =>
+        entry.id === frozenBuilder.modalState.id ? nextProgression : entry,
+      )
+      setSlotProgressions(next, true)
       return
     }
 
-    if (modalState?.mode === 'create') {
+    if (frozenBuilder.modalState.mode === 'create') {
       const created = createCustomSlotProgression({
-        id: `custom:${slugifyId(modalState.label)}`,
-        label: modalState.label,
-        kind: modalState.kind,
+        id: `custom:${slugifyId(frozenBuilder.modalState.label)}`,
+        label: frozenBuilder.modalState.label,
+        kind: frozenBuilder.modalState.kind,
         recovery: { minimumRest: createRecoveryDraft },
       })
-      setSlotProgressions([...slotProgressions, applySlotProgressionDraft(created, draft)])
+      const nextProgression = applySlotProgressionDraft(
+        created,
+        draft,
+        frozenBuilder.builderSession,
+      )
+      setSlotProgressions([...slotProgressions, nextProgression], true)
     }
   }
 
@@ -161,13 +187,27 @@ export function SlotProgressionsField() {
     const label = createLabelDraft.trim()
     if (label === '') return
     setShowCreateForm(false)
-    setModalState({ mode: 'create', label, kind: createKindDraft })
+    const shell = createCustomSlotProgression({
+      id: 'draft',
+      label,
+      kind: createKindDraft,
+      recovery: { minimumRest: createRecoveryDraft },
+    })
+    openSlotBuilder({ mode: 'create', label, kind: createKindDraft }, shell)
     setCreateLabelDraft('')
   }
 
   function handleDelete(id: string) {
-    setSlotProgressions(slotProgressions.filter((entry) => entry.id !== id))
+    setSlotProgressions(
+      slotProgressions.filter((entry) => entry.id !== id),
+      true,
+    )
     setConfirmDeleteId(null)
+  }
+
+  function closeModal() {
+    setModalState(null)
+    setFrozenBuilder(null)
   }
 
   return (
@@ -191,6 +231,11 @@ export function SlotProgressionsField() {
             </ActionButton>
           }
         />
+        {showCapCaption ? (
+          <Text variant="caption" as="p">
+            {SLOT_PROGRESSION_SECTION_CAPTION}
+          </Text>
+        ) : null}
         <div className="flex flex-col gap-2">
           {slotProgressions.map((progression) => (
             <FeatureTableRow
@@ -199,7 +244,11 @@ export function SlotProgressionsField() {
               metadata={formatSlotProgressionMetadata(progression, effectiveMaxLevel)}
               typeLabel={progression.kind === 'pact' ? 'Pact' : 'Leveled'}
               editLabel="Edit table"
-              onEdit={() => setModalState({ mode: 'edit', id: progression.id })}
+              onEdit={() => {
+                if (capContext.ok) {
+                  openSlotBuilder({ mode: 'edit', id: progression.id }, progression)
+                }
+              }}
               description={
                 <SelectField
                   id={`${progression.id}-recovery`}
@@ -297,14 +346,15 @@ export function SlotProgressionsField() {
         </Panel>
       ) : null}
 
-      {modalState && hostConfig && initialDraft ? (
+      {modalState && frozenBuilder ? (
         <TableBuilderModal
+          key={`${frozenBuilder.modalState.mode}-${frozenBuilder.modalState.mode === 'edit' ? frozenBuilder.modalState.id : frozenBuilder.modalState.label}`}
           open
           mode={modalState.mode === 'create' ? 'create' : 'edit'}
-          config={hostConfig}
-          initialDraft={initialDraft}
+          config={frozenBuilder.hostConfig}
+          initialDraft={frozenBuilder.initialDraft}
           onOpenChange={(open) => {
-            if (!open) setModalState(null)
+            if (!open) closeModal()
           }}
           onSaveDraft={handleSaveDraft}
         />

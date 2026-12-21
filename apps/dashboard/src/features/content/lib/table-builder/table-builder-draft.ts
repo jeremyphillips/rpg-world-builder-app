@@ -67,6 +67,8 @@ export type TableBuilderFormValues = {
   name: string
   columns: TableBuilderColumnDraft[]
   rows: TableBuilderRowDraft[]
+  /** Slot progression host — explicit character levels with authored cell data. */
+  authoredLevels?: number[]
 }
 
 export function createTableBuilderColumnKey(): string {

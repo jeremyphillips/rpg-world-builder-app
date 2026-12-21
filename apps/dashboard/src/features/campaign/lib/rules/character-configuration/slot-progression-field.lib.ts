@@ -11,6 +11,29 @@ import {
   type LeveledSlotRow,
   type PactSlotRow,
   type SlotProgression,
+  buildAuthoredLevelsFromProgressionRows,
+  classifyPactCellDraftPair,
+  formatResolvedSlotCellPlaceholder,
+  leveledRowHasPositiveGrant,
+  mergeAuthoredSlotRowsWithDormant,
+  normalizeAuthoredLeveledSlotStorage,
+  normalizeAuthoredLeveledSlotRowFromDraft,
+  normalizeAuthoredPactSlotRowFromDraft,
+  pactRowHasPositiveGrant,
+  parseSlotCountCellStrict,
+  resolveSlotProgressionEditorRowState,
+  resolveSlotProgressionRestoreAction,
+  resolveSlotProgressionValuesNotice,
+  slotProgressionRestoreActionLabel,
+  sparseSlotProgressionForResolve,
+  SLOT_PROGRESSION_PREVIEW_HINT_BY_EXTENSION,
+  SLOT_PROGRESSION_SECTION_CAPTION,
+  spellcastingProgressionValidationMessages,
+  resolveSlotProgressionBuilderCap,
+  type ResolveSlotProgressionBuilderCapInput,
+  validateMergedSlotProgressionRows,
+  slotProgressionsStructurallyEqual,
+  resolveSlotRowAtLevel,
 } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
@@ -24,6 +47,7 @@ import {
   type TableBuilderFixedColumnDefinition,
   type TableBuilderFormValues,
   type TableBuilderHostConfig,
+  type TableBuilderRowRestoreAction,
 } from '@/lib/table-builder/domain'
 import { buildAllowedLevels } from './xp-thresholds-field.lib'
 
@@ -34,7 +58,19 @@ export const PACT_SLOT_LEVEL_COLUMN_KEY = 'pact-slot-level'
 export const PACT_SLOT_COUNT_COLUMN_LABEL = 'Slots'
 export const PACT_SLOT_LEVEL_COLUMN_LABEL = 'Slot level'
 
+export const SLOT_PROGRESSION_VALUES_HINT =
+  'Override a level to enter slot counts. Inherited levels show carried values until you override them.'
+
 export type SlotProgressionTableKind = Extract<SlotProgression['kind'], 'leveled' | 'pact'>
+
+export type SlotProgressionBuilderSession = {
+  progression: SlotProgression
+  frozenEffectiveMaxLevel: number
+  maxCharacterLevel: number
+  extendedTierName?: string
+  dormantRows: SlotProgression['rows']
+  requirePositiveGrant: boolean
+}
 
 /** Data-derived fixed columns for leveled slot matrices (1st–9th). */
 export function resolveLeveledSlotFixedColumns(): readonly TableBuilderFixedColumnDefinition[] {
@@ -73,12 +109,20 @@ export function resolveSlotProgressionFixedColumns(
   return kind === 'leveled' ? resolveLeveledSlotFixedColumns() : resolvePactSlotFixedColumns()
 }
 
+export function resolveSlotProgressionBuilderCapContext(
+  input: ResolveSlotProgressionBuilderCapInput,
+) {
+  return resolveSlotProgressionBuilderCap(input)
+}
+
+export { SLOT_PROGRESSION_SECTION_CAPTION }
+
 function resolveSlotProgressionExtendedProgression(input: {
-  effectiveMaxLevel: number
+  frozenEffectiveMaxLevel: number
   maxCharacterLevel: number
   extendedTierName?: string
 }): TableBuilderExtendedProgression | undefined {
-  if (input.effectiveMaxLevel <= input.maxCharacterLevel) return undefined
+  if (input.frozenEffectiveMaxLevel <= input.maxCharacterLevel) return undefined
   const tierName = input.extendedTierName?.trim()
   if (!tierName) return undefined
   return {
@@ -87,48 +131,48 @@ function resolveSlotProgressionExtendedProgression(input: {
   }
 }
 
-function parseSlotCountCellDraft(raw: TableBuilderCellDraft | undefined): number {
-  if (raw === undefined || isTableBuilderCellBlank(raw) || typeof raw !== 'string') return 0
-  const parsed = Number(raw.replace(/,/g, ''))
-  if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0) return 0
-  return parsed
+function authoredLevelSet(draft: TableBuilderFormValues): Set<number> {
+  return new Set(draft.authoredLevels ?? [])
 }
 
-function draftToLeveledSlotRows(draft: TableBuilderFormValues): LeveledSlotRow[] {
-  const columnKeys = draft.columns.map((column) => column.key)
-
-  return draft.rows
-    .map((row) => {
-      const level = parseLevelDraft(row.level ?? '')
-      if (level === undefined) return null
-      const slots = columnKeys.map((key) => parseSlotCountCellDraft(row.cells[key]))
-      return { level, slots }
-    })
-    .filter((row): row is LeveledSlotRow => row !== null)
-    .sort((left, right) => left.level - right.level)
+function columnSemanticKeys(draft: TableBuilderFormValues): string[] {
+  return draft.columns.map((column) => column.key)
 }
 
-function draftToPactSlotRows(draft: TableBuilderFormValues): PactSlotRow[] {
-  const slotCountKey = draft.columns.find(
-    (column) => column.key === PACT_SLOT_COUNT_COLUMN_KEY,
-  )?.key
-  const slotLevelKey = draft.columns.find(
-    (column) => column.key === PACT_SLOT_LEVEL_COLUMN_KEY,
-  )?.key
-  if (slotCountKey === undefined || slotLevelKey === undefined) return []
+function mapAuthoredRowsFromDraft(
+  progression: SlotProgression,
+  draft: TableBuilderFormValues,
+): LeveledSlotRow[] | PactSlotRow[] {
+  const levels = authoredLevelSet(draft)
+  const keys = columnSemanticKeys(draft)
 
-  return draft.rows
-    .map((row) => {
-      const level = parseLevelDraft(row.level ?? '')
-      if (level === undefined) return null
-      return {
-        level,
-        slotCount: parseSlotCountCellDraft(row.cells[slotCountKey]),
-        slotLevel: parseSlotCountCellDraft(row.cells[slotLevelKey]),
-      }
-    })
-    .filter((row): row is PactSlotRow => row !== null)
-    .sort((left, right) => left.level - right.level)
+  const rows: Array<LeveledSlotRow | PactSlotRow> = []
+  for (const row of draft.rows) {
+    const level = parseLevelDraft(row.level ?? '')
+    if (level === undefined || !levels.has(level)) continue
+
+    if (progression.kind === 'pact') {
+      const cells = Object.fromEntries(
+        Object.entries(row.cells).map(([key, value]) => [
+          key,
+          typeof value === 'string' ? value : undefined,
+        ]),
+      )
+      const normalized = normalizeAuthoredPactSlotRowFromDraft(level, cells)
+      if (normalized !== 'invalid') rows.push(normalized)
+      continue
+    }
+
+    const cells = Object.fromEntries(
+      Object.entries(row.cells).map(([key, value]) => [
+        key,
+        typeof value === 'string' ? value : undefined,
+      ]),
+    )
+    rows.push(normalizeAuthoredLeveledSlotRowFromDraft(level, keys, cells))
+  }
+
+  return rows.sort((left, right) => left.level - right.level)
 }
 
 type CollectedRefinementIssue = {
@@ -257,10 +301,166 @@ function mapPactSlotIssueToFormPath(
   return null
 }
 
+function validateAuthoredCellDrafts(
+  progression: SlotProgression,
+  draft: TableBuilderFormValues,
+): TableBuilderDraftValidationResult {
+  const levels = authoredLevelSet(draft)
+  const errors: Array<{ path: string; message: string }> = []
+
+  draft.rows.forEach((row, rowIndex) => {
+    const level = parseLevelDraft(row.level ?? '')
+    if (level === undefined || !levels.has(level)) return
+
+    if (progression.kind === 'pact') {
+      const countRaw = row.cells[PACT_SLOT_COUNT_COLUMN_KEY]
+      const levelRaw = row.cells[PACT_SLOT_LEVEL_COLUMN_KEY]
+      const countString = typeof countRaw === 'string' ? countRaw : undefined
+      const levelString = typeof levelRaw === 'string' ? levelRaw : undefined
+
+      if (parseSlotCountCellStrict(countString).kind === 'invalid') {
+        errors.push({
+          path: `rows.${rowIndex}.cells.${PACT_SLOT_COUNT_COLUMN_KEY}`,
+          message: spellcastingProgressionValidationMessages.slotCellInvalidNumber(),
+        })
+      }
+      if (parseSlotCountCellStrict(levelString).kind === 'invalid') {
+        errors.push({
+          path: `rows.${rowIndex}.cells.${PACT_SLOT_LEVEL_COLUMN_KEY}`,
+          message: spellcastingProgressionValidationMessages.slotCellInvalidNumber(),
+        })
+      }
+      if (classifyPactCellDraftPair(countString, levelString) === 'invalid') {
+        errors.push({
+          path: `rows.${rowIndex}.cells.${PACT_SLOT_COUNT_COLUMN_KEY}`,
+          message: spellcastingProgressionValidationMessages.pactSlotPairIncomplete(),
+        })
+      }
+      return
+    }
+
+    for (const column of draft.columns) {
+      const raw = row.cells[column.key]
+      if (raw === undefined || isTableBuilderCellBlank(raw) || typeof raw !== 'string') continue
+      if (parseSlotCountCellStrict(raw).kind === 'invalid') {
+        errors.push({
+          path: `rows.${rowIndex}.cells.${column.key}`,
+          message: spellcastingProgressionValidationMessages.slotCellInvalidNumber(),
+        })
+      }
+    }
+  })
+
+  if (errors.length === 0) return { valid: true }
+  return { valid: false, errors }
+}
+
+function validatePositiveGrantRequirement(
+  session: SlotProgressionBuilderSession,
+  authoredRows: readonly LeveledSlotRow[] | readonly PactSlotRow[],
+): TableBuilderDraftValidationResult {
+  if (!session.requirePositiveGrant) return { valid: true }
+
+  const hasGrant =
+    session.progression.kind === 'pact'
+      ? (authoredRows as PactSlotRow[]).some(pactRowHasPositiveGrant)
+      : (authoredRows as LeveledSlotRow[]).some((row) => leveledRowHasPositiveGrant(row.slots))
+
+  if (hasGrant) return { valid: true }
+
+  return {
+    valid: false,
+    errors: [
+      {
+        path:
+          'rows.0.cells.' +
+          (session.progression.kind === 'pact'
+            ? PACT_SLOT_COUNT_COLUMN_KEY
+            : (resolveLeveledSlotFixedColumns()[0]?.semanticKey ?? 'slot-level-1')),
+        message: spellcastingProgressionValidationMessages.newProgressionRequiresGrant(),
+      },
+    ],
+  }
+}
+
+export function validateSlotProgressionDraft(
+  draft: TableBuilderFormValues,
+  session: SlotProgressionBuilderSession,
+): TableBuilderDraftValidationResult {
+  const cellValidation = validateAuthoredCellDrafts(session.progression, draft)
+  if (!cellValidation.valid) return cellValidation
+
+  const authoredRows = mapAuthoredRowsFromDraft(session.progression, draft)
+  const grantValidation = validatePositiveGrantRequirement(session, authoredRows)
+  if (!grantValidation.valid) return grantValidation
+
+  const mergedRows = mergeAuthoredSlotRowsWithDormant({
+    progression: session.progression,
+    frozenCap: session.frozenEffectiveMaxLevel,
+    authoredRows,
+    dormantRows: session.dormantRows,
+  })
+
+  const mergedValidation = validateMergedSlotProgressionRows({
+    progression: session.progression,
+    mergedRows,
+    frozenCap: session.frozenEffectiveMaxLevel,
+  })
+
+  if (!mergedValidation.valid) {
+    if (mergedValidation.hiddenLevel !== undefined) {
+      const rowIndex = findDraftRowIndexByLevel(draft, session.frozenEffectiveMaxLevel)
+      return {
+        valid: false,
+        errors: [
+          {
+            path:
+              rowIndex !== undefined
+                ? `rows.${rowIndex}.level`
+                : `rows.${Math.max(0, draft.rows.length - 1)}.level`,
+            message: mergedValidation.message,
+          },
+        ],
+      }
+    }
+
+    if (session.progression.kind === 'pact') {
+      const issues = collectPactRefinementIssues(mergedRows as PactSlotRow[])
+      const mapped = issues
+        .map((issue) => mapPactSlotIssueToFormPath(issue, draft, mergedRows as PactSlotRow[]))
+        .filter((entry): entry is { path: string; message: string } => entry !== null)
+      if (mapped.length > 0) return { valid: false, errors: mapped }
+    } else {
+      const issues = collectLeveledRefinementIssues(mergedRows as LeveledSlotRow[])
+      const mapped = issues
+        .map((issue) => mapLeveledSlotIssueToFormPath(issue, draft, mergedRows as LeveledSlotRow[]))
+        .filter((entry): entry is { path: string; message: string } => entry !== null)
+      if (mapped.length > 0) return { valid: false, errors: mapped }
+    }
+
+    return {
+      valid: false,
+      errors: [{ path: 'rows.0.level', message: mergedValidation.message }],
+    }
+  }
+
+  return { valid: true }
+}
+
 export function validateLeveledSlotProgressionDraft(
   draft: TableBuilderFormValues,
 ): TableBuilderDraftValidationResult {
-  const rows = draftToLeveledSlotRows(draft)
+  const rows = mapAuthoredRowsFromDraft(
+    {
+      kind: 'leveled',
+      id: '',
+      label: '',
+      extension: 'carryForward',
+      recovery: { minimumRest: 'long' },
+      rows: [],
+    },
+    draft,
+  ) as LeveledSlotRow[]
   const issues = collectLeveledRefinementIssues(rows)
   const errors = issues
     .map((issue) => mapLeveledSlotIssueToFormPath(issue, draft, rows))
@@ -273,7 +473,17 @@ export function validateLeveledSlotProgressionDraft(
 export function validatePactSlotProgressionDraft(
   draft: TableBuilderFormValues,
 ): TableBuilderDraftValidationResult {
-  const rows = draftToPactSlotRows(draft)
+  const rows = mapAuthoredRowsFromDraft(
+    {
+      kind: 'pact',
+      id: '',
+      label: '',
+      extension: 'carryForward',
+      recovery: { minimumRest: 'short' },
+      rows: [],
+    },
+    draft,
+  ) as PactSlotRow[]
   const issues = collectPactRefinementIssues(rows)
   const errors = issues
     .map((issue) => mapPactSlotIssueToFormPath(issue, draft, rows))
@@ -283,26 +493,145 @@ export function validatePactSlotProgressionDraft(
   return { valid: false, errors }
 }
 
+function resolveEditorRows(session: SlotProgressionBuilderSession, draft: TableBuilderFormValues) {
+  const authoredRows = mapAuthoredRowsFromDraft(session.progression, draft)
+  const semanticKeys = columnSemanticKeys(draft)
+  const levels = authoredLevelSet(draft)
+
+  return draft.rows
+    .map((row) => {
+      const level = parseLevelDraft(row.level ?? '')
+      if (level === undefined) return undefined
+      return resolveSlotProgressionEditorRowState({
+        progression: session.progression,
+        level,
+        authoredLevels: levels,
+        authoredRows,
+        columnSemanticKeys: semanticKeys,
+      })
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== undefined)
+}
+
+export function buildSlotProgressionHostConfig(
+  session: SlotProgressionBuilderSession,
+): TableBuilderHostConfig {
+  const allowedLevels = buildAllowedLevels(session.frozenEffectiveMaxLevel)
+  const extendedProgression = resolveSlotProgressionExtendedProgression({
+    frozenEffectiveMaxLevel: session.frozenEffectiveMaxLevel,
+    maxCharacterLevel: session.maxCharacterLevel,
+    extendedTierName: session.extendedTierName,
+  })
+  return {
+    allowedKinds: ['levelProgression'],
+    recommendedKind: 'levelProgression',
+    allowedLevels,
+    columns: 'fixed',
+    rows: 'fixedLevels',
+    resolveFixedColumns: () => resolveSlotProgressionFixedColumns(session.progression.kind),
+    extendedProgression,
+    previewHint: SLOT_PROGRESSION_PREVIEW_HINT_BY_EXTENSION[session.progression.extension],
+    valuesHint: SLOT_PROGRESSION_VALUES_HINT,
+    includeRowRestoreActions: true,
+    resolveCommittedDraftLevels: (ctx) => authoredLevelSet(ctx.draft),
+    resolveEditorRowStates: (ctx) =>
+      resolveEditorRows(session, ctx.draft).map((row) => ({
+        level: row.level,
+        readOnly: row.readOnly,
+      })),
+    resolveRowPresentation: (ctx) => {
+      const rows = resolveEditorRows(session, ctx.draft)
+      const editorRow = rows.find((row) => row.level === ctx.level)
+      if (editorRow === undefined) return undefined
+      return { readOnly: editorRow.readOnly }
+    },
+    resolveCellPresentation: (ctx) => {
+      const rows = resolveEditorRows(session, ctx.draft)
+      const editorRow = rows.find((row) => row.level === ctx.level)
+      if (editorRow === undefined) return undefined
+
+      const placeholder = editorRow.displayPlaceholdersBySemanticKey[ctx.columnKey]
+      const readOnly = editorRow.readOnly
+
+      if (!isTableBuilderCellBlank(ctx.draftValue)) {
+        return { readOnly }
+      }
+
+      return placeholder !== undefined ? { readOnly, placeholder } : { readOnly }
+    },
+    resolveRowRestoreAction: (ctx) => {
+      const level = ctx.level
+      if (level === undefined) return undefined
+      const restoreKind = resolveSlotProgressionRestoreAction({
+        level,
+        authoredLevels: authoredLevelSet(ctx.draft),
+      })
+      const label = slotProgressionRestoreActionLabel(restoreKind, level)
+      return {
+        kind: restoreKind,
+        ariaLabel: label,
+        tooltip: label,
+      } satisfies TableBuilderRowRestoreAction
+    },
+    resolveRowRestoreMutation: (ctx) => {
+      const level = ctx.level
+      if (level === undefined) return undefined
+      const currentAuthored = [...(ctx.draft.authoredLevels ?? [])]
+      const nextAuthored = new Set(currentAuthored)
+
+      if (ctx.restoreAction.kind === 'revert') {
+        nextAuthored.delete(level)
+        const clearedCells = Object.fromEntries(ctx.draft.columns.map((column) => [column.key, '']))
+        return {
+          authoredLevels: [...nextAuthored].sort((left, right) => left - right),
+          cells: clearedCells,
+        }
+      }
+
+      nextAuthored.add(level)
+      const authoredRows = mapAuthoredRowsFromDraft(session.progression, ctx.draft)
+      const sparse = sparseSlotProgressionForResolve(session.progression, authoredRows)
+      const resolved = resolveSlotRowAtLevel(sparse, level)
+      const cells = Object.fromEntries(
+        ctx.draft.columns.map((column) => [
+          column.key,
+          formatResolvedSlotCellPlaceholder(resolved, column.key),
+        ]),
+      )
+
+      return {
+        authoredLevels: [...nextAuthored].sort((left, right) => left - right),
+        cells,
+      }
+    },
+    resolveValuesNotice: (ctx) => {
+      const notice = resolveSlotProgressionValuesNotice(authoredLevelSet(ctx.draft))
+      return notice ?? undefined
+    },
+    validateDraftBeforeSave: (ctx) => validateSlotProgressionDraft(ctx.draft, session),
+  }
+}
+
 export function buildLeveledSlotProgressionHostConfig(input: {
   effectiveMaxLevel: number
   maxCharacterLevel?: number
   extendedTierName?: string
 }): TableBuilderHostConfig {
-  const maxCharacterLevel = input.maxCharacterLevel ?? 20
-  return {
-    allowedKinds: ['levelProgression'],
-    recommendedKind: 'levelProgression',
-    allowedLevels: buildAllowedLevels(input.effectiveMaxLevel),
-    columns: 'fixed',
-    rows: 'fixedLevels',
-    resolveFixedColumns: resolveLeveledSlotFixedColumns,
-    extendedProgression: resolveSlotProgressionExtendedProgression({
-      effectiveMaxLevel: input.effectiveMaxLevel,
-      maxCharacterLevel,
-      extendedTierName: input.extendedTierName,
-    }),
-    validateDraftBeforeSave: (ctx) => validateLeveledSlotProgressionDraft(ctx.draft),
-  }
+  return buildSlotProgressionHostConfig({
+    progression: {
+      id: 'preview',
+      label: '',
+      kind: 'leveled',
+      extension: 'carryForward',
+      recovery: { minimumRest: 'long' },
+      rows: [],
+    },
+    frozenEffectiveMaxLevel: input.effectiveMaxLevel,
+    maxCharacterLevel: input.maxCharacterLevel ?? 20,
+    extendedTierName: input.extendedTierName,
+    dormantRows: [],
+    requirePositiveGrant: false,
+  })
 }
 
 export function buildPactSlotProgressionHostConfig(input: {
@@ -310,21 +639,21 @@ export function buildPactSlotProgressionHostConfig(input: {
   maxCharacterLevel?: number
   extendedTierName?: string
 }): TableBuilderHostConfig {
-  const maxCharacterLevel = input.maxCharacterLevel ?? 20
-  return {
-    allowedKinds: ['levelProgression'],
-    recommendedKind: 'levelProgression',
-    allowedLevels: buildAllowedLevels(input.effectiveMaxLevel),
-    columns: 'fixed',
-    rows: 'fixedLevels',
-    resolveFixedColumns: resolvePactSlotFixedColumns,
-    extendedProgression: resolveSlotProgressionExtendedProgression({
-      effectiveMaxLevel: input.effectiveMaxLevel,
-      maxCharacterLevel,
-      extendedTierName: input.extendedTierName,
-    }),
-    validateDraftBeforeSave: (ctx) => validatePactSlotProgressionDraft(ctx.draft),
-  }
+  return buildSlotProgressionHostConfig({
+    progression: {
+      id: 'preview',
+      label: '',
+      kind: 'pact',
+      extension: 'carryForward',
+      recovery: { minimumRest: 'short' },
+      rows: [],
+    },
+    frozenEffectiveMaxLevel: input.effectiveMaxLevel,
+    maxCharacterLevel: input.maxCharacterLevel ?? 20,
+    extendedTierName: input.extendedTierName,
+    dormantRows: [],
+    requirePositiveGrant: false,
+  })
 }
 
 function seedLeveledSlotCell(
@@ -340,7 +669,7 @@ function seedLeveledSlotCell(
 
   const slotLevel = Number(match[1])
   const count = slots[slotLevel - 1]
-  if (count === undefined || count <= 0) return undefined
+  if (count === undefined) return undefined
   return String(count)
 }
 
@@ -352,56 +681,112 @@ function seedPactSlotCell(
   const row = rowsByLevel.get(level)
   if (row === undefined) return undefined
 
-  if (columnKey === PACT_SLOT_COUNT_COLUMN_KEY) return String(row.slotCount)
-  if (columnKey === PACT_SLOT_LEVEL_COLUMN_KEY) return String(row.slotLevel)
-  return undefined
+  return String(columnKey === PACT_SLOT_COUNT_COLUMN_KEY ? row.slotCount : row.slotLevel)
 }
 
 export function buildLeveledSlotProgressionDraft(input: {
   label: string
   effectiveMaxLevel: number
   seedRows?: readonly LeveledSlotRow[]
+  authoredLevels?: readonly number[]
   maxCharacterLevel?: number
   extendedTierName?: string
 }): TableBuilderFormValues {
   const config = buildLeveledSlotProgressionHostConfig(input)
   const rowsByLevel = new Map(
-    input.seedRows?.map((row) => [row.level, normalizeSlotCounts(row.slots)] as const) ?? [],
+    input.seedRows?.map(
+      (row) => [row.level, normalizeAuthoredLeveledSlotStorage(row.slots)] as const,
+    ) ?? [],
   )
+  const authoredLevels =
+    input.authoredLevels ??
+    (input.seedRows
+      ? buildAuthoredLevelsFromProgressionRows({
+          id: '',
+          label: '',
+          kind: 'leveled',
+          extension: 'carryForward',
+          recovery: { minimumRest: 'long' },
+          rows: [...input.seedRows],
+        })
+      : [])
 
-  return createFixedLevelsTableBuilderDraft(config, {
+  const draft = createFixedLevelsTableBuilderDraft(config, {
     name: input.label,
-    seedRowCells: (level, columnKey) => seedLeveledSlotCell(level, columnKey, rowsByLevel),
+    seedRowCells: (level, columnKey) => {
+      if (!authoredLevels.includes(level)) return undefined
+      return seedLeveledSlotCell(level, columnKey, rowsByLevel)
+    },
   })
+
+  return { ...draft, authoredLevels: [...authoredLevels] }
 }
 
 export function buildPactSlotProgressionDraft(input: {
   label: string
   effectiveMaxLevel: number
   seedRows?: readonly PactSlotRow[]
+  authoredLevels?: readonly number[]
   maxCharacterLevel?: number
   extendedTierName?: string
 }): TableBuilderFormValues {
   const config = buildPactSlotProgressionHostConfig(input)
   const rowsByLevel = new Map(input.seedRows?.map((row) => [row.level, row] as const) ?? [])
+  const authoredLevels =
+    input.authoredLevels ??
+    (input.seedRows
+      ? buildAuthoredLevelsFromProgressionRows({
+          id: '',
+          label: '',
+          kind: 'pact',
+          extension: 'carryForward',
+          recovery: { minimumRest: 'short' },
+          rows: [...input.seedRows],
+        })
+      : [])
 
-  return createFixedLevelsTableBuilderDraft(config, {
+  const draft = createFixedLevelsTableBuilderDraft(config, {
     name: input.label,
-    seedRowCells: (level, columnKey) => seedPactSlotCell(level, columnKey, rowsByLevel),
+    seedRowCells: (level, columnKey) => {
+      if (!authoredLevels.includes(level)) return undefined
+      return seedPactSlotCell(level, columnKey, rowsByLevel)
+    },
   })
+
+  return { ...draft, authoredLevels: [...authoredLevels] }
 }
 
 export function mapLeveledSlotProgressionDraftToRows(
   draft: TableBuilderFormValues,
 ): LeveledSlotRow[] {
-  return draftToLeveledSlotRows(draft).map((row) => ({
-    level: row.level,
-    slots: normalizeSlotCounts(row.slots),
-  }))
+  const progression = {
+    kind: 'leveled' as const,
+    id: '',
+    label: '',
+    extension: 'carryForward' as const,
+    recovery: { minimumRest: 'long' as const },
+    rows: [],
+  }
+  return mapAuthoredRowsFromDraft(progression, draft) as LeveledSlotRow[]
 }
 
 export function mapPactSlotProgressionDraftToRows(draft: TableBuilderFormValues): PactSlotRow[] {
-  return draftToPactSlotRows(draft)
+  const progression = {
+    kind: 'pact' as const,
+    id: '',
+    label: '',
+    extension: 'carryForward' as const,
+    recovery: { minimumRest: 'short' as const },
+    rows: [],
+  }
+  return mapAuthoredRowsFromDraft(progression, draft) as PactSlotRow[]
+}
+
+export function mapSlotProgressionDraftToRows(
+  progression: SlotProgression,
+  draft: TableBuilderFormValues,
+): SlotProgression['rows'] {
+  return mapAuthoredRowsFromDraft(progression, draft)
 }
 
 export function formatSlotProgressionMetadata(
@@ -422,44 +807,61 @@ export function formatSlotProgressionMetadata(
 export function buildSlotProgressionDraft(
   progression: SlotProgression,
   input: {
-    effectiveMaxLevel: number
+    frozenEffectiveMaxLevel: number
     maxCharacterLevel?: number
     extendedTierName?: string
   },
 ): TableBuilderFormValues {
-  if (progression.kind === 'pact') {
-    return buildPactSlotProgressionDraft({
-      label: progression.label,
-      effectiveMaxLevel: input.effectiveMaxLevel,
-      seedRows: progression.rows,
-      maxCharacterLevel: input.maxCharacterLevel,
-      extendedTierName: input.extendedTierName,
-    })
-  }
-
-  return buildLeveledSlotProgressionDraft({
+  const authoredLevels = buildAuthoredLevelsFromProgressionRows(progression)
+  const seedInput = {
     label: progression.label,
-    effectiveMaxLevel: input.effectiveMaxLevel,
+    effectiveMaxLevel: input.frozenEffectiveMaxLevel,
     seedRows: progression.rows,
+    authoredLevels,
     maxCharacterLevel: input.maxCharacterLevel,
     extendedTierName: input.extendedTierName,
-  })
+  }
+
+  if (progression.kind === 'pact') {
+    return buildPactSlotProgressionDraft(seedInput)
+  }
+
+  return buildLeveledSlotProgressionDraft(seedInput)
+}
+
+export function createSlotProgressionBuilderSession(input: {
+  progression: SlotProgression
+  frozenEffectiveMaxLevel: number
+  maxCharacterLevel: number
+  extendedTierName?: string
+  requirePositiveGrant?: boolean
+}): SlotProgressionBuilderSession {
+  return {
+    progression: input.progression,
+    frozenEffectiveMaxLevel: input.frozenEffectiveMaxLevel,
+    maxCharacterLevel: input.maxCharacterLevel,
+    extendedTierName: input.extendedTierName,
+    dormantRows: input.progression.rows.filter((row) => row.level > input.frozenEffectiveMaxLevel),
+    requirePositiveGrant: input.requirePositiveGrant ?? false,
+  }
 }
 
 export function applySlotProgressionDraft(
   progression: SlotProgression,
   draft: TableBuilderFormValues,
+  session: SlotProgressionBuilderSession,
 ): SlotProgression {
-  if (progression.kind === 'pact') {
-    return {
-      ...progression,
-      rows: mapPactSlotProgressionDraftToRows(draft),
-    }
-  }
+  const authoredRows = mapAuthoredRowsFromDraft(progression, draft)
+  const mergedRows = mergeAuthoredSlotRowsWithDormant({
+    progression,
+    frozenCap: session.frozenEffectiveMaxLevel,
+    authoredRows,
+    dormantRows: session.dormantRows,
+  })
 
   return {
     ...progression,
-    rows: mapLeveledSlotProgressionDraftToRows(draft),
+    rows: mergedRows,
   }
 }
 
@@ -485,12 +887,14 @@ export function applySlotProgressionRecovery(
   return { ...progression, recovery }
 }
 
+type EmptySlotProgressionShell = SlotProgression & { rows: [] }
+
 export function createCustomSlotProgression(input: {
   id: string
   label: string
   kind: SlotProgressionTableKind
   recovery?: RestRecovery
-}): SlotProgression {
+}): EmptySlotProgressionShell {
   const recovery = input.recovery ?? defaultSlotProgressionRecovery(input.kind)
   if (input.kind === 'pact') {
     return {
@@ -499,7 +903,7 @@ export function createCustomSlotProgression(input: {
       kind: 'pact',
       extension: 'carryForward',
       recovery,
-      rows: [{ level: 1, slotCount: 1, slotLevel: 1 }],
+      rows: [],
     }
   }
 
@@ -509,6 +913,8 @@ export function createCustomSlotProgression(input: {
     kind: 'leveled',
     extension: 'carryForward',
     recovery,
-    rows: [{ level: 1, slots: [1] }],
+    rows: [],
   }
 }
+
+export { slotProgressionsStructurallyEqual }

@@ -195,6 +195,7 @@ const tableBuilderFormObjectSchema = z.object({
   name: z.string(),
   columns: z.array(columnDraftSchema),
   rows: z.array(rowDraftSchema),
+  authoredLevels: z.array(z.number().int().min(1)).optional(),
 })
 
 /** Validates the authoring draft on save; blank cells are legitimate carry-forward gaps. */

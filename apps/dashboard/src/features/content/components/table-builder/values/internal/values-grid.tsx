@@ -96,11 +96,13 @@ export function TableBuilderValuesGrid({
           )}
         </div>
       </div>
-      <TableBuilderValuesAddRow
-        includeLevel={includeLevel}
-        addRowDisabled={addRowDisabled}
-        onAddRow={onAddRow}
-      />
+      {!fixedLevels ? (
+        <TableBuilderValuesAddRow
+          includeLevel={includeLevel}
+          addRowDisabled={addRowDisabled}
+          onAddRow={onAddRow}
+        />
+      ) : null}
     </>
   )
 }
