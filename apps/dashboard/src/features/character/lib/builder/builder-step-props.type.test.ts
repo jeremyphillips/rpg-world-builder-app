@@ -17,7 +17,9 @@ type ResolvedStepExtraKeys<T extends BuilderStepResolvedProps> = Exclude<
 
 describe('builder step props contracts', () => {
   it('keeps resolution-backed step surfaces free of parallel read props', () => {
-    expectTypeOf<ResolvedStepExtraKeys<SpeciesStepProps>>().toEqualTypeOf<'applyGraphChange'>()
+    expectTypeOf<ResolvedStepExtraKeys<SpeciesStepProps>>().toEqualTypeOf<
+      'applyGraphChange' | 'onNavigateToStep'
+    >()
     expectTypeOf<ResolvedStepExtraKeys<ReviewStepProps>>().toEqualTypeOf<
       'onNavigateToStep' | 'validationHeading'
     >()
@@ -35,7 +37,11 @@ describe('builder step props contracts', () => {
       'applyChoiceSelection' | 'onNavigateToStep'
     >()
     expectTypeOf<ResolvedStepExtraKeys<ClassStepProps>>().toEqualTypeOf<
-      'applyGraphChange' | 'graphChangeProposalOpen' | 'onCatalogRefetch' | 'onStepComplete'
+      | 'applyGraphChange'
+      | 'graphChangeProposalOpen'
+      | 'onCatalogRefetch'
+      | 'onNavigateToStep'
+      | 'onStepComplete'
     >()
   })
 

@@ -1,28 +1,35 @@
-import { resolutionChoiceSets, resolveBuilderStepReadiness } from '@rpg/contracts'
-import type { CharacterBuildValidationIssue } from '@rpg/contracts/rpg/character-builder'
-import type { CharacterBuildResolution } from '@rpg/contracts'
+import { useEffect } from 'react'
 
-import { BuilderStepFrame } from '../shared/builder-step-frame'
-import { BuilderStepReadinessPanel } from '../shared/builder-step-readiness-panel'
+import { registerBuilderFormContinueHandler } from '../../../../lib/builder/builder-form-continue-registry'
+import { FeatsStepView } from './feats-step-view'
+import { useFeatsStep } from '../../../../hooks/use-feats-step'
+import type { FeatsStepProps } from '../../../../hooks/use-feats-step.types'
 
-export type FeatsStepProps = {
-  resolution: CharacterBuildResolution
-  validationIssues: readonly CharacterBuildValidationIssue[]
-}
+export type { FeatsStepProps } from '../../../../hooks/use-feats-step.types'
 
-/** Minimum Feats step host — selection UI arrives in a later slice. */
-export function FeatsStep({ resolution, validationIssues }: FeatsStepProps) {
-  const choiceSets = resolutionChoiceSets(resolution) ?? []
-  const readiness = resolveBuilderStepReadiness(
-    'feats',
-    resolution.draft,
-    resolution.context,
-    choiceSets,
-  )
+export function FeatsStep({
+  onStepComplete,
+  resolution,
+  applyGraphChange,
+  ...props
+}: FeatsStepProps) {
+  const step = useFeatsStep({ resolution, applyGraphChange })
+
+  useEffect(() => {
+    return registerBuilderFormContinueHandler('feats', async () => {
+      const editorResult = step.submitInlineEditorForContinue()
+      if (editorResult === 'invalid' || editorResult === 'blocked') return
+      onStepComplete()
+    })
+  }, [onStepComplete, step.submitInlineEditorForContinue])
 
   return (
-    <BuilderStepFrame stepId="feats" validationIssues={validationIssues}>
-      <BuilderStepReadinessPanel state={readiness} />
-    </BuilderStepFrame>
+    <FeatsStepView
+      validationIssues={props.validationIssues}
+      onNavigateToStep={props.onNavigateToStep}
+      featsOccurrenceKey={props.featsOccurrenceKey}
+      onFeatsOccurrenceFocusConsumed={props.onFeatsOccurrenceFocusConsumed}
+      step={step}
+    />
   )
 }

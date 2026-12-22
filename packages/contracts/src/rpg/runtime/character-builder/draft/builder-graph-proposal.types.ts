@@ -1,9 +1,27 @@
+import type { Ability } from '../../../vocab/ability'
+
+import type { FeatPickConfiguration } from './feat-pick-configuration'
+
 export type BuilderGraphChange =
   | { type: 'setSpecies'; speciesId: string | undefined }
   | { type: 'setHeritage'; heritageId: string; choiceSetId: string }
   | { type: 'setClass'; classId: string | undefined }
   | { type: 'setSubclass'; subclassId: string | undefined }
   | { type: 'setLevel'; level: number }
+  | {
+      type: 'setFeatSelection'
+      occurrenceKey: string
+      featId: string | undefined
+    }
+  | {
+      type: 'setFeatConfiguration'
+      occurrenceKey: string
+      configuration: FeatPickConfiguration | undefined
+    }
+  | {
+      type: 'setAbilityScores'
+      scores: Partial<Record<Ability, number>>
+    }
 
 /** Identity cleared by structural edits, independent of choice-set pruning. */
 export type BuilderStructuralIdentityLoss = {
@@ -25,6 +43,8 @@ export type BuilderGraphPresentationReferences = {
   proposedSpeciesName?: string
   committedHeritageName?: string
   proposedHeritageName?: string
+  committedFeatName?: string
+  proposedFeatName?: string
 }
 
 export type BuilderGraphProposalPayload = {

@@ -73,7 +73,7 @@ const BUILDER_STEP_METADATA = {
     description: 'Assign your six ability scores',
   },
   feats: {
-    label: 'Feats',
+    label: getContentTypeCapitalizedSentenceLabel('feats', { plural: true }),
     description: 'Choose feats and ability improvements',
     compactDescription: 'Choose feats and ability improvements',
     deferredUntilChoiceSetsResolved: true,

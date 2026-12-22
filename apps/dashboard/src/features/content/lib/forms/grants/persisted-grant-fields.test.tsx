@@ -80,6 +80,20 @@ const fixtures = {
     availability: 'always_prepared',
     casting: { mode: 'free_cast', limitedUse, allowsSlotCasting: true },
   },
+  exclusiveGrantChoice: {
+    options: [
+      { id: 'fighting-style-feat', kind: 'featChoice', category: 'fighting-style', choose: 1 },
+      {
+        id: 'blessed-warrior',
+        kind: 'spellPick',
+        choose: 2,
+        spellLevel: 0,
+        list: { kind: 'classSpellList', classSlug: 'paladin' },
+        ability: 'wis',
+        attribution: 'class',
+      },
+    ],
+  },
 } satisfies Record<ContentGrant['kind'], object>
 
 const nestedBranches = [

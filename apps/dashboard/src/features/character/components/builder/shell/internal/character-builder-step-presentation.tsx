@@ -54,6 +54,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
+        onNavigateToStep={props.onNavigateToStep}
       />
     ),
     continue: 'direct',
@@ -67,6 +68,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         graphChangeProposalOpen={props.graphChangeProposalOpen}
         onCatalogRefetch={props.onCatalogRefetch}
         onStepComplete={props.onStepComplete}
+        onNavigateToStep={props.onNavigateToStep}
       />
     ),
     continue: 'direct',
@@ -86,9 +88,17 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
   },
   feats: {
     render: (props) => (
-      <FeatsStep resolution={props.resolution} validationIssues={props.validationIssues} />
+      <FeatsStep
+        resolution={props.resolution}
+        validationIssues={props.validationIssues}
+        applyGraphChange={props.applyGraphChange}
+        onNavigateToStep={props.onNavigateToStep}
+        onStepComplete={props.onStepComplete}
+        featsOccurrenceKey={props.featsOccurrenceKey}
+        onFeatsOccurrenceFocusConsumed={props.onFeatsOccurrenceFocusConsumed}
+      />
     ),
-    continue: 'direct',
+    continue: 'form',
   },
   review: {
     render: (props) => (

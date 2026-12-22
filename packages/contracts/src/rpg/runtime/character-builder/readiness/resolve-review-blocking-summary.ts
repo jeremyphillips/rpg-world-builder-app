@@ -46,7 +46,7 @@ const STEP_FIELD_LABELS: Record<CharacterBuilderStepId, string> = {
   species: getContentTypeTerm('species').label,
   class: getContentTypeTerm('classes').label,
   abilities: 'Ability Scores',
-  feats: 'Feats',
+  feats: getContentTypeCapitalizedSentenceLabel('feats', { plural: true }),
   connections: 'Connections',
   proficiencies: 'Proficiencies',
   equipment: getContentTypeTerm('equipment').label,
