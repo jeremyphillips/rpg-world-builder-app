@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
+import {
+  createPopulatedStandaloneBuilderContextFixture,
+  createStandaloneBuilderCatalogIndexFixture,
+  makeCampaignNpcListItem,
+} from '@/features/character'
+
 import { buildLocationConnectedPartyCharactersById } from './location-connected-party-character-options.lib'
+
+const context = createPopulatedStandaloneBuilderContextFixture()
+const catalogIndex = createStandaloneBuilderCatalogIndexFixture(context)
 
 describe('buildLocationConnectedPartyCharactersById', () => {
   it('threads classIds and speciesId from campaign PCs and NPC class rows', () => {
@@ -81,5 +90,33 @@ describe('buildLocationConnectedPartyCharactersById', () => {
     )
 
     expect([...byId.keys()]).toEqual(['char-a', 'char-b', 'char-z'])
+  })
+
+  it('omits restricted subclass names from NPC summaries when play context is set', () => {
+    const phantomSubclassId = 'srd-cc-5.2.1:phantom-subclass'
+    const npc = makeCampaignNpcListItem()
+    const npcWithRestrictedSubclass = {
+      ...npc,
+      character: {
+        ...npc.character,
+        classes: [
+          {
+            classId: 'srd-cc-5.2.1:fighter',
+            subclassId: phantomSubclassId,
+            level: 3,
+          },
+        ],
+      },
+    }
+
+    const byId = buildLocationConnectedPartyCharactersById(
+      [],
+      [npcWithRestrictedSubclass],
+      catalogIndex,
+      { context },
+    )
+
+    expect(byId.get(npc.character.id)?.summary).toBe('Dwarf · Level 3 Fighter')
+    expect(byId.get(npc.character.id)?.summary).not.toMatch(/phantom/i)
   })
 })

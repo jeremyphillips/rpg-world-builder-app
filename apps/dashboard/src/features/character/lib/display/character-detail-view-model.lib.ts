@@ -1,5 +1,6 @@
 import type {
   CharacterBuildCatalogIndex,
+  CharacterBuildContext,
   CharacterDerivationInput,
   CharacterLocationReferenceResolution,
   MovementMode,
@@ -70,7 +71,10 @@ import {
 } from './character-detail-source.lib'
 import { formatContentReferenceLabel } from './format-content-reference-label'
 import { resolveCharacterVitalStatusPresentation } from './character-vital-presentation'
-import { formatCharacterSummaryFromCatalog } from './character-summary.lib'
+import {
+  formatCharacterSummaryFromCatalog,
+  resolveVerifiedSavedHeritageOptionForDisplay,
+} from './character-summary.lib'
 
 export type CharacterDisplayInput = {
   source: CharacterDetailSource
@@ -78,6 +82,7 @@ export type CharacterDisplayInput = {
   rules: ResolvedCharacterCreationRules
   xpProgression: Pick<XpProgressionBody, 'entries'>
   equipmentReferenceScope: EquipmentCatalogScope
+  summaryContext?: CharacterBuildContext
   organizationReferences?: readonly OrganizationReferenceResolution[]
   locationReferences?: readonly CharacterLocationReferenceResolution[]
 }
@@ -113,13 +118,16 @@ function toCharacterDetailDerivationInput(
 function resolveIdentitySummary(
   source: CharacterDetailSource,
   catalogIndex: CharacterBuildCatalogIndex,
+  summaryContext?: CharacterBuildContext,
 ): string {
   if (source.identitySummary) return source.identitySummary
 
   const summaryInput = characterDetailSourceSummaryInput(source)
   if (!summaryInput) return '—'
 
-  return formatCharacterSummaryFromCatalog(summaryInput, catalogIndex)
+  return formatCharacterSummaryFromCatalog(summaryInput, catalogIndex, {
+    context: summaryContext,
+  })
 }
 
 const characterDetailEmptyMagicProvider = () => undefined
@@ -382,6 +390,7 @@ function buildClassFeaturesSection(
 function buildSpeciesTraitsSection(
   source: CharacterDetailSource,
   catalogIndex: CharacterBuildCatalogIndex,
+  summaryContext?: CharacterBuildContext,
 ): CharacterDetailListSection {
   const speciesId = source.species?.id
   if (!speciesId) {
@@ -402,8 +411,11 @@ function buildSpeciesTraitsSection(
   }
 
   const traits = [...species.traits]
-  const heritageOption = species.heritage?.options.find(
-    (option) => option.id === source.species?.heritageId,
+  const heritageOption = resolveVerifiedSavedHeritageOptionForDisplay(
+    speciesId,
+    source.species?.heritageId,
+    catalogIndex,
+    summaryContext,
   )
   if (heritageOption) traits.push(heritageOption)
 
@@ -632,6 +644,7 @@ export function buildCharacterDetailViewModel({
   rules,
   xpProgression,
   equipmentReferenceScope,
+  summaryContext,
   organizationReferences = [],
   locationReferences = [],
 }: CharacterDisplayInput): CharacterDetailViewModel {
@@ -665,7 +678,7 @@ export function buildCharacterDetailViewModel({
     id: source.id,
     identity: {
       name: source.name,
-      summary: resolveIdentitySummary(source, catalogIndex),
+      summary: resolveIdentitySummary(source, catalogIndex, summaryContext),
       gender: source.gender ? getGenderLabel(source.gender) : '—',
       xp: buildIdentityXp(source, xpProgression),
       vital,
@@ -694,7 +707,7 @@ export function buildCharacterDetailViewModel({
       value: source.wealth !== undefined ? `${source.wealth.gp} gp` : '—',
     },
     classFeatures: buildClassFeaturesSection(source, catalogIndex),
-    speciesTraits: buildSpeciesTraitsSection(source, catalogIndex),
+    speciesTraits: buildSpeciesTraitsSection(source, catalogIndex, summaryContext),
     feats: buildFeatsSection(source, catalogIndex),
     connections: {
       title: CHARACTER_SECTION_LABELS.connections,

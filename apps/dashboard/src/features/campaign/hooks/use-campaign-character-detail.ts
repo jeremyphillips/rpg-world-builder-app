@@ -4,6 +4,7 @@ import { resolveCampaignXpProgressionForRules } from '@/lib/campaign-xp-progress
 import {
   resolveCampaignDetailUnavailable,
   useCampaignBuildFoundation,
+  useCampaignPcOnboardingBuildContext,
   useCharacterOrganizationReferences,
   useCharacterLocationReferences,
   buildCharacterDetailViewModel,
@@ -44,6 +45,11 @@ export function useCampaignCharacterDetail(
   })
   const organizationReferencesQuery = useCharacterOrganizationReferences(campaignId, characterId)
   const locationReferencesQuery = useCharacterLocationReferences(campaignId, characterId)
+  const { context: summaryContext } = useCampaignPcOnboardingBuildContext(
+    campaignId,
+    character?.userId,
+    character?.id,
+  )
 
   const unavailable = resolveCampaignDetailUnavailable({
     foundationUnavailable: foundation.unavailable,
@@ -58,6 +64,7 @@ export function useCampaignCharacterDetail(
     return buildCharacterDetailViewModel({
       source: toCharacterDetailSource(character),
       catalogIndex,
+      summaryContext: summaryContext ?? undefined,
       rules: rules.characterCreationRules,
       equipmentReferenceScope: { rulesetId, campaignId: campaignId! },
       xpProgression: resolveCampaignXpProgressionForRules(
@@ -72,6 +79,8 @@ export function useCampaignCharacterDetail(
     foundation,
     locationReferencesQuery.data,
     organizationReferencesQuery.data,
+    campaignId,
+    summaryContext,
     unavailable,
   ])
 

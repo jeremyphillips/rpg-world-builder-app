@@ -11,6 +11,7 @@ import {
 import { PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
 
 import {
+  formatBuilderDraftCharacterSummary,
   getPreviewAlignmentLine,
   getPreviewIdentityName,
   getPreviewLevelClassLine,
@@ -18,19 +19,18 @@ import {
   PREVIEW_UNNAMED_CHARACTER,
 } from './preview-identity-summary'
 
-const catalogIndex = indexCharacterBuildCatalog(
-  createPopulatedStandaloneBuilderContextFixture().catalog,
-)
+const context = createPopulatedStandaloneBuilderContextFixture()
+const catalogIndex = indexCharacterBuildCatalog(context.catalog)
 
 describe('preview identity summary helpers', () => {
   it('renders placeholder lines for an empty draft', () => {
     const draft = createEmptyCharacterBuilderDraft()
 
     expect(getPreviewIdentityName(draft)).toBe(PREVIEW_UNNAMED_CHARACTER)
-    expect(getPreviewLevelClassLine(draft, catalogIndex)).toBe(
+    expect(getPreviewLevelClassLine(draft, catalogIndex, context)).toBe(
       `Level 1 · ${PREVIEW_RAIL_EMPTY_TEXT}`,
     )
-    expect(getPreviewSpeciesLine(draft, catalogIndex)).toBe(PREVIEW_RAIL_EMPTY_TEXT)
+    expect(getPreviewSpeciesLine(draft, context)).toBe(PREVIEW_RAIL_EMPTY_TEXT)
     expect(getPreviewAlignmentLine(draft)).toBe(PREVIEW_RAIL_EMPTY_TEXT)
   })
 
@@ -43,8 +43,8 @@ describe('preview identity summary helpers', () => {
     }
 
     expect(getPreviewIdentityName(draft)).toBe('Tarin')
-    expect(getPreviewLevelClassLine(draft, catalogIndex)).toBe('Level 1 Fighter')
-    expect(getPreviewSpeciesLine(draft, catalogIndex)).toBe('Dwarf')
+    expect(getPreviewLevelClassLine(draft, catalogIndex, context)).toBe('Level 1 Fighter')
+    expect(getPreviewSpeciesLine(draft, context)).toBe('Dwarf')
     expect(getPreviewAlignmentLine(draft)).toBe('Lawful Good')
   })
 
@@ -58,21 +58,30 @@ describe('preview identity summary helpers', () => {
       },
     }
 
-    expect(getPreviewLevelClassLine(draft, catalogIndex)).toBe('Level 7 Fighter (Champion)')
+    expect(getPreviewLevelClassLine(draft, catalogIndex, context)).toBe(
+      'Level 7 Fighter (Champion)',
+    )
   })
 
-  it('appends heritage to the species line when set', () => {
+  it('shows species without bundling heritage in the species line', () => {
     const elf = pickSpecies('elf')
-    const catalogIndex = indexCharacterBuildCatalog({
-      ...populatedBuilderCatalog,
-      species: [...populatedBuilderCatalog.species, elf],
-    })
+    const scopedContext = {
+      ...context,
+      catalog: {
+        ...populatedBuilderCatalog,
+        species: [...populatedBuilderCatalog.species, elf],
+      },
+    }
+    const scopedIndex = indexCharacterBuildCatalog(scopedContext.catalog)
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       species: { speciesId: elf.id, heritageId: 'high-elf' },
       choiceSelections: { [`species:${elf.id}:heritage`]: ['high-elf'] },
     }
 
-    expect(getPreviewSpeciesLine(draft, catalogIndex)).toBe('Elf (High Elf)')
+    expect(getPreviewSpeciesLine(draft, scopedContext)).toBe('Elf')
+    expect(formatBuilderDraftCharacterSummary(draft, scopedIndex, scopedContext)).toBe(
+      'Elf (High Elf)',
+    )
   })
 })

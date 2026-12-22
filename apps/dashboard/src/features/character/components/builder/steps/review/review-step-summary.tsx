@@ -1,9 +1,16 @@
+import type { ReactNode } from 'react'
+
 import type {
   CharacterBuildPreview,
   CharacterBuilderDraft,
   CharacterBuildContext,
 } from '@rpg/contracts'
-import { getOrganizationDomainLabel } from '@rpg/contracts'
+import {
+  getGenderLabel,
+  getOrganizationDomainLabel,
+  indexCharacterBuildCatalog,
+  indexPlayableBuilderCatalog,
+} from '@rpg/contracts'
 
 import { formatDerivedArmorClass } from '../../../../lib/builder-preview/character-builder-preview-panel.lib'
 import { Alert, Text } from '@rpg/ui'
@@ -11,14 +18,16 @@ import { Alert, Text } from '@rpg/ui'
 import { getContentTypeItemLabel } from '@/features/content'
 import { UNAVAILABLE_ORGANIZATION_LABEL } from '../../../../lib/display/character-display'
 import { resolveBuilderModelingAdvisories } from '../../../../lib/builder-preview/builder-review-advisories.lib'
-import { getGenderLabel } from '@rpg/contracts'
 import { relationshipEdgesToOrganizationMembershipRows } from '../../../../lib/relationship/character-relationship-form-rows.lib'
 
-import { resolveSubclassDisplayName } from '../../../../lib/builder/builder-subclass-option-display.lib'
+import {
+  resolveBuilderHeritageSelectionDisplay,
+  resolvePlayableCatalogSelectionName,
+  resolveVerifiedBuilderSubclassName,
+} from '../../../../lib/builder-preview/builder-identity-selection-display.lib'
 import {
   formatAbilityMethodLabel,
   formatReviewAlignment,
-  resolveCatalogEntryName,
 } from '../../../../lib/builder-preview/review-step-display'
 import { ReviewAbilityScoresSummary } from './review-ability-scores-summary'
 
@@ -29,13 +38,22 @@ export type ReviewStepSummaryProps = {
 }
 
 export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummaryProps) {
-  const speciesName = resolveCatalogEntryName(context.catalog.species, draft.species.speciesId)
-  const className = resolveCatalogEntryName(context.catalog.classes, draft.class.classId)
-  const subclassName = draft.class.subclassId
-    ? resolveSubclassDisplayName(draft.class.subclassId, context.catalog.subclasses ?? [])
-    : ''
+  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+  const playable = indexPlayableBuilderCatalog(context)
+  const speciesName = resolvePlayableCatalogSelectionName(
+    playable.species,
+    draft.species.speciesId,
+    'Not selected',
+  )
+  const className = resolvePlayableCatalogSelectionName(
+    playable.classes,
+    draft.class.classId,
+    'Not selected',
+  )
+  const subclassName = resolveVerifiedBuilderSubclassName(draft, context)
   const classValue =
     className && subclassName ? `${className} (${subclassName})` : className || 'Not set'
+  const heritageDisplay = resolveBuilderHeritageSelectionDisplay(draft, context, catalogIndex)
   const modelingAdvisories = resolveBuilderModelingAdvisories(draft)
   const organizationsById = new Map(
     context.catalog.organizations.map((organization) => [organization.id, organization]),
@@ -66,6 +84,22 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
         <ReviewRow label="Alignment" value={formatReviewAlignment(draft.identity.alignment)} />
         <ReviewRow label="Level" value={String(draft.class.level)} />
         <ReviewRow label={getContentTypeItemLabel('species')} value={speciesName} />
+        {heritageDisplay.kind === 'verified' ? (
+          <ReviewRow label={heritageDisplay.groupLabel} value={heritageDisplay.optionName} />
+        ) : null}
+        {heritageDisplay.kind === 'repair' ? (
+          <ReviewRow
+            label={heritageDisplay.groupLabel}
+            value={
+              <span className="space-y-1">
+                <span className="block">{heritageDisplay.title}</span>
+                <Text as="span" variant="muted" className="block text-style-caption">
+                  {heritageDisplay.description}
+                </Text>
+              </span>
+            }
+          />
+        ) : null}
         <ReviewRow label={getContentTypeItemLabel('classes')} value={classValue} />
         <ReviewRow label="Connections" value={organizationSummary} />
         <ReviewRow
@@ -105,7 +139,7 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
   )
 }
 
-function ReviewRow({ label, value }: { label: string; value: string }) {
+function ReviewRow({ label, value }: { label: string; value: string | ReactNode }) {
   return (
     <div className="dash-builder-stat">
       <dt className="text-style-caption">{label}</dt>

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   collectActiveCharacterGrants,
   createEmptyCharacterBuilderDraft,
+  heritageChoiceKey,
   indexCharacterBuildCatalog,
   resolutionChoiceSets,
   resolveCharacterBuild,
@@ -12,6 +13,7 @@ import { loadSeedClasses } from '@rpg/catalog/classes'
 import { loadSeedFeats } from '@rpg/catalog/feats'
 import { loadSeedSpecies } from '@rpg/catalog/species'
 import { loadSeedSpells } from '@rpg/catalog/spells'
+import { pickSpecies } from '@/features/content'
 
 import {
   createPopulatedStandaloneBuilderContextFixture,
@@ -171,5 +173,32 @@ describe('character detail draft projection', () => {
         (item) => item.detail === 'blessed-warrior' || item.label === 'Blessed Warrior',
       ),
     ).toBe(false)
+  })
+
+  it('strips unverified heritage from builder detail identity summary', () => {
+    const elf = pickSpecies('elf')
+    const scopedContext = {
+      ...context,
+      catalog: { ...context.catalog, species: [...context.catalog.species, elf] },
+    }
+    const scopedIndex = createStandaloneBuilderCatalogIndexFixture(scopedContext)
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      identity: { name: 'Ari' },
+      species: { speciesId: elf.id, heritageId: 'restricted' },
+      choiceSelections: { [heritageChoiceKey(elf.id)]: ['restricted'] },
+      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 as const },
+    }
+
+    const projected = projectCharacterDraftDetailSource({
+      draft,
+      context: scopedContext,
+      catalogIndex: scopedIndex,
+      resolution: resolveCharacterBuild(draft, scopedContext),
+      xpProgression: { entries: [] },
+    })
+
+    expect(projected.viewModel.identity.summary).toBe('Elf · Level 1 Fighter')
+    expect(projected.viewModel.identity.summary).not.toMatch(/restricted/i)
   })
 })

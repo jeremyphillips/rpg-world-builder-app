@@ -119,6 +119,7 @@ export function useOrganizationMembersDetail(
       campaignCharactersQuery.data ?? [],
       npcsQuery.data ?? [],
       catalogIndex,
+      { context: npcBuildContext ?? undefined },
     )
     return [...characters.values()].map((character) => {
       const member = membersByCharacterId.get(character.id)
@@ -129,7 +130,14 @@ export function useOrganizationMembersDetail(
         ...(member?.title !== undefined ? { membershipTitle: member.title } : {}),
       }
     })
-  }, [campaignCharactersQuery.data, canManage, catalogIndex, membersByCharacterId, npcsQuery.data])
+  }, [
+    campaignCharactersQuery.data,
+    canManage,
+    catalogIndex,
+    membersByCharacterId,
+    npcBuildContext,
+    npcsQuery.data,
+  ])
 
   const invalidate = React.useCallback(
     async (input: { characterId: string; subjectKind: CharacterRelationshipSubjectKind }) =>

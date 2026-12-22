@@ -21,7 +21,10 @@ import { joinInlineMetadata } from '@rpg/contracts/primitives'
 
 import { entitySurfaceMetadataFromJoinedCopy, entitySurfaceMetadataLine } from '@/features/content'
 
-import { resolveDashboardCharacterSummaryParts } from './character-summary.lib'
+import {
+  resolveDashboardCharacterSummaryParts,
+  type DashboardCharacterSummaryOptions,
+} from './character-summary.lib'
 
 export type CharacterEntitySummaryVm = {
   id: string
@@ -51,9 +54,10 @@ export function buildCharacterEntitySummaryVmFromCatalog(
   ctx: {
     characterType: CharacterType
     href?: string
+    summary?: DashboardCharacterSummaryOptions
   },
 ): CharacterEntitySummaryVm {
-  const parts = resolveDashboardCharacterSummaryParts(character, catalogIndex)
+  const parts = resolveDashboardCharacterSummaryParts(character, catalogIndex, ctx.summary ?? {})
 
   return {
     id: character.id,

@@ -1,6 +1,8 @@
 import type {
   CampaignCharacterListItem,
   CampaignNpcListItem,
+  CharacterBuildCatalogIndex,
+  CharacterBuildContext,
   Location,
   Organization,
 } from '@rpg/contracts'
@@ -26,6 +28,8 @@ export function buildConnectionSheetData(input: {
   locationsHasData: boolean
   campaignCharacters: readonly CampaignCharacterListItem[]
   campaignNpcs: readonly CampaignNpcListItem[]
+  catalogIndex?: CharacterBuildCatalogIndex | null
+  buildContext?: CharacterBuildContext
 }) {
   const playActor = resolveRelationshipPlayActor(input.subjectKind, input.characterId)
   const availableOrganizations = input.organizations.filter((organization) =>
@@ -41,7 +45,8 @@ export function buildConnectionSheetData(input: {
   const charactersById = buildLocationConnectedPartyCharactersById(
     input.campaignCharacters,
     input.campaignNpcs,
-    null,
+    input.catalogIndex ?? null,
+    { context: input.buildContext },
   )
   const campaignCharacterOptions = [...charactersById.values()].filter(
     (character) => character.id !== input.characterId,

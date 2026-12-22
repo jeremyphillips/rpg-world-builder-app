@@ -211,7 +211,8 @@ describe.each([
     alternateParentSelect: 'Select Dwarf',
     keepCommittedParent: 'Keep Elf',
     committedParentName: 'Elf',
-    previewSpeciesLine: 'Elf (High Elf)',
+    previewHeritageGroupLabel: 'Elven Lineage',
+    previewHeritageOptionName: 'High Elf',
     implicitLossLine: 'High Elf',
   },
 ])('builder catalog selection shared behavior ($route)', (fixture) => {
@@ -633,7 +634,9 @@ describe.each([
     if (fixture.route === 'class') {
       expect(within(preview).getByText(fixture.previewLevelClass)).toBeInTheDocument()
     } else {
-      expect(within(preview).getByText(fixture.previewSpeciesLine)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.committedParentName)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.previewHeritageGroupLabel!)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.previewHeritageOptionName!)).toBeInTheDocument()
     }
     expect(screen.getByRole('button', { name: fixture.parentChange })).toBeInTheDocument()
 
@@ -654,7 +657,9 @@ describe.each([
       expect(within(preview).getByText(fixture.previewLevelClass)).toBeInTheDocument()
     } else {
       expect(store.getState().draft.species.speciesId).toBe(elf.id)
-      expect(within(preview).getByText(fixture.previewSpeciesLine)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.committedParentName)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.previewHeritageGroupLabel!)).toBeInTheDocument()
+      expect(within(preview).getByText(fixture.previewHeritageOptionName!)).toBeInTheDocument()
     }
   })
 
@@ -847,9 +852,10 @@ describe.each([
     const stepSeed = fixture.buildStepSeed()
     renderBuilderShell(stepSeed, fixture.route)
     await screen.findByRole('heading', { name: fixture.stepLabel, level: 2 })
+    const stepPanel = screen.getByRole('region', { name: fixture.stepLabel })
 
-    expect(screen.getByText(fixture.repairCopy)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(within(stepPanel).getByText(fixture.repairCopy)).toBeInTheDocument()
+    expect(within(stepPanel).getByRole('button', { name: 'Remove' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.getByRole('heading', { name: fixture.stepLabel, level: 2 })).toBeInTheDocument()
@@ -908,8 +914,11 @@ describe('invalid saved child repair when adapters would hide the child region',
       characterBuilderValidationMessages.subclassChoicesDisabled(),
     )
     await screen.findByRole('heading', { name: 'Class', level: 2 })
-    expect(screen.getByText(/Your selected subclass is no longer available/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    const classStepPanel = screen.getByRole('region', { name: 'Class' })
+    expect(
+      within(classStepPanel).getByText(/Your selected subclass is no longer available/i),
+    ).toBeInTheDocument()
+    expect(within(classStepPanel).getByRole('button', { name: 'Remove' })).toBeInTheDocument()
     expect(screen.queryByText(champion.name)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -938,14 +947,17 @@ describe('invalid saved child repair when adapters would hide the child region',
       characterBuilderValidationMessages.heritageUnavailable(),
     )
     await screen.findByRole('heading', { name: 'Species', level: 2 })
+    const speciesStepPanel = screen.getByRole('region', { name: 'Species' })
     expect(
-      screen.getByText(/The builder can’t yet handle multiple choices for Elven Lineage/i),
+      within(speciesStepPanel).getByText(
+        /The builder can’t yet handle multiple choices for Elven Lineage/i,
+      ),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/We couldn't verify your choice for Elven Lineage/i),
+      within(speciesStepPanel).getByText(/We couldn't verify your choice for Elven Lineage/i),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Remove it to continue/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(within(speciesStepPanel).getByText(/Remove it to continue/i)).toBeInTheDocument()
+    expect(within(speciesStepPanel).getByRole('button', { name: 'Remove' })).toBeInTheDocument()
     expect(screen.queryByText(/restricted/i)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))
@@ -974,8 +986,9 @@ describe('invalid saved child repair when adapters would hide the child region',
       characterBuilderValidationMessages.heritageUnavailable(),
     )
     await screen.findByRole('heading', { name: 'Species', level: 2 })
+    const speciesStepPanel = screen.getByRole('region', { name: 'Species' })
     expect(
-      screen.getByText(
+      within(speciesStepPanel).getByText(
         formatFieldMessage(
           characterBuilderStepSelectionMessages.choiceForGroupVerifyFailed({
             group: getSpeciesHeritageKindLabel(),
@@ -983,8 +996,8 @@ describe('invalid saved child repair when adapters would hide the child region',
         ),
       ),
     ).toBeInTheDocument()
-    expect(screen.getByText(/Remove it to continue/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(within(speciesStepPanel).getByText(/Remove it to continue/i)).toBeInTheDocument()
+    expect(within(speciesStepPanel).getByRole('button', { name: 'Remove' })).toBeInTheDocument()
     expect(screen.queryByText(/high elf/i)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Continue' }))

@@ -169,7 +169,7 @@ function buildDetailSourceFromDraft(
   return {
     id: DETAIL_PREVIEW_PLACEHOLDER_ID,
     name: draft.identity.name?.trim() || PREVIEW_UNNAMED_CHARACTER,
-    identitySummary: formatBuilderDraftCharacterSummary(draft, catalogIndex),
+    identitySummary: formatBuilderDraftCharacterSummary(draft, catalogIndex, context),
     ...(draft.identity.gender ? { gender: draft.identity.gender } : {}),
     ...(species ? { species } : {}),
     classes: resolveDraftDetailClassEntries(draft),
@@ -229,6 +229,7 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
       source,
       catalogIndex: args.catalogIndex,
       rules: args.context.characterCreationRules,
+      summaryContext: args.context,
       equipmentReferenceScope: equipmentReferenceScopeFromCharacterRulesScope(
         args.context.rulesScope,
       ),

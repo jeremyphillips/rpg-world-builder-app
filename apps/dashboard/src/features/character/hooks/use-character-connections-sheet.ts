@@ -27,6 +27,7 @@ import {
   updateConnectionRowDetails,
   type ConnectionSheetSaveInput,
 } from '../lib/relationship/connection-sheet-save.lib'
+import { useCampaignNpcBuildContext } from './use-campaign-build-context'
 import { useNpcs } from '../npc/hooks/use-npcs'
 import { useCharacterRelationshipMutations } from './use-character-relationship-mutations'
 import { useCharacterRelationships } from './use-character-relationships'
@@ -50,6 +51,7 @@ export function useCharacterConnectionsSheet(input: {
   const locationsQuery = useLocations(campaignId)
   const charactersQuery = useCampaignCharacters(campaignId)
   const npcsQuery = useNpcs(campaignId)
+  const { catalogIndex, context: buildContext } = useCampaignNpcBuildContext(campaignId)
   const mutations = useCharacterRelationshipMutations(campaignId, {
     characters: [{ characterId, subjectKind }],
   })
@@ -68,11 +70,15 @@ export function useCharacterConnectionsSheet(input: {
         locationsHasData: locationsQuery.data !== undefined,
         campaignCharacters: charactersQuery.data ?? [],
         campaignNpcs: npcsQuery.data ?? [],
+        catalogIndex,
+        buildContext: buildContext ?? undefined,
       }),
     [
+      buildContext,
       campaignId,
       canEdit,
       characterId,
+      catalogIndex,
       charactersQuery.data,
       locationsQuery.data,
       locationsQuery.error,

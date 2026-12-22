@@ -1,5 +1,6 @@
 import type {
   CharacterBuildCatalogIndex,
+  CharacterBuildContext,
   CharacterLocationConnectionKind,
   Location,
   LocationConnectedPartyRow,
@@ -220,11 +221,16 @@ export async function fetchReferenceableLocations(
 function mapNpcListItemToCharacterOption(
   npc: Awaited<ReturnType<typeof fetchCampaignNpcs>>[number],
   catalogIndex: CharacterBuildCatalogIndex | null | undefined,
+  buildContext?: CharacterBuildContext | null,
 ): LocationConnectedPartyCharacterOption {
   return {
     id: npc.character.id,
     name: npc.character.name,
-    summary: catalogIndex ? buildCharacterCardViewModel(npc.character, catalogIndex).summary : '',
+    summary: catalogIndex
+      ? buildCharacterCardViewModel(npc.character, catalogIndex, {
+          context: buildContext ?? undefined,
+        }).summary
+      : '',
     characterType: 'npc',
     classIds: npc.character.classes.map((entry) => entry.classId),
     speciesId: npc.character.species.id,
@@ -233,11 +239,17 @@ function mapNpcListItemToCharacterOption(
 
 export async function fetchReferenceableNpcCharacterOptions(
   queryClient: QueryClient,
-  input: { campaignId: string; catalogIndex?: CharacterBuildCatalogIndex | null },
+  input: {
+    campaignId: string
+    catalogIndex?: CharacterBuildCatalogIndex | null
+    buildContext?: CharacterBuildContext | null
+  },
 ): Promise<LocationConnectedPartyCharacterOption[]> {
   const npcs = await fetchCampaignNpcs(queryClient, input.campaignId)
 
-  return npcs.map((npc) => mapNpcListItemToCharacterOption(npc, input.catalogIndex))
+  return npcs.map((npc) =>
+    mapNpcListItemToCharacterOption(npc, input.catalogIndex, input.buildContext),
+  )
 }
 
 export type OrganizationForwardNestedCreateRevalidationContext = {
@@ -294,6 +306,7 @@ export type RelationshipPickerNestedCreateHandoffInput = {
   subjectOrganizationId?: string
   locationId?: string
   catalogIndex?: CharacterBuildCatalogIndex | null
+  buildContext?: CharacterBuildContext | null
   revalidateCreatedOrganization?: (
     organization: Organization,
     orgRows: readonly LocationConnectedPartyRow[],
@@ -397,6 +410,7 @@ async function resolveNpcNestedCreateHandoff(
   const characters = await fetchReferenceableNpcCharacterOptions(queryClient, {
     campaignId: input.campaignId,
     catalogIndex: input.catalogIndex,
+    buildContext: input.buildContext,
   })
   const character = characters.find((entry) => entry.id === input.result.id)
   if (!character) {
