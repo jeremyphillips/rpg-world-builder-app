@@ -167,6 +167,38 @@ describe('SpeciesStep', () => {
     })
   })
 
+  it('omits restricted heritage names from unselected species details', async () => {
+    const context = createElfContext()
+    const user = userEvent.setup()
+    const filtered = {
+      ...elf,
+      heritage: {
+        ...elf.heritage!,
+        options: elf.heritage!.options.map((option) =>
+          option.id === 'drow' ? { ...option, campaignAccess: { available: false } } : option,
+        ),
+      },
+    }
+    renderSpeciesStep({
+      context: { ...context, catalog: { ...context.catalog, species: [filtered] } },
+    })
+    await user.click(screen.getByRole('button', { name: 'View Elf details' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent('High Elf')
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('Drow')
+  })
+
+  it('explains unsupported multiple choices without requiring an optional selection', () => {
+    const context = createElfContext()
+    const multiple = { ...elf, heritage: { ...elf.heritage!, choose: 2 } }
+    renderSpeciesStep({
+      context: { ...context, catalog: { ...context.catalog, species: [multiple] } },
+      draft: { ...createEmptyCharacterBuilderDraft(), species: { speciesId: elf.id } },
+    })
+    expect(
+      screen.getByText('The builder can’t yet handle multiple choices for Elven Lineage.'),
+    ).toBeVisible()
+  })
+
   it('opens details without changing selection', async () => {
     const user = userEvent.setup()
     const applyGraphChange = vi.fn()

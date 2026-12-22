@@ -338,6 +338,7 @@ export type ProjectBuilderPreviewRailArgs = {
 }
 
 export function projectBuilderPreviewRail({
+  context,
   draft,
   catalogIndex,
   preview,
@@ -378,7 +379,7 @@ export function projectBuilderPreviewRail({
       facts: [
         {
           label: getContentTypeTerm('species').label,
-          value: getPreviewSpeciesLine(draft, catalogIndex),
+          value: getPreviewSpeciesLine(draft, catalogIndex, context),
         },
         { label: 'Alignment', value: getPreviewAlignmentLine(draft) },
       ],

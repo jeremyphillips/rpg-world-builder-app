@@ -62,8 +62,13 @@ describe('applyBuilderGraphChange', () => {
       result.proposal.nextDraft.choiceSelections['species:srd-cc-5.2.1:elf:heritage'],
     ).toBeUndefined()
     expect(result.proposal.removed.some((entry) => entry.choiceSetId.startsWith('species:'))).toBe(
-      true,
+      false,
     )
+    expect(result.proposal.structuralLosses).toContainEqual({
+      kind: 'heritage',
+      label: 'Unavailable content',
+      group: 'Heritage',
+    })
     expect(result.proposal.resolution).toEqual(
       resolveCharacterBuild(result.proposal.nextDraft, builderTestContext),
     )

@@ -13,16 +13,13 @@ Rules vocabulary (layer 1): [vocabulary.md](../../../docs/vocabulary.md).
 | --------------------------- | ------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------- |
 | **1 — Rules vocabulary**    | Campaign-customizable reference option sets | Creature type, language labels                               | `docs/vocabulary.md`, `features/vocabulary/`                  |
 | **2 — Content / ChoiceSet** | DM-authored rules-facing names              | `Elven Lineage`, `Giant Ancestry`, `Drow`                    | Catalog → `resolve*ChoiceSets()`                              |
-| **3 — Builder UI copy**     | Workflow chrome (status, helpers, change)   | `Heritage required`, `Change heritage`, `Choose one option.` | `characterBuilderDependentChoiceMessages` in `@rpg/contracts` |
+| **3 — Builder UI copy**     | Workflow chrome (status, helpers, change)   | `Elven Lineage (optional)`, `Change lineage` | `characterBuilderDependentChoiceMessages` in `@rpg/contracts` |
 
 **Display vocabulary** covers grant summaries and stat rows. The species
 details sheet and heritage cards share the species display vocabulary and
 resolve spell references through the loaded builder catalog index.
 
-Rules vocabulary is **not** builder UI copy. Layer-2 headings may use words like
-"Lineage" when authored in catalog content; layer-3 code uses domain terms
-(`heritage`, `subclass`) — never display synonyms (`lineage`, `ancestry`) as
-internal identifiers or workflow strings.
+Keep `heritage` and `subclass` as domain identifiers. Authored names supply display text.
 
 ## Decision checklist
 
@@ -31,18 +28,20 @@ When adding a string:
 1. Campaign-customizable rules option? → Layer 1 (rules vocabulary)
 2. DM-authored content name? → Layer 2 (`choiceSet.label` / catalog field)
 3. Builder workflow chrome? → Layer 3 (`characterBuilder*Messages` or dashboard formatters)
-4. Varies per species/class in catalog copy? → Show layer 2 in headings; use **generic** layer 3 helpers (`Choose one option.`)
+4. Varies per species/class in catalog copy? → Use the authored group and its action wording in shared messages
 5. Internal code concept? → Use contracts domain term (`heritage`, `subclass`)
 
 ## Heritage copy contract (reference)
 
-| Surface                 | Unresolved                               | Resolved          |
-| ----------------------- | ---------------------------------------- | ----------------- |
-| Parent card `titleMeta` | `Heritage required`                      | `Drow heritage`   |
-| Section heading         | `Elven Lineage` (from `choiceSet.label`) | same              |
-| Section status          | `Required`                               | `Selected: Drow`  |
-| Section helper          | `Choose one option.`                     | _(none)_          |
-| Panel affordance        | —                                        | `Change heritage` |
+Use `resolveBuilderHeritageLabels` with the playable choice label or visible species group.
+Trim the authored name. Use it in full for headings and loss groups. For actions,
+shorten only a complete final word Lineage, Ancestry or Legacy to its lowercase form.
+Keep other names intact. Use Heritage and heritage only when the name is unavailable.
+
+A parent change reports the original group, such as Elven Lineage, and the lost option once.
+Direct removal with collateral loss reads “Remove High Elf?” with Cancel and Remove lineage.
+Replacement reads “Change lineage to Wood Elf?” with Keep High Elf when safe, otherwise Cancel.
+Omission is valid. Removing a child alone needs no warning.
 
 Catalog: `characterBuilderDependentChoiceMessages` in
 `packages/contracts/src/rpg/runtime/character-builder/messages/character-builder-dependent-choice-messages.ts`.

@@ -1,8 +1,10 @@
 import {
   applyBuilderFieldPatch,
+  heritageChoiceKey,
   applyBuilderGraphChange,
   confirmBuilderGraphProposal,
   resolutionChoiceSets,
+  resolveEffectiveBuilderSteps,
   resolveChoiceSetStatuses,
   type BuilderGraphChange,
   type BuilderGraphProposal,
@@ -27,6 +29,7 @@ export const BUILDER_SESSION_STALE_EQUIPMENT_RESULT = {
 
 export type BuilderSessionGraphResult =
   | { kind: 'unchanged' }
+  | { kind: 'stale' }
   | { kind: 'reconciliation_failed' }
   | { kind: 'resolution_unavailable' }
   | { kind: 'committed'; draft: CharacterBuilderDraft }
@@ -87,12 +90,24 @@ export function confirmBuilderSessionGraphProposal(
 ): BuilderSessionGraphResult {
   const confirmed = confirmBuilderGraphProposal(proposal, draft, context)
   if (confirmed.status === 'discarded') {
-    return { kind: 'unchanged' }
+    return { kind: 'stale' }
   }
+  const current = resolveCurrentStepId(draft.currentStepId)
+  const previous = resolveEffectiveBuilderSteps(context, draft)
+  const surviving = new Set(
+    resolveEffectiveBuilderSteps(context, confirmed.draft).map((step) => step.id),
+  )
+  const index = previous.findIndex((step) => step.id === current)
+  const fallback = surviving.has(current)
+    ? undefined
+    : [...previous.slice(index + 1), ...previous.slice(0, index).reverse()].find((step) =>
+        surviving.has(step.id),
+      )
   return {
     kind: 'committed',
     draft: {
       ...confirmed.draft,
+      ...(fallback ? { currentStepId: fallback.id } : {}),
       touchedStepIds: appendTouchedStepId(
         confirmed.draft.touchedStepIds,
         resolveCurrentStepId(draft.currentStepId),
@@ -111,7 +126,10 @@ export function applyBuilderSessionChoiceSelection(
     return null
   }
   const choiceSet = resolution.choices.choiceSets.find((entry) => entry.id === choiceSetId)
-  if (!choiceSet) {
+  if (
+    !choiceSet ||
+    (choiceSet.sourceType === 'species' && choiceSet.id === heritageChoiceKey(choiceSet.sourceId))
+  ) {
     return null
   }
   const statuses = resolveChoiceSetStatuses(resolution.choices.choiceSets, draft.choiceSelections)

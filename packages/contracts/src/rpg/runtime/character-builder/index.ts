@@ -35,6 +35,10 @@ export * from './progression/builder-hit-points'
 export * from './progression/builder-level'
 export * from './progression/character-level-policy'
 export * from './progression/subclass-draft-policy'
+export {
+  heritageChoiceKey,
+  resolveSelectedHeritageOptionId,
+} from './resolvers/species/resolve-species-heritage-choice-sets'
 export * from './resolvers/subclass/resolve-builder-subclass-availability'
 export * from './validate/validate-subclass-selection'
 export * from './character-kind-policy'

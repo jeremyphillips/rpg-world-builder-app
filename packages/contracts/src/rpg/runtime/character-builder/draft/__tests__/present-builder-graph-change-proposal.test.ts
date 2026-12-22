@@ -99,30 +99,62 @@ describe('presentBuilderGraphChangeProposal', () => {
     expect(JSON.stringify(presentation)).not.toMatch(/srd-cc/)
   })
 
-  it('presents remove-subclass action labels and champion structural loss', () => {
+  it('clears Champion immediately unless a dependent style was chosen', () => {
+    const feature = championSubclass.features[0]
+    const grant = feature.grantGroups[0].grants[0]
+    const champion = {
+      ...championSubclass,
+      features: [
+        { ...feature, grantGroups: [{ grants: [{ ...grant, recommendedFeatIds: ['defense'] }] }] },
+      ],
+    }
+    const defense = {
+      id: 'srd-cc-5.2.1:defense',
+      slug: 'defense',
+      name: 'Defense',
+      category: 'fighting-style',
+      repeatable: { allowed: false },
+      description: 'Armor training.',
+      rulesetId: champion.rulesetId,
+      catalogLayer: champion.catalogLayer,
+      status: champion.status,
+      campaignId: champion.campaignId,
+      createdAt: champion.createdAt,
+      updatedAt: champion.updatedAt,
+    } as const
+    const context = {
+      ...builderTestContext,
+      catalog: { ...builderTestContext.catalog, subclasses: [champion], feats: [defense] },
+    }
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
-      class: {
-        classId: fighterClass.id,
-        subclassId: championSubclass.id,
-        level: 3,
-      },
+      class: { classId: fighterClass.id, subclassId: championSubclass.id, level: 7 },
     }
-
-    const result = applyBuilderGraphChange(draft, builderTestContext, {
-      type: 'setSubclass',
-      subclassId: undefined,
+    const clear = { type: 'setSubclass', subclassId: undefined } as const
+    expect(applyBuilderGraphChange(draft, context, clear)).toMatchObject({
+      status: 'committed',
+      draft: { class: { subclassId: undefined } },
     })
+    const resolution = resolveCharacterBuild(draft, context)
+    if (resolution.choices.status !== 'ready') throw Error('Expected choices')
+    const style = resolution.choices.choiceSets.find(
+      (set) => set.provenance?.ownerKind === 'subclass',
+    )!
+    expect(style.options).toContainEqual({ id: 'defense', label: 'Defense' })
+    const result = applyBuilderGraphChange(
+      { ...draft, choiceSelections: { [style.id]: ['defense'] } },
+      context,
+      clear,
+    )
     expect(result.status).toBe('proposal')
     if (result.status !== 'proposal') return
-
-    const presentation = presentBuilderGraphChangeProposal(result.proposal)
-    expect(presentation.headline).toBe('Remove subclass?')
-    expect(presentation.confirmLabel).toBe('Remove subclass')
-    expect(presentation.cancelLabel).toBe('Keep Champion')
-    expect(presentation.lossGroups[0]).toEqual({
-      categoryLabel: 'Subclass',
-      lines: ['Champion'],
+    expect(result.proposal.structuralLosses).toEqual([])
+    expect(presentBuilderGraphChangeProposal(result.proposal)).toMatchObject({
+      headline: 'Remove Champion?',
+      description: 'Removing Champion will also remove these selections.',
+      confirmLabel: 'Remove subclass',
+      cancelLabel: 'Cancel',
+      lossGroups: [{ categoryLabel: 'Feats', lines: [expect.stringContaining('Defense')] }],
     })
   })
 

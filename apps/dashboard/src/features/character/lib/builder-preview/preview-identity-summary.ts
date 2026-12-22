@@ -6,6 +6,10 @@ import {
   resolveBuilderCharacterSummaryParts,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
+  type CharacterBuildContext,
+  resolveSelectedHeritageOptionId,
+  resolveTraitDisplayName,
+  resolvedDisplayNameName,
 } from '@rpg/contracts'
 import { joinInlineMetadata } from '@rpg/contracts/primitives'
 import { PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
@@ -24,7 +28,9 @@ function catalogEntries<T extends { id: string; name: string }>(
 }
 
 function createBuilderSummaryLabelLookup(
+  draft: CharacterBuilderDraft,
   catalogIndex: CharacterBuildCatalogIndex,
+  context?: CharacterBuildContext,
 ): Parameters<typeof resolveBuilderCharacterSummaryParts>[1] {
   return {
     speciesName: (speciesId) =>
@@ -33,11 +39,13 @@ function createBuilderSummaryLabelLookup(
       const species = catalogIndex.species.get(speciesId)
       const heritageOption = species?.heritage?.options.find((option) => option.id === heritageId)
 
-      if (!heritageOption) return heritageId
-      if (heritageOption.kind === 'custom') return heritageOption.name
-      return (
-        ('nameOverride' in heritageOption ? heritageOption.nameOverride : undefined) ?? heritageId
+      if (
+        !species ||
+        !heritageOption ||
+        resolveSelectedHeritageOptionId(draft, species, context) !== heritageId
       )
+        return undefined
+      return resolvedDisplayNameName(resolveTraitDisplayName(heritageOption))
     },
     className: (classId) => resolveCatalogEntryName(catalogEntries(catalogIndex.classes), classId),
     subclassName: (subclassId) =>
@@ -63,7 +71,7 @@ export function getPreviewLevelClassLine(
 
   const parts = resolveBuilderCharacterSummaryParts(
     draft,
-    createBuilderSummaryLabelLookup(catalogIndex),
+    createBuilderSummaryLabelLookup(draft, catalogIndex),
   )
 
   return formatCharacterSummary({ classes: parts.classes })
@@ -72,6 +80,7 @@ export function getPreviewLevelClassLine(
 export function getPreviewSpeciesLine(
   draft: CharacterBuilderDraft,
   catalogIndex: CharacterBuildCatalogIndex,
+  context?: CharacterBuildContext,
 ): string {
   if (!draft.species.speciesId) {
     return PREVIEW_RAIL_EMPTY_TEXT
@@ -79,7 +88,7 @@ export function getPreviewSpeciesLine(
 
   const parts = resolveBuilderCharacterSummaryParts(
     draft,
-    createBuilderSummaryLabelLookup(catalogIndex),
+    createBuilderSummaryLabelLookup(draft, catalogIndex, context),
   )
 
   if (!parts.species) {
@@ -96,11 +105,14 @@ export function getPreviewAlignmentLine(draft: CharacterBuilderDraft): string {
 
 /** Canonical roster/card summary for a partial builder draft (species + class/level). */
 export function formatBuilderDraftCharacterSummary(
-  draft: Pick<CharacterBuilderDraft, 'species' | 'class'>,
+  draft: CharacterBuilderDraft,
   catalogIndex: CharacterBuildCatalogIndex,
 ): string {
   return formatCharacterSummary(
-    resolveBuilderCharacterSummaryParts(draft, createBuilderSummaryLabelLookup(catalogIndex)),
+    resolveBuilderCharacterSummaryParts(
+      draft,
+      createBuilderSummaryLabelLookup(draft, catalogIndex),
+    ),
   )
 }
 
@@ -109,7 +121,10 @@ export function resolveBuilderPreviewSummaryParts(
   draft: CharacterBuilderDraft,
   catalogIndex: CharacterBuildCatalogIndex,
 ) {
-  return resolveBuilderCharacterSummaryParts(draft, createBuilderSummaryLabelLookup(catalogIndex))
+  return resolveBuilderCharacterSummaryParts(
+    draft,
+    createBuilderSummaryLabelLookup(draft, catalogIndex),
+  )
 }
 
 /** @internal Exported for adapter parity tests. */

@@ -65,9 +65,10 @@ state directly.
 
 | Change        | Draft effect                                                                 |
 | ------------- | ---------------------------------------------------------------------------- |
-| `setSpecies`  | Sets `species.speciesId`; clears `heritageId`                                |
-| `setHeritage` | Sets heritage and mirrors selection into `choiceSelections[choiceSetId]`     |
+| `setSpecies`  | Changes species and clears both heritage projections                                |
+| `setHeritage` | Sets or clears `species.heritageId` and its active choice entry together     |
 | `setClass`    | Sets `class.classId`; reconciles starting equipment for the class transition |
+| `setSubclass` | Sets or clears the optional subclass after checking availability |
 | `setLevel`    | Sets `class.level` via `sanitizeClassForLevel`                               |
 
 Pipeline per change:
@@ -75,8 +76,14 @@ Pipeline per change:
 1. Apply structural edit.
 2. Optionally reconcile equipment (class changes).
 3. Loop: `resolveCharacterBuild` → `pruneSelectionsFromResolution` until stable or cap hit.
-4. Return `committed` when no selections were removed, or `proposal` when the user must
-   confirm removals (`BuilderGraphProposal` with `removed` summaries).
+4. Commit direct dependent edits immediately unless additional player decisions are lost.
+   Propose one confirmation for implicit child loss, explicit equipment resets or pruned
+   player selections. Automatic grants alone do not warrant confirmation.
+
+`heritageChoiceKey` identifies the singular projection. A supplied field and choice must
+agree on one playable option. Field-only, array-only, conflicting, foreign and inaccessible
+selections cannot grant benefits or finalize. Clearing removes the old projection even if
+the choice set disappeared. A group with `choose > 1` is unsupported and omission remains valid.
 
 `confirmBuilderGraphProposal` commits only when `baseDraft` and `context` still match the
 proposal — otherwise the proposal is discarded.

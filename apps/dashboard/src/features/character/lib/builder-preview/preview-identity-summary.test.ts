@@ -70,6 +70,7 @@ describe('preview identity summary helpers', () => {
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       species: { speciesId: elf.id, heritageId: 'high-elf' },
+      choiceSelections: { [`species:${elf.id}:heritage`]: ['high-elf'] },
     }
 
     expect(getPreviewSpeciesLine(draft, catalogIndex)).toBe('Elf (High Elf)')

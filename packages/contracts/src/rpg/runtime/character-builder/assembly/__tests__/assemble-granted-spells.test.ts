@@ -12,6 +12,7 @@ describe('assembleGrantedSpells', () => {
     const draft = {
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
       species: { speciesId: 'srd-cc-5.2.1:elf', heritageId: 'drow' },
+      choiceSelections: { 'species:srd-cc-5.2.1:elf:heritage': ['drow'] },
     } as const
 
     const catalogIndex = {
@@ -22,6 +23,7 @@ describe('assembleGrantedSpells', () => {
             id: 'srd-cc-5.2.1:elf',
             traits: [],
             heritage: {
+              choose: 1,
               options: [
                 {
                   kind: 'custom',
@@ -176,6 +178,7 @@ describe('assembleGrantedSpells', () => {
     const draft = {
       class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
       species: { speciesId: 'srd-cc-5.2.1:elf', heritageId: 'drow' },
+      choiceSelections: { 'species:srd-cc-5.2.1:elf:heritage': ['drow'] },
     } as const
     const catalogIndex = {
       species: new Map([
@@ -185,6 +188,7 @@ describe('assembleGrantedSpells', () => {
             id: 'srd-cc-5.2.1:elf',
             traits: [],
             heritage: {
+              choose: 1,
               options: [
                 {
                   id: 'drow',

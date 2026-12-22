@@ -15,6 +15,7 @@ import {
   resolveEffectiveBuilderSteps,
 } from '@rpg/contracts'
 
+import { pickSpecies } from '@/features/content'
 import { sessionQueryKey } from '@/features/auth'
 import { makeTestQueryClient } from '@/test/render'
 import { makeAuthMe, makeSessionUser } from '@/test/fixtures/session'
@@ -458,6 +459,57 @@ describe('useBuilderSession', () => {
     expect(advance?.status).toBe('advanced')
     expect(store.getState().draft.class.subclassId).toBe(championId)
     expect(store.getState().draft.currentStepId).not.toBe('class')
+  })
+
+  it('keeps heritage atomic across no-ops, dismissal, confirmation and repeat confirmation', async () => {
+    const userId = 'u1'
+    const elf = pickSpecies('elf')
+    const catalog = { ...populatedBuilderCatalog, species: [elf, pickSpecies('dwarf')] }
+    const context = createCampaignPcBuilderContextFixture({ catalog })
+    const catalogIndex = indexCharacterBuildCatalog(catalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)!
+    const store = getCharacterBuilderStore(
+      resolveCharacterBuilderDraftKey(scope, { surface: 'dashboard' }),
+      scope,
+    )
+    const seed = { ...createEmptyCharacterBuilderDraft(), species: { speciesId: elf.id } }
+    const client = makeTestQueryClient()
+    client.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(client) },
+    )
+    await waitFor(() => expect(result.current.phase).toBe('editing'))
+    const choiceSetId = contracts.heritageChoiceKey(elf.id)
+    const change = (heritageId?: string) =>
+      result.current.actions.applyGraphChange({ type: 'setHeritage', choiceSetId, heritageId })
+    expect(change().kind).toBe('unchanged')
+    expect(change('drow').kind).toBe('committed')
+    const selected = store.getState().draft
+    expect(selected.choiceSelections[choiceSetId]).toEqual(['drow'])
+    expect(selected.species.heritageId).toBe('drow')
+    expect(change('drow').kind).toBe('unchanged')
+    expect(store.getState().draft).toBe(selected)
+    const replace = () =>
+      result.current.actions.applyGraphChange({
+        type: 'setSpecies',
+        speciesId: catalog.species[1]!.id,
+      })
+    expect(replace().kind).toBe('proposal')
+    result.current.actions.dismissGraphProposal()
+    expect(store.getState().draft).toBe(selected)
+    expect(replace().kind).toBe('proposal')
+    expect(result.current.actions.confirmGraphProposal().kind).toBe('committed')
+    expect(result.current.actions.confirmGraphProposal().kind).toBe('stale')
+    expect(store.getState().draft.choiceSelections[choiceSetId]).toBeUndefined()
+    expect(store.getState().draft.species.heritageId).toBeUndefined()
   })
 
   it('holds graph proposals until confirm or dismiss', async () => {

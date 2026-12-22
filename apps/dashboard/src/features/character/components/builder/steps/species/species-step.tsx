@@ -8,8 +8,9 @@ import {
   resolvePlayableBuilderContent,
   indexCharacterBuildCatalog,
   resolutionChoiceSets,
-  type CharacterBuilderDraft,
-  type ChoiceSet,
+  resolveSelectedHeritageOptionId,
+  characterBuilderDependentChoiceMessages,
+  resolveBuilderHeritageLabels,
 } from '@rpg/contracts'
 import { Badge, BuilderOptionDetailsSheet, Button, RadioCard, Text } from '@rpg/ui'
 
@@ -57,15 +58,6 @@ export type SpeciesStepProps = BuilderStepResolvedProps &
   Pick<BuilderStepSessionMutations, 'applyGraphChange'> & {
     onNavigateToStep?: CharacterBuilderNavigateToStep
   }
-
-function resolveSelectedHeritageOptionId(
-  draft: CharacterBuilderDraft,
-  heritageChoiceSet: ChoiceSet | undefined,
-): string | undefined {
-  if (draft.species.heritageId) return draft.species.heritageId
-  if (!heritageChoiceSet) return undefined
-  return draft.choiceSelections[heritageChoiceSet.id]?.[0]
-}
 
 // fallow-ignore-next-line complexity
 export function SpeciesStep({
@@ -133,8 +125,11 @@ export function SpeciesStep({
   }, [resolvedChoiceSets, selectedSpeciesId])
 
   const selectedHeritageOptionId = useMemo(
-    () => resolveSelectedHeritageOptionId(draft, heritageChoiceSet),
-    [draft, heritageChoiceSet],
+    () =>
+      selectedSpecies
+        ? resolveSelectedHeritageOptionId(draft, selectedSpecies, context)
+        : undefined,
+    [draft, selectedSpecies, context],
   )
 
   const selectedHeritageOptionLabel = useMemo(() => {
@@ -194,7 +189,6 @@ export function SpeciesStep({
     context.catalog.languages,
     spellCatalog,
     grantReferences,
-    draft,
     heritageChoiceSet,
     heritagePanelExpanded,
     heritageSectionCopy,
@@ -298,6 +292,15 @@ export function SpeciesStep({
         />
       ) : null}
 
+      {selectedSpecies?.heritage && selectedSpecies.heritage.choose > 1 ? (
+        <Text variant="supporting">
+          {formatFieldMessage(
+            characterBuilderDependentChoiceMessages.multipleUnsupported({
+              group: resolveBuilderHeritageLabels(selectedSpecies.heritage.name).group,
+            }),
+          )}
+        </Text>
+      ) : null}
       {detailsContent ? (
         <BuilderOptionDetailsSheet
           open={detailsSpeciesId != null}

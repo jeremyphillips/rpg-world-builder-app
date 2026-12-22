@@ -81,7 +81,7 @@ export type BuilderSessionActions = {
     options?: BuilderEquipmentActionOptions,
     draftAtAction?: CharacterBuilderDraft,
   ) => EquipmentStepActionResult
-  confirmGraphProposal: () => void
+  confirmGraphProposal: () => BuilderSessionGraphResult
   dismissGraphProposal: () => void
   dismissGraphChangeFeedback: () => void
   navigateToBuilderStep: (stepId: CharacterBuilderStepId) => void
@@ -294,8 +294,9 @@ export function useBuilderSession({
         }
       },
       applyGraphChange: (change): BuilderSessionGraphResult => {
-        if (!draft) return { kind: 'unchanged' }
-        const result = applyBuilderSessionGraphChange(draft, context, change)
+        const currentDraft = store?.getState().draft
+        if (!draft || !currentDraft) return { kind: 'unchanged' }
+        const result = applyBuilderSessionGraphChange(currentDraft, context, change)
         if (result.kind === 'committed') {
           runEvent({ type: 'draft_edit', draft: result.draft })
           runEvent({ type: 'proposal', proposal: null })
@@ -360,12 +361,16 @@ export function useBuilderSession({
       },
       confirmGraphProposal: () => {
         const proposal = sessionRef.current.proposal
-        if (!proposal || !draft) return
-        const result = confirmBuilderSessionGraphProposal(proposal, draft, context)
+        const currentDraft = store?.getState().draft
+        if (!proposal || !currentDraft) return { kind: 'stale' } as const
+        const result = confirmBuilderSessionGraphProposal(proposal, currentDraft, context)
         if (result.kind === 'committed') {
           runEvent({ type: 'draft_edit', draft: result.draft })
         }
+        if (result.kind === 'stale')
+          runEvent({ type: 'graph_change_feedback', feedback: { kind: 'reconciliation_failed' } })
         runEvent({ type: 'proposal', proposal: null })
+        return result
       },
       dismissGraphProposal: () => {
         runEvent({ type: 'proposal', proposal: null })

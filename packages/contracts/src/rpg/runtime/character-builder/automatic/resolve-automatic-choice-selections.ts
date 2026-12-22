@@ -1,4 +1,5 @@
-import { buildChoiceSetId, type ChoiceSet } from '../choice-set'
+import { heritageChoiceKey } from '../resolvers/species/resolve-species-heritage-choice-sets'
+import type { ChoiceSet } from '../choice-set'
 import {
   dedupeAndDropStaleSelections,
   resolveChoiceSetStatus,
@@ -124,10 +125,6 @@ function isEmptyTopLevelStartingEquipmentChoiceSet(
   )
 }
 
-function heritageChoiceSetIdFor(choiceSet: ChoiceSet): string {
-  return buildChoiceSetId('species', choiceSet.sourceId, 'heritage')
-}
-
 function applyChoiceSetSelection(
   choiceSet: ChoiceSet,
   next: CharacterBuilderDraft,
@@ -135,7 +132,10 @@ function applyChoiceSetSelection(
   const selections = next.choiceSelections[choiceSet.id] ?? []
 
   // Heritage selections dual-write species.heritageId (mirrors the species step).
-  if (choiceSet.sourceType === 'species' && choiceSet.id === heritageChoiceSetIdFor(choiceSet)) {
+  if (
+    choiceSet.sourceType === 'species' &&
+    choiceSet.id === heritageChoiceKey(choiceSet.sourceId)
+  ) {
     return { ...next, species: { ...next.species, heritageId: selections[0] } }
   }
 

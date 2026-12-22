@@ -63,37 +63,37 @@ export const characterBuilderGraphChangeMessages = {
     'validation.characterBuilder.graphChange.changeSpeciesLabel',
     () => 'Change species',
   ),
-  changeHeritageHeadline: defineMessage(
-    'validation.characterBuilder.graphChange.changeHeritageHeadline',
-    () => 'Change heritage?',
+  removeHeadline: defineMessage<{ target: string }>(
+    'validation.characterBuilder.graphChange.removeHeadline',
+    ({ target }) => `Remove ${target}?`,
   ),
-  keepCurrentHeritageLabel: defineMessage<{ heritageName: string }>(
-    'validation.characterBuilder.graphChange.keepCurrentHeritageLabel',
-    ({ heritageName }) => `Keep ${heritageName}`,
+  removeDescription: defineMessage<{ name?: string }>(
+    'validation.characterBuilder.graphChange.removeDescription',
+    ({ name }) =>
+      name
+        ? `Removing ${name} will also remove these selections.`
+        : 'These selections will also be removed.',
   ),
-  changeHeritageLabel: defineMessage(
-    'validation.characterBuilder.graphChange.changeHeritageLabel',
-    () => 'Change heritage',
+  removeLabel: defineMessage<{ kind: string }>(
+    'validation.characterBuilder.graphChange.removeLabel',
+    ({ kind }) => `Remove ${kind}`,
   ),
-  changeSubclassHeadline: defineMessage<{ nextSubclassName: string }>(
-    'validation.characterBuilder.graphChange.changeSubclassHeadline',
-    ({ nextSubclassName }) => `Change subclass to ${nextSubclassName}?`,
+  changeDependentHeadline: defineMessage<{ kind: string; name?: string }>(
+    'validation.characterBuilder.graphChange.changeDependentHeadline',
+    ({ kind, name }) => (name ? `Change ${kind} to ${name}?` : `Change ${kind}?`),
   ),
-  removeSubclassHeadline: defineMessage(
-    'validation.characterBuilder.graphChange.removeSubclassHeadline',
-    () => 'Remove subclass?',
+  changeDependentLabel: defineMessage<{ kind: string }>(
+    'validation.characterBuilder.graphChange.changeDependentLabel',
+    ({ kind }) => `Change ${kind}`,
   ),
-  keepSubclassLabel: defineMessage<{ subclassName: string }>(
-    'validation.characterBuilder.graphChange.keepSubclassLabel',
-    ({ subclassName }) => `Keep ${subclassName}`,
+  keepDependentLabel: defineMessage<{ name: string }>(
+    'validation.characterBuilder.graphChange.keepDependentLabel',
+    ({ name }) => `Keep ${name}`,
   ),
-  changeSubclassLabel: defineMessage(
-    'validation.characterBuilder.graphChange.changeSubclassLabel',
-    () => 'Change subclass',
-  ),
-  removeSubclassLabel: defineMessage(
-    'validation.characterBuilder.graphChange.removeSubclassLabel',
-    () => 'Remove subclass',
+  cancel: defineMessage('validation.characterBuilder.graphChange.cancel', () => 'Cancel'),
+  startingEquipment: defineMessage(
+    'validation.characterBuilder.graphChange.startingEquipment',
+    () => 'Starting equipment selection',
   ),
   lossCategorySubclass: defineMessage(
     'validation.characterBuilder.graphChange.lossCategorySubclass',

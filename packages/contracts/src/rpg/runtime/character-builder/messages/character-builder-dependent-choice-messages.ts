@@ -19,8 +19,23 @@ function capitalizeKindLabel(kind: string): string {
   return kind.charAt(0).toUpperCase() + kind.slice(1)
 }
 
+export function resolveBuilderHeritageLabels(name?: string) {
+  const group = name?.trim() || getSpeciesHeritageKindLabel()
+  const noun = group.match(/(?:^|\s)(lineage|ancestry|legacy)$/i)?.[1]
+  return {
+    group,
+    action:
+      noun?.toLowerCase() ??
+      (group === getSpeciesHeritageKindLabel() ? DEPENDENT_CHOICE_KINDS.heritage : group),
+  }
+}
+
 /** Builder workflow copy for inline dependent-choice regions (heritage, subclass, …). */
 export const characterBuilderDependentChoiceMessages = {
+  multipleUnsupported: defineMessage<{ group: string }>(
+    'validation.characterBuilder.dependentChoice.multipleUnsupported',
+    ({ group }) => `The builder can’t yet handle multiple choices for ${group}.`,
+  ),
   requiredStatus: defineMessage(
     'validation.characterBuilder.dependentChoice.requiredStatus',
     () => 'Required',

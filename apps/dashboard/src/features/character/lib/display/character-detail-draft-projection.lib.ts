@@ -10,6 +10,7 @@ import {
   getCharacterBuilderTotalLevel,
   mergeCharacterSpellEntries,
   resolutionChoiceSets,
+  resolveSelectedHeritageOptionId,
   resolveUnresolvedChoiceSetSummaries,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
@@ -210,7 +211,14 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
   viewModel: ReturnType<typeof buildCharacterDetailViewModel>
   completeness: CharacterDetailProjectionCompleteness
 } {
-  const source = buildDetailSourceFromDraft(args.draft, args)
+  const { draft, context, catalogIndex } = args
+  const species = draft.species.speciesId && catalogIndex.species.get(draft.species.speciesId)
+  const verifiedDraft =
+    draft.species.heritageId &&
+    (!species || !resolveSelectedHeritageOptionId(draft, species, context))
+      ? { ...draft, species: { ...draft.species, heritageId: undefined } }
+      : draft
+  const source = buildDetailSourceFromDraft(verifiedDraft, args)
   const completeness = assessDraftDetailCompleteness(
     args.draft,
     choiceSetsFromResolution(args.resolution),
