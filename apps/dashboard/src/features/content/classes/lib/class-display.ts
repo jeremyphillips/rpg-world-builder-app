@@ -448,7 +448,7 @@ export function projectVisibleClassFeatures(
 }
 
 export function buildClassCardViewModel(characterClass: CharacterClass): ClassCardViewModel {
-  const abilities = characterClass.primaryAbilities.map(getAbilityCompactLabel).join(' or ')
+  const abilities = characterClass.primaryAbilities.map(getAbilityCompactLabel).join(' / ')
 
   return {
     label: characterClass.name,

@@ -209,7 +209,7 @@ Surfaces with disclosed sibling content publish `--entity-content-offset` on the
 from utility **count** and **density**. Anatomy and `EntityLeadingRail` establish the
 coordinate physically; they never publish offset.
 
-**Combined entity-card host invariant:** `EntityCard` (static and disclosure) and `CatalogCard` share
+**Combined entity-card host invariant:** `EntityCard` (static and disclosure) and `CatalogCard` rows share
 `EntityCardFrame` + `EntityCardContent`. `rowLayout="entity-card"` ⇒ CLI behavior-only
 (no header/body inset, no competing padding) + exactly one `EntityCardContent` header
 inset region + frame publishes surface inset CSS vars and content offset when needed.
@@ -390,6 +390,16 @@ detail primitives may use `endSlot` for utility controls — that API does not a
 `EntityAnatomyHost` or `EntityCard` (either variant). See
 [cross-content-relationship-ui.md](./cross-content-relationship-ui.md).
 
+### Stacked catalog options
+
+The [stacked CatalogCard](./card-guide.md#stacked-browse-options) renderer is the
+exception to the row frame rule. One static UI `Card` owns the perimeter, lead
+media and stretch. `CardContent` owns inset and `EntityAnatomyHost` renders identity
+and all status, including the current badge. `CardFooter` aligns the ghost Details
+and outlined Select buttons. Both use `resolveSurfaceActionButtonSize` at the same
+compact density as the shell and anatomy. Never nest a frame or add a generic
+header. CatalogCard interaction and type tests protect the split.
+
 ### Catalog entity picker rows
 
 Entity-backed catalog pickers **must** use `CatalogEntityPickerSheet` → `CatalogCard`.
@@ -456,7 +466,7 @@ form field stacks).
 ## Density
 
 `EntityAnatomy` owns identity typography, rhythm, media/leading/trailing geometry.
-Embedded hosts own collection inset. `EntityCardContent` owns header inset; `EntityCard` and `CatalogCard` pass density to both `EntityCardContent` and internal anatomy.
+Embedded hosts own collection inset. `EntityCardContent` owns header inset; `EntityCard` and `CatalogCard` rows pass density to both `EntityCardContent` and internal anatomy.
 
 Set density **exactly once**:
 

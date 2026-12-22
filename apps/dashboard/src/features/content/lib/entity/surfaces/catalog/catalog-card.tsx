@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react'
 import {
+  Button,
+  Card,
+  CardContent,
+  CardFooter,
+  resolveSurfaceActionButtonSize,
   CollapsibleListItem,
   SelectionTarget,
   SelectionTargetRadio,
@@ -7,7 +12,11 @@ import {
 } from '@rpg/ui'
 
 import { EntityAnatomyHost } from '../../anatomy/entity-anatomy'
-import type { EntityAnatomyTrailing } from '../../anatomy/entity-anatomy-trailing.types'
+import type { EntitySummaryStatusBadge } from '../../summary/entity-summary-status.types'
+import type {
+  EntityAnatomyTrailing,
+  EntityAnatomyTrailingAction,
+} from '../../anatomy/entity-anatomy-trailing.types'
 import { resolveEntitySurfaceEdges } from '../../anatomy/entity-surface-edges.lib'
 import type { EntitySummaryModel } from '../../summary/entity-summary.types'
 import { entityCardBodyClassName } from '../cards/content/entity-card-body-class-name.lib'
@@ -26,11 +35,38 @@ type CatalogCardBaseProps = {
   entity: EntitySummaryModel
 }
 
-export type CatalogCardProps = CatalogCardBaseProps &
-  (
+type CatalogAction = Pick<EntityAnatomyTrailingAction, 'label' | 'onClick' | 'disabled'> &
+  Required<Pick<EntityAnatomyTrailingAction, 'ariaLabel'>>
+
+type StackedCatalogProps = {
+  layout: 'stacked'
+  entity: Omit<EntitySummaryModel, 'media' | 'selectionState'> & {
+    media?: never
+    selectionState?: never
+  }
+  leadMedia?: ReactNode
+  detailsAction: CatalogAction
+  selection?: never
+  trailing?: never
+  href?: never
+  link?: never
+} & { [K in Exclude<keyof CatalogCardBaseProps, 'entity'>]?: never } & (
+    | { selectAction: CatalogAction; currentStatus?: never }
+    | { currentStatus: EntitySummaryStatusBadge; selectAction?: never }
+  )
+
+type CatalogRowProps = CatalogCardBaseProps & {
+  layout?: 'row'
+  leadMedia?: never
+  detailsAction?: never
+  selectAction?: never
+  currentStatus?: never
+} & (
     | { selection?: undefined; trailing?: EntityAnatomyTrailing }
     | { selection: { value: string; disabled?: boolean }; trailing?: never }
   )
+
+export type CatalogCardProps = CatalogRowProps | StackedCatalogProps
 
 const CATALOG_CARD_DENSITY = 'compact' as const
 
@@ -170,8 +206,54 @@ function CatalogCardDisclosureBody({
   )
 }
 
-/** Entity-aware catalog browse card — EntityCardFrame owns perimeter; EntityCardContent owns inset. */
+function StackedCatalogBody({
+  entity,
+  leadMedia,
+  detailsAction,
+  selectAction,
+  currentStatus,
+}: StackedCatalogProps) {
+  const size = resolveSurfaceActionButtonSize(CATALOG_CARD_DENSITY)
+  const identity = currentStatus
+    ? { ...entity, status: [...(entity.status ?? []), currentStatus] }
+    : entity
+  return (
+    <Card density={CATALOG_CARD_DENSITY} stretch leadMedia={leadMedia}>
+      <CardContent>
+        <EntityAnatomyHost entity={identity} density={CATALOG_CARD_DENSITY} descriptionWrap />
+      </CardContent>
+      <CardFooter>
+        <Button
+          type="button"
+          variant="ghost"
+          size={size}
+          aria-label={detailsAction.ariaLabel}
+          disabled={detailsAction.disabled}
+          onClick={detailsAction.onClick}
+        >
+          {detailsAction.label}
+        </Button>
+        {selectAction && (
+          <Button
+            type="button"
+            variant="outline"
+            size={size}
+            aria-label={selectAction.ariaLabel}
+            disabled={selectAction.disabled}
+            onClick={selectAction.onClick}
+          >
+            {selectAction.label}
+          </Button>
+        )}
+      </CardFooter>
+    </Card>
+  )
+}
+
+/** Rows use EntityCardFrame. Stacked options use Card for full-width media and aligned actions. */
 export function CatalogCard(props: CatalogCardProps) {
+  if (props.layout === 'stacked') return <StackedCatalogBody {...props} />
+
   const {
     toolbarLabel,
     domIds,

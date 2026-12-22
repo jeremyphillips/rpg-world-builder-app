@@ -3,7 +3,7 @@ import type { EntitySurfaceConfig } from '../entity-surface.types'
 import { CatalogCard, type CatalogCardProps } from './catalog-card'
 
 export type CatalogEntitySurfaceRowProps = Omit<
-  Extract<CatalogCardProps, { selection?: undefined }>,
+  Extract<CatalogCardProps, { layout?: 'row'; selection?: undefined }>,
   'entity' | 'trailing'
 > & {
   surface: EntitySurfaceConfig

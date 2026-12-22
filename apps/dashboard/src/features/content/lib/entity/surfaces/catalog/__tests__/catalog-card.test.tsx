@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { collapsibleListItemHeaderVerticalPaddingVariants, RadioGroup } from '@rpg/ui'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, expectTypeOf, it, vi } from 'vitest'
 
-import { CatalogCard } from '../catalog-card'
+import { CatalogCard, type CatalogCardProps } from '../catalog-card'
 const domIds = {
   itemId: 'picker-item-rope',
   titleId: 'picker-item-rope-title',
@@ -145,4 +145,64 @@ describe('CatalogCard', () => {
     expect(body).toHaveClass('dash-entity-card__body', 'dash-entity-card__body--catalog-wash')
     expect(body).not.toHaveClass('-ml-2')
   })
+})
+
+describe('stacked catalog options', () => {
+  const option = {
+    layout: 'stacked',
+    entity: { heading: 'Wizard', status: [{ kind: 'badge', label: 'Full caster' }] },
+    detailsAction: { label: 'Details', ariaLabel: 'Details for Wizard', onClick: vi.fn() },
+  } as const
+  const selectAction = { label: 'Select', ariaLabel: 'Select Wizard', onClick: vi.fn() }
+  const currentStatus = { kind: 'badge', label: 'Selected' } as const
+
+  it('keeps artwork and identity passive and activates only the focused action', async () => {
+    const user = userEvent.setup()
+    render(<CatalogCard {...option} leadMedia={<img alt="Tower" />} selectAction={selectAction} />)
+    expect(screen.queryByRole('radio')).toBeNull()
+    expect(screen.queryByRole('link')).toBeNull()
+    await user.click(screen.getByText('Wizard'))
+    await user.click(screen.getByRole('img'))
+    expect(option.detailsAction.onClick).not.toHaveBeenCalled()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Details for Wizard' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(option.detailsAction.onClick).toHaveBeenCalledTimes(1)
+    expect(selectAction.onClick).not.toHaveBeenCalled()
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Select Wizard' })).toHaveFocus()
+    await user.keyboard(' ')
+    expect(selectAction.onClick).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Selected')).toBeNull()
+  })
+
+  it('renders current status alongside caster status and keeps inspection available', () => {
+    const { rerender } = render(<CatalogCard {...option} currentStatus={currentStatus} />)
+    expect(screen.getByText('Selected')).toBeVisible()
+    expect(screen.getByText('Full caster')).toBeVisible()
+    expect(screen.queryByText('Select')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Details for Wizard' })).toBeEnabled()
+    rerender(<CatalogCard {...option} selectAction={{ ...selectAction, disabled: true }} />)
+    expect(screen.getByRole('button', { name: 'Select Wizard' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Details for Wizard' })).toBeEnabled()
+  })
+})
+
+it('rejects conflicting stacked props even through spreads', () => {
+  type Stacked = Extract<CatalogCardProps, { layout: 'stacked' }>
+  type Option = Pick<Stacked, 'layout' | 'detailsAction'> & {
+    entity: { heading: string }
+    selectAction: Stacked['detailsAction']
+  }
+  expectTypeOf<Option>().toExtend<CatalogCardProps>()
+  expectTypeOf<Option & { selection: { value: string } }>().not.toExtend<CatalogCardProps>()
+  expectTypeOf<Option & { collapsible: true }>().not.toExtend<CatalogCardProps>()
+  expectTypeOf<Option & { entity: { media: string } }>().not.toExtend<CatalogCardProps>()
+  expectTypeOf<
+    Option & { currentStatus: { kind: 'badge'; label: string } }
+  >().not.toExtend<CatalogCardProps>()
+  expectTypeOf<Option & { href: string }>().not.toExtend<CatalogCardProps>()
+  expectTypeOf<
+    Option & { trailing: { kind: 'utility'; content: string } }
+  >().not.toExtend<CatalogCardProps>()
 })
