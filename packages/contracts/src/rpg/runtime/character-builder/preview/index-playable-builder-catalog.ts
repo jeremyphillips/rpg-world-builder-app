@@ -1,4 +1,4 @@
-import type { CharacterClass } from '../../../content/classes/class'
+import type { CharacterClass, ResolvedSubclass } from '../../../content/classes/class'
 import type { Equipment } from '../../../content/equipment'
 import type { Species } from '../../../content/species'
 import type { Spell } from '../../../content/spell'
@@ -10,6 +10,7 @@ import { resolvePlayableBuilderContent } from './resolve-playable-builder-conten
 export type PlayableBuilderCatalogIndex = {
   species: ReadonlyMap<string, Species>
   classes: ReadonlyMap<string, CharacterClass>
+  subclasses: ReadonlyMap<string, ResolvedSubclass>
   spells: ReadonlyMap<string, Spell>
   equipment: ReadonlyMap<string, Equipment>
   organizations: ReadonlyMap<string, Organization>
@@ -30,6 +31,7 @@ export function indexPlayableBuilderCatalog(
   return {
     species: byId(playable.species),
     classes: byId(playable.classes),
+    subclasses: byId(playable.subclasses),
     spells: byId(playable.spells),
     equipment: byId(playable.equipment),
     organizations: byId(playable.organizations),

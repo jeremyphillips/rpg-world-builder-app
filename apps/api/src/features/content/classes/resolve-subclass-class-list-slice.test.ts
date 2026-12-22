@@ -57,6 +57,9 @@ describe('resolveSubclassClassListSlice', () => {
       { id: 'hb-1', name: 'HB Subclass' },
     ])
     expect(slice.failureCountByClassId.get('class-fighter')).toBe(1)
+    expect(slice.builderSubclasses).toEqual([
+      expect.objectContaining({ id: 'hb-1', classId: 'class-fighter' }),
+    ])
     expect(contentService.resolveContentListForCampaign).toHaveBeenCalledTimes(1)
   })
 

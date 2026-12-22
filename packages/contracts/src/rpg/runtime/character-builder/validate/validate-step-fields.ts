@@ -8,6 +8,8 @@ import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-c
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 
+import { validateSubclassSelection } from './validate-subclass-selection'
+
 import { validationIssue } from './issue'
 import type { CharacterBuildValidationIssue } from './types'
 
@@ -134,6 +136,7 @@ export function validateClass(
         characterCreationRules: context.characterCreationRules,
       }),
     )
+    issues.push(...validateSubclassSelection(draft, context))
   }
 
   return issues

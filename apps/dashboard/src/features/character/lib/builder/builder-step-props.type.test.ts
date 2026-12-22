@@ -33,11 +33,17 @@ describe('builder step props contracts', () => {
     expectTypeOf<ResolvedStepExtraKeys<SpellsStepProps>>().toEqualTypeOf<
       'applyChoiceSelection' | 'onNavigateToStep'
     >()
+    expectTypeOf<ResolvedStepExtraKeys<ClassStepProps>>().toEqualTypeOf<
+      'applyGraphChange' | 'graphChangeProposalOpen' | 'onCatalogRefetch' | 'onStepComplete'
+    >()
   })
 
   it('keeps non-resolution steps on base reads only', () => {
     expectTypeOf<
-      Exclude<keyof ClassStepProps, keyof BuilderStepBaseProps>
-    >().toEqualTypeOf<'applyGraphChange'>()
+      Exclude<
+        keyof import('../../components/builder/steps/identity/identity-step').IdentityStepProps,
+        keyof BuilderStepBaseProps
+      >
+    >().toEqualTypeOf<'applyFieldPatch' | 'onStepComplete' | 'onFormContinueValidationFailed'>()
   })
 })

@@ -48,6 +48,19 @@ describe('preview identity summary helpers', () => {
     expect(getPreviewAlignmentLine(draft)).toBe('Lawful Good')
   })
 
+  it('includes subclass names on the level and class line', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: {
+        classId: 'srd-cc-5.2.1:fighter',
+        level: 7 as const,
+        subclassId: 'srd-cc-5.2.1:champion',
+      },
+    }
+
+    expect(getPreviewLevelClassLine(draft, catalogIndex)).toBe('Level 7 Fighter (Champion)')
+  })
+
   it('appends heritage to the species line when set', () => {
     const elf = pickSpecies('elf')
     const catalogIndex = indexCharacterBuildCatalog({

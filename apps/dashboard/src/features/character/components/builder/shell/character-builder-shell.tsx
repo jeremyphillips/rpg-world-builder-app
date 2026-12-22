@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 
 import {
@@ -13,7 +13,7 @@ import {
   type CharacterCampaignWarning,
   type EquipmentPickerFocusIntent,
   resolveCharacterBuildAdvisoriesForDraft,
-  resolutionChoiceSets,
+  presentBuilderGraphChangeProposal,
 } from '@rpg/contracts'
 import { Button, ButtonLink, Heading, ScrollBoundaryRegion, Spinner, Text, Alert } from '@rpg/ui'
 
@@ -36,6 +36,10 @@ import { finalizeBuilderCharacter } from '../../../lib/builder/character-builder
 import { pruneValidationVisibleStepIds } from '../../../lib/builder/builder-validation-visible-steps.lib'
 import { runBuilderFormContinueHandler } from '../../../lib/builder/builder-form-continue-registry'
 import {
+  getBuilderStepFooterChrome,
+  subscribeBuilderStepFooterChrome,
+} from '../../../lib/builder/builder-step-footer-chrome.lib'
+import {
   appendTouchedStepId,
   getAdjacentBuilderStepId,
   isReviewBuilderStep,
@@ -52,11 +56,8 @@ import { resolveBuilderValidationAlertHeading } from '../../../lib/builder/resol
 import { CharacterBuilderDraftRestore } from './chrome/draft-restore'
 import { CharacterBuilderFormColumn } from './internal/form-column'
 import { CharacterBuilderFooter } from './chrome/footer'
-import {
-  CharacterBuilderLevelChangeConfirmationModal,
-  CharacterBuilderLevelControl,
-} from './chrome/level-control'
-import { summarizeBuilderLevelRemovals } from '../../../lib/builder/builder-level-control.lib'
+import { CharacterBuilderGraphChangeConfirmationModal } from './chrome/character-builder-graph-change-confirmation-modal'
+import { CharacterBuilderLevelControl } from './chrome/level-control'
 import { CharacterBuilderPreviewRail, CharacterBuilderPreviewSheet } from './preview/preview-rail'
 import { CharacterBuilderStepContent } from './internal/step-content'
 import { CharacterBuilderStepRail } from './chrome/step-rail'
@@ -67,6 +68,7 @@ const characterBuilderNavScrollViewportClasses =
 export type CharacterBuilderHostProps = {
   context: CharacterBuildContext
   catalog: 'loading' | 'ready' | 'failed'
+  onCatalogRefetch?: () => void
   seed?: CharacterBuilderDraft
   onSeedApplied?: () => void
   submit: (input: CharacterBuilderSubmitInput) => Promise<{ id: string }>
@@ -81,6 +83,7 @@ export type CharacterBuilderShellProps = CharacterBuilderHostProps
 export function CharacterBuilderShell({
   context,
   catalog,
+  onCatalogRefetch,
   seed,
   onSeedApplied,
   submit,
@@ -196,12 +199,16 @@ export function CharacterBuilderShell({
     ? requestedStepId
     : effectiveSteps[0]!.id
 
+  const stepFooterChrome = useSyncExternalStore(
+    subscribeBuilderStepFooterChrome,
+    () => getBuilderStepFooterChrome(currentStepId),
+    () => undefined,
+  )
+
   const preview = useCharacterPreview(safeResolution)
 
   const handleGraphChange = useCallback(
-    (change: BuilderGraphChange) => {
-      builderActions.applyGraphChange(change)
-    },
+    (change: BuilderGraphChange) => builderActions.applyGraphChange(change),
     [builderActions],
   )
 
@@ -213,16 +220,15 @@ export function CharacterBuilderShell({
   )
 
   const pendingLevelFromGraphProposal = useMemo(() => {
-    if (!graphProposal) return null
+    if (!graphProposal || graphProposal.change.type !== 'setLevel') return null
     const proposedLevel = graphProposal.nextDraft.class.level
     return proposedLevel === safeDraft.class.level ? null : proposedLevel
   }, [graphProposal, safeDraft.class.level])
 
-  const graphProposalRemovalSummaries = useMemo(() => {
-    if (!graphProposal) return []
-    const choiceSets = resolutionChoiceSets(graphProposal.resolution) ?? []
-    return summarizeBuilderLevelRemovals(graphProposal.removed, choiceSets)
-  }, [graphProposal])
+  const graphChangePresentation = useMemo(
+    () => (graphProposal ? presentBuilderGraphChangeProposal(graphProposal) : null),
+    [graphProposal],
+  )
 
   const advisories = useCharacterBuildAdvisories(safeDraft, context)
   const { confirmAdvisories, dialog: advisoryConfirmDialog } = useCharacterBuildAdvisoryConfirm({
@@ -467,6 +473,8 @@ export function CharacterBuilderShell({
                   resolution={resolution}
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
+                  graphChangeProposalOpen={graphProposal !== null}
+                  onCatalogRefetch={onCatalogRefetch}
                   applyFieldPatch={builderActions.applyFieldPatch}
                   applyChoiceSelection={builderActions.applyChoiceSelection}
                   applyGraphChange={handleGraphChange}
@@ -488,6 +496,9 @@ export function CharacterBuilderShell({
                 createLabel={chrome.createLabel}
                 creatingLabel={chrome.creatingLabel}
                 reviewFooterHint={chrome.reviewFooterHint}
+                continueLabel={stepFooterChrome?.continueLabel}
+                continueDisabled={stepFooterChrome?.continueDisabled}
+                secondaryAction={stepFooterChrome?.secondaryAction}
                 onBack={() => shiftStep('back')}
                 onContinue={handleContinue}
                 onCreateCharacter={() => {
@@ -511,9 +522,9 @@ export function CharacterBuilderShell({
           </div>
         </div>
       </div>
-      <CharacterBuilderLevelChangeConfirmationModal
+      <CharacterBuilderGraphChangeConfirmationModal
         open={graphProposal !== null}
-        removalSummaries={graphProposalRemovalSummaries}
+        presentation={graphChangePresentation}
         onOpenChange={(open) => {
           if (!open) builderActions.dismissGraphProposal()
         }}

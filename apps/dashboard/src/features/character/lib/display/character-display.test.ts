@@ -152,6 +152,49 @@ describe('buildCharacterDetailViewModel', () => {
     ])
   })
 
+  it('includes unlocked subclass features in class features when a subclass is selected', () => {
+    const champion = catalogIndex.subclasses.get('srd-cc-5.2.1:champion')
+    expect(champion).toBeDefined()
+
+    const withSubclass = buildCharacterDetailViewModel({
+      source: toCharacterDetailSource({
+        ...makePcCharacter(),
+        classes: [
+          {
+            classId: 'srd-cc-5.2.1:fighter',
+            subclassId: 'srd-cc-5.2.1:champion',
+            level: 7,
+          },
+        ],
+      }),
+      catalogIndex,
+      rules: context.characterCreationRules,
+      equipmentReferenceScope: standaloneEquipmentReferenceScope,
+      xpProgression: { entries: [{ level: 1, xpRequired: 0 }] },
+    })
+
+    expect(
+      withSubclass.classFeatures.items.some((item) => item.label === 'Additional Fighting Style'),
+    ).toBe(true)
+
+    const withoutSubclass = buildCharacterDetailViewModel({
+      source: toCharacterDetailSource({
+        ...makePcCharacter(),
+        classes: [{ classId: 'srd-cc-5.2.1:fighter', level: 7 }],
+      }),
+      catalogIndex,
+      rules: context.characterCreationRules,
+      equipmentReferenceScope: standaloneEquipmentReferenceScope,
+      xpProgression: { entries: [{ level: 1, xpRequired: 0 }] },
+    })
+
+    expect(
+      withoutSubclass.classFeatures.items.some(
+        (item) => item.label === 'Additional Fighting Style',
+      ),
+    ).toBe(false)
+  })
+
   it('uses forward edge labels for character location connection detail', () => {
     const viewModel = buildCharacterDetailViewModel({
       source: toCharacterDetailSource(makePcCharacter()),

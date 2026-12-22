@@ -22,8 +22,10 @@ import {
 import { makeAuthMe, makeSessionUser } from '@/test/fixtures/session'
 
 import { createCharacterBuilderHostProps } from '../../../../lib/fixtures/character-builder-fixtures'
+import type { BuilderSessionGraphResult } from '../../../../session/apply-builder-session-edit.lib'
 import { resetCharacterBuilderStoreCache } from '../../../../store/character-builder-store'
 import { CharacterBuilderShell } from '../character-builder-shell'
+import * as stepContentModule from '../internal/step-content'
 
 async function assignStrengthScore(score: number) {
   await userEvent.click(
@@ -205,6 +207,31 @@ describe('CharacterBuilderShell', () => {
       screen.getByRole('navigation', { name: 'Character builder steps' }),
     ).not.toContainElement(footer)
     expect(screen.getByRole('complementary')).not.toContainElement(footer)
+  })
+
+  it('forwards applyGraphChange session results to step content', async () => {
+    let wiredApplyGraphChange:
+      | ((change: { type: 'setLevel'; level: number }) => BuilderSessionGraphResult)
+      | undefined
+
+    const stepContentSpy = vi
+      .spyOn(stepContentModule, 'CharacterBuilderStepContent')
+      .mockImplementation((props) => {
+        wiredApplyGraphChange = props.applyGraphChange
+        return null
+      })
+
+    try {
+      const hostProps = createCharacterBuilderHostProps()
+      renderShell(<CharacterBuilderShell {...hostProps} />)
+      await screen.findByRole('heading', { name: 'New character' })
+
+      expect(wiredApplyGraphChange).toBeTypeOf('function')
+      const result = wiredApplyGraphChange!({ type: 'setLevel', level: 1 })
+      expect(result).toEqual({ kind: 'unchanged' })
+    } finally {
+      stepContentSpy.mockRestore()
+    }
   })
 
   it('routes Continue through the registered identity form handler', async () => {

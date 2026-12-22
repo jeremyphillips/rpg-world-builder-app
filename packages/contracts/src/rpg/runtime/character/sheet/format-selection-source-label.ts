@@ -5,6 +5,7 @@ import {
 import { resolveTraitDisplayName } from '../../../content/naming/resolve-trait-display-name'
 import { resolvedDisplayNameName } from '../../../primitives/identity/resolved-display-name'
 import { resolveClassFeatureName, type CharacterClass } from '../../../content/classes/class'
+import type { ResolvedSubclass } from '../../../content/classes/class'
 import type { Species } from '../../../content/species'
 import {
   DEFAULT_LANGUAGE_PROFICIENCY_CHOICES,
@@ -42,18 +43,20 @@ type SelectionSourceClassCatalogEntry = Pick<CharacterClass, 'name'> &
 export type SelectionSourceLabelCatalogIndex = {
   classes: ReadonlyMap<string, SelectionSourceClassCatalogEntry>
   species?: ReadonlyMap<string, Species>
+  subclasses?: ReadonlyMap<string, Pick<ResolvedSubclass, 'name' | 'features'>>
   /** Origin language choice label from character-creation rules. */
   originLanguageChoiceLabel?: string
 }
 
 /** Builds the catalog index consumed by selection-source label formatters. */
 export function buildSelectionSourceLabelCatalogIndex(args: {
-  catalogIndex: Pick<SelectionSourceLabelCatalogIndex, 'classes' | 'species'>
+  catalogIndex: Pick<SelectionSourceLabelCatalogIndex, 'classes' | 'species' | 'subclasses'>
   characterCreationRules?: Pick<ResolvedCharacterCreationRules, 'proficiencyChoices'>
 }): SelectionSourceLabelCatalogIndex {
   return {
     classes: args.catalogIndex.classes,
     species: args.catalogIndex.species,
+    subclasses: args.catalogIndex.subclasses,
     originLanguageChoiceLabel: args.characterCreationRules
       ? resolveOriginLanguageChoiceLabel(args.characterCreationRules.proficiencyChoices.languages)
       : undefined,
@@ -167,12 +170,18 @@ function resolveSubclassFeatureProvenance(
   source: CharacterSelectionSource,
   catalogIndex: SelectionSourceLabelCatalogIndex,
 ): SelectionSourceProvenance {
-  const ownerLabel = source.sourceId ? catalogIndex.classes.get(source.sourceId)?.name : undefined
+  const subclass = source.sourceId ? catalogIndex.subclasses?.get(source.sourceId) : undefined
+  const feature =
+    subclass && source.grantId
+      ? subclass.features.find((row) => row.id === source.grantId)
+      : undefined
+  const ownerLabel = subclass?.name
 
   return {
     sourceKind: 'subclassFeature',
     ownerKind: 'subclass',
-    primaryLabel: source.grantId ?? ownerLabel ?? getContentTypeTerm('classes').label,
+    primaryLabel:
+      feature?.name ?? source.grantId ?? ownerLabel ?? getContentTypeTerm('classes').label,
     ownerLabel,
     parentContext: ownerLabel ? `${ownerLabel} subclass` : undefined,
   }

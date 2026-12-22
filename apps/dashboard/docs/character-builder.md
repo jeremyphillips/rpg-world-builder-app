@@ -181,9 +181,19 @@ heading.
 - Level changes run `pruneInvalidBuilderSelections` on a candidate draft; removals open a confirmation modal before patching.
 - Copy lives in `characterBuilderLevelMessages` (`@rpg/contracts`).
 
+### Optional subclass (Class step)
+
+The Class step keeps class and optional specialization on one surface. Draft identity
+uses `class.subclassId`; finalize writes `classes[].subclassId` on the first class row
+when set. Omission stays valid through Continue and Create. Unlocked subclass feature
+grants (including always-prepared domain spells) resolve through the shared active grant
+cohort with `subclassFeature` provenance. Facing summaries resolve subclass names from the
+builder catalog and use the localized “Subclass unavailable” fallback when a stored id
+no longer resolves — never raw ids on player-facing lines.
+
 ### Copy layers
 
-Dependent-choice workflow strings (heritage, future subclass) use a three-layer model:
+Dependent-choice workflow strings (heritage and optional subclass on Class) use a three-layer model:
 rules vocabulary, content/ChoiceSet labels, and builder UI messages. Heritage is the
 reference implementation.
 

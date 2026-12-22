@@ -7,6 +7,8 @@ import type {
   EquipmentStepActionResult,
 } from '@rpg/contracts'
 
+import type { BuilderSessionGraphResult } from './apply-builder-session-edit.lib'
+
 export type BuilderEquipmentStepAction = Parameters<typeof applyEquipmentStepAction>[0]['action']
 
 export type BuilderEquipmentActionOptions = {
@@ -18,7 +20,7 @@ export type BuilderEquipmentActionOptions = {
 export type BuilderStepSessionMutations = {
   applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
   applyChoiceSelection: (choiceSetId: string, selection: readonly string[]) => void
-  applyGraphChange: (change: BuilderGraphChange) => void
+  applyGraphChange: (change: BuilderGraphChange) => BuilderSessionGraphResult
   applyEquipmentAction: (
     action: BuilderEquipmentStepAction,
     options?: BuilderEquipmentActionOptions,

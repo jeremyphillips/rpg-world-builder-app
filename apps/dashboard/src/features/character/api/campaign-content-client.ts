@@ -11,6 +11,7 @@ import type {
   Equipment,
   Feat,
   Organization,
+  ResolvedSubclass,
   SkillProficiency,
   Species,
   Spell,
@@ -65,6 +66,50 @@ function buildCatalogScopeQuery(options: FetchCampaignBuilderCatalogOptions): st
   return buildPlayCatalogQuery(options.playActor)
 }
 
+type AggregatedCampaignSubclassLists = Pick<
+  BuilderCatalogLists,
+  'subclasses' | 'subclassListLoadFailedClassIds'
+>
+
+async function listCampaignSubclassesForBuilder(
+  campaignId: string,
+  classIds: string[],
+  options: FetchCampaignBuilderCatalogOptions,
+): Promise<AggregatedCampaignSubclassLists> {
+  if (classIds.length === 0) {
+    return { subclasses: [], subclassListLoadFailedClassIds: [] }
+  }
+
+  const scopeQuery = buildCatalogScopeQuery(options)
+  const results = await Promise.allSettled(
+    classIds.map(async (classId) => {
+      const body = await request<{ subclasses: ResolvedSubclass[] }>(
+        `/api/campaigns/${campaignId}/content/classes/${classId}/subclasses${scopeQuery}`,
+        undefined,
+        CAMPAIGN_CONTENT_ERROR,
+      )
+      return { classId, subclasses: body.subclasses }
+    }),
+  )
+
+  const subclasses: ResolvedSubclass[] = []
+  const subclassListLoadFailedClassIds: string[] = []
+
+  for (let index = 0; index < results.length; index++) {
+    const result = results[index]!
+    if (result.status === 'fulfilled') {
+      subclasses.push(...result.value.subclasses)
+      continue
+    }
+    const classId = classIds[index]
+    if (classId) {
+      subclassListLoadFailedClassIds.push(classId)
+    }
+  }
+
+  return { subclasses, subclassListLoadFailedClassIds }
+}
+
 async function listCampaignContent<T>(
   campaignId: string,
   config: CampaignContentConfig,
@@ -96,9 +141,17 @@ export async function fetchCampaignBuilderCatalog(
       listRulesetLanguages(rulesetId),
     ])
 
+  const subclassSlice = await listCampaignSubclassesForBuilder(
+    campaignId,
+    classes.map((characterClass) => characterClass.id),
+    options,
+  )
+
   return {
     species,
     classes,
+    subclasses: subclassSlice.subclasses,
+    subclassListLoadFailedClassIds: subclassSlice.subclassListLoadFailedClassIds,
     spells,
     equipment,
     skillProficiencies,

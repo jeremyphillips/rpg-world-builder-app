@@ -18,7 +18,7 @@ import {
 export function CharacterCreate() {
   const navigate = useNavigate()
   const rulesetId = DEFAULT_SYSTEM_RULESET_ID
-  const { context, isPending, isError, error } = useBuildContext(rulesetId)
+  const { context, isPending, isError, error, refetch } = useBuildContext(rulesetId)
   const { mutateAsync: createCharacter } = useCreateCharacter()
 
   const catalog = isPending ? 'loading' : isError ? 'failed' : context ? 'ready' : 'loading'
@@ -52,11 +52,17 @@ export function CharacterCreate() {
         isError={isError}
         errorLabel={error?.message}
         defaultErrorLabel="Could not load character builder."
+        onRetry={() => {
+          void refetch()
+        }}
       >
         {context ? (
           <CharacterBuilderShell
             context={context}
             catalog={catalog}
+            onCatalogRefetch={() => {
+              void refetch()
+            }}
             submit={submit}
             onSubmitted={onSubmitted}
             onExit={onExit}

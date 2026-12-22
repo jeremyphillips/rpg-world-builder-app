@@ -62,6 +62,10 @@ function classFeatureSources(classId: string, featureId: string): CharacterSelec
   return [{ kind: 'classFeature', sourceId: classId, grantId: featureId }]
 }
 
+function subclassFeatureSources(subclassId: string, featureId: string): CharacterSelectionSource[] {
+  return [{ kind: 'subclassFeature', sourceId: subclassId, grantId: featureId }]
+}
+
 function selectionSourcesWithGrantRow(
   sources: CharacterSelectionSource[],
   grantRowId: string,
@@ -134,6 +138,7 @@ function collectTraitBindings(
 
   if (characterClass) {
     for (const feature of classFeaturesUnlockedAtLevel(characterClass.features, characterLevel)) {
+      if (feature.kind === 'subclass-choice') continue
       bindings.push({
         trait: feature,
         host: 'classFeature',
@@ -143,6 +148,28 @@ function collectTraitBindings(
         parentLevel: feature.level,
         unlockAxis: 'owning-class',
       })
+    }
+  }
+
+  const subclassId = draft.class.subclassId
+  if (subclassId) {
+    const subclass = catalogIndex.subclasses.get(subclassId)
+    if (
+      subclass &&
+      (!characterClass || subclass.classId === characterClass.id) &&
+      (!context || isContentPlayableFor(subclass, context.playActor))
+    ) {
+      for (const feature of classFeaturesUnlockedAtLevel(subclass.features, characterLevel)) {
+        bindings.push({
+          trait: feature,
+          host: 'subclassFeature',
+          ownerId: subclass.id,
+          assignmentId: feature.id,
+          sources: subclassFeatureSources(subclass.id, feature.id),
+          parentLevel: feature.level,
+          unlockAxis: 'owning-class',
+        })
+      }
     }
   }
 

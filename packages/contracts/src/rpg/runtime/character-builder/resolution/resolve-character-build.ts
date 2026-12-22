@@ -12,6 +12,7 @@ import { resolveChoiceSetStatuses, type ChoiceSetStatus } from './choice-set-sta
 const CATALOG_COLLECTION_KEYS = [
   'species',
   'classes',
+  'subclasses',
   'spells',
   'equipment',
   'skillProficiencies',
@@ -37,7 +38,12 @@ export type CharacterBuildResolution = {
 
 /** True when every required catalog collection is present as an array. */
 export function isCharacterBuildCatalogIndexed(catalog: CharacterBuildCatalog): boolean {
-  return CATALOG_COLLECTION_KEYS.every((key) => Array.isArray(catalog[key]))
+  return CATALOG_COLLECTION_KEYS.every((key) => {
+    if (key === 'subclasses') {
+      return catalog.subclasses === undefined || Array.isArray(catalog.subclasses)
+    }
+    return Array.isArray(catalog[key])
+  })
 }
 
 export function resolutionChoiceSets(

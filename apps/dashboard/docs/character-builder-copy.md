@@ -1,7 +1,7 @@
 # Character builder copy layers
 
-How user-facing strings are sourced in the character builder. Heritage is the
-reference implementation; subclass will follow the same pattern.
+How user-facing strings are sourced in the character builder. Heritage and optional
+subclass selection on Class share the same three-layer pattern.
 
 Resolver catalog: [character-builder-resolvers.md](../../../packages/contracts/docs/character-builder-resolvers.md).
 Message conventions: [validation-messages.md](../../../packages/contracts/docs/validation-messages.md).

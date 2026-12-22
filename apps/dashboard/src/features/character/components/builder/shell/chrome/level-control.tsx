@@ -7,60 +7,12 @@ import {
   type CharacterBuildContext,
   type CharacterBuilderDraft,
 } from '@rpg/contracts'
-import { Badge, Button, InfoTooltip, Modal, SelectField, Text } from '@rpg/ui'
+import { Badge, InfoTooltip, SelectField, Text } from '@rpg/ui'
 
 import {
   buildBuilderLevelSelectOptions,
   resolveBuilderLevelHelperText,
 } from '../../../../lib/builder/builder-level-control.lib'
-
-export type CharacterBuilderLevelChangeConfirmationModalProps = {
-  open: boolean
-  removalSummaries: string[]
-  onOpenChange: (open: boolean) => void
-  onConfirm: () => void
-}
-
-export function CharacterBuilderLevelChangeConfirmationModal({
-  open,
-  removalSummaries,
-  onOpenChange,
-  onConfirm,
-}: CharacterBuilderLevelChangeConfirmationModalProps) {
-  return (
-    <Modal.Root open={open} onOpenChange={onOpenChange}>
-      <Modal.Content size="sm" aria-describedby="character-builder-level-change-description">
-        <Modal.Header
-          headline={formatFieldMessage(characterBuilderLevelMessages.changeConfirmationHeadline())}
-          description={formatFieldMessage(
-            characterBuilderLevelMessages.changeConfirmationDescription(),
-          )}
-        />
-        <Modal.Body>
-          <ul id="character-builder-level-change-description" className="list-disc space-y-1 pl-5">
-            {removalSummaries.map((summary) => (
-              <li key={summary}>
-                <Text as="span" variant="body">
-                  {summary}
-                </Text>
-              </li>
-            ))}
-          </ul>
-        </Modal.Body>
-        <Modal.Footer>
-          <Modal.FooterActions>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              {formatFieldMessage(characterBuilderLevelMessages.changeCancelLabel())}
-            </Button>
-            <Button variant="primary" type="button" onClick={onConfirm}>
-              {formatFieldMessage(characterBuilderLevelMessages.changeConfirmLabel())}
-            </Button>
-          </Modal.FooterActions>
-        </Modal.Footer>
-      </Modal.Content>
-    </Modal.Root>
-  )
-}
 
 export type CharacterBuilderLevelControlProps = {
   context: CharacterBuildContext

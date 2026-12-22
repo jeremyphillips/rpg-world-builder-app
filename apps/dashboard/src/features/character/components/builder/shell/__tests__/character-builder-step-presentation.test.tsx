@@ -30,9 +30,10 @@ function renderFormStep(stepId: (typeof CHARACTER_BUILDER_STEP_IDS)[number]) {
           },
           validationIssues: [],
           validationAlertHeading: 'Fix required fields',
+          graphChangeProposalOpen: false,
           applyFieldPatch: () => {},
           applyChoiceSelection: () => {},
-          applyGraphChange: () => {},
+          applyGraphChange: () => ({ kind: 'unchanged' }),
           applyEquipmentAction: () => ({
             status: 'invalid',
             issues: [{ code: 'acquisition_context_missing' }],

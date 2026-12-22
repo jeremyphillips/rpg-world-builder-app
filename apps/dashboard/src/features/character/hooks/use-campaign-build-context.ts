@@ -305,6 +305,7 @@ export function useCampaignCharacterBuildContext({
     isError: foundation.isError,
     isFetching: foundation.isFetching,
     error: foundation.error,
+    refetch: foundation.refetch,
   }
 }
 

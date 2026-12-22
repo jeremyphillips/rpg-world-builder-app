@@ -5,7 +5,12 @@ import type {
   CharacterCardSummaryDto,
   CharacterSummaryLabelLookup,
 } from '@rpg/contracts'
-import { formatCharacterSummary, resolveCharacterSummaryParts } from '@rpg/contracts'
+import {
+  characterBuilderValidationMessages,
+  formatCharacterSummary,
+  formatFieldMessage,
+  resolveCharacterSummaryParts,
+} from '@rpg/contracts'
 
 import { resolveCharacterDisplayImagesByRoleForRecord } from './resolve-character-display-image.lib'
 
@@ -34,7 +39,9 @@ export function createCharacterSummaryLabelLookup(
           heritageBySpeciesId.get(speciesId)?.get(heritageId)?.label ?? heritageId
       : undefined,
     className: (classId) => contentById.get(classId)?.label ?? classId,
-    subclassName: (subclassId) => contentById.get(subclassId)?.label ?? subclassId,
+    subclassName: (subclassId) =>
+      contentById.get(subclassId)?.label ??
+      formatFieldMessage(characterBuilderValidationMessages.subclassUnavailable()),
   }
 }
 

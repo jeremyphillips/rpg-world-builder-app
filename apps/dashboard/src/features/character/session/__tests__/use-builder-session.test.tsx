@@ -12,6 +12,7 @@ import {
   resolveCharacterBuild,
   resolveCharacterBuilderDraftKey,
   resolveCharacterBuilderDraftScope,
+  resolveEffectiveBuilderSteps,
 } from '@rpg/contracts'
 
 import { sessionQueryKey } from '@/features/auth'
@@ -398,6 +399,128 @@ describe('useBuilderSession', () => {
 
     expect(store.getState().draft).toBe(draftBefore)
     expect(store.getState().draft.choiceSelections[skillChoiceSet!.id]).toBeUndefined()
+  })
+
+  it('advances from the store draft after a synchronous subclass commit', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const fighterId =
+      populatedBuilderCatalog.classes.find((entry) => entry.slug === 'fighter')?.id ??
+      populatedBuilderCatalog.classes[0]!.id
+    const championId =
+      populatedBuilderCatalog.subclasses?.find(
+        (entry) => entry.slug === 'champion' && entry.classId === fighterId,
+      )?.id ?? populatedBuilderCatalog.subclasses![0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      currentStepId: 'class' as const,
+      class: { classId: fighterId, level: 3 as const },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const subclassResult = result.current.actions.applyGraphChange({
+      type: 'setSubclass',
+      subclassId: championId,
+    })
+    expect(subclassResult.kind).toBe('committed')
+    expect(store.getState().draft.class.subclassId).toBe(championId)
+
+    const effectiveSteps = resolveEffectiveBuilderSteps(context, store.getState().draft)
+    const advance = result.current.actions.requestAdvance({
+      currentStepId: 'class',
+      effectiveSteps,
+    })
+
+    expect(advance?.status).toBe('advanced')
+    expect(store.getState().draft.class.subclassId).toBe(championId)
+    expect(store.getState().draft.currentStepId).not.toBe('class')
+  })
+
+  it('holds graph proposals until confirm or dismiss', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const fighterId =
+      populatedBuilderCatalog.classes.find((entry) => entry.slug === 'fighter')?.id ??
+      populatedBuilderCatalog.classes[0]!.id
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighterId, level: 3 as const, subclassId: 'srd-cc-5.2.1:champion' },
+    }
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          seed,
+          onSubmit: async () => {},
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    const draftBefore = store.getState().draft
+    const proposalResult = result.current.actions.applyGraphChange({ type: 'setLevel', level: 2 })
+    expect(proposalResult.kind).toBe('proposal')
+
+    await waitFor(() => {
+      expect(result.current.proposal).not.toBeNull()
+    })
+    expect(store.getState().draft).toBe(draftBefore)
+
+    result.current.actions.dismissGraphProposal()
+    await waitFor(() => {
+      expect(result.current.proposal).toBeNull()
+    })
+    expect(store.getState().draft).toBe(draftBefore)
+
+    result.current.actions.applyGraphChange({ type: 'setLevel', level: 2 })
+    await waitFor(() => {
+      expect(result.current.proposal).not.toBeNull()
+    })
+    result.current.actions.confirmGraphProposal()
+    await waitFor(() => {
+      expect(result.current.proposal).toBeNull()
+      expect(store.getState().draft.class.level).toBe(2)
+      expect(store.getState().draft.class.subclassId).toBeUndefined()
+    })
   })
 
   it('surfaces reconciliation_failed feedback without mutating draft', async () => {

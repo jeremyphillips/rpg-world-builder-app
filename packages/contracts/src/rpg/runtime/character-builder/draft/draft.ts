@@ -44,6 +44,7 @@ export type CharacterBuilderDraftSpecies = z.infer<typeof characterBuilderDraftS
 
 export const characterBuilderDraftClassSchema = z.object({
   classId: z.string().min(1).optional(),
+  subclassId: z.string().min(1).optional(),
   /** Selected class level for single-class builder creation. */
   level: builderLevelSchema,
 })

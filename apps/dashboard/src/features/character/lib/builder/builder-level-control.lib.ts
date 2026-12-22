@@ -4,10 +4,8 @@ import {
   formatFieldMessage,
   type BuilderGraphProposal,
   type BuilderLevelConstraints,
-  type BuilderSelectionRemoval,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
-  type ChoiceSet,
 } from '@rpg/contracts'
 import type { SelectFieldOption } from '@rpg/ui'
 
@@ -43,6 +41,8 @@ export function resolveBuilderLevelHelperText(constraints: BuilderLevelConstrain
 
 export type BuilderLevelChangeEvaluation =
   | { kind: 'unchanged' }
+  | { kind: 'resolution_unavailable' }
+  | { kind: 'reconciliation_failed' }
   | { kind: 'apply'; nextDraft: CharacterBuilderDraft }
   | {
       kind: 'confirm'
@@ -61,8 +61,11 @@ export function evaluateBuilderLevelChange(
 
   const result = applyBuilderGraphChange(draft, context, { type: 'setLevel', level })
 
-  if (result.status === 'resolution_unavailable' || result.status === 'reconciliation_failed') {
-    return { kind: 'unchanged' }
+  if (result.status === 'resolution_unavailable') {
+    return { kind: 'resolution_unavailable' }
+  }
+  if (result.status === 'reconciliation_failed') {
+    return { kind: 'reconciliation_failed' }
   }
 
   if (result.status === 'committed') {
@@ -74,21 +77,4 @@ export function evaluateBuilderLevelChange(
     level,
     proposal: result.proposal,
   }
-}
-
-export function summarizeBuilderLevelRemovals(
-  removedSelections: readonly BuilderSelectionRemoval[],
-  choiceSets: readonly ChoiceSet[],
-): string[] {
-  const labelByChoiceSetId = new Map(choiceSets.map((choiceSet) => [choiceSet.id, choiceSet.label]))
-
-  return removedSelections.map((removal) => {
-    const label = labelByChoiceSetId.get(removal.choiceSetId) ?? removal.choiceSetId
-    return formatFieldMessage(
-      characterBuilderLevelMessages.removalSummary({
-        label,
-        count: removal.removedOptionIds.length,
-      }),
-    )
-  })
 }

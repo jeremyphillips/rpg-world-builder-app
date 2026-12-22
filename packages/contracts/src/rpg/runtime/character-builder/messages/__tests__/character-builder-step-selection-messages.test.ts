@@ -20,5 +20,14 @@ describe('characterBuilderStepSelectionMessages', () => {
     expect(formatFieldMessage(characterBuilderStepSelectionMessages.selectedBadge())).toBe(
       'Selected',
     )
+    expect(formatFieldMessage(characterBuilderStepSelectionMessages.selectSubclass())).toBe(
+      'Select subclass',
+    )
+    expect(formatFieldMessage(characterBuilderStepSelectionMessages.useClass())).toBe('Use class')
+    expect(
+      formatFieldMessage(
+        characterBuilderStepSelectionMessages.subclassListLookupFailed({ className: 'Fighter' }),
+      ),
+    ).toBe('Could not load subclasses for Fighter.')
   })
 })

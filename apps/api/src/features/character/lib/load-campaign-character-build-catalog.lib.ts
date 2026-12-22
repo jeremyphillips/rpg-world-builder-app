@@ -5,6 +5,7 @@ import type {
   Equipment,
   Feat,
   Organization,
+  ResolvedSubclass,
   SkillProficiency,
   Species,
   Spell,
@@ -60,23 +61,26 @@ async function listFilteredCampaignCatalogItems<T extends { id: string }>(
 async function loadCampaignClasses(
   campaignId: string,
   filter: CatalogListFilter,
-): Promise<CharacterClass[]> {
+): Promise<{ classes: CharacterClass[]; subclasses: ResolvedSubclass[] }> {
   const { items } = await resolveClassesListForCampaign(campaignId)
   const withCampaignAccess = await attachCampaignAccessForTargetType(campaignId, 'classes', items)
   const visibleClasses = applyCatalogListFilter(withCampaignAccess, filter)
   const subclassCatalog = await resolveContentListForCampaign(subclassContentConfig, campaignId)
-  const { summariesByClassId } = await resolveSubclassClassListSlice(
+  const { summariesByClassId, builderSubclasses } = await resolveSubclassClassListSlice(
     campaignId,
     filter,
     subclassCatalog,
   )
 
-  return (visibleClasses as CharacterClass[]).map((characterClass) =>
-    stripRecordsOnlyProjection({
-      ...characterClass,
-      subclasses: summariesByClassId.get(characterClass.id) ?? [],
-    } as Record<string, unknown>),
-  ) as CharacterClass[]
+  return {
+    classes: (visibleClasses as CharacterClass[]).map((characterClass) =>
+      stripRecordsOnlyProjection({
+        ...characterClass,
+        subclasses: summariesByClassId.get(characterClass.id) ?? [],
+      } as Record<string, unknown>),
+    ) as CharacterClass[],
+    subclasses: builderSubclasses,
+  }
 }
 
 /** Campaign-scoped playable catalog for server PC finalization during onboarding. */
@@ -97,7 +101,7 @@ export async function loadCampaignCharacterBuildCatalog({
     playActor,
   }
 
-  const [species, classes, spells, equipment, skillProficiencies, organizations, feats] =
+  const [species, classSlice, spells, equipment, skillProficiencies, organizations, feats] =
     await Promise.all([
       listFilteredCampaignCatalogItems<Species>(
         campaignId,
@@ -130,7 +134,8 @@ export async function loadCampaignCharacterBuildCatalog({
 
   return {
     species,
-    classes,
+    classes: classSlice.classes,
+    subclasses: classSlice.subclasses,
     spells,
     equipment,
     skillProficiencies,

@@ -73,6 +73,7 @@ const RULESET_ID = 'srd-cc-5.2.1' satisfies SystemRulesetId
 const emptyCatalog = {
   species: [],
   classes: [],
+  subclasses: [],
   spells: [],
   equipment: [],
   skillProficiencies: [],

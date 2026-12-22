@@ -13,7 +13,7 @@ import { contentGrantToChoiceSets, type GrantChoiceSetContext } from './grant-ch
 
 function sourceTypeForOccurrence(occurrence: ActiveGrantOccurrence): ChoiceSourceType {
   const kind = occurrence.sources[0]?.kind
-  if (kind === 'classFeature') return 'class'
+  if (kind === 'classFeature' || kind === 'subclassFeature') return 'class'
   if (kind === 'heritageOption' || kind === 'speciesTrait') return 'species'
   return 'species'
 }
@@ -22,7 +22,7 @@ function slotForOccurrence(occurrence: ActiveGrantOccurrence): string {
   const source = occurrence.sources[0]
   if (!source) return `occ:${occurrence.key}`
 
-  if (source.kind === 'classFeature') {
+  if (source.kind === 'classFeature' || source.kind === 'subclassFeature') {
     return `feature:${source.grantId}:grant:${occurrence.grant.id}`
   }
 
@@ -46,6 +46,16 @@ function provenanceForOccurrence(
     return {
       ownerKind: 'class',
       ownerLabel: characterClass?.name ?? source.sourceId,
+      featureLabel: feature?.name ?? source.grantId,
+    }
+  }
+
+  if (source.kind === 'subclassFeature' && source.grantId && source.sourceId) {
+    const subclass = catalogIndex.subclasses.get(source.sourceId)
+    const feature = subclass?.features.find((row) => row.id === source.grantId)
+    return {
+      ownerKind: 'subclass',
+      ownerLabel: subclass?.name ?? source.sourceId,
       featureLabel: feature?.name ?? source.grantId,
     }
   }

@@ -11,7 +11,9 @@ import { defaultCampaignMechanicsPatch } from '../../../../campaign/patches/camp
 import type { CharacterBuildContext } from '../../context'
 import { DEFAULT_ABILITY_GENERATION_RULES } from '../../ability/ability-generation'
 import {
+  championSubclass,
   createCharacterBuildContext,
+  fighterClass,
   startingWealthSeed,
 } from '../../__tests__/fixtures/test-fixtures'
 import { resolvePlayableBuilderContent } from '../resolve-playable-builder-content'
@@ -412,5 +414,33 @@ describe('resolvePlayableBuilderContent', () => {
     const result = resolvePlayableBuilderContent(context)
 
     expect(result.equipment).toEqual([equipment])
+  })
+
+  it('exposes subclass rows scoped to playable classes', () => {
+    const wrongParent = {
+      ...championSubclass,
+      id: 'srd-cc-5.2.1:evoker',
+      slug: 'evoker',
+      name: 'Evoker',
+      classId: 'srd-cc-5.2.1:wizard',
+    }
+    const context = makeContext({
+      catalog: {
+        species: [],
+        classes: [fighterClass],
+        subclasses: [championSubclass, wrongParent],
+        spells: [],
+        equipment: [],
+        skillProficiencies: [],
+        organizations: [],
+        feats: [],
+        languages: [],
+      },
+    })
+
+    const result = resolvePlayableBuilderContent(context)
+
+    expect(result.subclasses.map((row) => row.id)).toEqual([championSubclass.id])
+    expect(result.subclasses[0]?.tagline).toBe(championSubclass.tagline)
   })
 })

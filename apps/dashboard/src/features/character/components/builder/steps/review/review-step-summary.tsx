@@ -14,6 +14,7 @@ import { resolveBuilderModelingAdvisories } from '../../../../lib/builder-previe
 import { getGenderLabel } from '@rpg/contracts'
 import { relationshipEdgesToOrganizationMembershipRows } from '../../../../lib/relationship/character-relationship-form-rows.lib'
 
+import { resolveSubclassDisplayName } from '../../../../lib/builder/builder-subclass-option-display.lib'
 import {
   formatAbilityMethodLabel,
   formatReviewAlignment,
@@ -29,6 +30,11 @@ export type ReviewStepSummaryProps = {
 export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummaryProps) {
   const speciesName = resolveCatalogEntryName(context.catalog.species, draft.species.speciesId)
   const className = resolveCatalogEntryName(context.catalog.classes, draft.class.classId)
+  const subclassName = draft.class.subclassId
+    ? resolveSubclassDisplayName(draft.class.subclassId, context.catalog.subclasses ?? [])
+    : ''
+  const classValue =
+    className && subclassName ? `${className} (${subclassName})` : className || 'Not set'
   const modelingAdvisories = resolveBuilderModelingAdvisories(draft)
   const organizationsById = new Map(
     context.catalog.organizations.map((organization) => [organization.id, organization]),
@@ -59,7 +65,7 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
         <ReviewRow label="Alignment" value={formatReviewAlignment(draft.identity.alignment)} />
         <ReviewRow label="Level" value={String(draft.class.level)} />
         <ReviewRow label={getContentTypeItemLabel('species')} value={speciesName} />
-        <ReviewRow label={getContentTypeItemLabel('classes')} value={className} />
+        <ReviewRow label={getContentTypeItemLabel('classes')} value={classValue} />
         <ReviewRow label="Connections" value={organizationSummary} />
         <ReviewRow
           label="Ability method"

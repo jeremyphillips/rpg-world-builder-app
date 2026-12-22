@@ -26,7 +26,7 @@ export function NpcCreate() {
   const navigate = useNavigate()
   const locationState = location.state as NpcCreateLocationState | null
   const builderSeed = locationState?.builderSeed
-  const { context, isPending, isError, error } = useCampaignNpcBuildContext(campaignId)
+  const { context, isPending, isError, error, refetch } = useCampaignNpcBuildContext(campaignId)
   const { mutateAsync: createNpc } = useCreateNpc()
 
   const catalog = isPending ? 'loading' : isError ? 'failed' : context ? 'ready' : 'loading'
@@ -69,11 +69,17 @@ export function NpcCreate() {
           isError={isError}
           errorLabel={error?.message}
           defaultErrorLabel="Could not load NPC builder."
+          onRetry={() => {
+            void refetch()
+          }}
         >
           {context ? (
             <CharacterBuilderShell
               context={context}
               catalog={catalog}
+              onCatalogRefetch={() => {
+                void refetch()
+              }}
               seed={builderSeed}
               onSeedApplied={handleSeedApplied}
               submit={submit}

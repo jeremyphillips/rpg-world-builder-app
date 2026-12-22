@@ -312,6 +312,20 @@ function buildClassFeaturesSection(
         detail: `Level ${feature.level}`,
       })
     }
+
+    if (classEntry.subclassId) {
+      const subclass = catalogIndex.subclasses.get(classEntry.subclassId)
+      if (subclass) {
+        for (const feature of subclass.features) {
+          if (feature.level > classEntry.level) continue
+          items.push({
+            id: `${subclass.id}:${feature.id}`,
+            label: feature.name,
+            detail: `Level ${feature.level}`,
+          })
+        }
+      }
+    }
   }
 
   return {

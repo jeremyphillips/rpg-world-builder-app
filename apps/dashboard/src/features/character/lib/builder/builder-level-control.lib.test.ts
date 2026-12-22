@@ -71,6 +71,21 @@ describe('builder-level-control.lib', () => {
     )
   })
 
+  it('surfaces resolution failures instead of treating them as unchanged', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: 'srd-cc-5.2.1:fighter', level: 1 },
+    }
+    const unavailableContext = {
+      ...context,
+      catalog: { ...context.catalog, classes: undefined },
+    } as unknown as typeof context
+
+    expect(evaluateBuilderLevelChange(draft, 2, unavailableContext)).toEqual({
+      kind: 'resolution_unavailable',
+    })
+  })
+
   it('strips class identity when changing to level 0', () => {
     const draft = {
       ...createEmptyCharacterBuilderDraft(),

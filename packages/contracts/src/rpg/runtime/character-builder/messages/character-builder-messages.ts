@@ -85,6 +85,30 @@ export const characterBuilderValidationMessages = {
     'validation.characterBuilder.speciesNotInCatalog',
     () => `Selected ${getContentTypeSentenceForm('species')} is no longer available.`,
   ),
+  subclassNotInCatalog: defineMessage(
+    'validation.characterBuilder.subclassNotInCatalog',
+    () => 'Selected subclass is no longer available.',
+  ),
+  subclassWrongParent: defineMessage(
+    'validation.characterBuilder.subclassWrongParent',
+    () => 'Selected subclass does not belong to the current class.',
+  ),
+  subclassNotAvailableAtLevel: defineMessage(
+    'validation.characterBuilder.subclassNotAvailableAtLevel',
+    () => 'Subclass is not available at this level.',
+  ),
+  subclassChoicesDisabled: defineMessage(
+    'validation.characterBuilder.subclassChoicesDisabled',
+    () => 'Subclass selection is disabled for this campaign.',
+  ),
+  subclassUnavailable: defineMessage(
+    'validation.characterBuilder.subclassUnavailable',
+    () => 'Subclass unavailable',
+  ),
+  subclassCatalogLookupFailed: defineMessage(
+    'validation.characterBuilder.subclassCatalogLookupFailed',
+    () => 'Subclass catalog could not be loaded. Retry or clear your subclass selection.',
+  ),
   chooseCantrips: defineMessage<{ count: number }>(
     'validation.characterBuilder.chooseCantrips',
     ({ count }) => (count === 1 ? 'Choose 1 more cantrip.' : `Choose ${count} more cantrips.`),

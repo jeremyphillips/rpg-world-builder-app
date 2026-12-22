@@ -1,4 +1,6 @@
 import {
+  characterBuilderValidationMessages,
+  formatFieldMessage,
   getAlignmentLabel,
   formatCharacterSummary,
   resolveBuilderCharacterSummaryParts,
@@ -38,7 +40,9 @@ function createBuilderSummaryLabelLookup(
       )
     },
     className: (classId) => resolveCatalogEntryName(catalogEntries(catalogIndex.classes), classId),
-    subclassName: (subclassId) => subclassId,
+    subclassName: (subclassId) =>
+      catalogIndex.subclasses.get(subclassId)?.name ??
+      formatFieldMessage(characterBuilderValidationMessages.subclassUnavailable()),
   }
 }
 

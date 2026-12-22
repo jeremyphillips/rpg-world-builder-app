@@ -1,4 +1,5 @@
-import type { ClassStored } from '../../../../content/classes/class'
+import { DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '../../../../content/lib/campaign-access'
+import type { ClassStored, ResolvedSubclass } from '../../../../content/classes/class'
 import type { SkillProficiency } from '../../../../content/skill-proficiency'
 import type { Species } from '../../../../content/species'
 import { resolveCharacterCreationPatch } from '../../../../campaign/patches/campaign-character-creation-patch'
@@ -92,7 +93,14 @@ export const storedFighter: ClassStored = {
       },
     },
   },
-  features: [],
+  features: [
+    {
+      id: 'fighter-subclass',
+      kind: 'subclass-choice',
+      level: 3,
+      name: 'Subclass Choice',
+    },
+  ],
 }
 
 export const fighterClass = storedFighter
@@ -137,9 +145,46 @@ export const dwarfSpecies = {
   traits: [],
 } as const satisfies Species
 
+export const championSubclass = {
+  id: 'srd-cc-5.2.1:champion',
+  slug: 'champion',
+  rulesetId: 'srd-cc-5.2.1',
+  catalogLayer: 'system',
+  status: 'published',
+  campaignId: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  classId: 'srd-cc-5.2.1:fighter',
+  name: 'Champion',
+  tagline: 'Pursue Physical Excellence in Combat',
+  description: '<p>Champion subclass.</p>',
+  features: [
+    {
+      kind: 'custom' as const,
+      id: 'additional-fighting-style',
+      name: 'Additional Fighting Style',
+      level: 7,
+      grantGroups: [
+        {
+          grants: [
+            {
+              id: 'fighting-style-feat',
+              kind: 'featChoice' as const,
+              category: 'fighting-style' as const,
+              choose: 1,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+} as const satisfies ResolvedSubclass
+
 export const builderTestCatalog: CharacterBuildCatalog = {
   species: [dwarfSpecies],
   classes: [fighterClass],
+  subclasses: [championSubclass],
   spells: [],
   equipment: [],
   skillProficiencies: [athleticsSkill, acrobaticsSkill],

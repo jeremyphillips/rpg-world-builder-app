@@ -122,7 +122,15 @@ function resolveDraftDetailClassEntries(
   draft: CharacterBuilderDraft,
 ): CharacterDetailSource['classes'] {
   const classId = draft.class.classId
-  if (classId) return [{ classId, level: draft.class.level }]
+  if (classId) {
+    return [
+      {
+        classId,
+        level: draft.class.level,
+        ...(draft.class.subclassId ? { subclassId: draft.class.subclassId } : {}),
+      },
+    ]
+  }
   if (draft.class.level > 0) return [{ level: draft.class.level }]
   return []
 }
