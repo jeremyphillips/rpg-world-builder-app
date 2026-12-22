@@ -30,15 +30,20 @@ function refineFeatureRowGrantUnlockLevels(
   }
 }
 
+/** Select values are strings in RHF; accepts coercible numeric parse input, outputs string level. */
 function featureRowLevelFormSchema(maxLevel: number) {
-  return z.string().superRefine((value, ctx) => {
-    const parsed = campaignLevelSelectSchema(maxLevel).safeParse(value)
-    if (!parsed.success) {
-      for (const issue of parsed.error.issues) {
-        addCustomRefinementIssue(ctx, issue.message, ['level'])
+  const levelSchema = campaignLevelSelectSchema(maxLevel)
+  return z
+    .union([z.string(), z.number()])
+    .superRefine((value, ctx) => {
+      const parsed = levelSchema.safeParse(value)
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues) {
+          addCustomRefinementIssue(ctx, issue.message, ['level'])
+        }
       }
-    }
-  })
+    })
+    .transform((value) => String(levelSchema.parse(value)))
 }
 
 function refineFeatureRowGrantUnlockLevelsFromForm(
