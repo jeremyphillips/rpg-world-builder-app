@@ -23,7 +23,7 @@ export const InlineField: Story = {
         recommendation={{
           content: (
             <>
-              Recommended for this creature type: <span className="font-body-emphasis">Dragon</span>
+              Recommended for <span className="font-body-emphasis">Dragon</span>
             </>
           ),
           action: { label: '+ Add', ariaLabel: 'Add Draconic', onClick: () => undefined },

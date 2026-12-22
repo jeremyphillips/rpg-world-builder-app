@@ -82,7 +82,7 @@ export const WithRecommendation: Story = {
         recommendation={{
           content: (
             <>
-              Recommended for this creature type: <span className="font-body-emphasis">Dragon</span>
+              Recommended for <span className="font-body-emphasis">Dragon</span>
             </>
           ),
           action: {

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { CREATURE_TYPE_CREATE_HEADLINE } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+
 import { VocabularyEntrySheet } from './vocabulary-entry-sheet'
 
 const editEntry = {
@@ -20,7 +22,7 @@ const meta = {
     onOpenChange: () => undefined,
     campaignId: 'camp_1',
     setId: 'creature-types' as const,
-    createHeadline: 'Add creature type',
+    createHeadline: CREATURE_TYPE_CREATE_HEADLINE,
     isPending: false,
     onSubmit: async () => undefined,
   },

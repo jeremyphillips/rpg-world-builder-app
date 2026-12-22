@@ -235,7 +235,7 @@ describe('FieldRecommendationInline parity', () => {
         <FieldLayout
           label={<Field.Label>Languages</Field.Label>}
           recommendation={{
-            content: 'Recommended for this creature type: Dragon',
+            content: 'Recommended for Dragon',
             action: { label: '+ Add', ariaLabel: 'Add Draconic', onClick: vi.fn() },
           }}
           control={<Input aria-label="Languages control" />}
@@ -245,6 +245,6 @@ describe('FieldRecommendationInline parity', () => {
 
     const addButton = screen.getByRole('button', { name: 'Add Draconic' })
     expect(addButton).toHaveClass('ui-button--xs', 'ui-button--tone-accent')
-    expect(screen.getByText(/Recommended for this creature type/)).toBeInTheDocument()
+    expect(screen.getByText(/Recommended for Dragon/)).toBeInTheDocument()
   })
 })
