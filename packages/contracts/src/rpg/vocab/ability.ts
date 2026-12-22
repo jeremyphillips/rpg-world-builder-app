@@ -175,13 +175,15 @@ export function neutralAbilityScores(): Record<Ability, number> {
   }
 }
 
-export const abilityScoreSchema = z.number().int().min(ABILITY_SCORE_MIN).max(ABILITY_SCORE_MAX)
+function abilityScoreInRangeSchema(max: number) {
+  const rangeMessage = abilityValidationMessages.scoreOutOfRange({
+    min: ABILITY_SCORE_MIN,
+    max,
+  })
 
-export const characterAbilityScoreSchema = abilityScoreSchema.refine(
-  (n) => n <= CHARACTER_ABILITY_SCORE_MAX,
-  {
-    message: abilityValidationMessages.characterScoreMaxExceeded({
-      max: CHARACTER_ABILITY_SCORE_MAX,
-    }),
-  },
-)
+  return z.number().int().min(ABILITY_SCORE_MIN, rangeMessage).max(max, rangeMessage)
+}
+
+export const abilityScoreSchema = abilityScoreInRangeSchema(ABILITY_SCORE_MAX)
+
+export const characterAbilityScoreSchema = abilityScoreInRangeSchema(CHARACTER_ABILITY_SCORE_MAX)

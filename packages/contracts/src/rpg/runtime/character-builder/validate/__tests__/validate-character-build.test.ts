@@ -133,7 +133,7 @@ describe('validateCharacterBuild', () => {
     expect(belowMin.ok).toBe(false)
     expect(belowMin.issues.some((issue) => issue.code === 'ability_score_out_of_range')).toBe(true)
     expect(belowMin.issues[0]?.message).toBe(
-      formatFieldMessage(abilityValidationMessages.characterScoreOutOfRange({ min: 1, max: 20 })),
+      formatFieldMessage(abilityValidationMessages.scoreOutOfRange({ min: 1, max: 20 })),
     )
     expect(belowMin.issues[0]?.message).not.toContain('"f":')
   })

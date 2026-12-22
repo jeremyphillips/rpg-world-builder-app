@@ -2,6 +2,7 @@
 
 import {
   ABILITY_ENTRIES,
+  abilityValidationMessages,
   formatFieldMessage,
   fieldValidationMessages,
   type Ability,
@@ -65,14 +66,9 @@ function resolveDraftValidationError(
     }
     return formatFieldMessage(fieldValidationMessages.integer({ label: options.label }))
   }
-  if (parsed < options.min) {
+  if (parsed < options.min || parsed > options.max) {
     return formatFieldMessage(
-      fieldValidationMessages.minNumber({ label: options.label, min: options.min }),
-    )
-  }
-  if (parsed > options.max) {
-    return formatFieldMessage(
-      fieldValidationMessages.maxNumber({ label: options.label, max: options.max }),
+      abilityValidationMessages.scoreOutOfRange({ min: options.min, max: options.max }),
     )
   }
   return null

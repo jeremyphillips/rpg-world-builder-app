@@ -40,6 +40,22 @@ describe('abilityScoreSchema', () => {
     expect(abilityScoreSchema.safeParse(ABILITY_SCORE_MAX + 1).success).toBe(false)
     expect(abilityScoreSchema.safeParse(10.5).success).toBe(false)
   })
+
+  it('uses compact range copy for out-of-range creature scores', () => {
+    const tooSmall = abilityScoreSchema.safeParse(0)
+    const tooBig = abilityScoreSchema.safeParse(ABILITY_SCORE_MAX + 1)
+    expect(tooSmall.success).toBe(false)
+    expect(tooBig.success).toBe(false)
+    if (tooSmall.success || tooBig.success) return
+    const rangeMessage = abilityValidationMessages.scoreOutOfRange({
+      min: ABILITY_SCORE_MIN,
+      max: ABILITY_SCORE_MAX,
+    })
+    expect(tooSmall.error.issues).toHaveLength(1)
+    expect(tooBig.error.issues).toHaveLength(1)
+    expect(tooSmall.error.issues[0]?.message).toBe(rangeMessage)
+    expect(tooBig.error.issues[0]?.message).toBe(rangeMessage)
+  })
 })
 
 describe('neutralAbilityScores', () => {
@@ -63,6 +79,19 @@ describe('characterAbilityScoreSchema', () => {
     )
     expect(characterAbilityScoreSchema.safeParse(CHARACTER_ABILITY_SCORE_MAX + 1).success).toBe(
       false,
+    )
+  })
+
+  it('uses one compact range message above the character maximum', () => {
+    const result = characterAbilityScoreSchema.safeParse(ABILITY_SCORE_MAX + 1)
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.error.issues).toHaveLength(1)
+    expect(result.error.issues[0]?.message).toBe(
+      abilityValidationMessages.scoreOutOfRange({
+        min: ABILITY_SCORE_MIN,
+        max: CHARACTER_ABILITY_SCORE_MAX,
+      }),
     )
   })
 })
@@ -110,14 +139,14 @@ describe('getAbilityCompactLabel', () => {
 })
 
 describe('abilityValidationMessages', () => {
-  it('formats the character score range message', () => {
+  it('formats the compact score range message', () => {
     expect(
       formatFieldMessage(
-        abilityValidationMessages.characterScoreOutOfRange({
+        abilityValidationMessages.scoreOutOfRange({
           min: ABILITY_SCORE_MIN,
           max: CHARACTER_ABILITY_SCORE_MAX,
         }),
       ),
-    ).toBe('Ability score must be between 1 and 20.')
+    ).toBe('Must be 1–20.')
   })
 })

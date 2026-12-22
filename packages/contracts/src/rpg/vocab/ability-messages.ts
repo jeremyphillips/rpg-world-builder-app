@@ -1,17 +1,13 @@
 import { defineMessage } from '../../validation/define-message'
-import { betweenCopy } from '../../validation/messages'
 
 // ---------------------------------------------------------------------------
 // Ability score validation messages (tier 2).
+// Compact range copy for narrow score fields.
 // ---------------------------------------------------------------------------
 
 export const abilityValidationMessages = {
-  characterScoreMaxExceeded: defineMessage<{ max: number }>(
-    'validation.ability.characterScoreMaxExceeded',
-    ({ max }) => `Ability score cannot exceed ${max}.`,
-  ),
-  characterScoreOutOfRange: defineMessage<{ min: number; max: number }>(
-    'validation.ability.characterScoreOutOfRange',
-    ({ min, max }) => betweenCopy('Ability score', min, max),
+  scoreOutOfRange: defineMessage<{ min: number; max: number }>(
+    'validation.ability.scoreOutOfRange',
+    ({ min, max }) => `Must be ${min}–${max}.`,
   ),
 }

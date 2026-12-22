@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { formatFieldMessage, fieldValidationMessages } from '@rpg/contracts'
+import {
+  abilityValidationMessages,
+  formatFieldMessage,
+  fieldValidationMessages,
+} from '@rpg/contracts'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AbilityScoreNumeric } from './ability-score-numeric'
@@ -149,7 +153,7 @@ describe('AbilityScoreNumeric', () => {
     expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('9999')
     expect(
       screen.getByText(
-        formatFieldMessage(fieldValidationMessages.maxNumber({ label: 'Strength score', max: 30 })),
+        formatFieldMessage(abilityValidationMessages.scoreOutOfRange({ min: 1, max: 30 })),
       ),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Strength score' })).toHaveAttribute(
@@ -178,7 +182,7 @@ describe('AbilityScoreNumeric', () => {
     expect(onCommit).toHaveBeenCalledWith(14)
     expect(
       screen.queryByText(
-        formatFieldMessage(fieldValidationMessages.maxNumber({ label: 'Strength score', max: 30 })),
+        formatFieldMessage(abilityValidationMessages.scoreOutOfRange({ min: 1, max: 30 })),
       ),
     ).not.toBeInTheDocument()
   })

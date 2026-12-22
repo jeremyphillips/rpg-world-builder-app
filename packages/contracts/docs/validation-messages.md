@@ -36,6 +36,10 @@ have no message of their own, so tier-2/3 messages set via `.refine` /
 copy (`This field` / `item`) — UI parse paths never surface Zod's English
 defaults.
 
+Ability score schemas bake `abilityValidationMessages.scoreOutOfRange` onto
+`.min` / `.max` so narrow score controls show compact range copy such as
+`Must be 1–20.` instead of labeled min/max sentences.
+
 ## Defining messages
 
 ```ts
