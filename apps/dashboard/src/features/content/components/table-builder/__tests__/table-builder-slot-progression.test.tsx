@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
 import { loadSpellcastingProgressionSeed } from '@rpg/catalog/spellcasting-progressions'
@@ -122,5 +122,27 @@ describe('TableBuilder slot progression (wide fixed columns)', () => {
 
     expect(container.querySelector('table')).toBeTruthy()
     expect(container.querySelector('[class*="overflow-auto"] table')).toBeNull()
+  })
+
+  it('shows carried slot counts for sparse one-grant drafts in the embedded preview', () => {
+    const draft = buildLeveledSlotProgressionDraft({
+      label: 'Sparse caster',
+      effectiveMaxLevel: 3,
+      authoredLevels: [1],
+      seedRows: [{ level: 1, slots: [2] }],
+    })
+
+    render(
+      <SlotProgressionHarness defaultValues={draft} effectiveMaxLevel={3}>
+        <TableBuilderPreview />
+      </SlotProgressionHarness>,
+    )
+
+    for (const level of ['2', '3']) {
+      const row = screen.getByRole('rowheader', { name: level }).closest('tr')
+      expect(row).toBeTruthy()
+      expect(within(row!).getByRole('cell', { name: '2' })).toBeInTheDocument()
+      expect(within(row!).queryByRole('cell', { name: '—' })).not.toBeInTheDocument()
+    }
   })
 })

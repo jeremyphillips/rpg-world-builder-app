@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { formatFieldMessage } from '@rpg/contracts'
 
+import { isTableBuilderCellBlank } from '@/lib/table-builder/domain'
+
 import {
   buildXpThresholdsDraft,
   buildXpThresholdsHostConfig,
@@ -28,7 +30,7 @@ describe('xp thresholds field lib', () => {
     })
 
     expect(draft.rows).toHaveLength(25)
-    expect(draft.rows[20]?.cells[draft.columns[0]!.key]).toBeUndefined()
+    expect(isTableBuilderCellBlank(draft.rows[20]?.cells[draft.columns[0]!.key])).toBe(true)
   })
 
   it('maps filled draft cells to explicit overrides including matching derived values', () => {
@@ -133,8 +135,8 @@ describe('xp thresholds field lib', () => {
       overrides: mapXpThresholdsDraftToOverrides(draft, SYSTEM_ENTRIES, [], 23),
     })
 
-    expect(presentation.rows[21]?.cells[columnKey]).toBeUndefined()
-    expect(presentation.rows[22]?.cells[columnKey]).toBeUndefined()
+    expect(isTableBuilderCellBlank(presentation.rows[21]?.cells[columnKey])).toBe(true)
+    expect(isTableBuilderCellBlank(presentation.rows[22]?.cells[columnKey])).toBe(true)
   })
 
   it('parses grouped and plain XP cell drafts', () => {

@@ -1,8 +1,12 @@
 import {
   parseSelectNumberInput,
+  resolveSlotProgressionForSpellcasting,
+  spellcastingGrantingFeatureDefaultName,
   spellcastingGrantingFeatureDisplayName,
+  spellcastingGrantingFeatureId,
   usesPactMagicSlotProgression,
   type Ability,
+  type ResolvedSpellcastingProgressionConfig,
   type Spellcasting,
 } from '@rpg/contracts'
 
@@ -12,6 +16,35 @@ import { isSpellcastingFeatureRow } from './class-feature-authoring'
 import { createSpellcastingFeature } from './class-spellcasting-features'
 
 const DEFAULT_SPELLCASTING_ABILITY = 'int' satisfies Ability
+
+export type SpellcastingLifecycleContext = {
+  spellcastingProgression?: ResolvedSpellcastingProgressionConfig
+}
+
+function resolveCampaignSlotProgression(
+  slotProgressionId: string | undefined,
+  context: SpellcastingLifecycleContext | undefined,
+) {
+  if (!slotProgressionId || !context?.spellcastingProgression) return undefined
+  return (
+    resolveSlotProgressionForSpellcasting({ slotProgressionId }, context.spellcastingProgression) ??
+    undefined
+  )
+}
+
+function usesPactMagicForSpellcastingConfig(
+  input: { slotProgressionId?: string },
+  context: SpellcastingLifecycleContext | undefined,
+): boolean {
+  const slotProgression = resolveCampaignSlotProgression(input.slotProgressionId, context)
+  if (slotProgression) {
+    return usesPactMagicSlotProgression({
+      slotProgressionId: input.slotProgressionId,
+      slotProgression,
+    })
+  }
+  return usesPactMagicSlotProgression({ slotProgressionId: input.slotProgressionId })
+}
 
 export function isSpellcastingGrantingFeatureRow(
   row: Pick<FeatureRowForm, 'kind'> | undefined,
@@ -56,34 +89,91 @@ function spellcastingConfigFromExisting(
 function defaultSpellcastingConfig(
   existing?: Spellcasting,
   usesPactMagic?: boolean,
+  context?: SpellcastingLifecycleContext,
 ): NonNullable<ClassFormValues['spellcasting']> {
   const pact =
     usesPactMagic ??
-    usesPactMagicSlotProgression({ slotProgressionId: existing?.slotProgressionId })
+    usesPactMagicForSpellcastingConfig({ slotProgressionId: existing?.slotProgressionId }, context)
   return spellcastingConfigFromExisting(existing, pact)
 }
 
+function spellcastingGrantingFeaturePatch(
+  slotProgressionId: string,
+  context: SpellcastingLifecycleContext | undefined,
+) {
+  const slotProgression = resolveCampaignSlotProgression(slotProgressionId, context)
+  return {
+    slotProgressionId,
+    slotProgression,
+  }
+}
+
+/** Aligns the granting feature id (and default name) with the selected slot progression record. */
+export function reconcileSpellcastingGrantingFeatureForSlotProgression(
+  values: ClassFormValues,
+  context?: SpellcastingLifecycleContext,
+): Partial<ClassFormValues> | undefined {
+  if (!values.hasSpellcasting) return undefined
+
+  const slotProgressionId = values.spellcasting?.slotProgressionId
+  if (!slotProgressionId) return undefined
+
+  const featureIndex = findSpellcastingFeatureIndex(values.features)
+  if (featureIndex === -1) return undefined
+
+  const row = (values.features ?? [])[featureIndex]
+  if (!row) return undefined
+
+  const progressionPatch = spellcastingGrantingFeaturePatch(slotProgressionId, context)
+  const nextFeatureId = spellcastingGrantingFeatureId(progressionPatch)
+  const nextDefaultName = spellcastingGrantingFeatureDefaultName(progressionPatch)
+  const trimmedName = String(row.name ?? '').trim()
+
+  if (row.id === nextFeatureId && trimmedName !== '') return undefined
+
+  const nextFeatures = [...(values.features ?? [])]
+  nextFeatures[featureIndex] = {
+    ...row,
+    id: nextFeatureId,
+    name: trimmedName === '' ? nextDefaultName : row.name,
+  }
+
+  return { features: nextFeatures }
+}
+
 /** Four-way toggle ON reconciliation — never overwrites existing config or spellcasting feature. */
-export function reconcileSpellcastingOnEnable(values: ClassFormValues): Partial<ClassFormValues> {
+export function reconcileSpellcastingOnEnable(
+  values: ClassFormValues,
+  context?: SpellcastingLifecycleContext,
+): Partial<ClassFormValues> {
   const existingFeature = resolveSpellcastingFeatureRow(values.features)
   const existingConfig = values.spellcasting
   const usesPactMagic = existingConfig?.slotProgressionId
-    ? usesPactMagicSlotProgression({ slotProgressionId: existingConfig.slotProgressionId })
+    ? usesPactMagicForSpellcastingConfig(
+        { slotProgressionId: existingConfig.slotProgressionId },
+        context,
+      )
     : existingFeature?.id === 'pact-magic'
 
   const nextFeatures = [...(values.features ?? [])]
   if (!existingFeature) {
+    const slotProgressionId = existingConfig?.slotProgressionId
+    const progressionPatch = slotProgressionId
+      ? spellcastingGrantingFeaturePatch(slotProgressionId, context)
+      : {}
     nextFeatures.push(
       featureToFormRow(
         createSpellcastingFeature({
           level: 1,
-          slotProgressionId: existingConfig?.slotProgressionId,
+          slotProgressionId,
+          slotProgression: progressionPatch.slotProgression,
         }),
       ),
     )
   }
 
-  const nextSpellcasting = existingConfig ?? defaultSpellcastingConfig(undefined, usesPactMagic)
+  const nextSpellcasting =
+    existingConfig ?? defaultSpellcastingConfig(undefined, usesPactMagic, context)
 
   return {
     hasSpellcasting: true,

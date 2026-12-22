@@ -51,7 +51,7 @@ export type TableBuilderRowPresentationContext = {
   editorRowStates?: readonly TableBuilderHostEditorRowState[]
 }
 
-export type TableBuilderRowRestoreActionKind = 'system' | 'derived'
+export type TableBuilderRowRestoreActionKind = 'system' | 'derived' | 'override' | 'revert'
 
 export type TableBuilderHostEditorRowState = {
   level: number
@@ -75,6 +75,18 @@ export type TableBuilderRowRestoreAction = {
   kind: TableBuilderRowRestoreActionKind
   ariaLabel: string
   tooltip: string
+}
+
+export type TableBuilderApplyRowRestoreContext = {
+  draft: TableBuilderFormValues
+  rowIndex: number
+  level?: number
+  restoreAction: TableBuilderRowRestoreAction
+}
+
+export type TableBuilderRowRestoreMutation = {
+  authoredLevels: number[]
+  cells: Record<string, string>
 }
 
 export type TableBuilderExtendedProgressionAction = {
@@ -140,6 +152,9 @@ export type TableBuilderHostConfig = {
   resolveRowRestoreAction?: (
     ctx: TableBuilderRowPresentationContext,
   ) => TableBuilderRowRestoreAction | undefined
+  resolveRowRestoreMutation?: (
+    ctx: TableBuilderApplyRowRestoreContext,
+  ) => TableBuilderRowRestoreMutation | undefined
   resolveExtendedProgressionAction?: (ctx: {
     draft: TableBuilderFormValues
   }) => TableBuilderExtendedProgressionAction | undefined
@@ -159,6 +174,10 @@ export type TableBuilderHostConfig = {
   extendedProgression?: TableBuilderExtendedProgression
   /** Host-owned add-row label — defaults to generic table-builder copy. */
   addRowLabel?: string
+  /** When set, replaces the generic preview hint for this host. */
+  previewHint?: string
+  /** Overrides the default values-grid hint for fixed-level progression hosts. */
+  valuesHint?: string
 }
 
 export function resolveTableBuilderRecommendedKind(

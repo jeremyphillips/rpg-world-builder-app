@@ -37,6 +37,32 @@ export const spellcastingProgressionValidationMessages = {
     'validation.spellcastingProgression.unknownSlotProgression',
     ({ id }) => `Unknown slot progression "${id}".`,
   ),
+  hiddenSlotRowRequiresHigherCap: defineMessage<{ level: number }>(
+    'validation.spellcastingProgression.hiddenSlotRowRequiresHigherCap',
+    ({ level }) =>
+      `Level ${level} is outside the current cap. Raise the character level cap under Progression to edit it.`,
+  ),
+  slotCellInvalidNumber: defineMessage(
+    'validation.spellcastingProgression.slotCellInvalidNumber',
+    () => 'Enter a whole number of 0 or greater.',
+  ),
+  pactSlotPairIncomplete: defineMessage(
+    'validation.spellcastingProgression.pactSlotPairIncomplete',
+    () => 'Enter both slot count and slot level, or set both to 0.',
+  ),
+  newProgressionRequiresGrant: defineMessage(
+    'validation.spellcastingProgression.newProgressionRequiresGrant',
+    () => 'Add at least one level with a positive slot grant before saving.',
+  ),
+  slotProgressionTailNeedsSlots: defineMessage<{
+    label: string
+    start: number
+    cap: number
+  }>(
+    'validation.spellcastingProgression.slotProgressionTailNeedsSlots',
+    ({ label, start, cap }) =>
+      `"${label}" needs slots for levels ${start}–${cap}. Edit the table to add them.`,
+  ),
   gainRequiresPersistentDestination: defineMessage<{ destination: string }>(
     'validation.spellcastingProgression.gainRequiresPersistentDestination',
     ({ destination }) =>

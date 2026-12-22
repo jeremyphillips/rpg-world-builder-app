@@ -21,7 +21,9 @@ import { tableBuilderValuesGridTemplate } from '../table-builder-values.variants
 export function resolveTableBuilderValuesHint(
   hasNoColumns: boolean,
   includeLevel: boolean,
+  hostHint?: string,
 ): string {
+  if (hostHint !== undefined) return hostHint
   if (hasNoColumns) return TABLE_BUILDER_VALUES_NO_COLUMNS_HINT
   if (includeLevel) return TABLE_BUILDER_VALUES_HINT
   return TABLE_BUILDER_GENERAL_VALUES_HINT
@@ -76,6 +78,7 @@ export function useTableBuilderValues(allowedLevels: readonly number[]): TableBu
   }
 
   function handleAddRow() {
+    if (fixedLevels) return
     const cells = densifyTableBuilderRowCells(columns)
     if (includeLevel) {
       if (nextLevel === undefined) return

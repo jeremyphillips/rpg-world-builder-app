@@ -85,9 +85,9 @@ const classFormDef: ContentFormDef<
 
   buildTabs: buildClassTabs,
   buildFields: (ctx) => contentFormFields(classFormDef, ctx),
-  valueSyncs: () => [
+  valueSyncs: (ctx) => [
     ...buildClassSpellSelectionValueSyncs(),
-    ...buildClassSpellcastingValueSyncs(),
+    ...buildClassSpellcastingValueSyncs(ctx),
   ],
 
   toFormValues: (entity) => ({

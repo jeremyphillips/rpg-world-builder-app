@@ -210,6 +210,27 @@ function useTableBuilderValuesRowState(index: number, columns: readonly TableBui
   })
 
   function handleRestore() {
+    if (restoreAction === undefined) return
+
+    const mutation = config.resolveRowRestoreMutation?.({
+      draft,
+      rowIndex: index,
+      level: parsedLevel,
+      restoreAction,
+    })
+    if (mutation !== undefined) {
+      form.setValue('authoredLevels', mutation.authoredLevels, {
+        shouldDirty: true,
+        shouldTouch: true,
+      })
+      for (const [cellKey, value] of Object.entries(mutation.cells)) {
+        const cellPath = `rows.${index}.cells.${cellKey}` as FieldPath<TableBuilderFormValues>
+        form.setValue(cellPath, value as never, { shouldDirty: true, shouldTouch: true })
+        form.clearErrors(cellPath)
+      }
+      return
+    }
+
     const columnKey = columns[0]?.key
     if (columnKey === undefined) return
     const cellPath = `rows.${index}.cells.${columnKey}` as FieldPath<TableBuilderFormValues>

@@ -89,6 +89,7 @@ function TableBuilderValuesBareChrome(props: TableBuilderValuesBodyProps) {
 type TableBuilderValuesSectionChromeProps = TableBuilderValuesBodyProps & {
   valuesNotice?: ReturnType<NonNullable<TableBuilderHostConfig['resolveValuesNotice']>>
   stickyPadding?: string
+  valuesHint?: string
 }
 
 function TableBuilderValuesSectionChrome({
@@ -97,6 +98,7 @@ function TableBuilderValuesSectionChrome({
   values,
   valuesNotice,
   stickyPadding,
+  valuesHint,
 }: TableBuilderValuesSectionChromeProps) {
   return (
     <section
@@ -105,7 +107,7 @@ function TableBuilderValuesSectionChrome({
     >
       <FormSectionHeader
         label={TABLE_BUILDER_VALUES_LABEL}
-        hint={resolveTableBuilderValuesHint(values.hasNoColumns, values.includeLevel)}
+        hint={resolveTableBuilderValuesHint(values.hasNoColumns, values.includeLevel, valuesHint)}
         headingScale="field"
         required
       />
@@ -149,6 +151,7 @@ export function TableBuilderValues({ allowedLevels, chrome = 'section' }: TableB
       {...bodyProps}
       valuesNotice={resolveSectionValuesNotice(config, draft)}
       stickyPadding={stickyPadding}
+      valuesHint={config.valuesHint}
     />
   )
 }

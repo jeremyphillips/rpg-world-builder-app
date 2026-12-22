@@ -111,6 +111,7 @@ export function TableBuilderPreview() {
       name: values.name ?? '',
       columns: values.columns ?? [],
       rows: values.rows ?? [],
+      authoredLevels: values.authoredLevels,
     }
 
     const base =
@@ -130,7 +131,7 @@ export function TableBuilderPreview() {
     <section className={tableBuilderSectionClasses} aria-label={TABLE_BUILDER_PREVIEW_TITLE}>
       <FormSectionHeader
         label={TABLE_BUILDER_PREVIEW_TITLE}
-        hint={TABLE_BUILDER_PREVIEW_DESCRIPTION}
+        hint={config.previewHint ?? TABLE_BUILDER_PREVIEW_DESCRIPTION}
         headingScale="subsection"
       />
       {!hasColumns ? (

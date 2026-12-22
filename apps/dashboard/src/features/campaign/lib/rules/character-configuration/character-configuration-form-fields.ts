@@ -37,6 +37,8 @@ import {
 } from '@rpg/contracts'
 import { getStandardXpProgression } from '@rpg/catalog/xp-progressions'
 import { loadSpellcastingProgressionSeed } from '@rpg/catalog/spellcasting-progressions'
+
+import { refineSlotProgressionExplicitTailCoverage } from './slot-progression-dialog.lib'
 import {
   toOptions,
   type ArrayConfig,
@@ -268,6 +270,8 @@ function configRulesSuperRefine(values: ConfigRulesValues, ctx: z.RefinementCtx)
     ctx,
     ['xpThresholdOverrides'],
   )
+
+  refineSlotProgressionExplicitTailCoverage(values.slotProgressions, effectiveMax, ctx)
 
   if (!values.extendedProgressionEnabled) return
 
