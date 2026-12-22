@@ -7,10 +7,11 @@ import { choiceOptionLabelClassName } from './choice-option-typography.lib'
 export function useChoiceOptionTypographyScale(
   explicitScale?: CheckboxOptionScale,
 ): CheckboxOptionScale {
+  const primitiveSize = usePrimitiveControlSize()
   if (explicitScale) {
     return explicitScale
   }
-  return fieldSizeToOptionTypographyScale(usePrimitiveControlSize())
+  return fieldSizeToOptionTypographyScale(primitiveSize)
 }
 
 export function useChoiceOptionLabelClassName(

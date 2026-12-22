@@ -6,7 +6,7 @@ import { useWatch } from 'react-hook-form'
 
 import { ArrayFieldContext } from '../../../../context/array-field.context'
 import type { ResolvedArrayItemHeader } from '../../../../config/array/array-item-config.lib'
-import type { ArrayConfig } from '../../../../field-config'
+import type { ArrayConfig, SlotInlineRenderConfig } from '../../../../field-config'
 import { useFormSectionContext } from '../../../../context/form-section.context'
 import { ArrayItemActionsContent, ArrayItemActionsRail } from '../array-item-shell.client'
 import type { SemanticSurfaceTone } from '../../../../../components/field/anatomy/field-surface.variants'
@@ -100,7 +100,7 @@ function resolveArrayItemShellTone(
 }
 
 function renderArrayItemUtilitySlot(
-  slot: Pick<import('../../../../field-config').SlotInlineRenderConfig, 'render'> | undefined,
+  slot: Pick<SlotInlineRenderConfig, 'render'> | undefined,
   arrayContext: React.ComponentProps<typeof ArrayFieldContext.Provider>['value'],
   path: string,
   idPrefix: string,

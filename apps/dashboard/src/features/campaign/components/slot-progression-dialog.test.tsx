@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -147,16 +147,8 @@ describe('SlotProgressionDialog', () => {
     const user = userEvent.setup()
     const onApply = vi.fn()
 
-    function EditWithLiveRecovery() {
+    function EditWithLiveRecovery({ progression }: { progression: typeof FULL_CASTER }) {
       const [open, setOpen] = useState(true)
-      const [progression, setProgression] = useState(FULL_CASTER)
-
-      useEffect(() => {
-        setProgression({
-          ...FULL_CASTER,
-          recovery: { minimumRest: 'short' },
-        })
-      }, [])
 
       return (
         <SlotProgressionDialog
@@ -173,7 +165,15 @@ describe('SlotProgressionDialog', () => {
       )
     }
 
-    render(<EditWithLiveRecovery />)
+    const { rerender } = render(<EditWithLiveRecovery progression={FULL_CASTER} />)
+    rerender(
+      <EditWithLiveRecovery
+        progression={{
+          ...FULL_CASTER,
+          recovery: { minimumRest: 'short' },
+        }}
+      />,
+    )
 
     expect(FULL_CASTER.recovery.minimumRest).toBe('long')
 

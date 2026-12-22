@@ -51,7 +51,10 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
   } = useFormUiContext()
   const { commitField, reportFieldMount, releaseFieldMount } = useFieldCommitScheduler()
   const fieldsRef = React.useRef(fields)
-  fieldsRef.current = fields
+
+  React.useLayoutEffect(() => {
+    fieldsRef.current = fields
+  })
 
   const commitPhase = React.useMemo(
     () => commitPhaseOverride ?? resolveFieldCommitPhase(renderConfig),

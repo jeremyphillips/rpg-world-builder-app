@@ -89,13 +89,15 @@ describe('useProgressiveFieldBinding', () => {
       return children
     }
 
-    const wrapper = ({ children }: { children: React.ReactNode }) => (
-      <React.StrictMode>
-        <TestProviders evaluateFormProgressive={evaluateFormProgressive}>
-          <RevealedOnce>{children}</RevealedOnce>
-        </TestProviders>
-      </React.StrictMode>
-    )
+    function StrictRevealedWrapper({ children }: { children: React.ReactNode }) {
+      return (
+        <React.StrictMode>
+          <TestProviders evaluateFormProgressive={evaluateFormProgressive}>
+            <RevealedOnce>{children}</RevealedOnce>
+          </TestProviders>
+        </React.StrictMode>
+      )
+    }
 
     renderHook(
       () => {
@@ -108,7 +110,7 @@ describe('useProgressiveFieldBinding', () => {
           commitPhase: 'blur',
         })
       },
-      { wrapper },
+      { wrapper: StrictRevealedWrapper },
     )
 
     await waitFor(() => {
@@ -132,11 +134,15 @@ describe('useProgressiveFieldBinding', () => {
       return children
     }
 
+    const initialFieldsSnapshot = fields.map((item) => ({ ...item }))
+    const updatedFieldsSnapshot = fields.map((item) => ({ ...item }))
+
     function VariableFieldsProviders({ children }: { children: React.ReactNode }) {
-      const [fieldsProp, setFieldsProp] = React.useState<FormItem[]>(() => [...fields])
-      React.useEffect(() => {
-        setFieldsProp([...fields])
-      }, [])
+      const [useUpdatedFields, setUseUpdatedFields] = React.useState(false)
+      if (!useUpdatedFields) {
+        setUseUpdatedFields(true)
+      }
+      const fieldsProp = useUpdatedFields ? updatedFieldsSnapshot : initialFieldsSnapshot
       return (
         <TestProviders evaluateFormProgressive={evaluateFormProgressive} fields={fieldsProp}>
           <RevealedOnce>{children}</RevealedOnce>

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { formatFieldMessage, getSlotProgressionKindLabel } from '@rpg/contracts'
+import {
+  formatFieldMessage,
+  getSlotProgressionKindLabel,
+  type SlotProgression,
+} from '@rpg/contracts'
 import { loadSpellcastingProgressionSeed } from '@rpg/catalog/spellcasting-progressions'
 
 import {
@@ -349,17 +353,18 @@ describe('buildSlotProgressionHostConfig', () => {
 })
 
 describe('formatSlotProgressionCoverageCaption', () => {
+  type LeveledSlotProgression = Extract<SlotProgression, { kind: 'leveled' }>
+
   it('omits caption when authored rows reach the effective cap', () => {
-    expect(
-      formatSlotProgressionCoverageCaption(
-        { ...FULL_CASTER!, rows: [{ level: 20, slots: [4] }] },
-        20,
-      ),
-    ).toBeUndefined()
+    const progression: LeveledSlotProgression = {
+      ...(FULL_CASTER as LeveledSlotProgression),
+      rows: [{ level: 20, slots: [4] }],
+    }
+    expect(formatSlotProgressionCoverageCaption(progression, 20)).toBeUndefined()
   })
 
   it('describes carry-forward tail coverage', () => {
-    const progression = {
+    const progression: LeveledSlotProgression = {
       ...createCustomSlotProgression({ id: 'custom:cf', label: 'CF', kind: 'leveled' }),
       rows: [{ level: 5, slots: [4, 3] }],
     }
@@ -367,9 +372,9 @@ describe('formatSlotProgressionCoverageCaption', () => {
   })
 
   it('describes zero-extension tail coverage and empty authorship', () => {
-    const zeroExtension = {
+    const zeroExtension: LeveledSlotProgression = {
       ...createCustomSlotProgression({ id: 'custom:zero', label: 'Zero', kind: 'leveled' }),
-      extension: 'zero' as const,
+      extension: 'zero',
       rows: [{ level: 4, slots: [2] }],
     }
     expect(formatSlotProgressionCoverageCaption(zeroExtension, 20)).toBe(
@@ -381,9 +386,9 @@ describe('formatSlotProgressionCoverageCaption', () => {
   })
 
   it('describes explicit tail coverage and empty authorship', () => {
-    const explicit = {
+    const explicit: LeveledSlotProgression = {
       ...createCustomSlotProgression({ id: 'custom:ex', label: 'Ex', kind: 'leveled' }),
-      extension: 'explicit' as const,
+      extension: 'explicit',
       rows: [{ level: 2, slots: [1] }],
     }
     expect(formatSlotProgressionCoverageCaption(explicit, 10)).toBe('Levels 3–10 need slots')

@@ -33,10 +33,12 @@ import {
   useStandaloneFormBaseline,
 } from '@rpg/ui/form'
 
-import { TableBuilder } from '@/features/content/components/table-builder/table-builder'
-import { TableBuilderExtendedProgressionDock } from '@/features/content/components/table-builder/modal/internal/extended-progression-dock'
-import { TableBuilderHostConfigProvider } from '@/features/content/lib/table-builder/table-builder-host-context'
-import { resolveTableBuilderFormSchema } from '@/features/content/lib/table-builder/resolve-table-builder-form-schema'
+import {
+  TableBuilder,
+  TableBuilderExtendedProgressionDock,
+  TableBuilderHostConfigProvider,
+  resolveTableBuilderFormSchema,
+} from '@/lib/table-builder/ui'
 import type { TableBuilderFormValues } from '@/lib/table-builder/domain'
 import type { TableBuilderHostConfig } from '@/lib/table-builder/domain'
 import { useFormActionEnablement } from '@/lib/use-form-action-enablement'
@@ -167,10 +169,19 @@ function resolveProgressionShell(input: {
     return { ...input.progression, label: input.label }
   }
 
+  if (input.kind === 'pact') {
+    return createCustomSlotProgression({
+      id: input.customId,
+      label: input.label,
+      kind: 'pact',
+      recovery: { minimumRest: input.recovery },
+    })
+  }
+
   return createCustomSlotProgression({
     id: input.customId,
     label: input.label,
-    kind: input.kind,
+    kind: 'leveled',
     recovery: { minimumRest: input.recovery },
   })
 }
@@ -213,11 +224,11 @@ function SlotProgressionDialogContent({
       ? defaultSlotProgressionRecovery(initialKind).minimumRest
       : (progression?.recovery.minimumRest ?? 'long')
 
-  const detailsBaselineRef = useRef<DetailsBaseline>({
+  const [detailsBaseline] = useState<DetailsBaseline>(() => ({
     label: initialLabel,
     kind: initialKind,
     recovery: initialRecovery,
-  })
+  }))
 
   const [step, setStep] = useState<SlotProgressionDialogStep>(initialStep)
   const [label, setLabel] = useState(initialLabel)
@@ -252,9 +263,9 @@ function SlotProgressionDialogContent({
   const trimmedLabel = label.trim()
 
   const detailsDirty =
-    trimmedLabel !== detailsBaselineRef.current.label.trim() ||
-    kind !== detailsBaselineRef.current.kind ||
-    (mode === 'create' && recovery !== detailsBaselineRef.current.recovery)
+    trimmedLabel !== detailsBaseline.label.trim() ||
+    kind !== detailsBaseline.kind ||
+    (mode === 'create' && recovery !== detailsBaseline.recovery)
 
   const isDirty = detailsDirty || tableDirty
 

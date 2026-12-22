@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MutableRefObject,
@@ -117,7 +118,9 @@ export function FieldPresenceFrameEffects({
       onRemoved()
     },
   })
-  confirmRef.current = attemptClear
+  useLayoutEffect(() => {
+    confirmRef.current = attemptClear
+  }, [attemptClear])
 
   useEffect(() => {
     if (defaultsRef.current === undefined && defaultValues !== undefined) {

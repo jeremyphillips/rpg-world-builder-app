@@ -36,7 +36,6 @@ import {
   createFixedLevelsTableBuilderDraft,
   isTableBuilderCellBlank,
   parseLevelDraft,
-  type TableBuilderCellDraft,
   type TableBuilderDraftValidationResult,
   type TableBuilderExtendedProgression,
   type TableBuilderFixedColumnDefinition,
@@ -167,7 +166,32 @@ function mapAuthoredRowsFromDraft(
     rows.push(normalizeAuthoredLeveledSlotRowFromDraft(level, keys, cells))
   }
 
-  return rows.sort((left, right) => left.level - right.level)
+  const sorted = rows.sort((left, right) => left.level - right.level)
+  if (progression.kind === 'pact') {
+    return sorted as PactSlotRow[]
+  }
+  return sorted as LeveledSlotRow[]
+}
+
+function mergeAuthoredSlotRowsForSession(
+  session: SlotProgressionBuilderSession,
+  authoredRows: LeveledSlotRow[] | PactSlotRow[],
+): SlotProgression['rows'] {
+  if (session.progression.kind === 'pact') {
+    return mergeAuthoredSlotRowsWithDormant({
+      progression: session.progression,
+      frozenCap: session.frozenEffectiveMaxLevel,
+      authoredRows: authoredRows as PactSlotRow[],
+      dormantRows: session.dormantRows as PactSlotRow[],
+    })
+  }
+
+  return mergeAuthoredSlotRowsWithDormant({
+    progression: session.progression,
+    frozenCap: session.frozenEffectiveMaxLevel,
+    authoredRows: authoredRows as LeveledSlotRow[],
+    dormantRows: session.dormantRows as LeveledSlotRow[],
+  })
 }
 
 type CollectedRefinementIssue = {
@@ -415,12 +439,7 @@ export function validateSlotProgressionDraft(
   const grantValidation = validatePositiveGrantRequirement(session, authoredRows)
   if (!grantValidation.valid) return grantValidation
 
-  const mergedRows = mergeAuthoredSlotRowsWithDormant({
-    progression: session.progression,
-    frozenCap: session.frozenEffectiveMaxLevel,
-    authoredRows,
-    dormantRows: session.dormantRows,
-  })
+  const mergedRows = mergeAuthoredSlotRowsForSession(session, authoredRows)
 
   const mergedValidation = validateMergedSlotProgressionRows({
     progression: session.progression,
@@ -822,20 +841,25 @@ export function buildSlotProgressionDraft(
   },
 ): TableBuilderFormValues {
   const authoredLevels = buildAuthoredLevelsFromProgressionRows(progression)
-  const seedInput = {
+  if (progression.kind === 'pact') {
+    return buildPactSlotProgressionDraft({
+      label: progression.label,
+      effectiveMaxLevel: input.frozenEffectiveMaxLevel,
+      seedRows: progression.rows,
+      authoredLevels,
+      maxCharacterLevel: input.maxCharacterLevel,
+      extendedTierName: input.extendedTierName,
+    })
+  }
+
+  return buildLeveledSlotProgressionDraft({
     label: progression.label,
     effectiveMaxLevel: input.frozenEffectiveMaxLevel,
     seedRows: progression.rows,
     authoredLevels,
     maxCharacterLevel: input.maxCharacterLevel,
     extendedTierName: input.extendedTierName,
-  }
-
-  if (progression.kind === 'pact') {
-    return buildPactSlotProgressionDraft(seedInput)
-  }
-
-  return buildLeveledSlotProgressionDraft(seedInput)
+  })
 }
 
 export function createSlotProgressionBuilderSession(input: {
@@ -850,7 +874,10 @@ export function createSlotProgressionBuilderSession(input: {
     frozenEffectiveMaxLevel: input.frozenEffectiveMaxLevel,
     maxCharacterLevel: input.maxCharacterLevel,
     extendedTierName: input.extendedTierName,
-    dormantRows: input.progression.rows.filter((row) => row.level > input.frozenEffectiveMaxLevel),
+    dormantRows:
+      input.progression.kind === 'pact'
+        ? input.progression.rows.filter((row) => row.level > input.frozenEffectiveMaxLevel)
+        : input.progression.rows.filter((row) => row.level > input.frozenEffectiveMaxLevel),
     requirePositiveGrant: input.requirePositiveGrant ?? false,
   }
 }
@@ -861,15 +888,11 @@ export function applySlotProgressionDraft(
   session: SlotProgressionBuilderSession,
 ): SlotProgression {
   const authoredRows = mapAuthoredRowsFromDraft(progression, draft)
-  const mergedRows = mergeAuthoredSlotRowsWithDormant({
-    progression,
-    frozenCap: session.frozenEffectiveMaxLevel,
-    authoredRows,
-    dormantRows: session.dormantRows,
-  })
+  const mergedRows = mergeAuthoredSlotRowsForSession(session, authoredRows)
 
-  return {
-    ...progression,
-    rows: mergedRows,
+  if (progression.kind === 'pact') {
+    return { ...progression, rows: mergedRows as PactSlotRow[] }
   }
+
+  return { ...progression, rows: mergedRows as LeveledSlotRow[] }
 }

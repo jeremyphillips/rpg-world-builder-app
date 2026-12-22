@@ -34,11 +34,21 @@ import { renderTextField } from './fields/text-field-registry-renderer.client'
 import { renderNumberField } from './fields/number-stepper-field-registry-renderer.client'
 import { renderTextareaField } from './fields/textarea-field-registry-renderer.client'
 import { renderRichTextField } from './fields/richtext-field-registry-renderer.client'
-import { renderComboboxField } from './fields/combobox/combobox-field-registry-renderer.client'
-import { renderSelectField } from './fields/select/select-field-registry-renderer.client'
+import { ComboboxFieldRegistryRenderer } from './fields/combobox/combobox-field-registry-renderer.client'
+import { SelectFieldRegistryRenderer } from './fields/select/select-field-registry-renderer.client'
 import { renderTextSuggestionsField } from './fields/text-suggestions-field-registry-renderer.client'
 import { renderBooleanField } from './fields/boolean-field-registry-renderer.client'
 import type { FieldRegistration } from './presence/field-presence.types'
+import type {
+  BooleanControlProjection,
+  ComboboxControlProjection,
+  NumberControlProjection,
+  RichTextControlProjection,
+  SelectControlProjection,
+  TextareaControlProjection,
+  TextControlProjection,
+  TextSuggestionsControlProjection,
+} from './presence/standard-control-projections'
 import {
   comboboxRegistrationValue,
   numberDisclosureEnabled,
@@ -132,7 +142,19 @@ export interface RenderArgs<K extends FieldType> {
   namePrefix?: string
 }
 
-export function isFieldRegistration(entry: unknown): entry is FieldRegistration<any> {
+type RegistryControlProjection =
+  | TextControlProjection
+  | TextareaControlProjection
+  | NumberControlProjection
+  | BooleanControlProjection
+  | RichTextControlProjection
+  | ComboboxControlProjection
+  | SelectControlProjection
+  | TextSuggestionsControlProjection
+
+export type RegistryFieldRegistration = FieldRegistration<RegistryControlProjection>
+
+export function isFieldRegistration(entry: unknown): entry is RegistryFieldRegistration {
   if (entry == null || typeof entry !== 'object') return false
   return 'value' in entry && 'projectControl' in entry && 'render' in entry
 }
@@ -163,7 +185,7 @@ const bothSizes: FieldShellOptions = { sizes: 'both', label: 'visible' }
  */
 export const fieldRenderers: {
   [K in StandardRegistryType]:
-    | FieldRegistration<any>
+    | RegistryFieldRegistration
     | ((args: RenderArgs<K>) => React.ReactElement)
 } = {
   text: {
@@ -171,20 +193,20 @@ export const fieldRenderers: {
     projectControl: projectTextControl,
     render: renderTextField,
     commitPhase: 'blur',
-  },
+  } as RegistryFieldRegistration,
   number: {
     value: numberRegistrationValue,
     projectControl: projectNumberControl,
     render: renderNumberField,
     disclosureEnabled: numberDisclosureEnabled,
     commitPhase: 'blur',
-  },
+  } as RegistryFieldRegistration,
   textarea: {
     value: textRegistrationValue,
     projectControl: projectTextareaControl,
     render: renderTextareaField,
     commitPhase: 'blur',
-  },
+  } as RegistryFieldRegistration,
   segmentedControl: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -229,7 +251,7 @@ export const fieldRenderers: {
     projectControl: projectBooleanControl,
     render: renderBooleanField,
     commitPhase: 'change',
-  },
+  } as RegistryFieldRegistration,
   switch: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     const shell = shellFor({ config, field, ...args }, validation, bothSizes)
@@ -264,7 +286,7 @@ export const fieldRenderers: {
     projectControl: projectRichTextControl,
     render: renderRichTextField,
     commitPhase: 'blur',
-  },
+  } as RegistryFieldRegistration,
   markdown: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
     return (
@@ -304,22 +326,22 @@ export const fieldRenderers: {
   combobox: {
     value: comboboxRegistrationValue,
     projectControl: projectComboboxControl,
-    render: renderComboboxField,
+    render: ComboboxFieldRegistryRenderer,
     commitPhase: 'change',
-  },
+  } as RegistryFieldRegistration,
   select: {
     value: selectRegistrationValue,
     projectControl: projectSelectControl,
-    render: renderSelectField,
+    render: SelectFieldRegistryRenderer,
     commitPhase: 'change',
-  },
+  } as RegistryFieldRegistration,
   textSuggestions: {
     value: textRegistrationValue,
     projectControl: projectTextSuggestionsControl,
     revisionDependsOn: textSuggestionsRevisionDependsOn,
     render: renderTextSuggestionsField,
     commitPhase: 'blur',
-  },
+  } as RegistryFieldRegistration,
   editableGrid: ({ config, field, namePrefix, ...args }) => (
     <LazyFieldSuspense>
       <LazyEditableGridFieldRenderer

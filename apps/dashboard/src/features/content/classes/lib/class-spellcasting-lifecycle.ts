@@ -158,15 +158,15 @@ export function reconcileSpellcastingOnEnable(
   const nextFeatures = [...(values.features ?? [])]
   if (!existingFeature) {
     const slotProgressionId = existingConfig?.slotProgressionId
-    const progressionPatch = slotProgressionId
-      ? spellcastingGrantingFeaturePatch(slotProgressionId, context)
-      : {}
+    const slotProgression = slotProgressionId
+      ? spellcastingGrantingFeaturePatch(slotProgressionId, context).slotProgression
+      : undefined
     nextFeatures.push(
       featureToFormRow(
         createSpellcastingFeature({
           level: 1,
           slotProgressionId,
-          slotProgression: progressionPatch.slotProgression,
+          slotProgression,
         }),
       ),
     )

@@ -1,6 +1,7 @@
 import { describe, expectTypeOf, it } from 'vitest'
 
 import type { EquipmentStepProps } from '../../components/builder/steps/equipment/equipment-step.types'
+import type { IdentityStepProps } from '../../components/builder/steps/identity/identity-step'
 import type { ReviewStepProps } from '../../components/builder/steps/review/review-step'
 import type { SpeciesStepProps } from '../../components/builder/steps/species/species-step'
 import type { ClassStepProps } from '../../components/builder/steps/class/class-step'
@@ -39,11 +40,8 @@ describe('builder step props contracts', () => {
   })
 
   it('keeps non-resolution steps on base reads only', () => {
-    expectTypeOf<
-      Exclude<
-        keyof import('../../components/builder/steps/identity/identity-step').IdentityStepProps,
-        keyof BuilderStepBaseProps
-      >
-    >().toEqualTypeOf<'applyFieldPatch' | 'onStepComplete' | 'onFormContinueValidationFailed'>()
+    expectTypeOf<Exclude<keyof IdentityStepProps, keyof BuilderStepBaseProps>>().toEqualTypeOf<
+      'applyFieldPatch' | 'onStepComplete' | 'onFormContinueValidationFailed'
+    >()
   })
 })

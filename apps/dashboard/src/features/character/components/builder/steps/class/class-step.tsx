@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
 import {
   characterBuilderStepSelectionMessages,
@@ -40,10 +40,105 @@ const USE_SUBCLASS_AND_CONTINUE_LABEL = formatFieldMessage(
 const CONTINUE_LABEL = 'Continue'
 const CANCEL_LABEL = 'Cancel'
 
-type SuspendedSurface =
-  | { kind: 'class-details'; classId: string }
-  | { kind: 'subclass-details'; subclassId: string }
-  | { kind: 'explore-subclasses' }
+type ClassStepChromeState = {
+  detailsClassId: string | null
+  detailsSubclassId: string | null
+  exploreSheetOpen: boolean
+  subclassAvailabilityKey: string
+  pendingSubclassId: string | undefined
+  isComparingSubclass: boolean
+  proposalBaselineDraft: CharacterBuilderDraft | null
+  completedAdvance: boolean
+}
+
+type ClassStepChromeAction =
+  | { type: 'setDetailsClassId'; id: string | null }
+  | { type: 'setDetailsSubclassId'; id: string | null }
+  | { type: 'setExploreSheetOpen'; open: boolean }
+  | { type: 'clearSuspendedSurfaces' }
+  | { type: 'setPendingSubclassId'; availabilityKey: string; id: string | undefined }
+  | { type: 'setIsComparingSubclass'; availabilityKey: string; value: boolean }
+  | { type: 'syncProposal'; open: boolean; draft: CharacterBuilderDraft; advancePending: boolean }
+  | { type: 'ackAdvance' }
+
+const initialClassStepChromeState: ClassStepChromeState = {
+  detailsClassId: null,
+  detailsSubclassId: null,
+  exploreSheetOpen: false,
+  subclassAvailabilityKey: '',
+  pendingSubclassId: undefined,
+  isComparingSubclass: false,
+  proposalBaselineDraft: null,
+  completedAdvance: false,
+}
+
+function classStepChromeReducer(
+  state: ClassStepChromeState,
+  action: ClassStepChromeAction,
+): ClassStepChromeState {
+  switch (action.type) {
+    case 'setDetailsClassId':
+      return { ...state, detailsClassId: action.id }
+    case 'setDetailsSubclassId':
+      return { ...state, detailsSubclassId: action.id }
+    case 'setExploreSheetOpen':
+      return { ...state, exploreSheetOpen: action.open }
+    case 'clearSuspendedSurfaces':
+      return {
+        ...state,
+        detailsClassId: null,
+        detailsSubclassId: null,
+        exploreSheetOpen: false,
+      }
+    case 'setPendingSubclassId':
+      if (state.subclassAvailabilityKey === action.availabilityKey) {
+        return { ...state, pendingSubclassId: action.id }
+      }
+      return {
+        ...state,
+        subclassAvailabilityKey: action.availabilityKey,
+        pendingSubclassId: action.id,
+        isComparingSubclass: false,
+      }
+    case 'setIsComparingSubclass':
+      if (state.subclassAvailabilityKey === action.availabilityKey) {
+        return { ...state, isComparingSubclass: action.value }
+      }
+      return {
+        ...state,
+        subclassAvailabilityKey: action.availabilityKey,
+        pendingSubclassId: undefined,
+        isComparingSubclass: action.value,
+      }
+    case 'syncProposal': {
+      if (action.open) {
+        return {
+          ...state,
+          proposalBaselineDraft: action.draft,
+          completedAdvance: false,
+        }
+      }
+      const baseline = state.proposalBaselineDraft
+      if (baseline && baseline !== action.draft) {
+        return {
+          ...state,
+          proposalBaselineDraft: null,
+          detailsClassId: null,
+          detailsSubclassId: null,
+          exploreSheetOpen: false,
+          pendingSubclassId: undefined,
+          isComparingSubclass: false,
+          completedAdvance: action.advancePending,
+        }
+      }
+      return { ...state, proposalBaselineDraft: null, completedAdvance: false }
+    }
+    case 'ackAdvance':
+      return { ...state, completedAdvance: false }
+    default:
+      return state
+  }
+}
 
 export type ClassStepProps = BuilderStepResolvedProps &
   Pick<BuilderStepSessionMutations, 'applyGraphChange'> & {
@@ -66,12 +161,7 @@ export function ClassStep({
 
   const [pendingClassId, setPendingClassId] = useState<string | undefined>(undefined)
   const [isChangingClass, setIsChangingClass] = useState(false)
-  const [detailsClassId, setDetailsClassId] = useState<string | null>(null)
-  const [detailsSubclassId, setDetailsSubclassId] = useState<string | null>(null)
-  const [exploreSheetOpen, setExploreSheetOpen] = useState(false)
-  const [isComparingSubclass, setIsComparingSubclass] = useState(false)
-  const [pendingSubclassId, setPendingSubclassId] = useState<string | undefined>(undefined)
-  const suspendedSurfaceRef = useRef<SuspendedSurface | null>(null)
+  const [chrome, dispatchChrome] = useReducer(classStepChromeReducer, initialClassStepChromeState)
 
   const classes = useMemo(() => resolvePlayableBuilderContent(context).classes, [context])
 
@@ -101,81 +191,61 @@ export function ClassStep({
     ],
   )
 
-  useEffect(() => {
-    setPendingSubclassId(undefined)
-    setIsComparingSubclass(false)
-  }, [availabilityKey])
+  const pendingSubclassId =
+    chrome.subclassAvailabilityKey === availabilityKey ? chrome.pendingSubclassId : undefined
+  const isComparingSubclass =
+    chrome.subclassAvailabilityKey === availabilityKey ? chrome.isComparingSubclass : false
+  const { detailsClassId, detailsSubclassId, exploreSheetOpen } = chrome
 
-  const suspendOpenSurfaces = useCallback(() => {
-    if (detailsClassId) {
-      suspendedSurfaceRef.current = { kind: 'class-details', classId: detailsClassId }
-      setDetailsClassId(null)
-      return
-    }
-    if (detailsSubclassId) {
-      suspendedSurfaceRef.current = { kind: 'subclass-details', subclassId: detailsSubclassId }
-      setDetailsSubclassId(null)
-      return
-    }
-    if (exploreSheetOpen) {
-      suspendedSurfaceRef.current = { kind: 'explore-subclasses' }
-      setExploreSheetOpen(false)
-    }
-  }, [detailsClassId, detailsSubclassId, exploreSheetOpen])
+  const setPendingSubclassId = useCallback(
+    (pendingId: string | undefined) => {
+      dispatchChrome({ type: 'setPendingSubclassId', availabilityKey, id: pendingId })
+    },
+    [availabilityKey],
+  )
 
-  const restoreSuspendedSurface = useCallback(() => {
-    const suspended = suspendedSurfaceRef.current
-    if (!suspended) return
-    suspendedSurfaceRef.current = null
-    if (suspended.kind === 'class-details') {
-      setDetailsClassId(suspended.classId)
-    } else if (suspended.kind === 'subclass-details') {
-      setDetailsSubclassId(suspended.subclassId)
-    } else {
-      setExploreSheetOpen(true)
-    }
+  const setIsComparingSubclass = useCallback(
+    (comparing: boolean) => {
+      dispatchChrome({ type: 'setIsComparingSubclass', availabilityKey, value: comparing })
+    },
+    [availabilityKey],
+  )
+
+  const setDetailsClassId = useCallback((id: string | null) => {
+    dispatchChrome({ type: 'setDetailsClassId', id })
+  }, [])
+
+  const setDetailsSubclassId = useCallback((id: string | null) => {
+    dispatchChrome({ type: 'setDetailsSubclassId', id })
+  }, [])
+
+  const setExploreSheetOpen = useCallback((open: boolean) => {
+    dispatchChrome({ type: 'setExploreSheetOpen', open })
   }, [])
 
   const clearSuspendedSurfaces = useCallback(() => {
-    suspendedSurfaceRef.current = null
-    setDetailsClassId(null)
-    setDetailsSubclassId(null)
-    setExploreSheetOpen(false)
+    dispatchChrome({ type: 'clearSuspendedSurfaces' })
   }, [])
 
-  const draftAtProposalRef = useRef<CharacterBuilderDraft | null>(null)
   const pendingAdvanceAfterSubclassCommitRef = useRef(false)
 
   useEffect(() => {
-    if (graphChangeProposalOpen) {
-      draftAtProposalRef.current = draft
-      suspendOpenSurfaces()
-      return
-    }
-    if (draftAtProposalRef.current && draftAtProposalRef.current !== draft) {
-      draftAtProposalRef.current = null
-      clearSuspendedSurfaces()
-      if (pendingAdvanceAfterSubclassCommitRef.current) {
-        pendingAdvanceAfterSubclassCommitRef.current = false
-        setPendingSubclassId(undefined)
-        setIsComparingSubclass(false)
-        onStepComplete()
-      }
-      return
-    }
-    draftAtProposalRef.current = null
-    if (pendingAdvanceAfterSubclassCommitRef.current) {
+    dispatchChrome({
+      type: 'syncProposal',
+      open: graphChangeProposalOpen,
+      draft,
+      advancePending: pendingAdvanceAfterSubclassCommitRef.current,
+    })
+    if (!graphChangeProposalOpen) {
       pendingAdvanceAfterSubclassCommitRef.current = false
     }
-    restoreSuspendedSurface()
-  }, [
-    clearSuspendedSurfaces,
-    draft,
-    graphChangeProposalOpen,
-    onStepComplete,
-    restoreSuspendedSurface,
-    suspendOpenSurfaces,
-  ])
+  }, [draft, graphChangeProposalOpen])
+
+  useEffect(() => {
+    if (!chrome.completedAdvance) return
+    dispatchChrome({ type: 'ackAdvance' })
+    onStepComplete()
+  }, [chrome.completedAdvance, onStepComplete])
 
   const applyClass = useCallback(
     (classId: string) => {
@@ -185,7 +255,7 @@ export function ClassStep({
       setIsComparingSubclass(false)
       setPendingSubclassId(undefined)
     },
-    [applyGraphChange],
+    [applyGraphChange, setIsComparingSubclass, setPendingSubclassId],
   )
 
   const applySubclass = useCallback(

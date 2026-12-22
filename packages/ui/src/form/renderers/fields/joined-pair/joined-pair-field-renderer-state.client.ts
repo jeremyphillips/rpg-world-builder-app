@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { useController } from 'react-hook-form'
 
@@ -62,16 +62,18 @@ export function useJoinedPairFieldRendererState(
     disabled: endPath === undefined,
     ...(endDefaultValue !== undefined ? { defaultValue: endDefaultValue } : {}),
   })
+  const startValue = startController.field.value
   const [presentationUnit, setPresentationUnit] = useState<string | number | undefined>(() => {
     if (!presentationEndSelect) return undefined
     const end = config.end
     const fallback = end.kind === 'select' ? end.defaultValue : undefined
-    return presentationEndSelect.unitFromStart(startController.field.value) ?? fallback
+    return presentationEndSelect.unitFromStart(startValue) ?? fallback
   })
-  useEffect(() => {
-    if (!presentationEndSelect) return
-    setPresentationUnit(presentationEndSelect.unitFromStart(startController.field.value))
-  }, [presentationEndSelect, startController.field.value])
+  const [syncedStartValue, setSyncedStartValue] = useState(startValue)
+  if (presentationEndSelect && startValue !== syncedStartValue) {
+    setSyncedStartValue(startValue)
+    setPresentationUnit(presentationEndSelect.unitFromStart(startValue))
+  }
   const unitValue = presentationEnd
     ? presentationUnit
     : endPath !== undefined

@@ -29,7 +29,7 @@ function selectChrome(
   }
 }
 
-export function renderSelectField({
+export function SelectFieldRegistryRenderer({
   control,
   shell,
   field,

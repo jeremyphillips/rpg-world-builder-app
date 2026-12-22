@@ -7,6 +7,7 @@ import type { FieldLayoutRecommendation } from '../../../components/field/anatom
 import type { FieldOption, SelectFieldOptionListItem } from '../../field-config/field-options'
 import type { ChoiceFieldRecommendationConfig } from '../../field-config/choice-field-recommendation.types'
 import type { FieldRecommendationResolveContext } from '../../field-config/field-dynamic.types'
+import type { FieldDynamicChoiceRecommendation } from '../../recommendations/field-dynamic-choice-recommendation.types'
 import { resolveDynamicChoiceRecommendation } from '../../recommendations/field-dynamic-choice-recommendation.types'
 import { resolveChoiceFieldRecommendation } from '../../recommendations/resolve-choice-field-recommendation.lib'
 import { useDependsOnValues } from '../../config/form-depends-on.client'
@@ -21,7 +22,7 @@ type ChoiceFieldRecommendationHost = ChoiceFieldRecommendationConfig & {
       ctx: FieldRecommendationResolveContext,
     ) => FieldLayoutRecommendation | null
   }
-  choiceRecommendationResolve?: import('../../recommendations/field-dynamic-choice-recommendation.types').FieldDynamicChoiceRecommendation
+  choiceRecommendationResolve?: FieldDynamicChoiceRecommendation
 }
 
 export function useChoiceFieldRecommendation(

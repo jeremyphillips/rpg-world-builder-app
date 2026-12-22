@@ -12,6 +12,7 @@ import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { buildFieldShellProps } from './field-shell-props.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
 import { FieldPresenceProvider } from './presence/field-presence-context.client'
+import type { RegistryFieldRegistration } from './field-renderer-adapters.client'
 import type { FieldRegistration, RegisteredFieldChrome } from './presence/field-presence.types'
 import {
   readOptionalDisclosure,
@@ -37,10 +38,13 @@ function gatePaths(config: FieldConfig): readonly string[] {
  * Binder body shared by `StandardFieldRenderer` and the extension proof.
  * One controller for the life of the field. Collapse writes through `onChange`.
  */
-export function renderRegisteredField<TControl>(
-  registration: FieldRegistration<TControl>,
-  resolved: ResolvedFieldRender,
-): React.ReactElement {
+export function RegisteredField<TControl>({
+  registration,
+  resolved,
+}: {
+  registration: FieldRegistration<TControl>
+  resolved: ResolvedFieldRender
+}): React.ReactElement {
   const renderConfig = resolved.config
   const { getValues } = useFormContext()
   const authoredDefault = fieldDefaultValue(resolved.authored)
@@ -122,9 +126,26 @@ export function renderRegisteredField<TControl>(
     config: renderConfig,
   }
 
+  const Render = registration.render as React.ComponentType<
+    { control: TControl } & RegisteredFieldChrome
+  >
+
   return (
     <FieldPresenceProvider value={frame}>
-      {registration.render({ control, ...chrome })}
+      <Render control={control} {...chrome} />
     </FieldPresenceProvider>
+  )
+}
+
+/** @deprecated Use {@link RegisteredField} as a component. */
+export function renderRegisteredField<TControl>(
+  registration: FieldRegistration<TControl>,
+  resolved: ResolvedFieldRender,
+): React.ReactElement {
+  return (
+    <RegisteredField
+      registration={registration as unknown as RegistryFieldRegistration}
+      resolved={resolved}
+    />
   )
 }

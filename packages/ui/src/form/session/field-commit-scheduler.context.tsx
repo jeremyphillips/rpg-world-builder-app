@@ -5,15 +5,12 @@ import type { FieldValues } from 'react-hook-form'
 import { useFormContext } from 'react-hook-form'
 
 import { useFormUiContext } from '../context/form-ui.context'
-import { applyScopedFormEvaluation } from '../lifecycle/apply-scoped-form-evaluation.client'
 import type { FieldCommitRequest } from './field-commit.types'
-import { normalizeFieldPathsAsRevealKeys } from '../errors/validation-session-reveal-keys.lib'
+import type { FieldCommitMountReport, FieldCommitMountRelease } from './field-commit-scheduler.lib'
 import {
-  createFieldCommitScheduler,
-  type FieldCommitMountReport,
-  type FieldCommitMountRelease,
-} from './field-commit-scheduler.lib'
-import { resolveFieldCommitValidationScope } from './resolve-field-commit-validation-scope.lib'
+  bindFieldCommitSchedulerLiveDeps,
+  createBoundFieldCommitScheduler,
+} from './field-commit-scheduler-bound.lib'
 
 export type FieldCommitSchedulerContextValue = {
   commitField: (request: FieldCommitRequest) => void
@@ -36,7 +33,7 @@ export function useFieldCommitScheduler(): FieldCommitSchedulerContextValue {
 
 export function FieldCommitSchedulerProvider({ children }: { children: React.ReactNode }) {
   const form = useFormContext<FieldValues>()
-  const { getValues } = form
+  const { getValues, control } = form
   const {
     fields,
     markFieldsRevealed,
@@ -47,7 +44,7 @@ export function FieldCommitSchedulerProvider({ children }: { children: React.Rea
 
   const { shouldSuppressProgressiveMountValidation } = useFormUiContext()
 
-  const depsRef = React.useRef({
+  bindFieldCommitSchedulerLiveDeps(control, {
     fields,
     markFieldsRevealed,
     getValues,
@@ -56,72 +53,45 @@ export function FieldCommitSchedulerProvider({ children }: { children: React.Rea
     form,
     shouldSuppressProgressiveMountValidation,
   })
-  depsRef.current = {
-    fields,
-    markFieldsRevealed,
-    getValues,
-    evaluateFormProgressive,
-    progressiveValidationEpoch,
-    form,
-    shouldSuppressProgressiveMountValidation,
-  }
 
-  const schedulerRef = React.useRef(
-    createFieldCommitScheduler<FieldValues>({
-      markFieldsRevealed: (paths) => {
-        const formValues = depsRef.current.getValues() as Record<string, unknown>
-        const normalized = normalizeFieldPathsAsRevealKeys(
-          paths,
-          depsRef.current.fields,
-          formValues,
-        )
-        depsRef.current.markFieldsRevealed(normalized)
-      },
-      evaluate: (values) => {
-        const evaluate = depsRef.current.evaluateFormProgressive
-        if (!evaluate) {
-          return { kind: 'parsed', data: values }
-        }
-        return evaluate(values)
-      },
-      publishScoped: (result, _scopePaths, authoritativePaths) => {
-        if (authoritativePaths.length === 0) return
-        applyScopedFormEvaluation(depsRef.current.form, result, authoritativePaths)
-      },
-      getValues: () => depsRef.current.getValues(),
-      getPublicationGeneration: () => depsRef.current.progressiveValidationEpoch,
-      resolveValidationScope: (paths) =>
-        resolveFieldCommitValidationScope(paths, depsRef.current.fields),
-    }),
-  )
+  const [scheduler] = React.useState(() => createBoundFieldCommitScheduler(control))
 
   React.useLayoutEffect(() => {
-    schedulerRef.current.invalidate()
-  }, [progressiveValidationEpoch, sessionResetGeneration])
+    scheduler.invalidate()
+  }, [progressiveValidationEpoch, sessionResetGeneration, scheduler])
 
-  React.useLayoutEffect(() => () => schedulerRef.current.invalidate(), [])
+  React.useLayoutEffect(() => () => scheduler.invalidate(), [scheduler])
 
-  const commitField = React.useCallback((request: FieldCommitRequest) => {
-    if (depsRef.current.shouldSuppressProgressiveMountValidation()) {
-      if (request.revealPaths.length > 0) {
-        schedulerRef.current.commit({
-          revealPaths: request.revealPaths,
-          validationPaths: [],
-        })
+  const commitField = React.useCallback(
+    (request: FieldCommitRequest) => {
+      if (shouldSuppressProgressiveMountValidation()) {
+        if (request.revealPaths.length > 0) {
+          scheduler.commit({
+            revealPaths: request.revealPaths,
+            validationPaths: [],
+          })
+        }
+        return
       }
-      return
-    }
-    schedulerRef.current.commit(request)
-  }, [])
+      scheduler.commit(request)
+    },
+    [scheduler, shouldSuppressProgressiveMountValidation],
+  )
 
-  const reportFieldMount = React.useCallback((report: FieldCommitMountReport) => {
-    if (depsRef.current.shouldSuppressProgressiveMountValidation()) return
-    schedulerRef.current.reportFieldMount(report)
-  }, [])
+  const reportFieldMount = React.useCallback(
+    (report: FieldCommitMountReport) => {
+      if (shouldSuppressProgressiveMountValidation()) return
+      scheduler.reportFieldMount(report)
+    },
+    [scheduler, shouldSuppressProgressiveMountValidation],
+  )
 
-  const releaseFieldMount = React.useCallback((release: FieldCommitMountRelease) => {
-    schedulerRef.current.releaseFieldMount(release)
-  }, [])
+  const releaseFieldMount = React.useCallback(
+    (release: FieldCommitMountRelease) => {
+      scheduler.releaseFieldMount(release)
+    },
+    [scheduler],
+  )
 
   const value = React.useMemo(
     () => ({ commitField, reportFieldMount, releaseFieldMount }),

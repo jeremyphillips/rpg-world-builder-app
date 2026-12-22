@@ -8,7 +8,7 @@ import { useComboboxFieldRendererModel } from './use-combobox-field-renderer-mod
 import type { ComboboxControlProjection } from '../../presence/standard-control-projections'
 import type { RegisteredFieldChrome } from '../../presence/field-presence.types'
 
-export function renderComboboxField({
+export function ComboboxFieldRegistryRenderer({
   control,
   shell,
   field,

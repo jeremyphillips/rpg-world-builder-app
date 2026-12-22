@@ -72,7 +72,7 @@ describe('createFieldCommitScheduler', () => {
   })
 
   it('publishes disjoint scopes from one evaluation when commits overlap in flight', async () => {
-    let publicationGeneration = 0
+    const publicationGeneration = 0
     const evaluate = vi.fn(() => ({ kind: 'parsed' as const, data: {} }))
     const publishScoped = vi.fn()
 
@@ -189,7 +189,7 @@ describe('createFieldCommitScheduler', () => {
   })
 
   it('does not publish stale paths when path generation advances during evaluation', async () => {
-    let publicationGeneration = 0
+    const publicationGeneration = 0
     const evaluate = vi.fn(() => ({ kind: 'parsed' as const, data: { ok: true } }))
     const publishScoped = vi.fn()
 

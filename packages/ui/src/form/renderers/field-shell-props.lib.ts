@@ -11,6 +11,7 @@ import type { FieldWidth } from '../../components/field/anatomy/field-control.va
 import type { FieldHintPosition } from '../../components/field/anatomy/field.variants'
 import type { FieldLabelPresentationProps } from '../../components/field/anatomy/field-label-props'
 import type { FieldValidationProps } from '../../components/field/anatomy/field-validation-props'
+import type { FieldLabelActionConfig } from '../field-config/field-base.types'
 import { resolveFieldLabelVisibility, type FieldLabelVisibility } from '../form-heading.lib'
 
 export type FieldShellSource = {
@@ -18,7 +19,7 @@ export type FieldShellSource = {
     label: string
     labelVisibility?: FieldLabelVisibility
     info?: ReactNode
-    labelActions?: readonly import('../field-config/field-base.types').FieldLabelActionConfig[]
+    labelActions?: readonly FieldLabelActionConfig[]
     required?: boolean
     width?: FieldWidth
     disabled?: boolean
