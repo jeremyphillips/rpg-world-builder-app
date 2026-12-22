@@ -1,7 +1,6 @@
 'use client'
 
-import * as React from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useFormState } from 'react-hook-form'
 
 import type { GroupConfig } from '../../field-config'
@@ -22,7 +21,7 @@ export type GroupFieldPresenceChromeState = {
   summaryText?: string
   sourcePreview?: OptionalDisclosureSourcePreviewContent
   attemptRemove: () => void
-  confirmDialog: React.ReactNode
+  confirmDialog: ReactNode
   handleCollapsedOpenChange: (nextOpen: boolean) => void
 }
 
@@ -45,7 +44,7 @@ export function useGroupFieldPresenceChrome({
 }): GroupFieldPresenceChromeState {
   const present = optionalGroupPresent(formRecord, disclosure, watched, namePrefix)
   const [manualOpen, setManualOpen] = useState(false)
-  const collapsedByUserRef = useRef(false)
+  const [collapsedByUser, setCollapsedByUser] = useState(false)
   const ui = useFormUiContext()
   const { issues, hasAttemptedSubmit, hasAttemptedPublish, publishPresentationEnabled } =
     useFormValidationPresentation()
@@ -56,7 +55,7 @@ export function useGroupFieldPresenceChrome({
     if (defaultsRef.current === defaultValues) return
     defaultsRef.current = defaultValues
     setManualOpen(false)
-    collapsedByUserRef.current = false
+    setCollapsedByUser(false)
   }, [defaultValues])
 
   const validationSessionExpanded = isPresentationSessionExpanded({
@@ -83,9 +82,7 @@ export function useGroupFieldPresenceChrome({
     manualOpen ||
     hasValidationUnderGroup ||
     (disclosure.expandWhenPresent === true && present) ||
-    (disclosure.expandWhenPopulated !== false &&
-      commands.isPopulated &&
-      !collapsedByUserRef.current)
+    (disclosure.expandWhenPopulated !== false && commands.isPopulated && !collapsedByUser)
 
   const dependencyValues = useDependsOnValues(
     optionalDisclosureDependsOnPaths(disclosure),
@@ -100,14 +97,14 @@ export function useGroupFieldPresenceChrome({
     namePrefix,
     onClear: () => {
       commands.requestRemove()
-      collapsedByUserRef.current = true
+      setCollapsedByUser(true)
       setManualOpen(false)
     },
   })
 
   const handleCollapsedOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) return
-    collapsedByUserRef.current = false
+    setCollapsedByUser(false)
     setManualOpen(true)
     commands.requestAdd()
   }

@@ -344,11 +344,12 @@ export function resolveXpThresholdRowRestoreAction(
     effectiveMaxLevel,
   }
   const editorRow = findHostEditorRowForLevel(resolveHostEditorRowStates(ctx, hostContext), level)
-  if (editorRow?.restoreActionKind === undefined) return undefined
+  const restoreActionKind = editorRow?.restoreActionKind
+  if (restoreActionKind !== 'system' && restoreActionKind !== 'derived') return undefined
 
-  const label = XP_THRESHOLD_RESTORE_ACTION_LABELS[editorRow.restoreActionKind]
+  const label = XP_THRESHOLD_RESTORE_ACTION_LABELS[restoreActionKind]
   return {
-    kind: editorRow.restoreActionKind,
+    kind: restoreActionKind,
     ariaLabel: label,
     tooltip: label,
   }

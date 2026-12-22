@@ -21,16 +21,13 @@ function revealSetKey(revealedPaths: ReadonlySet<string>): string {
 export function useFormValidationRevealProjection(): ReadonlySet<string> {
   const { validationSessionRevealedPaths, fields } = useFormUiContext()
   const formValues = (useWatch() ?? {}) as Record<string, unknown>
-  const formValuesRef = React.useRef(formValues)
-  formValuesRef.current = formValues
 
   const structureStamp = computeFormFieldStructureStamp(fields)
   const arrayIdentityStamp = computeFormArrayIdentityStamp(fields, formValues)
   const revealedKey = revealSetKey(validationSessionRevealedPaths)
 
   return React.useMemo(
-    () =>
-      expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValuesRef.current),
+    () => expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValues),
     [validationSessionRevealedPaths, fields, revealedKey, structureStamp, arrayIdentityStamp],
   )
 }

@@ -13,6 +13,10 @@ export { type TableBuilderKind, type TableBuilderSavedTable } from './table-buil
 
 export { tableBuilderKindLabel } from './table-builder-kind-label'
 
+export { TableBuilderHostConfigProvider } from './table-builder-host-context'
+
+export { resolveTableBuilderFormSchema } from './resolve-table-builder-form-schema'
+
 export type {
   TableBuilderCellPresentation,
   TableBuilderCellPresentationContext,

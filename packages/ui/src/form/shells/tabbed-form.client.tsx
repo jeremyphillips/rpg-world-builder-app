@@ -224,13 +224,12 @@ export function TabbedForm<TFieldValues extends FieldValues>({
     [activeTabId, commitActiveTabId, onBeforeActiveTabChange],
   )
 
-  React.useEffect(() => {
-    if (tabs.length === 0) return
-    if (tabs.some((tab) => tab.id === activeTabId)) return
-    const firstTab = tabs[0]
-    if (!firstTab) return
-    commitActiveTabId(firstTab.id)
-  }, [activeTabId, commitActiveTabId, tabs])
+  if (tabs.length > 0 && !tabs.some((tab) => tab.id === activeTabId)) {
+    const fallbackTabId = tabs[0]?.id
+    if (fallbackTabId && fallbackTabId !== activeTabId) {
+      commitActiveTabId(fallbackTabId)
+    }
+  }
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = React.useState(false)
   const markSubmitAttempted = React.useCallback(() => {
     setHasAttemptedSubmit(true)

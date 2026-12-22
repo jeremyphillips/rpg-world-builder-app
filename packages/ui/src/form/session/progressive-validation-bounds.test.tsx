@@ -48,7 +48,7 @@ describe('progressive validation count bounds', () => {
       createMemoizedFormEvaluator(schema, fields)(values),
     )
 
-    const wrapper = ({ children }: { children: React.ReactNode }) => {
+    function ProgressiveBoundsWrapper({ children }: { children: React.ReactNode }) {
       const form = useForm({
         resolver: makeResolver(schema, fields),
         defaultValues: { name: 'x', note: '' },
@@ -68,7 +68,7 @@ describe('progressive validation count bounds', () => {
         scheduler: useFieldCommitScheduler(),
         ui: useFormUiContext(),
       }),
-      { wrapper },
+      { wrapper: ProgressiveBoundsWrapper },
     )
 
     act(() => {
@@ -161,7 +161,7 @@ describe('progressive validation count bounds', () => {
       createMemoizedFormEvaluator(schema, fields)(values),
     )
 
-    const wrapper = ({ children }: { children: React.ReactNode }) => {
+    function ProgressiveBoundsWrapper({ children }: { children: React.ReactNode }) {
       const form = useForm({
         resolver: makeResolver(schema, fields),
         defaultValues: { name: 'filled', note: '' },
@@ -182,7 +182,7 @@ describe('progressive validation count bounds', () => {
         ui: useFormUiContext(),
         form: useFormContext(),
       }),
-      { wrapper },
+      { wrapper: ProgressiveBoundsWrapper },
     )
 
     act(() => {
@@ -216,7 +216,7 @@ describe('progressive validation count bounds', () => {
       createMemoizedFormEvaluator(schema, fields)(values),
     )
 
-    const wrapper = ({ children }: { children: React.ReactNode }) => {
+    function ProgressiveBoundsWrapper({ children }: { children: React.ReactNode }) {
       const form = useForm({
         resolver: makeResolver(schema, fields),
         defaultValues: { name: '', note: '' },
@@ -236,7 +236,7 @@ describe('progressive validation count bounds', () => {
         scheduler: useFieldCommitScheduler(),
         ui: useFormUiContext(),
       }),
-      { wrapper },
+      { wrapper: ProgressiveBoundsWrapper },
     )
 
     act(() => {

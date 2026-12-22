@@ -42,7 +42,7 @@ function CompactStandaloneHarness() {
 }
 
 function SlotWithWrongSizeProp() {
-  const { controlSize, ...controlProps } = useFieldControlProps()
+  const { controlSize: _controlSize, ...controlProps } = useFieldControlProps()
   return <Input {...controlProps} size="lg" aria-label="Slot override try" />
 }
 

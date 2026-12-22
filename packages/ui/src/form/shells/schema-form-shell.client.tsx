@@ -241,6 +241,24 @@ function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
 }) {
   if (!initialBaseline) return children
 
+  return (
+    <SchemaFormShellBaselineActive form={form} initialBaseline={initialBaseline} fields={fields}>
+      {children}
+    </SchemaFormShellBaselineActive>
+  )
+}
+
+function SchemaFormShellBaselineActive<TFieldValues extends FieldValues>({
+  form,
+  initialBaseline,
+  fields,
+  children,
+}: {
+  form: UseFormReturn<TFieldValues>
+  initialBaseline: DefaultValues<TFieldValues>
+  fields: FormItem[]
+  children: React.ReactNode
+}) {
   const sessionBaseline = useSchemaFormBaseline(form, initialBaseline, fields)
   return (
     <FormSessionBaselineProvider value={sessionBaseline}>{children}</FormSessionBaselineProvider>

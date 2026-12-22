@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { FormField } from '../anatomy/form-field'
-import { Input } from '../primitives/input/input.client'
+import type { Input } from '../primitives/input/input.client'
 import { TextFieldTrailingAction } from './text-field-trailing-action.client'
 import { TextControlAdapter } from '../../../form/renderers/control-adapters/text-control-adapter.client'
 import type { FieldSize } from '../anatomy/field.client'

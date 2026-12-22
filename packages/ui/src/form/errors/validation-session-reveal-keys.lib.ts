@@ -1,4 +1,5 @@
 import { resolveArrayItemCollapseKey } from '../config/array/array-item-collapse.lib'
+import type { FormItem } from '../field-config'
 import type { ArraySectionMeta } from './resolve-field-order'
 import { collectArraySections } from './resolve-field-order'
 
@@ -127,7 +128,7 @@ export function encodeFieldPathAsRevealKey(
 
 export function normalizeFieldPathsAsRevealKeys(
   paths: readonly string[],
-  fields: readonly import('../field-config').FormItem[],
+  fields: readonly FormItem[],
   formValues: Record<string, unknown>,
 ): string[] {
   const sections = collectArraySections([...fields], formValues)
@@ -137,7 +138,7 @@ export function normalizeFieldPathsAsRevealKeys(
 /** Adds live indexed paths for stable array reveal keys so presentation can use prefix matching. */
 export function expandRevealKeysToLivePaths(
   revealedPaths: ReadonlySet<string>,
-  fields: readonly import('../field-config').FormItem[],
+  fields: readonly FormItem[],
   formValues: Record<string, unknown>,
 ): ReadonlySet<string> {
   const sections = collectArraySections([...fields], formValues)

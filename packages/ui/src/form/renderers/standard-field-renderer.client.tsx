@@ -16,14 +16,14 @@ import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import {
   fieldRenderers,
   isFieldRegistration,
+  type RegistryFieldRegistration,
   type RenderArgs,
 } from './field-renderer-adapters.client'
 import type { StandardRegistryFieldConfig } from './field-renderer-families.lib'
 import type { ResolvedFieldRender } from './field-resolved-render.types'
-import type { FieldRegistration } from './presence/field-presence.types'
 import { useLateBaselineRegistration } from '../session/form-session-baseline.client'
 import { useProgressiveFieldBinding } from '../session/use-progressive-field-binding.client'
-import { renderRegisteredField } from './render-registered-field.client'
+import { RegisteredField } from './render-registered-field.client'
 
 /**
  * Single-controller binding and progressive validation. Registered kinds share
@@ -47,10 +47,10 @@ function RegisteredStandardField({
   registration,
   resolved,
 }: {
-  registration: FieldRegistration<any>
+  registration: RegistryFieldRegistration
   resolved: ResolvedFieldRender
 }) {
-  return renderRegisteredField(registration, resolved)
+  return <RegisteredField registration={registration} resolved={resolved} />
 }
 
 function FunctionStandardField({

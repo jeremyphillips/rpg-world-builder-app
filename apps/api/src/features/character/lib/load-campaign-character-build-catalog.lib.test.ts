@@ -2,12 +2,28 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 
 import { DEFAULT_CONTENT_CAMPAIGN_ACCESS, type ClassListItem } from '@rpg/contracts'
 
+import {
+  resolveCatalogForCampaign,
+  resolveClassesListForCampaign,
+  resolveContentListForCampaign,
+} from '../../content'
 import { loadCampaignCharacterBuildCatalog } from './load-campaign-character-build-catalog.lib'
-import * as deriveClassesModule from '../../content/classes/derive-classes-catalog'
-import * as contentService from '../../content/content.service'
 
-vi.mock('../../content/classes/derive-classes-catalog')
-vi.mock('../../content/content.service')
+vi.mock('../../content/classes/derive-classes-catalog', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>()
+  return {
+    ...actual,
+    resolveClassesListForCampaign: vi.fn(),
+  }
+})
+vi.mock('../../content/content.service', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>()
+  return {
+    ...actual,
+    resolveContentListForCampaign: vi.fn(),
+    resolveCatalogForCampaign: vi.fn(),
+  }
+})
 vi.mock('../../ruleset', () => ({
   listRulesetLanguageOptions: vi.fn(() => [{ id: 'common', label: 'Common' }]),
 }))
@@ -65,14 +81,14 @@ const playerMembership = { campaignRole: 'pc', pcCharacterIds: [] as string[] }
 
 describe('loadCampaignCharacterBuildCatalog', () => {
   beforeEach(() => {
-    vi.mocked(deriveClassesModule.resolveClassesListForCampaign).mockResolvedValue({
+    vi.mocked(resolveClassesListForCampaign).mockResolvedValue({
       items: [fighterClass],
     } as never)
-    vi.mocked(contentService.resolveContentListForCampaign).mockResolvedValue({
+    vi.mocked(resolveContentListForCampaign).mockResolvedValue({
       items: [championSubclass, vanguardSubclass],
       overlayFailures: [],
     } as never)
-    vi.mocked(contentService.resolveCatalogForCampaign).mockResolvedValue([])
+    vi.mocked(resolveCatalogForCampaign).mockResolvedValue([])
   })
 
   it('does not leak another campaign subclass row when the same id is loaded per campaign', async () => {
@@ -80,14 +96,12 @@ describe('loadCampaignCharacterBuildCatalog', () => {
     const campaignAChampion = { ...championSubclass, name: 'Champion (Campaign A)' }
     const campaignBChampion = { ...championSubclass, name: 'Champion (Campaign B)' }
 
-    vi.mocked(contentService.resolveContentListForCampaign).mockImplementation(
-      async (_config, campaignId) => {
-        if (campaignId === 'camp_a') {
-          return { items: [campaignAChampion], overlayFailures: [] } as never
-        }
-        return { items: [campaignBChampion, vanguardSubclass], overlayFailures: [] } as never
-      },
-    )
+    vi.mocked(resolveContentListForCampaign).mockImplementation(async (_config, campaignId) => {
+      if (campaignId === 'camp_a') {
+        return { items: [campaignAChampion], overlayFailures: [] } as never
+      }
+      return { items: [campaignBChampion, vanguardSubclass], overlayFailures: [] } as never
+    })
 
     const baseInput = {
       rulesetId: 'srd-cc-5.2.1' as const,
@@ -129,6 +143,5 @@ describe('loadCampaignCharacterBuildCatalog', () => {
       { id: championSubclass.id, name: championSubclass.name },
       { id: vanguardSubclass.id, name: vanguardSubclass.name },
     ])
-    expect(contentService.resolveContentListForCampaign).toHaveBeenCalled()
   })
 })

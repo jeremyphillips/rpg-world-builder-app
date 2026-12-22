@@ -1,3 +1,4 @@
+import type { SlotProgression } from '@rpg/contracts'
 import { render, screen } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
@@ -30,7 +31,7 @@ function SpellcastingProgressionFieldHarness({
 describe('SpellcastingProgressionField', () => {
   itAxe('has no axe accessibility violations on the slot progressions list', async () => {
     const spellcasting = resolveSpellcastingProgressionFormState(undefined)
-    const carryForwardCustom = {
+    const carryForwardCustom: Extract<SlotProgression, { kind: 'leveled' }> = {
       ...createCustomSlotProgression({
         id: 'custom:cf-axe',
         label: 'Carry axe demo',
@@ -84,7 +85,7 @@ describe('SpellcastingProgressionField', () => {
 
   it('mounts recovery selects and tail coverage captions on configured rows', () => {
     const spellcasting = resolveSpellcastingProgressionFormState(undefined)
-    const carryForwardCustom = {
+    const carryForwardCustom: Extract<SlotProgression, { kind: 'leveled' }> = {
       ...createCustomSlotProgression({
         id: 'custom:cf-caption',
         label: 'Carry caption demo',

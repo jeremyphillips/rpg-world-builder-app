@@ -81,7 +81,7 @@ function isTestOrStory(path: string): boolean {
 }
 
 /** A `use*` function returns at body depth before it calls `useCallback`. */
-export function useFunctionReturnsBeforeUseCallback(text: string): boolean {
+export function functionReturnsBeforeUseCallback(text: string): boolean {
   const start = /function\s+use[A-Z]\w*\s*\(/g
   let match: RegExpExecArray | null
   while ((match = start.exec(text)) !== null) {
@@ -171,7 +171,7 @@ export function assertCanonicalFieldComposition(source: CompositionSource): Comp
     path.startsWith('fixtures/') ||
     path.includes('/form/renderers/') ||
     path.includes('/form/containers/')
-  if (scansHookOrder && useFunctionReturnsBeforeUseCallback(text)) {
+  if (scansHookOrder && functionReturnsBeforeUseCallback(text)) {
     push(violations, 'use-returns-before-useCallback', `${path} returns before useCallback`)
   }
 

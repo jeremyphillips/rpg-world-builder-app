@@ -15,15 +15,15 @@ describe('form heading row import boundary', () => {
   })
 
   it('keeps data-field-heading-row scoped to the primitive module', () => {
-    let matches = ''
+    let outsideMatches: string
     try {
-      matches = execSync(
+      outsideMatches = execSync(
         `rg -l 'data-field-heading-row' packages/ui/src --glob '!**/form-heading-row/**'`,
         { cwd: REPO_ROOT, encoding: 'utf8' },
       ).trim()
     } catch {
-      matches = ''
+      outsideMatches = ''
     }
-    expect(matches).toBe('')
+    expect(outsideMatches).toBe('')
   })
 })

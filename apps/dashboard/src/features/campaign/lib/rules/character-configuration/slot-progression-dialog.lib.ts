@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import type { z } from 'zod'
 import {
   addCustomRefinementIssue,
   formatRestRecoveryLabel,
@@ -176,6 +176,18 @@ export function createEmptySlotProgressionTableDraft(input: {
   return { ...draft, authoredLevels: [] }
 }
 
+export function createCustomSlotProgression(input: {
+  id: string
+  label: string
+  kind: 'leveled'
+  recovery?: RestRecovery
+}): Extract<EmptySlotProgressionShell, { kind: 'leveled' }>
+export function createCustomSlotProgression(input: {
+  id: string
+  label: string
+  kind: 'pact'
+  recovery?: RestRecovery
+}): Extract<EmptySlotProgressionShell, { kind: 'pact' }>
 export function createCustomSlotProgression(input: {
   id: string
   label: string

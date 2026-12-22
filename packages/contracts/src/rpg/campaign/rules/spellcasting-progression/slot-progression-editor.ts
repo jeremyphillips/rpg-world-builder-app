@@ -91,7 +91,7 @@ export function buildAuthoredLevelsFromProgressionRows(
 export function resolveSlotProgressionRestoreAction(input: {
   level: number
   authoredLevels: ReadonlySet<number>
-}): SlotProgressionRestoreAction | undefined {
+}): SlotProgressionRestoreAction {
   if (input.authoredLevels.has(input.level)) return 'revert'
   return 'override'
 }
@@ -271,9 +271,21 @@ export function validateMergedSlotProgressionRows(input: {
 export function mergeAuthoredSlotRowsWithDormant(input: {
   progression: SlotProgression
   frozenCap: number
-  authoredRows: readonly LeveledSlotRow[] | readonly PactSlotRow[]
-  dormantRows: SlotProgression['rows']
-}): SlotProgression['rows'] {
+  authoredRows: readonly LeveledSlotRow[]
+  dormantRows: readonly LeveledSlotRow[]
+}): LeveledSlotRow[]
+export function mergeAuthoredSlotRowsWithDormant(input: {
+  progression: SlotProgression
+  frozenCap: number
+  authoredRows: readonly PactSlotRow[]
+  dormantRows: readonly PactSlotRow[]
+}): PactSlotRow[]
+export function mergeAuthoredSlotRowsWithDormant(input: {
+  progression: SlotProgression
+  frozenCap: number
+  authoredRows: readonly (LeveledSlotRow | PactSlotRow)[]
+  dormantRows: readonly (LeveledSlotRow | PactSlotRow)[]
+}): (LeveledSlotRow | PactSlotRow)[] {
   const activeLevels = new Set(input.authoredRows.map((row) => row.level))
   const dormant = input.dormantRows.filter(
     (row) => row.level > input.frozenCap && !activeLevels.has(row.level),
