@@ -11,7 +11,7 @@ const twoSections = {
     { id: 'a', name: 'Initiative Proficiency', description: '<p>When you roll Initiative…</p>' },
     { id: 'b', name: 'Ability Score Increase', description: '<p>Increase a score by 1.</p>' },
   ],
-} as const
+}
 
 describe('resolveFeatBenefitIntroHtml', () => {
   it('returns stock intro when multiple sections have no custom description', () => {
