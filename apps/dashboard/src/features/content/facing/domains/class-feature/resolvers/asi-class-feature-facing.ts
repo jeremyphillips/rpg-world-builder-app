@@ -31,7 +31,7 @@ export function resolvePersistedAsiClassFeatureFacing(
     kind: 'asi',
     name: feature.name,
     description: feature.description,
-    level: feature.level,
+    level: String(feature.level),
     grantGroups: [],
     tables: [],
     available: 'available' in feature && feature.available === false ? false : true,

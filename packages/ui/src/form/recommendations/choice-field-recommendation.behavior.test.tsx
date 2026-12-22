@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 
 import { Form } from '../shells/form.client'
-import type { FormItem } from '../field-config'
+import type { FieldOption, FormItem, SelectFieldOptionListItem } from '../field-config'
 import { resolveChoiceFieldRecommendation } from './resolve-choice-field-recommendation.lib'
 import type { FieldChoiceRecommendation } from './choice-recommendation.types'
 import { selectRowRecommendedMarkerLabel } from './choice-recommendation-copy.lib'
@@ -19,6 +19,10 @@ beforeAll(() => {
     HTMLElement.prototype.scrollIntoView = () => {}
   }
 })
+
+function isFieldOption(option: SelectFieldOptionListItem): option is FieldOption {
+  return 'value' in option
+}
 
 const humanoidOptions = [
   { value: 'tiny', label: 'Tiny' },
@@ -92,9 +96,10 @@ describe.each([
         choice: humanoidChoice,
       })
 
-      const small = resolved.selectOptions?.find((option) => option.value === 'small')
-      const medium = resolved.selectOptions?.find((option) => option.value === 'medium')
-      const large = resolved.selectOptions?.find((option) => option.value === 'large')
+      const selectOptions = resolved.selectOptions?.filter(isFieldOption)
+      const small = selectOptions?.find((option) => option.value === 'small')
+      const medium = selectOptions?.find((option) => option.value === 'medium')
+      const large = selectOptions?.find((option) => option.value === 'large')
 
       expect(small?.trailing).toEqual({ text: markerLabel, variant: 'quiet' })
       expect(medium?.trailing).toEqual({ text: markerLabel, variant: 'quiet' })

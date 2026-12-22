@@ -15,7 +15,10 @@ const ctx = {
 
 describe('monsterFormSizesOverrideGroup', () => {
   const group = monsterFormSizesOverrideGroup(ctx)
-  const sizesField = group.kind === 'group' ? group.fields[0] : undefined
+  if (!('kind' in group) || group.kind !== 'group') {
+    throw new Error('expected sizes override group')
+  }
+  const sizesField = group.fields[0]
 
   const groupWithDisclosure = group as FormItem & {
     optionalDisclosure?: {

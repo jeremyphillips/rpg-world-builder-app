@@ -131,7 +131,7 @@ describe('grant per-host persistence matrix', () => {
           kind: 'custom',
           id: 'subclass-feature',
           name: 'Example feature',
-          level: 3,
+          level: '3',
           grantGroups: grantGroupsSchema.parse([
             {
               unlock: { level: 3 },
@@ -155,7 +155,7 @@ describe('grant per-host persistence matrix', () => {
           kind: 'custom',
           id: 'feat',
           name: 'Feat',
-          level: 3,
+          level: '3',
           grantGroups: grantGroupsSchema.parse([
             {
               unlock: { level: 3 },

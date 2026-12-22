@@ -644,7 +644,7 @@ async function updateSystemPatch<T extends StoredEntity>(
   return {
     ...(parsed as Record<string, unknown>),
     overlayVersion,
-  } as T
+  } as unknown as T
 }
 
 async function saveNewHomebrewRecordWithOptionalMedia<T extends StoredEntity>(

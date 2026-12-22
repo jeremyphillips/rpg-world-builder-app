@@ -28,7 +28,7 @@ describe('monsterActionFamilyRecommendationSuppressed', () => {
   it('does not suppress for a custom action whose name merely suggests breath', () => {
     expect(
       monsterActionFamilyRecommendationSuppressed(
-        [{ kind: 'custom', name: 'Breath of Doom' }],
+        [{ kind: 'custom', id: 'breath-of-doom' }],
         breathReference,
       ),
     ).toBe(false)

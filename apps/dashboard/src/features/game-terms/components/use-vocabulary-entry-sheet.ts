@@ -259,7 +259,9 @@ export function useVocabularyEntrySheet({
         campaignId,
         setId,
         fields,
-        form,
+        form: form as unknown as import('react-hook-form').UseFormReturn<
+          import('react-hook-form').FieldValues
+        >,
         creatureTypeQueryReadiness,
         onResult,
         onBlocked,

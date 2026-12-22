@@ -9,10 +9,7 @@ import type {
 } from '@rpg/contracts'
 
 import { ContentFormDrawer } from '@/features/content'
-import type {
-  VocabularyEntryFormValues,
-  VocabularyEntrySheetSubmitResult,
-} from '@/features/vocabulary'
+import type { VocabularyEntrySheetSubmitResult } from '@/features/vocabulary'
 import { CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
 
 import { VocabularyAvailabilityBlockedDialog } from './vocabulary-availability-blocked-dialog'

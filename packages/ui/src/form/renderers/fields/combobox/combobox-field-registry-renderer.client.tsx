@@ -46,8 +46,8 @@ export function renderComboboxField({
       resolveOptionLabel={control.resolveOptionLabel}
       filter={model.filter}
       enableSearch={control.enableSearch}
-      loading={config.loading}
-      emptyMessage={config.emptyMessage}
+      loading={(config as ComboboxFieldConfig).loading}
+      emptyMessage={(config as ComboboxFieldConfig).emptyMessage}
     />
   )
 }

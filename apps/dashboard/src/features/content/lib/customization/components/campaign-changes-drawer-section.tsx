@@ -69,8 +69,8 @@ export function CampaignChangesDrawerSection({
         >
           <Icon
             name="chevron-down"
+            size="sm"
             className={`size-4 shrink-0 text-muted-foreground transition-transform ${expanded ? '' : '-rotate-90'}`}
-            aria-hidden
           />
           <Text variant="label" className="min-w-0 flex-1">
             {label}

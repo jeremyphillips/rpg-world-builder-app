@@ -14,14 +14,15 @@ export function CreatureTypeMonsterRecommendationsSlot(
 ) {
   const watched = useWatch<CreatureTypeVocabularyEntrySheetFormValues>()
   const fields = useMemo(() => {
+    const recommendations = watched?.monsterRecommendations
     const currentValues = {
       languageAffinities: watched?.languageAffinities ?? [],
-      monsterRecommendations: watched?.monsterRecommendations ?? {
-        alignments: [],
-        sizeIds: [],
-        senseIds: [],
-        skillRefs: [],
-        breathWeaponRecommended: false,
+      monsterRecommendations: {
+        alignments: recommendations?.alignments ?? [],
+        sizeIds: recommendations?.sizeIds ?? [],
+        senseIds: recommendations?.senseIds ?? [],
+        skillRefs: recommendations?.skillRefs ?? [],
+        breathWeaponRecommended: recommendations?.breathWeaponRecommended ?? false,
       },
     }
     return [
@@ -33,5 +34,5 @@ export function CreatureTypeMonsterRecommendationsSlot(
     ]
   }, [ctx, watched])
 
-  return <FormItems items={fields} />
+  return <FormItems idPrefix="creature-type-monster-recommendations" items={fields} />
 }

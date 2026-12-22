@@ -12,7 +12,7 @@ import type {
 import {
   decorateFieldOptionsWithComboboxAnnotations,
   projectChoiceRecommendation,
-  type ChoiceRecommendationProjection,
+  type ChoiceRecommendationActionBuilder,
 } from '@rpg/ui/form'
 import type { FieldLayoutRecommendation } from '@rpg/ui'
 
@@ -91,8 +91,11 @@ export function resolveMonsterCreatureTypeLanguageChoiceRecommendation(input: {
   }
 }
 
+type CreatureTypeCollectionRecommendationProjection =
+  Parameters<ChoiceRecommendationActionBuilder>[0]
+
 export function buildMonsterCreatureTypeCollectionRecommendationLayout(
-  projection: ChoiceRecommendationProjection,
+  projection: CreatureTypeCollectionRecommendationProjection,
   configuredCount: number,
   creatureTypeLabel: string,
   onAdd: (id: string) => void,

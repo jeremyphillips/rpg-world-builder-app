@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react'
 import {
   DEFAULT_SYSTEM_RULESET_ID,
-  CREATURE_TYPE_SET_ID,
   getVocabularyOptionSetTerm,
   getVocabularySetCapability,
   vocabularyOptionSetIdSchema,

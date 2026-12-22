@@ -179,7 +179,7 @@ describe('class and subclass wire boundary', () => {
     const raw = classFormDef.toFormValues(fighter) as ClassFormValues
     const parsed = evaluateContentFormDocumentForWire(classFormDef, raw, {}, 'publish')
     expect(() =>
-      classFormDef.normalizeOverlayBody!(parsed, { entity: fighter }, 'publish'),
+      classFormDef.normalizeOverlayBody!(parsed as ClassFormValues, { entity: fighter }, 'publish'),
     ).not.toThrow()
   })
 })

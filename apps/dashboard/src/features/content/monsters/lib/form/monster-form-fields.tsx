@@ -127,7 +127,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
             ctx,
             'sizeIds',
           ),
-        },
+        } as FormItem,
         ...monsterClassificationFields(ctx),
         {
           type: 'select',

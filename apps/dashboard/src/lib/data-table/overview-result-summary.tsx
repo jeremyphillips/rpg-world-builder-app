@@ -25,21 +25,21 @@ export type ResultSummaryProps = ResultSummaryModel & {
   primaryLabel?: string
 }
 
-function spliceSupplementItems(items: ReactNode, supplementIndex: number): ReactNode[] {
-  return Children.toArray(items).map((child, childIndex) => {
-    if (isValidElement(child)) {
-      return cloneElement(child as ReactElement, {
+function spliceSupplementItems(items: ReactNode, supplementIndex: number): ReactElement[] {
+  return Children.toArray(items).flatMap((child, childIndex) => {
+    if (!isValidElement(child)) return []
+    return [
+      cloneElement(child as ReactElement, {
         key: child.key ?? `items-${supplementIndex}-${childIndex}`,
-      })
-    }
-    return child
+      }),
+    ]
   })
 }
 
 /** Shared result count with optional domain visibility supplements. */
 export function ResultSummary({ visibleCount, primaryLabel, supplements }: ResultSummaryProps) {
   const countLabel = primaryLabel ?? formatResultCount(visibleCount)
-  const supplementItems = (supplements ?? []).flatMap((supplement, index) => {
+  const supplementItems: ReactElement[] = (supplements ?? []).flatMap((supplement, index) => {
     if ('items' in supplement) {
       return spliceSupplementItems(supplement.items, index)
     }
@@ -81,7 +81,7 @@ export function ResultSummary({ visibleCount, primaryLabel, supplements }: Resul
         <InlineMetadata.Item key="count">
           <span className="tabular-nums">{countLabel}</span>
         </InlineMetadata.Item>
-        {supplementItems}
+        <>{supplementItems}</>
       </InlineMetadata>
     </div>
   )

@@ -173,6 +173,7 @@ export {
   type FieldPresentationConfig,
   type FieldType,
   type FieldOption,
+  type FieldOptionWeaponPossessionRecommendation,
   type FieldOptionGroup,
   type SelectOptionTrailing,
   type SelectFieldOptionListItem,

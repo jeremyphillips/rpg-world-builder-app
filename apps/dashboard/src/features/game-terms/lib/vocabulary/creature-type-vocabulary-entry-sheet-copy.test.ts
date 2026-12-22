@@ -5,9 +5,12 @@ import {
   CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE,
 } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
 
-import { buildCreatureTypeMonsterRecommendationFields } from './creature-type-vocabulary-entry-sheet-fields.lib'
+import {
+  buildCreatureTypeMonsterRecommendationFields,
+  type CreatureTypeVocabularySheetFieldCtx,
+} from './creature-type-vocabulary-entry-sheet-fields.lib'
 
-const baseCreatureTypeCtx = {
+const baseCreatureTypeCtx: Omit<CreatureTypeVocabularySheetFieldCtx, 'currentValues'> = {
   languageOptions: [],
   sizeOptions: [],
   senseOptions: [],
@@ -26,7 +29,7 @@ const baseCreatureTypeCtx = {
   commandsRef: { current: undefined },
   commandsGeneration: 0,
   seedSnapshot: null,
-} as const
+}
 
 describe('creature type vocabulary sheet copy', () => {
   it('uses plan create title and concurrent save strings', () => {

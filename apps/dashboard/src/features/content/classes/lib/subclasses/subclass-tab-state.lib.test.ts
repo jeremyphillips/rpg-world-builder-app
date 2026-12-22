@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { SubclassFeatureRowForm } from '../class-feature-form-fields'
 import { resolveDefaultFeatureLevel, resolveSubclassTabGate } from './subclass-tab-state.lib'
 
-function subclassChoiceFeature(level = 3): SubclassFeatureRowForm {
+function subclassChoiceFeature(level = '3'): SubclassFeatureRowForm {
   return { name: 'Subclass', level, grantGroups: [] }
 }
 
@@ -73,7 +73,7 @@ describe('resolveDefaultFeatureLevel', () => {
   })
 
   it('returns numeric level from subclass choice feature', () => {
-    expect(resolveDefaultFeatureLevel(subclassChoiceFeature(3))).toBe(3)
+    expect(resolveDefaultFeatureLevel(subclassChoiceFeature('3'))).toBe(3)
   })
 
   it('returns null when subclass choice level is blank', () => {

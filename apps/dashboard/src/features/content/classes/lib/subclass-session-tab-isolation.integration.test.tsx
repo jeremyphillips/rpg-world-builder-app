@@ -274,7 +274,7 @@ describe('subclass session tab isolation (mounted)', () => {
                     id: 'example-feature',
                     kind: 'custom',
                     name: 'Example feature',
-                    level: 3,
+                    level: '3',
                     grantGroups,
                   },
                 ],
@@ -442,7 +442,7 @@ describe('subclass session tab isolation (mounted)', () => {
         {
           kind: 'custom',
           name: '',
-          level: 1,
+          level: '1',
           grantGroups: [],
           available: true,
           tables: [],

@@ -45,7 +45,9 @@ export type ContentCustomizationChangeSetResult =
   | ContentCustomizationUnresolvedChangeSet
   | ContentCustomizationResolvedChangeSet
 
-function assertOverlayParticipant<T>(readConfig: ContentTypeConfig<T>): SystemOverlayParticipantId {
+function assertOverlayParticipant<T extends { id: string }>(
+  readConfig: ContentTypeConfig<T>,
+): SystemOverlayParticipantId {
   const participantId = readConfig.overlayParticipantId
   if (!participantId) {
     throw new HttpError(400, 'bad_request', NON_PARTICIPANT_CUSTOMIZATION_MESSAGE)
@@ -59,7 +61,7 @@ function assertSystemCatalogRow(record: Record<string, unknown>): void {
   }
 }
 
-async function patchForTarget<T>(
+async function patchForTarget<T extends { id: string }>(
   readConfig: ContentTypeConfig<T>,
   campaignId: string,
   targetId: string,

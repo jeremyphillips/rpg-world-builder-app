@@ -55,7 +55,7 @@ export function AvailabilityVisibilitySupplement({
 }: AvailabilityVisibilityItemsProps) {
   return (
     <InlineMetadata role="supporting" density="compact" wrap={false} align="center">
-      {createAvailabilityVisibilityItems({ summary, onAction, compactCount })}
+      <>{createAvailabilityVisibilityItems({ summary, onAction, compactCount })}</>
     </InlineMetadata>
   )
 }

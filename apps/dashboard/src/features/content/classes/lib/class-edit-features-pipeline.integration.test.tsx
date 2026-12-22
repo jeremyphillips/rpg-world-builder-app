@@ -204,7 +204,7 @@ describe('class edit features validation pipeline', () => {
         {
           kind: 'custom',
           name: '',
-          level: 1,
+          level: '1',
           grantGroups: [],
           available: true,
           tables: [],

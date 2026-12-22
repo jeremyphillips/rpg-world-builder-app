@@ -74,7 +74,7 @@ vi.mock('../layout/content-form-shell-layout', async () => {
 
   function CustomizationResetProbeLayout({
     defaultValues,
-    formKey,
+    formKey: _formKey,
     formHeaderPrefix,
     formAccessory,
     onSubmit,

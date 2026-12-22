@@ -27,6 +27,10 @@ import type {
 } from '../../../lib/forms/shells/host/content-form-host'
 import { ContentFormOptionsGate } from '../../../lib/forms/shells/layout/content-form-shell-layout'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import { locationDraftFormSchema } from '../../lib/forms/location-form-fields'
+import type { z } from 'zod'
+
+type LocationDraftFormValues = z.infer<typeof locationDraftFormSchema>
 import { formatContentCreateActionLabel } from '../../../lib/content-type-labels'
 import {
   completeLocationCreateSetup,
@@ -178,7 +182,7 @@ function buildDetailsChrome({
   submitLabel: string
   onBack: () => void
   onCancel: () => void
-}): ContentFormHostChrome {
+}): ContentFormHostChrome<LocationDraftFormValues> {
   return {
     contentWrapper: (content) => content,
     footer: () => (

@@ -434,8 +434,9 @@ describe('late baseline with feature rows', () => {
 
     await waitFor(() => {
       expect(screen.getByRole('textbox', { name: 'Feature description' })).toBeInTheDocument()
-      expect(Array.isArray(session?.baseline?.features)).toBe(true)
-      expect(session?.baseline?.features).toHaveLength(1)
+      const baselineFeatures = (session?.baseline as { features?: unknown[] } | undefined)?.features
+      expect(Array.isArray(baselineFeatures)).toBe(true)
+      expect(baselineFeatures).toHaveLength(1)
       expect(dirtyProbe()?.getAttribute('data-dirty')).toBe('false')
     })
 
@@ -452,8 +453,10 @@ describe('late baseline with feature rows', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Discard' }))
     await waitFor(() => {
       expect(dirtyProbe()?.getAttribute('data-dirty')).toBe('false')
-      expect(Array.isArray(session?.baseline?.features)).toBe(true)
-      expect(session?.baseline?.features).toHaveLength(1)
+      const resetBaselineFeatures = (session?.baseline as { features?: unknown[] } | undefined)
+        ?.features
+      expect(Array.isArray(resetBaselineFeatures)).toBe(true)
+      expect(resetBaselineFeatures).toHaveLength(1)
     })
   })
 })

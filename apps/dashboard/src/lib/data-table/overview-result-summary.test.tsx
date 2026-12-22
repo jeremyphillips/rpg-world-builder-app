@@ -60,7 +60,7 @@ describe('ResultSummary', () => {
     })
     if (!summary) throw new Error('expected visibility summary')
 
-    const { container } = render(
+    render(
       <ResultSummary
         visibleCount={9}
         supplements={[

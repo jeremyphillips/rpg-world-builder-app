@@ -1,6 +1,12 @@
 import { parseSelectNumberInput } from '@rpg/contracts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useFormContext, useWatch, type UseFormReturn } from 'react-hook-form'
+import {
+  useFormContext,
+  useWatch,
+  type Control,
+  type FieldValues,
+  type UseFormReturn,
+} from 'react-hook-form'
 import { ConfirmDialog } from '@rpg/ui'
 import { buildItemDefaultValues, useOptionalFormSessionBaseline } from '@rpg/ui/form'
 
@@ -129,7 +135,7 @@ export interface ClassFeaturesTabProps {
 export function ClassFeaturesTab({ formCtx }: ClassFeaturesTabProps) {
   const form = useFormContext<ClassFormValues>()
   const { control, getValues, setValue } = form
-  const session = useOptionalFormSessionBaseline(control)
+  const session = useOptionalFormSessionBaseline(control as unknown as Control<FieldValues>)
   const baselineGeneration = session?.generation ?? 0
   const fields = useMemo(() => classFeatureItemFields(formCtx), [formCtx])
   const campaignRules = campaignRulesFromCtx(formCtx)

@@ -59,8 +59,8 @@ export function SelectFieldCommittedView({
       className="px-0"
       controlEnd={
         <Button
-          variant="primary"
           {...formMicroActionButtonProps}
+          variant="primary"
           ref={changeButtonRef}
           className="shrink-0"
           disabled={disabled}

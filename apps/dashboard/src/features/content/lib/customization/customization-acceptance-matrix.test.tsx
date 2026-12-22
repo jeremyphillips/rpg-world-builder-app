@@ -6,6 +6,7 @@ import { CampaignChangeEntry } from './components/campaign-change-entry'
 import { CampaignChangesDrawer } from './components/campaign-changes-drawer'
 import { pickSpecies } from '../fixtures/pick'
 import { speciesFormDef } from '../../species/lib/species-form-def'
+import type { SpeciesFormValues } from '../../species/lib/species-form-fields'
 import { makeContentFormCtx } from '../fixtures/content-form-ctx'
 import {
   emptyValueEntry,
@@ -140,7 +141,13 @@ describe('customization acceptance matrix', () => {
       const seed = catalogOverlaySeed(elf as Record<string, unknown>)
       const formValues = speciesFormDef.toFormValues(elf)
       const overlayBody = speciesFormDef.normalizeOverlayBody!(
-        { ...formValues, name: `${elf.name} (campaign)` },
+        {
+          ...formValues,
+          name: `${elf.name} (campaign)`,
+          creatureType: formValues.creatureType ?? elf.creatureType,
+          sizes: formValues.sizes ?? [],
+          movement: formValues.movement ?? [],
+        } as SpeciesFormValues,
         { entity: elf },
         'publish',
       )

@@ -989,7 +989,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const published = buildMonsterDetailViewModel({
       monster: excluded as unknown as Monster,
       creatureTypeLabel: 'Undead',
-      equipmentById: ctx.equipmentCatalogById,
+      equipmentById: new Map(ctx.equipmentCatalogById ?? []),
       catalogState: 'ready',
     })
     expect(published.actions.some((row) => row.id === 'shortsword')).toBe(false)
@@ -1034,7 +1034,7 @@ describe('resolveActionStatBlockRulesFacingForForm', () => {
     const detail = buildMonsterDetailViewModel({
       monster: body,
       creatureTypeLabel: 'Dragon',
-      equipmentById: ctx.equipmentCatalogById,
+      equipmentById: new Map(ctx.equipmentCatalogById ?? []),
       catalogState: 'ready',
     })
     expect(detail.actions.some((row) => row.id === weapon.id)).toBe(false)

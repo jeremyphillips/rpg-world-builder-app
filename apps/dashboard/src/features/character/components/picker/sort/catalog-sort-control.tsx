@@ -59,7 +59,7 @@ export function CatalogSortControl<TMode extends string = string>(
   const { label, value, onValueChange } = props
   const { density } = useFilterChrome()
   const controlSize = resolveFilterControlSize(density)
-  const sortMenuSize = controlSize === 'sm' ? 'sm' : 'default'
+  const sortMenuSize = controlSize === 'sm' ? 'sm' : 'md'
 
   let menuSections: SortMenuSection<TMode>[]
   if ('axes' in props && props.axes != null) {

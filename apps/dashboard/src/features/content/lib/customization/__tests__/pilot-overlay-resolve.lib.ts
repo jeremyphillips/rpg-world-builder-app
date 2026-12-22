@@ -1,4 +1,4 @@
-import type { SystemOverlayParticipantId } from '@rpg/contracts'
+import type { OverlayApplyFailure, SystemOverlayParticipantId } from '@rpg/contracts'
 import {
   applyStoredOverlay,
   buildSystemOverlayIntent,
@@ -8,6 +8,11 @@ import {
 } from '@rpg/contracts'
 
 const EMPTY_DIAGNOSTICS = { identityConflicts: [], orphanedSeedOverrides: [] } as const
+
+function formatOverlayFailure(failure: OverlayApplyFailure): string {
+  if (failure.code === 'overlay-validation') return failure.issues.join('; ')
+  return failure.code
+}
 
 export function resolvePilotOverlayChanges(args: {
   participantId: SystemOverlayParticipantId
@@ -30,11 +35,11 @@ export function resolvePilotOverlayChanges(args: {
     policy,
   )
   if (!reconciled.ok) {
-    throw new Error(`reconcile failed: ${reconciled.issues.join('; ')}`)
+    throw new Error(`reconcile failed: ${formatOverlayFailure(reconciled.failure)}`)
   }
   const applied = applyStoredOverlay(args.catalogSeed, reconciled.result.stored, policy)
   if (!applied.ok) {
-    throw new Error(`apply failed: ${applied.issues.join('; ')}`)
+    throw new Error(`apply failed: ${formatOverlayFailure(applied.failure)}`)
   }
   const resolved = resolveSystemOverlayChanges({
     participantId: args.participantId,

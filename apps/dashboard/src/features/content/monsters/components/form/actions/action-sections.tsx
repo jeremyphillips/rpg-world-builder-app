@@ -470,7 +470,10 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
                 <MonsterActionsFamilyRecommendation
                   ctx={ctx}
                   acquisition={actionsFamilyAcquisition}
-                  onSelectChoice={(choice) => sections.addAcquisition('actions', choice)}
+                  onSelectChoice={(choice) => {
+                    if (choice.type === 'add-weapon') return
+                    sections.addAcquisition('actions', choice)
+                  }}
                 />
               ) : undefined,
             items: rowsBySection[section].allRows

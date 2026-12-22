@@ -62,8 +62,8 @@ describe('disableFormItems', () => {
       },
       {
         kind: 'display',
-        name: 'preview',
-        content: { type: 'text', value: 'Read only' },
+        id: 'preview',
+        content: { variant: 'text', text: 'Read only' },
       },
     ]
 

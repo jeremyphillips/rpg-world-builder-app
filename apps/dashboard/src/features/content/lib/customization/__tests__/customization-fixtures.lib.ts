@@ -33,7 +33,7 @@ export const tablessValueFields: FormItem[] = [
     options: [],
     resolveOptionLabel: (value) => value,
   },
-  { type: 'richText', name: 'description', label: 'Description' },
+  { type: 'richtext', name: 'description', label: 'Description' },
   {
     kind: 'array',
     name: 'features',
@@ -52,7 +52,6 @@ export const tablessValueFields: FormItem[] = [
       },
       { type: 'text', name: 'attackBonus', label: 'Attack bonus' },
     ],
-    variant: { discriminatorKey: 'type' },
   },
 ]
 

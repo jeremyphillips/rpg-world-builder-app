@@ -152,7 +152,9 @@ describe('CampaignChangesDrawer', () => {
     const alertTitle = screen.getByText(CUSTOMIZATION_RESET_BLOCKED_ALERT)
     const alert = alertTitle.closest('.ui-alert')
     expect(alert).not.toBeNull()
-    expect(within(alert!).getByRole('link', { name: 'Aria Windrunner' })).toBeInTheDocument()
+    expect(
+      within(alert as HTMLElement).getByRole('link', { name: 'Aria Windrunner' }),
+    ).toBeInTheDocument()
     expect(alert!.querySelector('.scrollbar-slim')).toBeNull()
   })
 

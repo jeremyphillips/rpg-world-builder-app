@@ -33,7 +33,14 @@ describe('buildFeatCreateInput benefit mapping', () => {
       ],
     })
     expect(input.description).toBeUndefined()
-    expect(input.benefit?.sections).toHaveLength(2)
+    const benefitSections =
+      input.benefit != null &&
+      typeof input.benefit === 'object' &&
+      'sections' in input.benefit &&
+      Array.isArray(input.benefit.sections)
+        ? input.benefit.sections
+        : []
+    expect(benefitSections).toHaveLength(2)
     expect(createFeatInputSchema.parse(input)).toEqual(input)
   })
 

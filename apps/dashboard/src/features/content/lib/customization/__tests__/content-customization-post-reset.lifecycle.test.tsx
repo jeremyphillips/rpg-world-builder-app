@@ -256,12 +256,16 @@ vi.mock('../../../list/use-content-mutations', () => ({
 
 const modifiedSummary: ContentCustomizationSummary = {
   state: 'modified',
+  storedPatch: 'present',
+  hasDiagnostics: false,
   counts: { ...emptyOverlayChangeCounts(), changedValueCount: 1, totalCount: 1 },
   overlayVersion: 'overlay-token',
 }
 
 const unmodifiedSummary: ContentCustomizationSummary = {
   state: 'unmodified',
+  storedPatch: 'none',
+  hasDiagnostics: false,
   counts: emptyOverlayChangeCounts(),
   overlayVersion: null,
 }
@@ -480,9 +484,7 @@ describe('P2 post-reset customization lifecycle', () => {
       const drawer = screen.getByRole('dialog')
       expect(within(drawer).getByText(CUSTOMIZATION_POST_RESET_WARNING_ALERT)).toBeInTheDocument()
     })
-    const remountedFormKey = screen.getByTestId('content-edit-form-key', {
-      hidden: true,
-    }).textContent
+    const remountedFormKey = screen.getByTestId('content-edit-form-key').textContent
     expect(remountedFormKey).not.toBe(initialFormKey)
     expect(remountedFormKey).toContain(':none:1')
     expect(

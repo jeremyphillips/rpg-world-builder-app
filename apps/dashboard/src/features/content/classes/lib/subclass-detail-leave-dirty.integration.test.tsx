@@ -7,6 +7,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClientProvider } from '@tanstack/react-query'
 
+import { DEFAULT_CONTENT_CAMPAIGN_ACCESS } from '@rpg/contracts'
+
 import { makeTestQueryClient } from '@/test/render'
 import { makeContentFormCtx, TEST_CAMPAIGN_ID } from '../../lib/fixtures/content-form-ctx'
 import { CHAMPION } from '../fixtures'
@@ -108,7 +110,7 @@ describe('subclass detail leave dirty reporter', () => {
                 subclassId="sub_existing"
                 classId={CHAMPION.classId}
                 campaignId={formCtx.campaignId ?? TEST_CAMPAIGN_ID}
-                entity={CHAMPION}
+                entity={{ ...CHAMPION, campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS }}
                 defaultValues={defaultValues}
                 formCtx={formCtx}
                 defaultFeatureLevel={3}

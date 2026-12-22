@@ -38,7 +38,7 @@ describe('class feature form round-trip', () => {
   it('createFeatureRowDraftFormSchema keeps tables on parse', () => {
     const rowWithTables = {
       name: 'Rage',
-      level: 1,
+      level: '1',
       grantGroups: [],
       tables: [rageProgressionTable],
     }
@@ -101,7 +101,7 @@ describe('class feature form round-trip', () => {
       id: 'second-wind',
       kind: 'custom' as const,
       name: 'Second Wind',
-      level: 1,
+      level: '1',
       grantGroups: [],
       tables: [],
       available: true,
@@ -126,7 +126,7 @@ describe('class feature form round-trip', () => {
     const row = {
       id: 'improved-critical',
       name: 'Improved Critical',
-      level: 3,
+      level: '3',
       grantGroups: [],
       tables: [],
       available: false,
@@ -139,7 +139,7 @@ describe('class feature form round-trip', () => {
       id: 'second-wind',
       kind: 'custom' as const,
       name: 'Second Wind',
-      level: 1,
+      level: '1',
       grantGroups: [],
       tables: [],
       available: false,
@@ -154,12 +154,14 @@ describe('class feature form round-trip', () => {
     const row = {
       id: 'second-wind',
       name: 'Second Wind',
-      level: 1,
+      level: '1',
       grantGroups: [],
       tables: [],
       available: true,
     }
-    expect(featureFromFormRow(row as Parameters<typeof featureFromFormRow>[0]).kind).toBe('custom')
+    expect(
+      featureFromFormRow(row as unknown as Parameters<typeof featureFromFormRow>[0]).kind,
+    ).toBe('custom')
   })
 })
 
@@ -168,7 +170,7 @@ describe('formatFeatureRowSummary', () => {
     expect(
       formatFeatureRowSummary({
         name: 'Rage',
-        level: 1,
+        level: '1',
         grantGroups: [
           {
             grants: [
@@ -184,7 +186,7 @@ describe('formatFeatureRowSummary', () => {
     expect(
       formatFeatureRowSummary({
         name: 'Extra Attack',
-        level: 3,
+        level: '3',
         grantGroups: [
           {
             grants: [
@@ -205,7 +207,7 @@ describe('formatFeatureRowSummary', () => {
     expect(
       formatFeatureRowSummary({
         name: 'Extra Attack',
-        level: 5,
+        level: '5',
         grantGroups: [],
       }),
     ).toBe('Level 5')
@@ -314,7 +316,7 @@ describe('createFeatureRowFormSchema', () => {
   it('rejects an unlock before the feature level at the group field path', () => {
     const result = schema.safeParse({
       name: 'Domain Spells',
-      level: 3,
+      level: '3',
       grantGroups: [{ unlock: { level: 2 }, grants: [language] }],
     })
     expect(result.error?.issues).toEqual(

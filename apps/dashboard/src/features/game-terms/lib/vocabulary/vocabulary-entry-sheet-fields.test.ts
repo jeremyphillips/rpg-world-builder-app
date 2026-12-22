@@ -3,13 +3,14 @@ import { describe, expect, it } from 'vitest'
 import {
   buildCreatureTypeMonsterRecommendationsGroup,
   buildCreatureTypeMonsterRecommendationFields,
+  type CreatureTypeVocabularySheetFieldCtx,
 } from './creature-type-vocabulary-entry-sheet-fields.lib'
 import { buildVocabularyEntrySheetFieldItems } from './vocabulary-entry-sheet-fields.lib'
 
 const MONSTER_RECOMMENDATIONS_LEGEND_HINT =
   'Each field recommends choices for that part of a monster when you create or edit a monster of this type. Nothing is added automatically.'
 
-const baseCreatureTypeCtx = {
+const baseCreatureTypeCtx: Omit<CreatureTypeVocabularySheetFieldCtx, 'currentValues'> = {
   languageOptions: [],
   sizeOptions: [],
   senseOptions: [],
@@ -37,7 +38,7 @@ const baseCreatureTypeCtx = {
       breathWeaponRecommended: true,
     },
   },
-} as const
+}
 
 describe('buildVocabularyEntrySheetFieldItems layout', () => {
   it('places identity and availability above monster recommendations on creature-type sheets', () => {
@@ -49,19 +50,7 @@ describe('buildVocabularyEntrySheetFieldItems layout', () => {
       isPending: false,
       usageResolution: false,
       references: [],
-      creatureType: {
-        ...baseCreatureTypeCtx,
-        currentValues: {
-          languageAffinities: [],
-          monsterRecommendations: {
-            alignments: [],
-            sizeIds: [],
-            senseIds: [],
-            skillRefs: [],
-            breathWeaponRecommended: false,
-          },
-        },
-      },
+      creatureType: baseCreatureTypeCtx,
     })
 
     expect(fields).toHaveLength(2)
@@ -74,7 +63,8 @@ describe('buildVocabularyEntrySheetFieldItems layout', () => {
     const identityGroup = fields[0] as Extract<(typeof fields)[number], { kind: 'group' }>
     expect(identityGroup.fields[0]).toMatchObject({ name: 'label' })
     expect(identityGroup.fields[1]).toMatchObject({ name: 'description' })
-    expect(identityGroup.fields[2]?.kind).toBe('group')
+    const nested = identityGroup.fields[2]
+    expect(nested && 'kind' in nested && nested.kind).toBe('group')
     expect(JSON.stringify(fields)).not.toContain('Remove all choices')
     expect(JSON.stringify(fields)).not.toContain('Each monster has one alignment.')
   })
@@ -119,9 +109,12 @@ describe('creature-type monster recommendations group copy', () => {
       },
     })
 
-    expect(group.heading).toMatchObject({
-      label: 'Monster recommendations',
-      hint: MONSTER_RECOMMENDATIONS_LEGEND_HINT,
+    expect(group).toMatchObject({
+      kind: 'group',
+      heading: {
+        label: 'Monster recommendations',
+        hint: MONSTER_RECOMMENDATIONS_LEGEND_HINT,
+      },
     })
   })
 

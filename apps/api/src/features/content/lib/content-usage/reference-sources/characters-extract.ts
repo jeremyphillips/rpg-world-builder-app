@@ -71,7 +71,7 @@ export type CharacterRowReferences = {
 
 /** Row-level character references used by overlay reset blocker checks. */
 export function collectCharacterRowReferences(character: {
-  species?: { heritageId?: string }
+  species?: { heritageId?: string; id?: string }
   sources?: Array<{ grantId?: string; grantRowId?: string }>
 }): CharacterRowReferences {
   const grantIds: string[] = []
@@ -88,7 +88,9 @@ export function collectCharacterRowReferences(character: {
   const heritageId =
     typeof character.species?.heritageId === 'string' && character.species.heritageId.length > 0
       ? character.species.heritageId
-      : undefined
+      : typeof character.species?.id === 'string' && character.species.id.length > 0
+        ? character.species.id
+        : undefined
 
   return { heritageId, grantIds, grantRowIds }
 }

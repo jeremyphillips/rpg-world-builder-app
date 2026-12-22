@@ -3,7 +3,13 @@
  */
 import { act, useEffect } from 'react'
 import { render, screen, waitFor } from '@testing-library/react'
-import { FormProvider, useForm, type DefaultValues, type UseFormReturn } from 'react-hook-form'
+import {
+  FormProvider,
+  useForm,
+  type DefaultValues,
+  type FieldValues,
+  type UseFormReturn,
+} from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 import { FormValueSyncEffects, registerFormSessionBaseline, useFormBodyUnsaved } from '@rpg/ui/form'
 
@@ -14,7 +20,6 @@ import { buildFormSaveLifecyclePathDivergenceReport } from '../../../lib/forms/s
 import { persistContentEditUpdate } from '../../../lib/forms/shells/edit/content-edit-persist.lib'
 import { endContentFormPersistAcknowledgedResetEpoch } from '../../../lib/forms/shells/submit/content-form-persist-baseline-reset.lib'
 import { monsterFormDef } from '../form/monster-form-def'
-import { monsterFormTestValues } from '../form/__tests__/fixtures/monster-form-test-values'
 import {
   buildMonsterInput,
   monsterToFormValues,
@@ -36,10 +41,13 @@ function MonsterPersistHarness({
   const formCtx = makeContentFormCtx()
   const form = useForm<MonsterFormValues>({ defaultValues })
   useEffect(() => {
-    registerFormSessionBaseline(form, defaultValues)
+    registerFormSessionBaseline(form as unknown as UseFormReturn<FieldValues>, defaultValues)
     onReady(form)
   }, [defaultValues, form, onReady])
-  const valueSyncs = monsterFormDef.valueSyncs!(formCtx)
+  const valueSyncs =
+    typeof monsterFormDef.valueSyncs === 'function'
+      ? monsterFormDef.valueSyncs(formCtx)
+      : (monsterFormDef.valueSyncs ?? [])
   return (
     <FormProvider {...form}>
       <FormValueSyncEffects valueSyncs={valueSyncs} />
@@ -151,7 +159,7 @@ describe('monster post-save session baseline', () => {
         campaignId: 'camp',
         layoutCtx: layoutCtx as never,
         wireInput: wire as Record<string, unknown>,
-        form,
+        form: form as unknown as UseFormReturn<FieldValues>,
         mutation: { mutateAsync: vi.fn().mockResolvedValue(saved) },
         queryClient: { setQueryData: vi.fn() } as never,
         setOverlayBaseline: vi.fn(),

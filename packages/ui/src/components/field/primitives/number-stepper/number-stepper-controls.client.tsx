@@ -46,7 +46,7 @@ export function NumberStepperDecreaseButton({
 export function NumberStepperStepButton({
   direction,
   disabled,
-  size,
+  size: _size,
   appearance = 'default',
   'aria-label': ariaLabel,
   onClick,

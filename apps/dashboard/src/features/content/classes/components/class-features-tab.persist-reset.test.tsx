@@ -193,7 +193,7 @@ describe('ClassFeaturesTab persist baseline reset', () => {
 
     const form = formApi!
     act(() => {
-      form.setValue('features.1.level', 1, { shouldDirty: true, shouldTouch: true })
+      form.setValue('features.1.level', '1', { shouldDirty: true, shouldTouch: true })
     })
 
     await waitFor(() => {

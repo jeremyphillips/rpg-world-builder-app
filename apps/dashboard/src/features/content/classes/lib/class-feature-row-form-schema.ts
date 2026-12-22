@@ -30,8 +30,28 @@ function refineFeatureRowGrantUnlockLevels(
   }
 }
 
+function featureRowLevelFormSchema(maxLevel: number) {
+  return z.string().superRefine((value, ctx) => {
+    const parsed = campaignLevelSelectSchema(maxLevel).safeParse(value)
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        addCustomRefinementIssue(ctx, issue.message, ['level'])
+      }
+    }
+  })
+}
+
+function refineFeatureRowGrantUnlockLevelsFromForm(
+  row: { level: string; grantGroups: GrantGroups },
+  ctx: z.RefinementCtx,
+  maxLevel: number,
+): void {
+  const parsed = campaignLevelSelectSchema(maxLevel).safeParse(row.level)
+  if (!parsed.success) return
+  refineFeatureRowGrantUnlockLevels({ level: parsed.data, grantGroups: row.grantGroups }, ctx)
+}
+
 function createFeatureRowBaseFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
-  const levelField = campaignLevelSelectSchema(maxLevel)
   return z
     .object({
       id: z.string().min(1).optional(),
@@ -39,10 +59,10 @@ function createFeatureRowBaseFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) 
       name: z.string().min(1),
       intro: z.string().optional(),
       description: z.string().optional(),
-      level: levelField,
+      level: featureRowLevelFormSchema(maxLevel),
       grantGroups: persistedGrantGroupsFormSchema,
     })
-    .superRefine(refineFeatureRowGrantUnlockLevels)
+    .superRefine((row, ctx) => refineFeatureRowGrantUnlockLevelsFromForm(row, ctx, maxLevel))
 }
 
 /** Class feature row schema — includes campaign availability. */
@@ -60,28 +80,53 @@ export function createSubclassFeatureRowFormSchema(maxLevel: number = MAX_CHARAC
 
 /** Draft feature row — name may be empty while authoring. */
 export function createFeatureRowDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
-  const levelField = campaignLevelSelectSchema(maxLevel)
-  return z.object({
-    id: z.string().min(1).optional(),
-    kind: classFeatureKindSchema.optional(),
-    name: z.string(),
-    description: z.string().optional(),
-    level: levelField,
-    grantGroups: persistedGrantGroupsFormSchema,
-    available: z.boolean().default(true),
-    tables: z.array(contentTableSchema).default([]),
-  })
+  return z
+    .object({
+      id: z.string().min(1).optional(),
+      kind: classFeatureKindSchema.optional(),
+      name: z.string(),
+      description: z.string().optional(),
+      level: featureRowLevelFormSchema(maxLevel),
+      grantGroups: persistedGrantGroupsFormSchema,
+      available: z.boolean().default(true),
+      tables: z.array(contentTableSchema).default([]),
+    })
+    .superRefine((row, ctx) => refineFeatureRowGrantUnlockLevelsFromForm(row, ctx, maxLevel))
 }
 
-export type FeatureRowParsedForm = z.output<ReturnType<typeof createFeatureRowFormSchema>>
-export type FeatureRowRawForm = Omit<FeatureRowParsedForm, 'level'> & { level: string }
+export type FeatureRowRawForm = z.output<ReturnType<typeof createFeatureRowFormSchema>>
 /** Raw store shape — select `level` values are strings. */
 export type FeatureRowForm = FeatureRowRawForm
 
-export type SubclassFeatureRowParsedForm = z.output<
+/** Parsed feature row with numeric level for wire payloads. */
+export type FeatureRowParsedForm = Omit<FeatureRowRawForm, 'level'> & { level: number }
+
+export type SubclassFeatureRowRawForm = z.output<
   ReturnType<typeof createSubclassFeatureRowFormSchema>
 >
-export type SubclassFeatureRowRawForm = Omit<SubclassFeatureRowParsedForm, 'level'> & {
-  level: string
-}
 export type SubclassFeatureRowForm = SubclassFeatureRowRawForm
+
+export type SubclassFeatureRowParsedForm = Omit<SubclassFeatureRowRawForm, 'level'> & {
+  level: number
+}
+
+export function parseFeatureRowLevel(
+  level: string,
+  maxLevel: number = MAX_CHARACTER_LEVEL,
+): number {
+  return campaignLevelSelectSchema(maxLevel).parse(level)
+}
+
+export function parseFeatureRowForm(
+  row: FeatureRowRawForm & { id: string },
+  maxLevel: number = MAX_CHARACTER_LEVEL,
+): FeatureRowParsedForm & { id: string } {
+  return { ...row, level: parseFeatureRowLevel(row.level, maxLevel) }
+}
+
+export function parseSubclassFeatureRowForm(
+  row: SubclassFeatureRowRawForm & { id: string },
+  maxLevel: number = MAX_CHARACTER_LEVEL,
+): SubclassFeatureRowParsedForm & { id: string } {
+  return { ...row, level: parseFeatureRowLevel(row.level, maxLevel) }
+}

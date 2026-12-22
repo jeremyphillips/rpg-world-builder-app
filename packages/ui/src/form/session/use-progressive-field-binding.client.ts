@@ -1,8 +1,14 @@
 'use client'
 
 import * as React from 'react'
-import type { ControllerRenderProps, FieldValues } from 'react-hook-form'
-import { useFormContext, useFormState } from 'react-hook-form'
+import type {
+  ControllerRenderProps,
+  FieldPath,
+  FieldValues,
+  UseFormGetValues,
+  UseFormSetValue,
+} from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
 
 import {
   applyFieldAssignOnValueChange,
@@ -34,7 +40,9 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     boundPaths,
     commitPhase: commitPhaseOverride,
   } = options
-  const { getValues, setValue, unregister, getFieldState } = useFormContext<TFieldValues>()
+  const form = useFormContext<TFieldValues>()
+  const { getValues, setValue, unregister, getFieldState } = form
+  const fieldPath = fullName as FieldPath<TFieldValues>
   const {
     fields,
     shouldSuppressProgressiveMountValidation,
@@ -76,7 +84,7 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     const sections = collectArraySections([...currentFields], formValues)
     const revealKey = encodeFieldPathAsRevealKey(fullName, sections, formValues)
     const revealKeyIsCommitted = validationSessionRevealedPaths.has(revealKey)
-    const livePathHasError = Boolean(getFieldState(fullName).error)
+    const livePathHasError = Boolean(getFieldState(fieldPath).error)
 
     const mountRelease = {
       revealKey,
@@ -106,7 +114,7 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
     validationSessionRevealedPaths,
   ])
 
-  const { isTouched } = useFormState({ name: fullName, exact: true })
+  const isTouched = getFieldState(fieldPath).isTouched
   const blurCommitLatch = React.useRef(false)
 
   React.useEffect(() => {
@@ -129,13 +137,15 @@ export function useProgressiveFieldBinding<TFieldValues extends FieldValues>(opt
         const siblingPath = assign
           ? resolveAssignOnValueChangeSiblingPath(namePrefix, assign.siblingName)
           : undefined
-        const siblingBeforeChange = siblingPath ? getValues(siblingPath) : undefined
+        const siblingBeforeChange = siblingPath
+          ? getValues(siblingPath as FieldPath<TFieldValues>)
+          : undefined
         field.onChange(value)
         applyFieldAssignOnValueChange(assign, {
           namePrefix,
-          getValues,
-          setValue,
-          unregister,
+          getValues: getValues as UseFormGetValues<Record<string, unknown>>,
+          setValue: setValue as UseFormSetValue<Record<string, unknown>>,
+          unregister: (name, options) => unregister(name as FieldPath<TFieldValues>, options),
           nextValue: value,
           siblingBeforeChange,
         })

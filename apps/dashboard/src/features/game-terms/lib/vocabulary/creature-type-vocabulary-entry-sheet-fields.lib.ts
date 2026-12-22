@@ -411,13 +411,13 @@ export function buildCreatureTypeMonsterRecommendationsGroup(
         : []),
       ...buildCreatureTypeMonsterRecommendationFields(ctx),
     ],
-  }
+  } as FormItem
 }
 
 /** Size chip order for display — uses contract rank when options are built elsewhere. */
 export function rankSizeOptionsForChips<T extends { value: string }>(options: readonly T[]): T[] {
   const ids = options.map((option) => option.value)
-  const sorted = sortCreatureSizes(ids.filter((id): id is CreatureSize => true))
+  const sorted = sortCreatureSizes([...ids] as CreatureSize[])
   const rank = new Map(sorted.map((id, index) => [id, index]))
   return [...options].sort(
     (left, right) =>

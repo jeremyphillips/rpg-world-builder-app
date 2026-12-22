@@ -86,7 +86,7 @@ describe('B8 family verification — skeleton shortsword', () => {
     const vm = buildMonsterDetailViewModel({
       monster: excluded as never,
       creatureTypeLabel: 'Undead',
-      equipmentById: ctx.equipmentCatalogById,
+      equipmentById: new Map(ctx.equipmentCatalogById ?? []),
       catalogState: 'ready',
       spellsById: new Map(),
       spellCatalogStatus: 'ready',

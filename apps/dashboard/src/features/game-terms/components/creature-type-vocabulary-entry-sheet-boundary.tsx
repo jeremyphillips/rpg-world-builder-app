@@ -30,7 +30,11 @@ function CreatureTypeVocabularyEntrySheetBoundaryInner({
   children: ReactNode
 }) {
   const form = useFormContext<CreatureTypeVocabularyEntrySheetFormValues>()
-  const session = useSchemaFormBaseline(form, baseline, fields)
+  const session = useSchemaFormBaseline<CreatureTypeVocabularyEntrySheetFormValues>(
+    form,
+    baseline,
+    fields,
+  )
 
   return (
     <FormSessionBaselineProvider value={session}>

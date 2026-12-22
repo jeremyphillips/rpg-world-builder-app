@@ -186,7 +186,7 @@ function FormUnsavedChangesRouterAdapterInner({
       return
     }
 
-    guard.onProceedInterrupted({ blockerStillBlocked: blocker.state === 'blocked' })
+    guard.onProceedInterrupted({ blockerStillBlocked: true })
   }, [blocker, blocker.state, location, pending])
 
   useEffect(() => {

@@ -125,7 +125,7 @@ describe('formatCustomizationValue reference labels', () => {
 
 describe('formatCustomizationValue rich text', () => {
   it('strips HTML when the field type is richText', () => {
-    const field: FieldConfig = { type: 'richText', name: 'description', label: 'Description' }
+    const field: FieldConfig = { type: 'richtext', name: 'description', label: 'Description' }
     expect(
       formatCustomizationValue({
         path: 'description',

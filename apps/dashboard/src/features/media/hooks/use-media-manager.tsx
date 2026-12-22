@@ -50,7 +50,7 @@ type MediaManagerConfirm = {
   description: string
   cancelLabel: string
   confirmLabel: string
-  confirmVariant: 'default' | 'destructive'
+  confirmVariant: 'primary' | 'destructive'
   action: () => void
 }
 

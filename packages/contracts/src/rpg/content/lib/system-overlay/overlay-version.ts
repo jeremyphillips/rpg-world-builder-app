@@ -15,29 +15,104 @@ const overlayVersionWireSchema = z.union([
 ])
 
 function utf8ToBytes(value: string): Uint8Array {
-  return new TextEncoder().encode(value)
+  const bytes: number[] = []
+  for (let index = 0; index < value.length; index += 1) {
+    let codePoint = value.charCodeAt(index)
+    if (codePoint >= 0xd800 && codePoint <= 0xdbff && index + 1 < value.length) {
+      const next = value.charCodeAt(index + 1)
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        codePoint = 0x10000 + ((codePoint - 0xd800) << 10) + (next - 0xdc00)
+        index += 1
+      }
+    }
+    if (codePoint < 0x80) bytes.push(codePoint)
+    else if (codePoint < 0x800) bytes.push(0xc0 | (codePoint >> 6), 0x80 | (codePoint & 0x3f))
+    else if (codePoint < 0x10000) {
+      bytes.push(
+        0xe0 | (codePoint >> 12),
+        0x80 | ((codePoint >> 6) & 0x3f),
+        0x80 | (codePoint & 0x3f),
+      )
+    } else {
+      bytes.push(
+        0xf0 | (codePoint >> 18),
+        0x80 | ((codePoint >> 12) & 0x3f),
+        0x80 | ((codePoint >> 6) & 0x3f),
+        0x80 | (codePoint & 0x3f),
+      )
+    }
+  }
+  return Uint8Array.from(bytes)
 }
 
 function bytesToUtf8(bytes: Uint8Array): string {
-  return new TextDecoder().decode(bytes)
+  let output = ''
+  for (let index = 0; index < bytes.length; ) {
+    const byte = bytes[index]!
+    if (byte < 0x80) {
+      output += String.fromCharCode(byte)
+      index += 1
+      continue
+    }
+    if ((byte & 0xe0) === 0xc0 && index + 1 < bytes.length) {
+      const codePoint = ((byte & 0x1f) << 6) | (bytes[index + 1]! & 0x3f)
+      output += String.fromCharCode(codePoint)
+      index += 2
+      continue
+    }
+    if ((byte & 0xf0) === 0xe0 && index + 2 < bytes.length) {
+      const codePoint =
+        ((byte & 0x0f) << 12) | ((bytes[index + 1]! & 0x3f) << 6) | (bytes[index + 2]! & 0x3f)
+      output += String.fromCharCode(codePoint)
+      index += 3
+      continue
+    }
+    if ((byte & 0xf8) === 0xf0 && index + 3 < bytes.length) {
+      const codePoint =
+        ((byte & 0x07) << 18) |
+        ((bytes[index + 1]! & 0x3f) << 12) |
+        ((bytes[index + 2]! & 0x3f) << 6) |
+        (bytes[index + 3]! & 0x3f)
+      const adjusted = codePoint - 0x10000
+      output += String.fromCharCode(0xd800 + (adjusted >> 10), 0xdc00 + (adjusted & 0x3ff))
+      index += 4
+      continue
+    }
+    output += '\uFFFD'
+    index += 1
+  }
+  return output
 }
 
+const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
 function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  const base64 = btoa(binary)
+  let base64 = ''
+  for (let index = 0; index < bytes.length; index += 3) {
+    const chunk = (bytes[index]! << 16) | ((bytes[index + 1] ?? 0) << 8) | (bytes[index + 2] ?? 0)
+    base64 += BASE64_ALPHABET[(chunk >> 18) & 0x3f]
+    base64 += BASE64_ALPHABET[(chunk >> 12) & 0x3f]
+    base64 += index + 1 < bytes.length ? BASE64_ALPHABET[(chunk >> 6) & 0x3f] : '='
+    base64 += index + 2 < bytes.length ? BASE64_ALPHABET[chunk & 0x3f] : '='
+  }
   return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
 function base64UrlToBytes(token: string): Uint8Array {
   const padded =
     token.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (token.length % 4)) % 4)
-  const binary = atob(padded)
-  const bytes = new Uint8Array(binary.length)
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index)
+  const bytes: number[] = []
+  for (let index = 0; index < padded.length; index += 4) {
+    const chunk =
+      (BASE64_ALPHABET.indexOf(padded[index]!) << 18) |
+      (BASE64_ALPHABET.indexOf(padded[index + 1]!) << 12) |
+      (BASE64_ALPHABET.indexOf(padded[index + 2]!) << 6) |
+      BASE64_ALPHABET.indexOf(padded[index + 3]!)
+    bytes.push((chunk >> 16) & 0xff)
+    if (padded[index + 2] !== '=') bytes.push((chunk >> 8) & 0xff)
+    if (padded[index + 3] !== '=') bytes.push(chunk & 0xff)
   }
-  return bytes
+  return Uint8Array.from(bytes)
 }
 
 export function isReadablePatchRevision(value: unknown): value is number {

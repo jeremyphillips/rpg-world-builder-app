@@ -30,8 +30,10 @@ export {
 import type {
   FeatureRowForm,
   FeatureRowParsedForm,
-  SubclassFeatureRowParsedForm,
+  FeatureRowRawForm,
+  SubclassFeatureRowRawForm,
 } from './class-feature-row-form-schema'
+import { parseFeatureRowForm, parseSubclassFeatureRowForm } from './class-feature-row-form-schema'
 import { applyStableIdsForUpdate } from '../../lib/forms/registry/content-form-key-helpers'
 import type { ContentFormCtx } from '../../lib/forms/registry/content-form-registry'
 import type { MasterDetailItemFieldSections } from '../../lib/master-detail/detail-body/master-detail-item-field-sections.types'
@@ -390,21 +392,22 @@ function customFeatureFromFormRow(
 }
 
 export function featureFromFormRow(
-  row: FeatureRowParsedForm & { id: string },
-  options?: { className?: string },
+  row: FeatureRowRawForm & { id: string },
+  options?: { className?: string; maxLevel?: number },
 ): ClassBodyFeature {
-  const grantGroups = row.grantGroups
-  const kind = row.kind ?? 'custom'
+  const parsed = parseFeatureRowForm(row, options?.maxLevel)
+  const grantGroups = parsed.grantGroups
+  const kind = parsed.kind ?? 'custom'
 
   switch (kind) {
     case 'subclass-choice':
-      return subclassChoiceFeatureFromFormRow(row, options)
+      return subclassChoiceFeatureFromFormRow(parsed, options)
     case 'asi':
-      return asiFeatureFromFormRow(row)
+      return asiFeatureFromFormRow(parsed)
     case 'spellcasting':
-      return spellcastingFeatureFromFormRow(row)
+      return spellcastingFeatureFromFormRow(parsed)
     case 'custom':
-      return customFeatureFromFormRow(row, grantGroups)
+      return customFeatureFromFormRow(parsed, grantGroups)
     default: {
       const unhandled: never = kind
       throw new Error(`Unhandled class feature kind: ${String(unhandled)}`)
@@ -414,32 +417,37 @@ export function featureFromFormRow(
 
 /** Subclass feature rows omit campaign availability — use for subclass form save. */
 export function subclassFeatureFromFormRow(
-  row: SubclassFeatureRowParsedForm & { id: string },
+  row: SubclassFeatureRowRawForm & { id: string },
 ): ClassFeature {
-  const grantGroups = row.grantGroups
+  const parsed = parseSubclassFeatureRowForm(row)
+  const grantGroups = parsed.grantGroups
   return {
     kind: 'custom',
-    id: row.id,
-    name: row.name,
-    description: row.description || undefined,
-    level: row.level,
+    id: parsed.id,
+    name: parsed.name,
+    description: parsed.description || undefined,
+    level: parsed.level,
     ...(grantGroups.length ? { grantGroups } : {}),
   }
 }
 
 export function subclassFeaturesFromFormValues(
-  rows: SubclassFeatureRowParsedForm[],
+  rows: SubclassFeatureRowRawForm[],
   existing?: readonly ClassFeature[],
+  _maxLevel?: number,
 ): ClassFeature[] {
-  return applyStableIdsForUpdate(rows, existing).map(subclassFeatureFromFormRow)
+  return applyStableIdsForUpdate(rows, existing).map((row) => subclassFeatureFromFormRow(row))
 }
 
 export function featuresFromFormValues(
-  rows: FeatureRowParsedForm[],
+  rows: FeatureRowRawForm[],
   existing?: readonly ClassBodyFeature[],
   options?: { className?: string },
+  maxLevel?: number,
 ): ClassBodyFeature[] {
-  return applyStableIdsForUpdate(rows, existing).map((row) => featureFromFormRow(row, options))
+  return applyStableIdsForUpdate(rows, existing).map((row) =>
+    featureFromFormRow(row, { ...options, maxLevel }),
+  )
 }
 export function maxLevelFromCtx(ctx: ContentFormCtx): number {
   return effectiveMaxFromCtx(ctx)

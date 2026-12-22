@@ -30,6 +30,14 @@ function resolveLanguageAffinities(
   return seedAffinities
 }
 
+function assignMonsterRecommendationField<K extends (typeof RECOMMENDATION_FIELDS)[number]>(
+  resolved: MonsterRecommendationsPatch,
+  field: K,
+  value: NonNullable<MonsterRecommendationsPatch[K]>,
+): void {
+  resolved[field] = value
+}
+
 function resolveMonsterRecommendations(
   seedRecommendations: MonsterRecommendationsPatch | undefined,
   patch: Pick<VocabularySystemEntryPatchEntry, 'monsterRecommendations'> | undefined,
@@ -44,13 +52,13 @@ function resolveMonsterRecommendations(
   for (const field of RECOMMENDATION_FIELDS) {
     const patchValue = patch?.monsterRecommendations?.[field]
     if (patchValue !== undefined) {
-      resolved[field] = patchValue
+      assignMonsterRecommendationField(resolved, field, patchValue)
       continue
     }
 
     const seedValue = seedRecommendations?.[field]
     if (seedValue !== undefined) {
-      resolved[field] = seedValue
+      assignMonsterRecommendationField(resolved, field, seedValue)
     }
   }
 

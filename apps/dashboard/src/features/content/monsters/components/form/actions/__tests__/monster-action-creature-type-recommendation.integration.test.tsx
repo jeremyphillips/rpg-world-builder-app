@@ -53,6 +53,7 @@ describe('Monster action creature type recommendations', () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const values = monsterFormTestValues({
+      name: 'Dragon Test',
       creatureType: 'dragon',
       actions: [],
     })
@@ -83,6 +84,7 @@ describe('Monster action creature type recommendations', () => {
     const user = userEvent.setup()
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const values = monsterFormTestValues({
+      name: 'Dragon Test',
       creatureType: 'dragon',
       actions: [],
       alignment: 'le',
@@ -109,6 +111,7 @@ describe('Monster action creature type recommendations', () => {
   it('does not suppress when a custom Breath name is the only actions row', async () => {
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     const values = monsterFormTestValues({
+      name: 'Dragon Test',
       creatureType: 'dragon',
       actions: [{ id: 'custom-breath', kind: 'custom', name: 'Breath' }],
     })

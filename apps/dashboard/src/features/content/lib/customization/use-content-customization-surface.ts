@@ -152,9 +152,13 @@ export function useContentCustomizationSurface({
     postResetBlockers,
     resetBlockers,
     resetBlocked:
-      resetBlocked || (resetAvailability.data?.blocked === true && !postResetBlockers?.length),
+      resetBlocked || (resetAvailability.data?.status === 'blocked' && !postResetBlockers?.length),
     effectiveResetBlockers:
-      resetBlockers.length > 0 ? resetBlockers : (resetAvailability.data?.blockers ?? []),
+      resetBlockers.length > 0
+        ? resetBlockers
+        : resetAvailability.data?.status === 'blocked'
+          ? resetAvailability.data.blockers
+          : [],
     hasUnsavedEdits,
     isChangeSetLoading: drawerOpen && customizationQuery.isPending,
     isChangeSetError: drawerOpen && customizationQuery.isError,

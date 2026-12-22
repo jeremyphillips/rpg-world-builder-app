@@ -1,6 +1,6 @@
-import { useContext, type ReactElement } from 'react'
-import { describe, expect, it, vi, type MutableRefObject } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { useContext, type MutableRefObject, type ReactElement } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import {
   FormProvider,

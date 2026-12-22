@@ -91,7 +91,7 @@ const dragonEntry = {
   monsterRecommendations: {
     senseIds: ['darkvision', 'blindsight'],
     skillRefs: ['perception', 'stealth'],
-    actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+    actionFamilies: [{ definitionId: 'save' as const, familyId: 'breath-weapon' as const }],
   },
 }
 
@@ -103,25 +103,25 @@ const useSkillProficienciesMock = vi.mocked(useSkillProficiencies)
 function mockIdleVocabularyQueries() {
   useLanguageVocabularyMock.mockReturnValue({
     vocabulary: undefined,
-  } as ReturnType<typeof useLanguageVocabulary>)
+  } as unknown as ReturnType<typeof useLanguageVocabulary>)
   useSenseVocabularyMock.mockReturnValue({
     vocabulary: undefined,
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSenseVocabulary>)
+  } as unknown as ReturnType<typeof useSenseVocabulary>)
   useSizeVocabularyMock.mockReturnValue({
     vocabulary: undefined,
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSizeVocabulary>)
+  } as unknown as ReturnType<typeof useSizeVocabulary>)
   useSkillProficienciesMock.mockReturnValue({
     data: undefined,
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSkillProficiencies>)
+  } as unknown as ReturnType<typeof useSkillProficiencies>)
 }
 
 function mockCreatureTypeVocabularyQueries() {
@@ -131,19 +131,19 @@ function mockCreatureTypeVocabularyQueries() {
 
   useLanguageVocabularyMock.mockReturnValue({
     vocabulary: languageVocabulary,
-  } as ReturnType<typeof useLanguageVocabulary>)
+  } as unknown as ReturnType<typeof useLanguageVocabulary>)
   useSenseVocabularyMock.mockReturnValue({
     vocabulary: senseVocabulary,
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSenseVocabulary>)
+  } as unknown as ReturnType<typeof useSenseVocabulary>)
   useSizeVocabularyMock.mockReturnValue({
     vocabulary: sizeVocabulary,
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSizeVocabulary>)
+  } as unknown as ReturnType<typeof useSizeVocabulary>)
   useSkillProficienciesMock.mockReturnValue({
     data: [
       { slug: 'perception', name: 'Perception', description: '' },
@@ -152,7 +152,7 @@ function mockCreatureTypeVocabularyQueries() {
     isPending: false,
     isError: false,
     refetch: vi.fn(),
-  } as ReturnType<typeof useSkillProficiencies>)
+  } as unknown as ReturnType<typeof useSkillProficiencies>)
 }
 
 beforeEach(() => {
@@ -495,7 +495,7 @@ describe('VocabularyEntrySheet creature type recommendations', () => {
       isPending: false,
       isError: true,
       refetch: refetchSenses,
-    } as ReturnType<typeof useSenseVocabulary>)
+    } as unknown as ReturnType<typeof useSenseVocabulary>)
 
     renderWithProviders(
       <VocabularyEntrySheet
@@ -597,7 +597,7 @@ describe('VocabularyEntrySheet creature type recommendations', () => {
           sizeIds: ['medium'],
           senseIds: ['darkvision'],
           skillRefs: ['perception'],
-          actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+          actionFamilies: [{ definitionId: 'save' as const, familyId: 'breath-weapon' as const }],
         },
       },
     })

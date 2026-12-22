@@ -151,10 +151,6 @@ export function useContentFormSubmit<TValues extends FieldValues>(
         stamp: stampRef.current,
         attemptId: readContentFormSubmitAttemptScope(attemptScopeKey) ?? attemptCounterRef.current,
       })
-      const isCurrent = () => {
-        const current = readCurrent()
-        return current.stamp === attempt.stamp && current.attemptId === attempt.attemptId
-      }
       const isPersistBaselineAuthoritative = createContentFormPersistAttemptAuthority(
         attempt,
         readCurrent,

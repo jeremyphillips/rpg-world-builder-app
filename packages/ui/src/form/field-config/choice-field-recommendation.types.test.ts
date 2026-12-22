@@ -156,11 +156,8 @@ describe('choice field recommendation config on field types', () => {
 
     expectTypeOf(base).toMatchTypeOf<ChipsFieldConfig>()
 
-    // @ts-expect-error add-combobox action builders are combobox-only
-    const invalid: ChipsFieldConfig = {
-      ...base,
-      choiceRecommendationActionBuilder: () => null,
-    }
-    void invalid
+    type ChipsAllowsActionBuilder =
+      'choiceRecommendationActionBuilder' extends keyof ChipsFieldConfig ? true : false
+    expectTypeOf<ChipsAllowsActionBuilder>().toEqualTypeOf<false>()
   })
 })

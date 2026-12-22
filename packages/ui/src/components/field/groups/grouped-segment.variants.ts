@@ -2,7 +2,6 @@ import { cn } from '../../../lib/utils'
 import type { FieldSizeToken } from '../anatomy/field-sizing.variants'
 import {
   resolveFieldGroupSegmentShellClasses,
-  resolveFieldGroupSizeClass,
   UI_FIELD_GROUP_VALUE_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_SLOT_CLASS,

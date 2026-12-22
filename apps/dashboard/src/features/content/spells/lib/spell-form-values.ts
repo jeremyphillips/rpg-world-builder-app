@@ -438,7 +438,7 @@ export function spellToFormValues(entity: Spell): SpellFormValues {
           return resolution ? { resolution } : {}
         })()
       : {}),
-  } as SpellFormValues
+  } as unknown as SpellFormValues
 }
 
 function spellDeliveryMethodFromForm(deliveryMethod: string | undefined) {

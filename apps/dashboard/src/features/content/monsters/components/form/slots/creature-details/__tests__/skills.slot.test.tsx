@@ -173,12 +173,7 @@ describe('MonsterCreatureDetailsSkillsSlot', () => {
   })
 })
 
-const emptyProficiencies = {
-  savingThrows: [],
-  skills: [],
-  languages: [],
-  weapons: { categories: [], items: [] },
-} as const
+const emptyProficiencies = resolveMonsterCreateDefaultValues().proficiencies
 
 describe('MonsterCreatureDetailsSkillsSlot creature-type recommendations', () => {
   it('shows a recommendation group for dragon with perception and stealth', () => {
@@ -350,7 +345,6 @@ describe('MonsterCreatureDetailsSkillsSlot creature-type recommendations', () =>
         summaryText: 'Recommended for Dragon — Perception',
         rowMarkerLabel: 'Recommended',
         comboboxAnnotation: 'Recommended for Dragon',
-        layout: null,
       },
       2,
       'Dragon',

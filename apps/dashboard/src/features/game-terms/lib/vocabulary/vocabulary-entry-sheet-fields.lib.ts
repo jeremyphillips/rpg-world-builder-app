@@ -27,7 +27,9 @@ function identityLeafFieldsWithoutChrome(fields: FormItem[]): GroupFieldItem[] {
 
 function nestCampaignAvailabilityWithoutContainer(availability: FormItem[]): GroupFieldItem[] {
   return availability.map((field) =>
-    field.kind === 'group' ? { ...field, fieldChrome: { variant: 'none' as const } } : field,
+    'kind' in field && field.kind === 'group'
+      ? { ...field, fieldChrome: { variant: 'none' as const } }
+      : field,
   ) as GroupFieldItem[]
 }
 

@@ -53,7 +53,7 @@ export function resolvePersistedCustomClassFeatureFacing(
       kind: 'custom',
       name: feature.name,
       description: feature.description,
-      level: feature.level,
+      level: String(feature.level),
       grantGroups: feature.grantGroups ?? [],
       tables: feature.tables ?? [],
       available: 'available' in feature && feature.available === false ? false : true,

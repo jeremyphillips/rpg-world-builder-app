@@ -52,7 +52,7 @@ function spellcastingRulesDocument(
 
   const feature = featureFromFormRow({
     ...row,
-    level,
+    level: String(level),
     id: row.id ?? 'spellcasting-rules-preview',
   })
 

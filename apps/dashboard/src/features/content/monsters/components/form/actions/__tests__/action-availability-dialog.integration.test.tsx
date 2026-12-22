@@ -48,7 +48,7 @@ function BaselineHost({
   onReady: (form: UseFormReturn<MonsterFormValues>) => void
 }) {
   const form = useForm<MonsterFormValues>({ defaultValues })
-  const session = useSchemaFormBaseline(form, defaultValues)
+  const session = useSchemaFormBaseline<MonsterFormValues>(form, defaultValues)
   useEffect(() => {
     onReady(form)
   }, [form, onReady])

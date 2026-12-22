@@ -24,7 +24,6 @@ export function FieldLabelActions({ actions, fieldSize = 'md' }: FieldLabelActio
       {actions.map((action) => (
         <Button
           key={action.id}
-          type="button"
           {...buttonProps}
           className="shrink-0"
           disabled={action.disabled}

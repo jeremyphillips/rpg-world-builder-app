@@ -54,6 +54,8 @@ export type InlineSentenceSelectSegment = {
   width?: FieldWidth
   placeholder?: string
   defaultValue?: string
+  /** When true, unset values stay undefined instead of defaulting to the first option. */
+  clearable?: boolean
   /** Visible label above the select; defaults to sr-only via `ariaLabel`. */
   label?: string
   labelVisibility?: FieldLabelVisibility

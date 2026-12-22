@@ -52,7 +52,7 @@ function resolveSpellcastingGrantingFeatureRulesDocumentFromInput(
 
   const feature = featureFromFormRow({
     ...input.featureRow,
-    level,
+    level: String(level),
     id: input.featureRow.id ?? 'spellcasting-rules-preview',
   })
 

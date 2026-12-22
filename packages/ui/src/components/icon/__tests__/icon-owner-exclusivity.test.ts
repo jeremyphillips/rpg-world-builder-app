@@ -181,8 +181,8 @@ describe('semantic glyph owner exclusivity', () => {
 
   it('keeps file-pen owned by modified content state, not action verbs', () => {
     expect(CONTENT_STATE_ICONS.modified).toBe('file-pen')
-    expect(actionGlyphs.has('file-pen')).toBe(false)
-    expect(resourceGlyphs.has('file-pen')).toBe(false)
+    expect((actionGlyphs as Set<string>).has('file-pen')).toBe(false)
+    expect((resourceGlyphs as Set<string>).has('file-pen')).toBe(false)
   })
 
   it('keeps edit and compose action glyphs distinct from modified', () => {

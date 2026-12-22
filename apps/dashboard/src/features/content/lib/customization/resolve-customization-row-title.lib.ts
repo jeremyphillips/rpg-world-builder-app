@@ -1,5 +1,5 @@
 import type { OverlayChangeSetIdentityContext } from '@rpg/contracts'
-import { projectContentRowDisplayTitle } from '@rpg/contracts'
+import { projectContentRowDisplayTitle, resolvedDisplayName } from '@rpg/contracts'
 
 import { resolveMasterDetailRowTitle } from '../master-detail/metadata/master-detail-row-title'
 import type { MasterDetailItemNounTerm } from '../master-detail/master-detail-item-noun'
@@ -43,7 +43,7 @@ function rowsForCollectionSide(
       if (!row) return undefined
       return { ...row, id: row.id ?? rowId }
     })
-    .filter((row): row is Record<string, unknown> => Boolean(row))
+    .filter((row): row is NonNullable<typeof row> => row !== undefined)
 }
 
 function rowForSide(
@@ -90,7 +90,7 @@ function buildMonsterFormValuesForIdentity(
       identityContext,
       'legendaryActions',
       side,
-    ) as MonsterFormValues['legendaryActions'],
+    ) as unknown as MonsterFormValues['legendaryActions'],
   } as MonsterFormValues
 }
 
@@ -168,7 +168,7 @@ function resolveBuiltinRowTitle(input: {
     const title = genericAuthoredRowTitle(input.row)
     if (title) {
       return projectContentRowDisplayTitle({
-        identity: { source: 'authored', name: title },
+        identity: resolvedDisplayName({ source: 'authored', name: title }),
         itemNoun: input.itemNoun.label,
       })
     }

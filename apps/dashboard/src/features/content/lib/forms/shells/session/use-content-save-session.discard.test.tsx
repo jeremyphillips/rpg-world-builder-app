@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { type CharacterClass } from '@rpg/contracts'
+import { systemDefaultArmorClassRules, type CharacterClass } from '@rpg/contracts'
 import { getClassBySlug } from '@rpg/catalog/classes'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
@@ -9,7 +9,7 @@ import userEvent from '@testing-library/user-event'
 import { z } from 'zod'
 import type { FormItem, FormValueSync } from '@rpg/ui/form'
 import { Form, TabbedForm, collectTabbedFormResolverItems, FormUiProvider } from '@rpg/ui/form'
-import type { UseFormReturn } from 'react-hook-form'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { makeCharacterClass } from '@/test/fixtures/factories/character-class'
 
@@ -50,7 +50,7 @@ const valueSyncs: FormValueSync[] = [
   },
 ]
 
-function DiscardFooter({ form }: { form: UseFormReturn<Values> }) {
+function DiscardFooter<T extends FieldValues>({ form }: { form: UseFormReturn<T> }) {
   const actionState = useContentSaveSession({
     mode: 'edit',
     pending: false,
@@ -83,7 +83,7 @@ function ValueSyncDiscardHarness() {
   )
 }
 
-const LIVE_AC_RULES: ArmorClassRules = { mode: 'natural', base: 15 }
+const LIVE_AC_RULES: ArmorClassRules = systemDefaultArmorClassRules()
 
 function AcDiscardHarness() {
   const authoring = useArmorClassAuthoringSession(true, LIVE_AC_RULES)
@@ -152,7 +152,7 @@ function loadFighterTabbedClassEdit() {
     ...catalog!,
     catalogLayer: 'system',
     status: 'published',
-    overlayRevision: 0,
+    overlayVersion: undefined,
   })
   const optionsCtx = makeContentFormCtx({
     rulesetId: FIGHTER_RULESET_ID,
