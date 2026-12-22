@@ -36,5 +36,6 @@ export function buildMonsterLanguageComboboxFieldState(input: {
     configuredIds,
     creatureTypeLabel: input.creatureTypeLabel,
     onAdd: input.onAddLanguage,
+    singleRemainingAsInline: true,
   })
 }

@@ -185,6 +185,43 @@ describe('MonsterCreatureDetailsLanguagesSlot recommendation', () => {
     expect(screen.getByTestId('language-count')).toHaveTextContent('1')
   })
 
+  it('uses inline single-add when fiend has two affinities but only one is available', () => {
+    const infernalOnlyCtx: ContentFormCtx = {
+      ...languageCtx,
+      languageVocabulary: {
+        activeIds: new Set(['infernal', 'common']),
+        labelById: { infernal: 'Infernal', common: 'Common' },
+        categoryById: {},
+      },
+      creatureTypeVocabulary: {
+        activeIds: new Set(['fiend']),
+        labelById: { fiend: 'Fiend' },
+        languageAffinitiesById: { fiend: ['abyssal', 'infernal'] },
+        monsterRecommendationsById: {},
+      },
+    }
+
+    render(
+      <Harness
+        ctx={infernalOnlyCtx}
+        defaultValues={{
+          creatureType: 'fiend',
+          proficiencies: {
+            savingThrows: [],
+            skills: [],
+            languages: [],
+            weapons: { categories: [], items: [] },
+          },
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Recommended for Fiend — Infernal')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add Infernal' })).toBeInTheDocument()
+    expect(screen.queryByText('Recommended for Fiend', { exact: true })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add Abyssal' })).not.toBeInTheDocument()
+  })
+
   it('shows a recommendation group for fiend with two affinities', () => {
     render(
       <Harness

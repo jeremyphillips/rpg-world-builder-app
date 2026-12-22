@@ -96,13 +96,27 @@ export function buildMonsterCreatureTypeCollectionRecommendationLayout(
   configuredCount: number,
   creatureTypeLabel: string,
   onAdd: (id: string) => void,
+  options?: { singleRemainingAsInline?: boolean },
 ): FieldLayoutRecommendation | null {
   const { eligible, summaryText } = projection
   if (eligible.length === 0) return null
 
   const sourceLabel = MONSTER_CREATURE_TYPE_SOURCE_LABEL(creatureTypeLabel)
+  const singleRemainingAsInline = options?.singleRemainingAsInline ?? false
 
-  if (configuredCount > 1) {
+  if (eligible.length === 1 && summaryText && (configuredCount <= 1 || singleRemainingAsInline)) {
+    const entry = eligible[0]!
+    return {
+      content: summaryText,
+      action: {
+        label: 'Add',
+        ariaLabel: `Add ${entry.label}`,
+        onClick: () => onAdd(entry.id),
+      },
+    }
+  }
+
+  if (configuredCount > 1 && eligible.length > 1) {
     return {
       sourceLabel,
       items: eligible.map((entry) => ({
@@ -114,18 +128,6 @@ export function buildMonsterCreatureTypeCollectionRecommendationLayout(
           onClick: () => onAdd(entry.id),
         },
       })),
-    }
-  }
-
-  if (eligible.length === 1 && summaryText) {
-    const entry = eligible[0]!
-    return {
-      content: summaryText,
-      action: {
-        label: 'Add',
-        ariaLabel: `Add ${entry.label}`,
-        onClick: () => onAdd(entry.id),
-      },
     }
   }
 
@@ -150,6 +152,7 @@ export function resolveMonsterCreatureTypeComboboxAddRecommendation(input: {
   configuredIds: readonly string[]
   creatureTypeLabel: string
   onAdd: (id: string) => void
+  singleRemainingAsInline?: boolean
 }): { options: FieldOption[]; recommendation: FieldLayoutRecommendation | null } {
   if (!input.choice) {
     return { options: [...input.options], recommendation: null }
@@ -167,6 +170,7 @@ export function resolveMonsterCreatureTypeComboboxAddRecommendation(input: {
         input.configuredIds.length,
         input.creatureTypeLabel,
         input.onAdd,
+        { singleRemainingAsInline: input.singleRemainingAsInline },
       ),
   })
 

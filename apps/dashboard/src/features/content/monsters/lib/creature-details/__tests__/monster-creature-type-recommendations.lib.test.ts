@@ -59,6 +59,52 @@ describe('monster creature type recommendations', () => {
     })
   })
 
+  it('uses inline single-add when two affinities are configured but only one is eligible', () => {
+    const layout = buildMonsterCreatureTypeCollectionRecommendationLayout(
+      {
+        eligible: [{ id: 'infernal', label: 'Infernal' }],
+        suppressSummaryAndMarkers: false,
+        summaryText: 'Recommended for Fiend — Infernal',
+        rowMarkerLabel: 'Recommended',
+        comboboxAnnotation: 'Recommended for Fiend',
+        layout: null,
+      },
+      2,
+      'Fiend',
+      () => undefined,
+      { singleRemainingAsInline: true },
+    )
+
+    expect(layout).toMatchObject({
+      content: 'Recommended for Fiend — Infernal',
+      action: { label: 'Add', ariaLabel: 'Add Infernal' },
+    })
+    expect(layout).not.toHaveProperty('items')
+    expect(layout).not.toHaveProperty('sourceLabel')
+  })
+
+  it('uses grouped layout when two are configured and one eligible remains by default', () => {
+    const layout = buildMonsterCreatureTypeCollectionRecommendationLayout(
+      {
+        eligible: [{ id: 'darkvision', label: 'Darkvision' }],
+        suppressSummaryAndMarkers: false,
+        summaryText: 'Recommended for Dragon — Darkvision',
+        rowMarkerLabel: 'Recommended',
+        comboboxAnnotation: 'Recommended for Dragon',
+        layout: null,
+      },
+      2,
+      'Dragon',
+      () => undefined,
+    )
+
+    expect(layout).toMatchObject({
+      sourceLabel: 'Recommended for Dragon',
+      items: [{ id: 'darkvision', label: 'Darkvision' }],
+    })
+    expect(layout).not.toHaveProperty('content')
+  })
+
   it('uses grouped layout when multiple values are configured', () => {
     const layout = buildMonsterCreatureTypeCollectionRecommendationLayout(
       {
