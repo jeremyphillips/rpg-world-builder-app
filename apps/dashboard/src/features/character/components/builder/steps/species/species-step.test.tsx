@@ -5,11 +5,12 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
-  characterBuilderDependentChoiceMessages,
+  characterBuilderStepSelectionMessages,
   createEmptyCharacterBuilderDraft,
   DEFAULT_SYSTEM_RULESET_ID,
-  DEPENDENT_CHOICE_KINDS,
   formatFieldMessage,
+  getSpeciesHeritageKindLabel,
+  heritageChoiceKey,
   resolveCharacterBuild,
   type BuilderGraphChange,
   type CharacterBuilderDraft,
@@ -26,7 +27,6 @@ import {
   createCampaignPcBuilderContextFixture,
   populatedBuilderCatalog,
 } from '../../../../lib/fixtures/character-builder-fixtures'
-import { CHANGE_HERITAGE_LABEL } from '../../../../lib/builder/builder-parent-choice-status.lib'
 import type { BuilderSessionGraphResult } from '../../../../session/apply-builder-session-edit.lib'
 import { SpeciesStep } from './species-step'
 
@@ -85,11 +85,13 @@ function createElfContext() {
 function renderSpeciesStep({
   context,
   draft = createEmptyCharacterBuilderDraft(),
-  applyGraphChange = vi.fn(),
+  applyGraphChange = vi.fn(() => unchangedGraphResult),
+  graphChangeProposalOpen = false,
 }: {
   context: CharacterBuildContext
   draft?: CharacterBuilderDraft
   applyGraphChange?: (change: BuilderGraphChange) => BuilderSessionGraphResult
+  graphChangeProposalOpen?: boolean
 }) {
   const resolution = resolveCharacterBuild(draft, context)
 
@@ -97,7 +99,8 @@ function renderSpeciesStep({
     <SpeciesStep
       resolution={resolution}
       validationIssues={[]}
-      applyGraphChange={applyGraphChange ?? (() => unchangedGraphResult)}
+      applyGraphChange={applyGraphChange}
+      graphChangeProposalOpen={graphChangeProposalOpen}
     />,
   )
 }
@@ -127,6 +130,15 @@ function StatefulSpeciesStep({
           },
         }))
       }
+      if (change.type === 'setHeritage') {
+        setDraft((current) => ({
+          ...current,
+          species: { ...current.species, heritageId: change.heritageId },
+          choiceSelections: change.heritageId
+            ? { ...current.choiceSelections, [change.choiceSetId]: [change.heritageId] }
+            : current.choiceSelections,
+        }))
+      }
       return spyResult ?? unchangedGraphResult
     },
     [applyGraphChangeSpy],
@@ -137,13 +149,9 @@ function StatefulSpeciesStep({
       resolution={resolution}
       validationIssues={[]}
       applyGraphChange={applyGraphChange}
+      graphChangeProposalOpen={false}
     />
   )
-}
-
-function speciesCard(speciesId: string): HTMLElement | null {
-  const radio = document.getElementById(`character-builder-species-${speciesId}`)
-  return radio?.closest('.ui-card') ?? null
 }
 
 describe('SpeciesStep', () => {
@@ -153,14 +161,14 @@ describe('SpeciesStep', () => {
     }
   })
 
-  it('selects a species when the card is clicked', async () => {
+  it('selects a species when Select is pressed', async () => {
     const user = userEvent.setup()
-    const applyGraphChange = vi.fn()
+    const applyGraphChange = vi.fn(() => unchangedGraphResult)
     const context = createDwarfContext()
 
     renderSpeciesStep({ context, applyGraphChange })
 
-    await user.click(screen.getByRole('radio', { name: /Dwarf/i }))
+    await user.click(screen.getByRole('button', { name: 'Select Dwarf' }))
     expect(applyGraphChange).toHaveBeenCalledWith({
       type: 'setSpecies',
       speciesId: 'srd-cc-5.2.1:dwarf',
@@ -182,7 +190,7 @@ describe('SpeciesStep', () => {
     renderSpeciesStep({
       context: { ...context, catalog: { ...context.catalog, species: [filtered] } },
     })
-    await user.click(screen.getByRole('button', { name: 'View Elf details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Elf' }))
     expect(await screen.findByRole('dialog')).toHaveTextContent('High Elf')
     expect(screen.getByRole('dialog')).not.toHaveTextContent('Drow')
   })
@@ -199,6 +207,94 @@ describe('SpeciesStep', () => {
     ).toBeVisible()
   })
 
+  it('surfaces remove repair for stored heritage when multiple choices are unsupported', async () => {
+    const user = userEvent.setup()
+    const context = createElfContext()
+    const multiple = { ...elf, heritage: { ...elf.heritage!, choose: 2 } }
+    const applyGraphChange = vi.fn(() => unchangedGraphResult)
+    renderSpeciesStep({
+      context: { ...context, catalog: { ...context.catalog, species: [multiple] } },
+      draft: {
+        ...createEmptyCharacterBuilderDraft(),
+        species: { speciesId: elf.id, heritageId: 'restricted' },
+        choiceSelections: { [heritageChoiceKey(elf.id)]: ['restricted'] },
+      },
+      applyGraphChange,
+    })
+    expect(
+      screen.getByText('The builder can’t yet handle multiple choices for Elven Lineage.'),
+    ).toBeVisible()
+    expect(
+      screen.getByText(/We couldn't verify your choice for Elven Lineage\./i),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Remove it to continue\./i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(screen.queryByText(/restricted/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setHeritage',
+      heritageId: undefined,
+      choiceSetId: heritageChoiceKey(elf.id),
+    })
+  })
+
+  it('surfaces remove repair when committed species has no heritage block but a stored id remains', async () => {
+    const user = userEvent.setup()
+    const context = createElfContext()
+    const { heritage: _heritage, ...elfWithoutHeritageBlock } = elf
+    const applyGraphChange = vi.fn(() => unchangedGraphResult)
+    renderSpeciesStep({
+      context: { ...context, catalog: { ...context.catalog, species: [elfWithoutHeritageBlock] } },
+      draft: {
+        ...createEmptyCharacterBuilderDraft(),
+        species: { speciesId: elf.id, heritageId: 'high-elf' },
+        choiceSelections: { [heritageChoiceKey(elf.id)]: ['high-elf'] },
+      },
+      applyGraphChange,
+    })
+    expect(
+      screen.getByText(
+        formatFieldMessage(
+          characterBuilderStepSelectionMessages.choiceForGroupVerifyFailed({
+            group: getSpeciesHeritageKindLabel(),
+          }),
+        ),
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/Remove it to continue\./i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(screen.queryByText(/high elf/i)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Remove' }))
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setHeritage',
+      heritageId: undefined,
+      choiceSetId: heritageChoiceKey(elf.id),
+    })
+  })
+
+  it('hides the heritage region when species has no heritage and no stored child id', () => {
+    const context = createDwarfContext()
+    renderSpeciesStep({
+      context,
+      draft: {
+        ...createEmptyCharacterBuilderDraft(),
+        species: { speciesId: dwarfWithTraits.id },
+      },
+    })
+    expect(screen.queryByRole('button', { name: 'Remove' })).not.toBeInTheDocument()
+    expect(
+      screen.queryByText(
+        formatFieldMessage(
+          characterBuilderStepSelectionMessages.choiceForGroupVerifyFailed({
+            group: getSpeciesHeritageKindLabel(),
+          }),
+        ),
+      ),
+    ).not.toBeInTheDocument()
+  })
+
   it('opens details without changing selection', async () => {
     const user = userEvent.setup()
     const applyGraphChange = vi.fn()
@@ -206,7 +302,7 @@ describe('SpeciesStep', () => {
 
     renderSpeciesStep({ context, applyGraphChange })
 
-    await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Dwarf' }))
 
     const dialog = screen.getByRole('dialog')
 
@@ -232,7 +328,7 @@ describe('SpeciesStep', () => {
     const user = userEvent.setup()
 
     renderSpeciesStep({ context })
-    await user.click(screen.getByRole('button', { name: 'View Dragonborn details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Dragonborn' }))
 
     expect(useDamageTypeVocabulary).toHaveBeenCalledWith(context.rulesScope.campaignId)
     const dialog = screen.getByRole('dialog')
@@ -242,12 +338,15 @@ describe('SpeciesStep', () => {
 
   it('selects from the sheet and closes it', async () => {
     const user = userEvent.setup()
-    const applyGraphChange = vi.fn()
+    const applyGraphChange = vi.fn(() => ({
+      kind: 'committed' as const,
+      draft: createEmptyCharacterBuilderDraft(),
+    }))
     const context = createDwarfContext()
 
     renderSpeciesStep({ context, applyGraphChange })
 
-    await user.click(screen.getByRole('button', { name: 'View Dwarf details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Dwarf' }))
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Select species' }),
     )
@@ -259,60 +358,54 @@ describe('SpeciesStep', () => {
     expect(screen.queryByRole('heading', { name: 'Traits' })).not.toBeInTheDocument()
   })
 
-  it('hides inline heritage selection while ENABLE_INLINE_HERITAGE_SELECTION is false', async () => {
+  it('clears committed heritage from the overflow remove action', async () => {
     const user = userEvent.setup()
+    const applyGraphChange = vi.fn(() => ({
+      kind: 'committed' as const,
+      draft: createEmptyCharacterBuilderDraft(),
+    }))
     const context = createElfContext()
 
-    render(<StatefulSpeciesStep context={context} />)
-
-    await user.click(screen.getByRole('radio', { name: /Elf/i }))
-
-    const elfCard = speciesCard(elf.id)
-    expect(
-      within(elfCard as HTMLElement).queryByRole('region', { name: 'Elven Lineage' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('hides Change heritage in the details sheet while inline heritage is disabled', async () => {
-    const user = userEvent.setup()
-    const context = createElfContext()
-    const draft = {
-      ...createEmptyCharacterBuilderDraft(),
-      species: { speciesId: elf.id },
-    }
-
-    renderSpeciesStep({ context, draft })
-
-    await user.click(screen.getByRole('button', { name: 'View Elf details' }))
-
-    const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText('Dancing Lights cantrip', { exact: false })).toBeInTheDocument()
-    expect(
-      within(dialog).queryByRole('button', { name: CHANGE_HERITAGE_LABEL }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('does not show heritage title meta on the selected Elf card while inline heritage is disabled', () => {
-    const context = createElfContext()
-    const draft = {
-      ...createEmptyCharacterBuilderDraft(),
-      species: { speciesId: elf.id, heritageId: 'drow' },
-      choiceSelections: {
-        [`species:${elf.id}:heritage`]: ['drow'],
-      },
-    }
-
-    renderSpeciesStep({ context, draft })
-
-    const elfCard = speciesCard(elf.id)
-    expect(elfCard).not.toHaveTextContent(
-      formatFieldMessage(
-        characterBuilderDependentChoiceMessages.parentChoiceSelected({
-          selectedOptionLabel: 'Drow',
-          kind: DEPENDENT_CHOICE_KINDS.heritage,
-        }),
-      ),
+    render(
+      <StatefulSpeciesStep
+        context={context}
+        initialDraft={{
+          ...createEmptyCharacterBuilderDraft(),
+          species: { speciesId: elf.id, heritageId: 'high-elf' },
+          choiceSelections: { [heritageChoiceKey(elf.id)]: ['high-elf'] },
+        }}
+        applyGraphChangeSpy={applyGraphChange}
+      />,
     )
+
+    await user.click(screen.getByRole('button', { name: /More actions for High Elf/i }))
+    await user.click(screen.getByRole('menuitem', { name: 'Remove lineage' }))
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setHeritage',
+      heritageId: undefined,
+      choiceSetId: heritageChoiceKey(elf.id),
+    })
+  })
+
+  it('shows heritage options after species commit and writes setHeritage on select', async () => {
+    const user = userEvent.setup()
+    const applyGraphChange = vi.fn(() => ({
+      kind: 'committed' as const,
+      draft: createEmptyCharacterBuilderDraft(),
+    }))
+    const context = createElfContext()
+
+    render(<StatefulSpeciesStep context={context} applyGraphChangeSpy={applyGraphChange} />)
+
+    await user.click(screen.getByRole('button', { name: 'Select Elf' }))
+    expect(screen.getByRole('heading', { name: 'Elven Lineage (optional)' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Select High Elf' }))
+    expect(applyGraphChange).toHaveBeenCalledWith({
+      type: 'setHeritage',
+      heritageId: 'high-elf',
+      choiceSetId: heritageChoiceKey(elf.id),
+    })
   })
 
   itAxe('has no axe accessibility violations', async () => {

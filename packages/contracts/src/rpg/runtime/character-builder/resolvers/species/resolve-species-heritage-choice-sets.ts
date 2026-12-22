@@ -32,6 +32,24 @@ export function resolveSelectedHeritageOptionId(
   return id
 }
 
+/** Draft-stored heritage option id for repair UI — not proof of playability. */
+export function resolveStoredHeritageOptionId(
+  draft: CharacterBuilderDraft,
+  species: Species,
+): string | undefined {
+  if (species.id !== draft.species.speciesId || species.heritage?.choose !== 1) return
+  if (draft.species.heritageId) return draft.species.heritageId
+  const selected = draft.choiceSelections[heritageChoiceKey(species.id)]
+  return selected?.length === 1 ? selected[0] : undefined
+}
+
+export function hasStoredHeritageSelection(
+  draft: CharacterBuilderDraft,
+  species: Species,
+): boolean {
+  return resolveStoredHeritageOptionId(draft, species) !== undefined
+}
+
 /** Builds species heritage trait ChoiceSets when the species defines heritage options. */
 export function resolveSpeciesHeritageChoiceSets(
   draft: CharacterBuilderDraft,

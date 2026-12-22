@@ -1,4 +1,6 @@
 import { defineMessage } from '../../../../validation/define-message'
+import { getContentTypeSentenceForm } from '../../../primitives/content/content-type-terms'
+import { getClassSubclassKindLabel } from '../../../vocab/class/subclass'
 
 /** User-visible copy when a graph-owned draft change cannot be applied. */
 export const characterBuilderGraphChangeMessages = {
@@ -25,7 +27,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeClassHeadline: defineMessage<{ nextClassName: string }>(
     'validation.characterBuilder.graphChange.changeClassHeadline',
-    ({ nextClassName }) => `Change class to ${nextClassName}?`,
+    ({ nextClassName }) => `Change ${getContentTypeSentenceForm('classes')} to ${nextClassName}?`,
   ),
   keepClassLabel: defineMessage<{ className: string }>(
     'validation.characterBuilder.graphChange.keepClassLabel',
@@ -33,7 +35,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeClassLabel: defineMessage(
     'validation.characterBuilder.graphChange.changeClassLabel',
-    () => 'Change class',
+    () => `Change ${getContentTypeSentenceForm('classes')}`,
   ),
   changeLevelHeadline: defineMessage<{ nextLevel: number }>(
     'validation.characterBuilder.graphChange.changeLevelHeadline',
@@ -53,7 +55,8 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeSpeciesHeadline: defineMessage<{ nextSpeciesName: string }>(
     'validation.characterBuilder.graphChange.changeSpeciesHeadline',
-    ({ nextSpeciesName }) => `Change species to ${nextSpeciesName}?`,
+    ({ nextSpeciesName }) =>
+      `Change ${getContentTypeSentenceForm('species')} to ${nextSpeciesName}?`,
   ),
   keepCurrentSpeciesLabel: defineMessage<{ speciesName: string }>(
     'validation.characterBuilder.graphChange.keepCurrentSpeciesLabel',
@@ -61,7 +64,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeSpeciesLabel: defineMessage(
     'validation.characterBuilder.graphChange.changeSpeciesLabel',
-    () => 'Change species',
+    () => `Change ${getContentTypeSentenceForm('species')}`,
   ),
   removeHeadline: defineMessage<{ target: string }>(
     'validation.characterBuilder.graphChange.removeHeadline',
@@ -97,7 +100,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   lossCategorySubclass: defineMessage(
     'validation.characterBuilder.graphChange.lossCategorySubclass',
-    () => 'Subclass',
+    () => getClassSubclassKindLabel(),
   ),
   lossCategorySkills: defineMessage(
     'validation.characterBuilder.graphChange.lossCategorySkills',

@@ -1,5 +1,9 @@
 import { defineMessage } from '../../../../validation/define-message'
 import {
+  getClassSubclassKindLabel,
+  getClassSubclassSentenceForm,
+} from '../../../vocab/class/subclass'
+import {
   formatChangeSpeciesHeritageLabel,
   getSpeciesHeritageKindLabel,
   getSpeciesHeritageSentenceForm,
@@ -8,7 +12,7 @@ import {
 /** Domain kind labels for dependent parent→child builder choices (not display synonyms). */
 export const DEPENDENT_CHOICE_KINDS = {
   heritage: getSpeciesHeritageSentenceForm(1),
-  subclass: 'subclass',
+  subclass: getClassSubclassSentenceForm(1),
 } as const
 
 export type DependentChoiceKind =
@@ -16,6 +20,7 @@ export type DependentChoiceKind =
 
 function capitalizeKindLabel(kind: string): string {
   if (kind === DEPENDENT_CHOICE_KINDS.heritage) return getSpeciesHeritageKindLabel()
+  if (kind === DEPENDENT_CHOICE_KINDS.subclass) return getClassSubclassKindLabel()
   return kind.charAt(0).toUpperCase() + kind.slice(1)
 }
 
@@ -49,7 +54,7 @@ export const characterBuilderDependentChoiceMessages = {
   ),
   changeSubclass: defineMessage(
     'validation.characterBuilder.dependentChoice.changeSubclass',
-    () => 'Change subclass',
+    () => `Change ${getClassSubclassSentenceForm(1)}`,
   ),
   parentChoiceRequired: defineMessage<{ kind: string }>(
     'validation.characterBuilder.dependentChoice.parentChoiceRequired',

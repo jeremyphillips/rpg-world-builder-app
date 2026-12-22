@@ -38,6 +38,8 @@ export * from './progression/subclass-draft-policy'
 export {
   heritageChoiceKey,
   resolveSelectedHeritageOptionId,
+  resolveStoredHeritageOptionId,
+  hasStoredHeritageSelection,
 } from './resolvers/species/resolve-species-heritage-choice-sets'
 export * from './resolvers/subclass/resolve-builder-subclass-availability'
 export * from './validate/validate-subclass-selection'

@@ -9,10 +9,10 @@ Rules vocabulary (layer 1): [vocabulary.md](../../../docs/vocabulary.md).
 
 ## Three layers (do not mix)
 
-| Layer                       | Owns                                        | Heritage example                                             | Home                                                          |
-| --------------------------- | ------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------- |
-| **1 — Rules vocabulary**    | Campaign-customizable reference option sets | Creature type, language labels                               | `docs/vocabulary.md`, `features/vocabulary/`                  |
-| **2 — Content / ChoiceSet** | DM-authored rules-facing names              | `Elven Lineage`, `Giant Ancestry`, `Drow`                    | Catalog → `resolve*ChoiceSets()`                              |
+| Layer                       | Owns                                        | Heritage example                             | Home                                                          |
+| --------------------------- | ------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------- |
+| **1 — Rules vocabulary**    | Campaign-customizable reference option sets | Creature type, language labels               | `docs/vocabulary.md`, `features/vocabulary/`                  |
+| **2 — Content / ChoiceSet** | DM-authored rules-facing names              | `Elven Lineage`, `Giant Ancestry`, `Drow`    | Catalog → `resolve*ChoiceSets()`                              |
 | **3 — Builder UI copy**     | Workflow chrome (status, helpers, change)   | `Elven Lineage (optional)`, `Change lineage` | `characterBuilderDependentChoiceMessages` in `@rpg/contracts` |
 
 **Display vocabulary** covers grant summaries and stat rows. The species
@@ -114,9 +114,16 @@ deriving manage copy from rules-facing `choiceSet.label`. That call site is on t
 ### Species / class step sheet actions
 
 Species and class option-sheet affordances (`Select species`, `Select class`, `Selected`
-badge) live in `characterBuilderStepSelectionMessages` (`messages/character-builder-step-selection-messages.ts`).
-Dashboard step components format via `formatFieldMessage(...)` — do not reintroduce inline
-constants.
+badge, shared card chrome `Details` / `Select` / `Retry`, and repair announcements) live in
+`characterBuilderStepSelectionMessages` (`messages/character-builder-step-selection-messages.ts`).
+Parent comparison and empty-pool strings derive `classes` / `species` nouns via
+`getContentTypeSentenceForm`. Optional subclass chrome derives from `CLASS_SUBCLASS_TERM`
+helpers (`getClassSubclassSentenceForm`, `getClassSubclassOptionalHeading`, …) — not from
+`CONTENT_TYPE_TERMS`. Class child Select / Change / overflow Remove use
+`selectChildWithAction`, `changeChildWithAction`, and `removeChildWithAction` with the
+subclass sentence form; direct Remove uses `removeDirect`. Species child actions use the same
+child templates with `resolveBuilderHeritageLabels().action`. Dashboard step components format
+via `formatFieldMessage(...)` — do not reintroduce inline constants.
 
 ### Spell picker casting-time filters
 

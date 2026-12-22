@@ -514,9 +514,8 @@ describe('CharacterBuilderShell session integration', () => {
     renderShell(<CharacterBuilderShell {...hostProps} />)
     await screen.findByRole('heading', { name: 'Class', level: 2 })
 
-    await user.click(screen.getByRole('button', { name: 'Change class' }))
-    await user.click(screen.getByRole('radio', { name: /Wizard/i }))
-    await user.click(screen.getByRole('button', { name: 'Use class' }))
+    await user.click(screen.getByRole('button', { name: /^Change class/ }))
+    await user.click(screen.getByRole('button', { name: 'Select Wizard' }))
 
     expect(await screen.findByText('Change class to Wizard?')).toBeInTheDocument()
     expect(screen.getByText('Athletics (Fighter class)')).toBeInTheDocument()
@@ -528,9 +527,7 @@ describe('CharacterBuilderShell session integration', () => {
     })
     expect(store.getState().draft.class.classId).toBe(fighterId)
 
-    await user.click(screen.getByRole('button', { name: 'Change class' }))
-    await user.click(screen.getByRole('radio', { name: /Wizard/i }))
-    await user.click(screen.getByRole('button', { name: 'Use class' }))
+    await user.click(screen.getByRole('button', { name: 'Select Wizard' }))
     await screen.findByText('Change class to Wizard?')
     await user.click(screen.getByRole('button', { name: 'Change class' }))
 
