@@ -16,6 +16,32 @@ import type {
 import { createPopulatedStandaloneBuilderContextFixture } from '../../../../../lib/fixtures/character-builder-fixtures'
 import { createSpellsStepContextFixture } from '../../../../../lib/spells/spells-step.fixtures'
 import { CharacterBuilderStepRail } from '../step-rail'
+import { loadSeedClasses } from '@rpg/catalog/classes'
+import { loadSeedFeats } from '@rpg/catalog/feats'
+import { loadSeedSpecies } from '@rpg/catalog/species'
+import type { CharacterBuildCatalog } from '@rpg/contracts'
+
+const SRD_RULESET = 'srd-cc-5.2.1'
+
+function createSrdFeatsFlowCatalog(): CharacterBuildCatalog {
+  return {
+    species: loadSeedSpecies(SRD_RULESET),
+    classes: loadSeedClasses(SRD_RULESET),
+    subclasses: [],
+    spells: [],
+    equipment: [],
+    skillProficiencies: [],
+    organizations: [],
+    feats: loadSeedFeats(SRD_RULESET),
+    languages: [],
+  }
+}
+
+function createSrdFeatsFlowContext() {
+  return createPopulatedStandaloneBuilderContextFixture({
+    catalog: createSrdFeatsFlowCatalog(),
+  })
+}
 
 const context = createPopulatedStandaloneBuilderContextFixture()
 const catalogIndex = indexCharacterBuildCatalog(context.catalog)
@@ -196,6 +222,59 @@ describe('CharacterBuilderStepRail', () => {
 
     expect(onStepSelect).toHaveBeenCalledWith('species')
     expect(screen.getByRole('button', { name: /Species, not started/i })).toHaveFocus()
+  })
+
+  it('omits feats for elf wizard and orders feats between abilities and proficiencies for human fighter', () => {
+    const context = createSrdFeatsFlowContext()
+    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+    const elf = context.catalog.species.find((row) => row.slug === 'elf')!
+    const human = context.catalog.species.find((row) => row.slug === 'human')!
+    const wizard = context.catalog.classes.find((row) => row.slug === 'wizard')!
+    const fighter = context.catalog.classes.find((row) => row.slug === 'fighter')!
+
+    const { unmount: unmountWizard } = render(
+      <CharacterBuilderStepRail
+        draft={{
+          ...createEmptyCharacterBuilderDraft(),
+          species: { speciesId: elf.id },
+          class: { classId: wizard.id, level: 1 },
+        }}
+        currentStepId="identity"
+        context={context}
+        catalogIndex={catalogIndex}
+        resolution={null}
+        draftValidationIssues={[]}
+        validationVisibleStepIds={[]}
+        onStepSelect={() => undefined}
+      />,
+    )
+
+    expect(screen.queryByRole('button', { name: /Feats/i })).not.toBeInTheDocument()
+    unmountWizard()
+
+    render(
+      <CharacterBuilderStepRail
+        draft={{
+          ...createEmptyCharacterBuilderDraft(),
+          species: { speciesId: human.id },
+          class: { classId: fighter.id, level: 1 },
+        }}
+        currentStepId="identity"
+        context={context}
+        catalogIndex={catalogIndex}
+        resolution={null}
+        draftValidationIssues={[]}
+        validationVisibleStepIds={[]}
+        onStepSelect={() => undefined}
+      />,
+    )
+
+    const stepLabels = screen.getAllByRole('button').map((button) => button.textContent ?? '')
+    const abilitiesIndex = stepLabels.findIndex((label) => /Abilities/i.test(label))
+    const featsIndex = stepLabels.findIndex((label) => /Feats/i.test(label))
+    const proficienciesIndex = stepLabels.findIndex((label) => /Proficiencies/i.test(label))
+    expect(featsIndex).toBeGreaterThan(abilitiesIndex)
+    expect(proficienciesIndex).toBeGreaterThan(featsIndex)
   })
 
   it('marks non-caster spells as not applicable once choice sets are resolved', () => {

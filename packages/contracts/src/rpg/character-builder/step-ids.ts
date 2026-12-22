@@ -11,6 +11,7 @@ export const CHARACTER_BUILDER_STEP_IDS = [
   'species',
   'class',
   'abilities',
+  'feats',
   'proficiencies',
   'equipment',
   'spells',

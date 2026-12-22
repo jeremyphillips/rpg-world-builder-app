@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyCharacterBuilderDraft, indexCharacterBuildCatalog } from '@rpg/contracts'
-import type { CharacterBuildContext } from '@rpg/contracts'
+import {
+  builderTestRules,
+  createCharacterBuildContext,
+  startingWealthSeed,
+} from '../../../contracts/src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures'
+import { resolveCharacterCreationPatch } from '@rpg/contracts'
 import {
   collectActiveCharacterGrants,
   type ActiveGrantOccurrence,
@@ -309,9 +314,26 @@ describe('feat grant collector production path', () => {
       species: { speciesId: human.id },
       class: { level: 0 },
     }
-    const retainContext = {
-      characterCreationRules: { levelZeroNpcs: { retainSpeciesTraits: true } },
-    } as CharacterBuildContext
+    const retainContext = createCharacterBuildContext({
+      catalog: {
+        species: loadSeedSpecies(RULESET),
+        classes: loadSeedClasses(RULESET),
+        subclasses: loadSeedSubclasses(RULESET),
+        spells: [],
+        equipment: [],
+        skillProficiencies: [],
+        organizations: [],
+        feats: loadSeedFeats(RULESET),
+        languages: [],
+      },
+      characterCreationRules: {
+        ...builderTestRules,
+        ...resolveCharacterCreationPatch(
+          { levelZeroNpcs: { enabled: true, retainSpeciesTraits: true } },
+          startingWealthSeed,
+        ),
+      },
+    })
 
     const withoutRetain = collectActiveCharacterGrants({ draft, catalogIndex })
     const originWithout = resolveChoiceSetsFromActiveCohort(withoutRetain, catalogIndex, { draft })

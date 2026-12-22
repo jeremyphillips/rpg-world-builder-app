@@ -75,6 +75,57 @@ function buildProfile(
  * Returns spellcasting structural facts for the selected class at the draft level,
  * or null when the class has no spellcasting block or spellcasting is inactive.
  */
+/**
+ * Spellcasting profile for feat-granted spell picks when the class has no
+ * active spellcasting progression (for example Magic Initiate on a non-caster).
+ */
+export function resolveFeatSupplementalSpellcastingProfile(
+  draft: CharacterBuilderDraft,
+  context: CharacterBuildContext,
+): BuilderSpellcastingProfile | null {
+  const classId = draft.class.classId
+  if (!classId) return null
+
+  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+  const characterClass = catalogIndex.classes.get(classId)
+  if (!characterClass) return null
+
+  const spellcasting =
+    characterClass.spellcasting ??
+    ({
+      slotProgressionId: `${classId}:feat-supplemental`,
+      ability: 'int' as const,
+    } satisfies Spellcasting)
+  const resolved = resolveClassSpellcasting(characterClass, context.spellcastingProgression)
+  if (!resolved && characterClass.spellcasting) return null
+
+  return {
+    classId: characterClass.id,
+    className: characterClass.name,
+    ability: spellcasting.ability,
+    classLevel: draft.class.level,
+    spellcasting,
+    resolved: resolved ?? {
+      slotProgression: {
+        id: `${classId}:feat-supplemental`,
+        label: 'Feat spells',
+        extension: 'zero',
+        recovery: { minimumRest: 'long' },
+        kind: 'pact',
+        rows: [],
+      },
+      spellSelection: undefined,
+      progression: undefined,
+      choiceProgressions: [],
+      displayColumns: [],
+    },
+    usesPreparedLoadout: false,
+    cantripsKnown: 0,
+    spellsAvailable: 0,
+    maxSelectableSpellLevel: 1,
+  }
+}
+
 export function resolveSpellcastingProfile(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,

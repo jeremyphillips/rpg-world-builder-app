@@ -9,6 +9,7 @@ import type { CharacterBuilderDraft } from '../draft/draft'
 import { resolveSpellcastingProfile } from '../resolvers/spellcasting/builder-spellcasting'
 import type { CharacterBuilderStepId } from '../../../character-builder/step-ids'
 import { getChoiceSetStepId } from '../steps'
+import { validateFeatChoiceSets } from './validate-feat-choice-sets'
 
 import { validationIssue } from './issue'
 import type { CharacterBuildValidationIssue } from './types'
@@ -19,7 +20,6 @@ const PROFICIENCY_CHOICE_TYPES = new Set<ChoiceSet['choiceType']>([
   'toolProficiency',
   'armorTraining',
   'language',
-  'feat',
 ])
 
 function isSpellChoiceType(choiceType: ChoiceSet['choiceType']): boolean {
@@ -284,6 +284,10 @@ export function validateChoiceSetsForStep(
 
   if (stepId === 'spells') {
     return [...validateSpellChoiceSets(draft, filtered, catalogIndex, context)]
+  }
+
+  if (stepId === 'feats') {
+    return validateFeatChoiceSets(draft, context, choiceSets)
   }
 
   if (stepId === 'proficiencies') {

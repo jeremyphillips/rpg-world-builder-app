@@ -31,6 +31,7 @@ import {
   validateIdentity,
   validateSpecies,
 } from './validate-step-fields'
+import { resolveCharacterBuildCompleteness } from '../engine-options'
 
 const STEP_VALIDATORS: Record<
   CharacterBuilderStepId,
@@ -98,6 +99,8 @@ const STEP_VALIDATORS: Record<
   class: (draft, context) => validateClass(draft, context),
   abilities: (draft, context) =>
     validateAbilities(draft, resolveBuilderStandardArray(context, draft.class.level)),
+  feats: (draft, context, choiceSets) =>
+    validateChoiceSetsForStep(draft, context, choiceSets, 'feats'),
   proficiencies: (draft, context, choiceSets) =>
     validateChoiceSetsForStep(draft, context, choiceSets, 'proficiencies'),
   equipment: (draft, context, choiceSets) => [
@@ -152,7 +155,8 @@ export function validateCharacterBuild(
   phase: CharacterBuildValidationPhase,
   options: CharacterBuildEngineOptions = {},
 ): CharacterBuildValidationResult {
-  const resolution = options.resolution ?? resolveCharacterBuild(draft, context)
+  const completeness = resolveCharacterBuildCompleteness(options)
+  const resolution = options.resolution ?? resolveCharacterBuild(draft, context, { completeness })
   const choiceSets = resolutionChoiceSets(resolution) ?? []
 
   if (phase === 'draft') {

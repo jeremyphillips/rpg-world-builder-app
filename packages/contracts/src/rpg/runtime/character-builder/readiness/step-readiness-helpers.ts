@@ -9,7 +9,12 @@ import { areChoiceSetsBlocking, resolveChoiceSetStatuses } from '../resolution/c
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { STEP_CHOICE_TYPES_BY_STEP } from '../steps'
 
-export const BUILDER_STEP_READINESS_STEP_IDS = ['proficiencies', 'equipment', 'spells'] as const
+export const BUILDER_STEP_READINESS_STEP_IDS = [
+  'feats',
+  'proficiencies',
+  'equipment',
+  'spells',
+] as const
 
 export type BuilderStepReadinessStepId = (typeof BUILDER_STEP_READINESS_STEP_IDS)[number]
 

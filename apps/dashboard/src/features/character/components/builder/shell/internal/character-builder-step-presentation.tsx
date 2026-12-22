@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
 
 import { AbilitiesStep } from '../../steps/abilities/abilities-step'
+import { FeatsStep } from '../../steps/feats/feats-step'
 import { ClassStep } from '../../steps/class/class-step'
 import { ConnectionsStep } from '../../steps/connections/connections-step'
 import { EquipmentStep } from '../../steps/equipment/equipment-step'
@@ -82,6 +83,12 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
       />
     ),
     continue: 'form',
+  },
+  feats: {
+    render: (props) => (
+      <FeatsStep resolution={props.resolution} validationIssues={props.validationIssues} />
+    ),
+    continue: 'direct',
   },
   review: {
     render: (props) => (

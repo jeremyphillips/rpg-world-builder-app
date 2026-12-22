@@ -6,6 +6,7 @@ import {
   formatCharacterBuilderDraftRestoreRejectionMessage,
   indexCharacterBuildCatalog,
   resolveEffectiveBuilderSteps,
+  resolveSurvivingBuilderStepId,
   type BuilderGraphChange,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -195,9 +196,8 @@ export function CharacterBuilderShell({
     [context, safeDraft],
   )
   const requestedStepId = resolveCurrentStepId(safeDraft.currentStepId)
-  const currentStepId = effectiveSteps.some(({ id }) => id === requestedStepId)
-    ? requestedStepId
-    : effectiveSteps[0]!.id
+  const currentStepId =
+    resolveSurvivingBuilderStepId(requestedStepId, effectiveSteps) ?? effectiveSteps[0]!.id
 
   const stepFooterChrome = useSyncExternalStore(
     subscribeBuilderStepFooterChrome,

@@ -138,7 +138,7 @@ describe('BUILDER_STEPS', () => {
   })
 
   it('is readonly and contains 9 registered steps', () => {
-    expect(BUILDER_STEPS).toHaveLength(9)
+    expect(BUILDER_STEPS).toHaveLength(10)
   })
 
   it('satisfies BuilderStep shape', () => {
@@ -200,7 +200,13 @@ describe('choice type step mapping', () => {
   })
 
   it('exports choice step ids derived from the forward mapping', () => {
-    expect([...CHOICE_STEP_IDS].sort()).toEqual(['equipment', 'proficiencies', 'species', 'spells'])
+    expect([...CHOICE_STEP_IDS].sort()).toEqual([
+      'equipment',
+      'feats',
+      'proficiencies',
+      'species',
+      'spells',
+    ])
     expect(isChoiceStep('species')).toBe(true)
     expect(isChoiceStep('identity')).toBe(false)
   })

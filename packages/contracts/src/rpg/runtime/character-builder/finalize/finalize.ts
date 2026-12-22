@@ -15,6 +15,7 @@ import {
   isLevelZeroNpcPermitted,
   sanitizeClassForLevel,
 } from '../progression/character-level-policy'
+import type { CharacterBuildCompleteness } from '../build-completeness'
 import type { CharacterBuildContext } from '../context'
 import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
 import type { CharacterBuilderDraft } from '../draft/draft'
@@ -252,12 +253,21 @@ function assertPcFinalizationContext(context: CharacterBuildContext): void {
  * Shared sheet assembly for PC and NPC finalizers. Returns an untyped object
  * without schema parse — each public finalizer validates against its own schema.
  */
+export type AssembleCharacterBuildSheetOptions = {
+  completeness?: CharacterBuildCompleteness
+}
+
 export function assembleCharacterBuildSheet(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
+  options: AssembleCharacterBuildSheetOptions = {},
 ) {
-  const resolution = resolveCharacterBuild(draft, context)
-  const validation = validateCharacterBuild(draft, context, 'finalSubmit', { resolution })
+  const completeness = options.completeness ?? 'full'
+  const resolution = resolveCharacterBuild(draft, context, { completeness })
+  const validation = validateCharacterBuild(draft, context, 'finalSubmit', {
+    resolution,
+    completeness,
+  })
   if (!validation.ok) {
     throw new CharacterBuildFinalizationError(validation.issues)
   }

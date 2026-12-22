@@ -197,7 +197,7 @@ replace `validateCharacterBuild` or `isBuilderStepComplete`.
 
 ```typescript
 resolveBuilderStepReadiness(
-  stepId: 'proficiencies' | 'equipment' | 'spells',
+  stepId: 'feats' | 'proficiencies' | 'equipment' | 'spells',
   draft,
   context,
   resolvedChoiceSets,
@@ -308,17 +308,17 @@ Class and subclass feature occurrences call `resolveClassFeatureGrantGroups` dur
 
 ### Level-1 seed choice shapes (BENCH-086 inventory)
 
-| Shape key                   | Resolver                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `heritage`                  | `resolveSpeciesHeritageChoices`                                                  |
-| `classSkills:choose:from`   | `resolveClassSkillChoices`                                                       |
-| `classTools:choose:pool`    | `resolveClassToolChoices` (legacy `from[]` normalized to explicit pool on parse) |
-| `featChoice:origin`         | `resolveSpeciesTraitGrantChoices` (`required: false` — MVP defers feat UI)       |
-| `featChoice:fighting-style` | `resolveClassFeatureGrantChoices` (`required: false`)                            |
-| `starting-equipment`        | `resolveStartingEquipmentChoices`                                                |
-| `equipment:filtered:tool`   | `resolveStartingEquipmentChoices` (nested package pick)                          |
-| `grant:proficiency_choice`  | No nested ChoiceSet — `resolveProficiencyLinkedEquipmentGrant` at assembly time  |
-| `damageType:heritage`       | Not a top-level ChoiceSet — applied when heritage option is selected             |
+| Shape key                   | Resolver                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `heritage`                  | `resolveSpeciesHeritageChoices`                                                                  |
+| `classSkills:choose:from`   | `resolveClassSkillChoices`                                                                       |
+| `classTools:choose:pool`    | `resolveClassToolChoices` (legacy `from[]` normalized to explicit pool on parse)                 |
+| `featChoice:origin`         | `resolveSpeciesTraitGrantChoices` (`feat` → **Feats** step; `required` from completeness policy) |
+| `featChoice:fighting-style` | `resolveClassFeatureGrantChoices` (`feat` → **Feats** step; `required` from completeness policy) |
+| `starting-equipment`        | `resolveStartingEquipmentChoices`                                                                |
+| `equipment:filtered:tool`   | `resolveStartingEquipmentChoices` (nested package pick)                                          |
+| `grant:proficiency_choice`  | No nested ChoiceSet — `resolveProficiencyLinkedEquipmentGrant` at assembly time                  |
+| `damageType:heritage`       | Not a top-level ChoiceSet — applied when heritage option is selected                             |
 
 ## Builder orchestration (`character-builder/assembly/`)
 

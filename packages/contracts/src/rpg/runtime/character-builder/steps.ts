@@ -27,7 +27,10 @@ import {
 
 export type { BuilderStep, BuilderStepStatus }
 import { characterRelationshipDraftEdgesSchema } from '../character-relationships/draft'
-import { isCharacterConnectionsStepApplicable } from './context'
+import { indexCharacterBuildCatalog, isCharacterConnectionsStepApplicable } from './context'
+import { collectActiveCharacterGrants } from './resolvers/grants/collect-active-character-grants'
+import { isFeatGrantOccurrenceComplete } from './resolvers/feats/resolve-feat-pick-configuration-complete'
+import { isFeatsBuilderStepApplicable } from './resolvers/feats/resolve-feats-step-applicability'
 
 type BuilderStepMeta = {
   readonly label: string
@@ -68,6 +71,13 @@ const BUILDER_STEP_METADATA = {
   abilities: {
     label: 'Abilities',
     description: 'Assign your six ability scores',
+  },
+  feats: {
+    label: 'Feats',
+    description: 'Choose feats and ability improvements',
+    compactDescription: 'Choose feats and ability improvements',
+    deferredUntilChoiceSetsResolved: true,
+    isApplicable: (context, draft) => isFeatsBuilderStepApplicable(context, draft),
   },
   proficiencies: {
     label: 'Proficiencies',
@@ -174,7 +184,7 @@ export function resolveBuilderStepDescription(
 
 export const CHOICE_TYPE_STEP = {
   trait: 'species',
-  feat: 'proficiencies',
+  feat: 'feats',
   skillProficiency: 'proficiencies',
   weaponProficiency: 'proficiencies',
   toolProficiency: 'proficiencies',
@@ -295,6 +305,33 @@ function isChoiceStepComplete(
   return !areChoiceSetsBlocking(stepChoiceSets, resolution.choices.statuses)
 }
 
+function isFeatsStepComplete(
+  draft: CharacterBuilderDraft,
+  stepChoiceSets: readonly ChoiceSet[],
+  resolution: CharacterBuildResolution,
+): boolean {
+  if (resolution.choices.status === 'unavailable') return false
+  if (!isChoiceStepComplete(stepChoiceSets, resolution)) return false
+
+  const catalogIndex = indexCharacterBuildCatalog(resolution.context.catalog)
+  const characterClass = draft.class.classId
+    ? catalogIndex.classes.get(draft.class.classId)
+    : undefined
+  const cohort = collectActiveCharacterGrants({
+    draft,
+    catalogIndex,
+    characterClass,
+    buildContext: resolution.context,
+  })
+  const featOccurrences = cohort.filter(
+    (row) => row.grant.kind === 'featChoice' || row.grant.kind === 'exclusiveGrantChoice',
+  )
+
+  return featOccurrences.every((occurrence) =>
+    isFeatGrantOccurrenceComplete(draft, catalogIndex, occurrence),
+  )
+}
+
 function isReviewComplete(
   draft: CharacterBuilderDraft,
   resolution: CharacterBuildResolution | null,
@@ -333,6 +370,8 @@ const STEP_COMPLETION_CHECKS: Record<
   class: (draft) => isClassComplete(draft),
   abilities: (draft, _stepChoiceSets, _resolution, standardArray) =>
     isAbilitiesComplete(draft, standardArray),
+  feats: (draft, stepChoiceSets, resolution) =>
+    resolution ? isFeatsStepComplete(draft, stepChoiceSets, resolution) : false,
   proficiencies: (draft, stepChoiceSets, resolution) => {
     if (!draft.class.classId && isClassProgressionApplicable(draft.class.level)) {
       return false
@@ -417,4 +456,32 @@ export function blockingChoiceSetIds(resolution: CharacterBuildResolution): stri
   return resolution.choices.choiceSets
     .filter((choiceSet) => statuses.get(choiceSet.id)?.blocking)
     .map((choiceSet) => choiceSet.id)
+}
+
+/**
+ * When a step drops from the effective flow, pick the next surviving step in
+ * registry order, otherwise the closest preceding step.
+ */
+export function resolveSurvivingBuilderStepId(
+  requestedStepId: CharacterBuilderStepId,
+  effectiveSteps: readonly BuilderStep[],
+): CharacterBuilderStepId | undefined {
+  if (effectiveSteps.some((step) => step.id === requestedStepId)) {
+    return requestedStepId
+  }
+
+  const effectiveIds = new Set(effectiveSteps.map((step) => step.id))
+  const requestedIndex = BUILDER_STEPS.findIndex((step) => step.id === requestedStepId)
+
+  for (let index = requestedIndex + 1; index < BUILDER_STEPS.length; index += 1) {
+    const stepId = BUILDER_STEPS[index]!.id
+    if (effectiveIds.has(stepId)) return stepId
+  }
+
+  for (let index = requestedIndex - 1; index >= 0; index -= 1) {
+    const stepId = BUILDER_STEPS[index]!.id
+    if (effectiveIds.has(stepId)) return stepId
+  }
+
+  return effectiveSteps[0]?.id
 }

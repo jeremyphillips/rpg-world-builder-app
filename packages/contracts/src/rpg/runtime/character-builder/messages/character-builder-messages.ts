@@ -77,6 +77,14 @@ export const characterBuilderValidationMessages = {
     'validation.characterBuilder.choiceSetsLoading',
     () => 'Character options are still loading. Try again in a moment.',
   ),
+  featDecisionIncomplete: defineMessage(
+    'validation.characterBuilder.featDecisionIncomplete',
+    () => 'Choose how to satisfy each feat opportunity.',
+  ),
+  featConfigurationIncomplete: defineMessage(
+    'validation.characterBuilder.featConfigurationIncomplete',
+    () => 'Finish configuring each chosen feat or improvement.',
+  ),
   classNotInCatalog: defineMessage(
     'validation.characterBuilder.classNotInCatalog',
     () => `Selected ${getContentTypeSentenceForm('classes')} is no longer available.`,
@@ -275,6 +283,14 @@ export const characterBuilderStepReadinessMessages = {
   proficienciesNoChoicesRequired: defineMessage(
     'validation.characterBuilder.readiness.proficienciesNoChoicesRequired',
     () => 'No proficiency choices are required for this character.',
+  ),
+  featsReviewComplete: defineMessage(
+    'validation.characterBuilder.readiness.featsReviewComplete',
+    () => 'Review your feats and ability improvements.',
+  ),
+  featsChooseRemaining: defineMessage(
+    'validation.characterBuilder.readiness.featsChooseRemaining',
+    () => 'Choose and configure each earned feat or improvement.',
   ),
 }
 
