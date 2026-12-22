@@ -11,8 +11,10 @@ import { SubclassUnsavedEditsContext } from '@/features/content/classes/hooks/us
 import { renderWithDataRouter } from '@/lib/test-router'
 import { ContentSchemaFormShell } from './content-schema-form-shell'
 
+import type * as ContentFormShellLayoutLib from './content-form-shell-layout.lib'
+
 vi.mock('./content-form-shell-layout.lib', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./content-form-shell-layout.lib')>()
+  const actual = await importOriginal<typeof ContentFormShellLayoutLib>()
   return {
     ...actual,
     ContentFormHeader: () => null,

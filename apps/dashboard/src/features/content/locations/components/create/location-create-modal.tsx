@@ -27,7 +27,7 @@ import type {
 } from '../../../lib/forms/shells/host/content-form-host'
 import { ContentFormOptionsGate } from '../../../lib/forms/shells/layout/content-form-shell-layout'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
-import { locationDraftFormSchema } from '../../lib/forms/location-form-fields'
+import { type locationDraftFormSchema } from '../../lib/forms/location-form-fields'
 import type { z } from 'zod'
 
 type LocationDraftFormValues = z.infer<typeof locationDraftFormSchema>

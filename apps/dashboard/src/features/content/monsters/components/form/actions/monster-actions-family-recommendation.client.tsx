@@ -5,7 +5,7 @@ import { ButtonDropdown, cn, FieldRecommendationInline } from '@rpg/ui'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { adaptMasterDetailAcquisition } from '../../../../components/master-detail/list/adapt-master-detail-acquisition'
+import { adaptMasterDetailAcquisition } from '@/features/content/components/master-detail'
 import { MONSTER_ACTION_ITEM_NOUN } from '../../../lib/master-detail/monster-master-detail-labels'
 import {
   openFamilyChooser,

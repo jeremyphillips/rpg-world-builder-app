@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   CREATURE_TYPE_CREATE_HEADLINE,
   CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE,
-} from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+} from '@/features/vocabulary'
 
 import {
   buildCreatureTypeMonsterRecommendationFields,
@@ -26,7 +26,7 @@ const baseCreatureTypeCtx: Omit<CreatureTypeVocabularySheetFieldCtx, 'currentVal
   seedDefaultsAvailable: true,
   seedDefaultsLoading: false,
   seedDefaultsError: false,
-  commandsRef: { current: undefined },
+  commands: undefined,
   commandsGeneration: 0,
   seedSnapshot: null,
 }

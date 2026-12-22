@@ -1,12 +1,6 @@
 import type { CampaignInvite } from '@rpg/contracts'
 
-import type { CampaignInviteSchemaType } from './campaign-invite.model'
-
-type CampaignInviteRecord = CampaignInviteSchemaType & {
-  _id: unknown
-  createdAt: Date
-  updatedAt: Date
-}
+import type { CampaignInviteRecord } from './campaign-invite.repository'
 
 /** Maps a lean invite document to the API `CampaignInvite` DTO. */
 export function toCampaignInvite(doc: CampaignInviteRecord): CampaignInvite {

@@ -46,10 +46,12 @@ export function useMasterDetailCollectionAvailability<
   } = filter
 
   const revealAllUnavailableRef = useRef(revealAllUnavailable)
-  revealAllUnavailableRef.current = revealAllUnavailable
-
   const onSelectedIdChangeRef = useRef(onSelectedIdChange)
-  onSelectedIdChangeRef.current = onSelectedIdChange
+
+  useLayoutEffect(() => {
+    revealAllUnavailableRef.current = revealAllUnavailable
+    onSelectedIdChangeRef.current = onSelectedIdChange
+  }, [onSelectedIdChange, revealAllUnavailable])
 
   useLayoutEffect(() => {
     const change = onSelectedIdChangeRef.current

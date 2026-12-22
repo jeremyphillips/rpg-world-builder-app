@@ -20,12 +20,12 @@ const monsterRecommendationSkillReferenceMessages = {
 } as const
 
 import { HttpError } from '../../../lib/http-error'
-import { attachCampaignAccessForTargetType } from '../../content/lib/content-campaign-access.service'
 import {
+  attachCampaignAccessForTargetType,
   catalogOverlayFailureSlugs,
   resolveCatalogForCampaignWithOverlayContext,
-} from '../../content/content.service'
-import { skillProficiencyRegistration } from '../../content/skill-proficiencies/skill-proficiencies.config'
+  skillProficiencyRegistration,
+} from '../../content'
 
 /** Rejects skill slugs missing or not referenceable in the campaign skill catalog. */
 export async function assertMonsterRecommendationSkillRefsInCampaign(

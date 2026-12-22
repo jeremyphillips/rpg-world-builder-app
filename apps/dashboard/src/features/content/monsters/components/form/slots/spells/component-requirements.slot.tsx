@@ -4,13 +4,10 @@ import {
   type SpellComponentId,
 } from '@rpg/contracts'
 import { Checkbox } from '@rpg/ui'
-import type { FormItem } from '@rpg/ui/form'
 import { useFieldControlProps } from '@rpg/ui/form'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import { MONSTER_FORM_WRITE_OPTIONS } from '../../../../lib/form/monster-form-write-options'
-import { MONSTER_SPELL_COMPONENT_OMISSION_HINT } from '../../../../lib/actions/spell/monster-spell-form-labels'
-
 function readOmitted(value: unknown): SpellComponentId[] {
   if (!Array.isArray(value)) return []
   return normalizeOmittedSpellComponents(value as SpellComponentId[])
@@ -63,30 +60,4 @@ export function MonsterSpellComponentOmissionCheckboxControlSlot({
       ))}
     </div>
   )
-}
-
-export function monsterSpellComponentOmissionFields(boundName = 'omittedComponents'): FormItem[] {
-  return [
-    {
-      kind: 'display',
-      id: 'monster-spell-component-omission-hint',
-      content: {
-        variant: 'text',
-        text: MONSTER_SPELL_COMPONENT_OMISSION_HINT,
-        role: 'caption',
-      },
-    },
-    {
-      kind: 'slot',
-      composition: 'control',
-      name: '_omittedSpellComponents',
-      boundNames: [boundName],
-      render: (ctx) => (
-        <MonsterSpellComponentOmissionCheckboxControlSlot
-          namePrefix={ctx.namePrefix}
-          boundName={boundName}
-        />
-      ),
-    },
-  ]
 }

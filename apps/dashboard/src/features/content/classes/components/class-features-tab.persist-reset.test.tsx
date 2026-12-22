@@ -16,11 +16,11 @@ import {
   markContentFormPersistBaselineReset,
 } from '../../lib/forms/shells/submit/content-form-persist-baseline-reset.lib'
 import type { ClassFormValues } from '../lib/class-form-fields'
+import { ClassFeaturesTab } from './class-features-tab'
 import {
-  ClassFeaturesTab,
   isFeatureLevelNormalizeSettled,
   shouldSkipFeatureLevelNormalizeOrder,
-} from './class-features-tab'
+} from '../lib/class-features-tab-level-normalize.lib'
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')

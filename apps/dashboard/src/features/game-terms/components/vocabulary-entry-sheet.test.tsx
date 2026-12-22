@@ -7,7 +7,7 @@ import { CREATURE_SIZE_SET_ID, SENSE_SET_ID } from '@rpg/contracts'
 import { renderWithProviders } from '@/test/render'
 
 import type * as VocabularyFeature from '@/features/vocabulary'
-import type * as SkillFeature from '@/features/content/skill-proficiencies/hooks/use-skill-proficiencies'
+import type * as ContentFeature from '@/features/content'
 
 import type { CampaignRulesetLookup } from '@/lib/campaign-ruleset.lib'
 
@@ -18,8 +18,10 @@ const resolvedRulesetLookup: CampaignRulesetLookup = {
 
 let mockRulesetLookup: CampaignRulesetLookup = resolvedRulesetLookup
 
+import type * as RulesetLookupModule from '@/lib/use-campaign-ruleset-lookup'
+
 vi.mock('@/lib/use-campaign-ruleset-lookup', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/use-campaign-ruleset-lookup')>()
+  const actual = await importOriginal<typeof RulesetLookupModule>()
   return {
     ...actual,
     useCampaignRulesetLookup: vi.fn((campaignId: string | undefined) => {
@@ -58,10 +60,8 @@ vi.mock('@/features/vocabulary', async (importOriginal) => {
   }
 })
 
-vi.mock('@/features/content/skill-proficiencies/hooks/use-skill-proficiencies', async () => {
-  const actual = await vi.importActual<typeof SkillFeature>(
-    '@/features/content/skill-proficiencies/hooks/use-skill-proficiencies',
-  )
+vi.mock('@/features/content', async (importOriginal) => {
+  const actual = await importOriginal<typeof ContentFeature>()
   return {
     ...actual,
     useSkillProficiencies: vi.fn(),
@@ -75,8 +75,8 @@ import {
   useSenseVocabulary,
   useSizeVocabulary,
 } from '@/features/vocabulary'
-import { buildLabelActiveVocabulary } from '@/features/vocabulary/lib/build-vocabulary-maps'
-import { useSkillProficiencies } from '@/features/content/skill-proficiencies/hooks/use-skill-proficiencies'
+import { buildLabelActiveVocabulary } from '@/features/vocabulary'
+import { useSkillProficiencies } from '@/features/content'
 
 import { VocabularyEntrySheet } from './vocabulary-entry-sheet'
 

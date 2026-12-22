@@ -26,7 +26,7 @@ const baseCreatureTypeCtx: Omit<CreatureTypeVocabularySheetFieldCtx, 'currentVal
   seedDefaultsAvailable: true,
   seedDefaultsLoading: false,
   seedDefaultsError: false,
-  commandsRef: { current: undefined },
+  commands: undefined,
   commandsGeneration: 0,
   seedSnapshot: {
     languageAffinities: ['draconic'],

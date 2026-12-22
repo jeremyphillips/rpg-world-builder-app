@@ -1,6 +1,6 @@
 import type { FormItem, GroupConfig } from '@rpg/ui/form'
 
-import { monsterSpellComponentOmissionFields } from '../../../components/form/slots/spells/component-requirements.slot'
+import { monsterSpellComponentOmissionFields } from '../../../components/form/slots/spells/monster-spell-component-omission-fields'
 import {
   MONSTER_SPELL_COMPONENT_OMISSION_LABEL,
   MONSTER_SPELL_COMPONENT_OMISSION_REMOVE_LABEL,

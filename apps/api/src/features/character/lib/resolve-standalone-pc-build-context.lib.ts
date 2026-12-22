@@ -5,7 +5,7 @@ import {
 } from '@rpg/contracts'
 import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalog/spellcasting-progressions'
 
-import { getStandaloneRulesetPatchRead } from '../../ruleset/ruleset.service'
+import { getStandaloneRulesetPatchRead } from '../../ruleset'
 import { loadRulesetCharacterBuildCatalog } from './load-ruleset-character-build-catalog.lib'
 
 export function resolveStandalonePcBuildContext(rulesetId: SystemRulesetId): CharacterBuildContext {

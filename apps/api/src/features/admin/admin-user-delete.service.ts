@@ -1,5 +1,5 @@
 import { deleteCharacterForUser, listCharactersForUser } from '../character'
-import { deleteNonOwnerMembershipsForUser } from '../campaign/membership/campaign-membership.repository'
+import { deleteNonOwnerMembershipsForUser } from '../campaign'
 import { deleteInvitesForAdminUser } from '../campaign-invite'
 import { UserModel, type UserWithActivityTimestamps } from '../user'
 

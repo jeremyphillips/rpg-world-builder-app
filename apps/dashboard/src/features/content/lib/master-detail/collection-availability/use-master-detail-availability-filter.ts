@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 import {
   deriveMasterDetailAvailabilityState,
@@ -26,26 +26,32 @@ export function useMasterDetailAvailabilityFilter<T extends MasterDetailAvailabi
   onSelectedRowIdChange?: (rowId: string | null) => void
   panelVisibilitySession?: MasterDetailPanelVisibilitySession
 }) {
-  const [showUnavailable, setShowUnavailable] = useState(() =>
-    panelVisibilitySession ? readMasterDetailPanelShowUnavailable(panelVisibilitySession) : false,
-  )
-
   const visibilityScopeKey = panelVisibilitySession?.scopeKey
   const visibilityResetEpoch = panelVisibilitySession?.resetEpoch ?? 0
-
-  useEffect(() => {
-    if (!visibilityScopeKey) return
-    setShowUnavailable(
-      readMasterDetailPanelShowUnavailable({
-        scopeKey: visibilityScopeKey,
-        resetEpoch: visibilityResetEpoch,
-      }),
-    )
-  }, [visibilityResetEpoch, visibilityScopeKey])
+  const persistedShowUnavailable = useMemo(
+    () =>
+      visibilityScopeKey
+        ? readMasterDetailPanelShowUnavailable({
+            scopeKey: visibilityScopeKey,
+            resetEpoch: visibilityResetEpoch,
+          })
+        : false,
+    [visibilityResetEpoch, visibilityScopeKey],
+  )
+  const panelVisibilitySessionIdentity =
+    visibilityScopeKey === undefined ? null : `${visibilityScopeKey}:${visibilityResetEpoch}`
+  const [overrideState, setOverrideState] = useState<{
+    session: string | null
+    value: boolean
+  } | null>(null)
+  const showUnavailable =
+    overrideState?.session === panelVisibilitySessionIdentity
+      ? overrideState.value
+      : persistedShowUnavailable
 
   const persistShowUnavailable = useCallback(
     (next: boolean) => {
-      setShowUnavailable(next)
+      setOverrideState({ session: panelVisibilitySessionIdentity, value: next })
       if (panelVisibilitySession) {
         writeMasterDetailPanelShowUnavailable(panelVisibilitySession, next)
       }

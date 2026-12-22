@@ -4,6 +4,7 @@ export {
   toAcquisitionDropdownItem,
   type AcquisitionOption,
 } from './lib/acquisition'
+export { buildFormSaveLifecyclePathDivergenceReport } from './lib/forms/save-diagnostics/form-save-lifecycle-divergence.lib'
 export {
   outsideWaterBreathDurationEnabled,
   type OutsideWaterBreathDurationFields,

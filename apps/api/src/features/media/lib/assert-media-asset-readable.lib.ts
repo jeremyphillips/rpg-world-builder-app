@@ -1,7 +1,7 @@
 import { isCampaignPcMediaScopeKey, resolveCampaignPcMediaScopeKeys } from '@rpg/contracts'
 
 import { HttpError } from '../../../lib/http-error'
-import { campaignMembershipExists } from '../../campaign/membership/campaign-membership.repository'
+import { campaignMembershipExists } from '../../campaign'
 import { listOpenParticipationsForCharacters } from '../../campaign'
 import { CharacterModel } from '../../character'
 import type { MediaAssetDoc } from '../media-asset.model'

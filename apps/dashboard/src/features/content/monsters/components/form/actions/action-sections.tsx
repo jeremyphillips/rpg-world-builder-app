@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   actionsReferencingAction,
   isWeaponEquipment,
@@ -381,7 +381,10 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
         }
       : undefined,
   })
-  beforeSelectActionIdRef.current = (actionId) => collection.ensureRowVisibleForSelection(actionId)
+  const { ensureRowVisibleForSelection } = collection
+  useLayoutEffect(() => {
+    beforeSelectActionIdRef.current = (actionId) => ensureRowVisibleForSelection(actionId)
+  }, [ensureRowVisibleForSelection])
   const visibleIds = useMemo(
     () => new Set(collection.visibleItems.map((item) => item.rowId)),
     [collection.visibleItems],

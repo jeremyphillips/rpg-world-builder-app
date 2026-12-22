@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { DefaultValues } from 'react-hook-form'
 import type { FormItem } from '@rpg/ui/form'
 import { isApiError } from '@rpg/contracts/shared'
@@ -10,7 +10,10 @@ import type {
 
 import { ContentFormDrawer } from '@/features/content'
 import type { VocabularyEntrySheetSubmitResult } from '@/features/vocabulary'
-import { CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import {
+  CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE,
+  type CreatureTypeVocabularyEntrySheetFormValues,
+} from '@/features/vocabulary'
 
 import { VocabularyAvailabilityBlockedDialog } from './vocabulary-availability-blocked-dialog'
 import { CreatureTypeVocabularyEntrySheetBoundary } from './creature-type-vocabulary-entry-sheet-boundary'
@@ -19,8 +22,6 @@ import type {
   CreatureTypeSheetFormCommands,
   CreatureTypeSheetSeedDefaults,
 } from '../lib/vocabulary/creature-type-sheet-form-commands.lib'
-import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
-
 export type { VocabularyEntryFormValues } from '@/features/vocabulary'
 
 type VocabularyEntrySheetProducerBoundaryProps = {
@@ -28,26 +29,25 @@ type VocabularyEntrySheetProducerBoundaryProps = {
   baseline: DefaultValues<CreatureTypeVocabularyEntrySheetFormValues>
   fields: FormItem[]
   seedDefaults: CreatureTypeSheetSeedDefaults | undefined
-  commandsRef: React.MutableRefObject<CreatureTypeSheetFormCommands | undefined>
-  onCommandsGenerationChange?: () => void
+  onCommandsChange?: (commands: CreatureTypeSheetFormCommands | undefined) => void
 }
 
-function VocabularyEntrySheetProducerBoundary({
-  children,
-  boundaryPropsRef,
-}: {
-  children: ReactNode
-  boundaryPropsRef: React.RefObject<VocabularyEntrySheetProducerBoundaryProps>
-}) {
-  const boundary = boundaryPropsRef.current
+const VocabularyEntrySheetProducerPropsContext =
+  createContext<VocabularyEntrySheetProducerBoundaryProps | null>(null)
+
+function VocabularyEntrySheetProducerBoundary({ children }: { children: ReactNode }) {
+  const boundary = useContext(VocabularyEntrySheetProducerPropsContext)
+  if (!boundary) {
+    return <>{children}</>
+  }
+
   return (
     <CreatureTypeVocabularyEntrySheetBoundary
       enabled={boundary.enabled}
       baseline={boundary.baseline}
       fields={boundary.fields}
       seedDefaults={boundary.seedDefaults}
-      commandsRef={boundary.commandsRef}
-      onCommandsGenerationChange={boundary.onCommandsGenerationChange}
+      onCommandsChange={boundary.onCommandsChange}
     >
       {children}
     </CreatureTypeVocabularyEntrySheetBoundary>
@@ -109,34 +109,25 @@ export function VocabularyEntrySheet(props: VocabularyEntrySheetProps) {
     [props],
   )
 
-  const boundaryPropsRef = useRef<VocabularyEntrySheetProducerBoundaryProps>({
-    enabled: false,
-    baseline: {},
-    fields: [],
-    seedDefaults: undefined,
-    commandsRef: { current: undefined },
-    onCommandsGenerationChange: undefined,
-  })
-  boundaryPropsRef.current = {
-    enabled: sheet.isCreatureType,
-    baseline: sheet.defaultValues,
-    fields: sheet.fields,
-    seedDefaults: sheet.seedDefaults,
-    commandsRef: sheet.sheetCommandsRef,
-    onCommandsGenerationChange: sheet.bumpCommandsGeneration,
-  }
-
-  const producerBoundary = useCallback(
-    ({ children }: { children: ReactNode }) => (
-      <VocabularyEntrySheetProducerBoundary boundaryPropsRef={boundaryPropsRef}>
-        {children}
-      </VocabularyEntrySheetProducerBoundary>
-    ),
-    [],
+  const producerBoundaryProps = useMemo(
+    (): VocabularyEntrySheetProducerBoundaryProps => ({
+      enabled: sheet.isCreatureType,
+      baseline: sheet.defaultValues,
+      fields: sheet.fields,
+      seedDefaults: sheet.seedDefaults,
+      onCommandsChange: sheet.onSheetCommandsChange,
+    }),
+    [
+      sheet.defaultValues,
+      sheet.fields,
+      sheet.isCreatureType,
+      sheet.onSheetCommandsChange,
+      sheet.seedDefaults,
+    ],
   )
 
   return (
-    <>
+    <VocabularyEntrySheetProducerPropsContext.Provider value={producerBoundaryProps}>
       <ContentFormDrawer
         open={props.open}
         onOpenChange={handleOpenChange}
@@ -158,7 +149,7 @@ export function VocabularyEntrySheet(props: VocabularyEntrySheetProps) {
           fields: sheet.fields,
           defaultValues: sheet.defaultValues,
           formKey: sheet.formKey,
-          producerBoundary,
+          producerBoundary: VocabularyEntrySheetProducerBoundary,
         }}
         onSubmit={(values, form) => sheet.handleSubmit(values, form)}
       />
@@ -170,6 +161,6 @@ export function VocabularyEntrySheet(props: VocabularyEntrySheetProps) {
         targetName={props.mode === 'edit' && props.entry ? props.entry.label : undefined}
         blockers={blockers}
       />
-    </>
+    </VocabularyEntrySheetProducerPropsContext.Provider>
   )
 }

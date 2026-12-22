@@ -36,7 +36,7 @@ export async function sendContentOverlayResetResponse<
   const { entity, seedFallbackEntity, postResetReferences, postResetReferenceScanFailed } =
     input.result
 
-  let projected = seedFallbackEntity
+  let projected: T
   let postResetWriteProjectionFailed: true | undefined
   try {
     await contentOverlayResetWriteProjectionHook?.()

@@ -1,6 +1,6 @@
 import type { UseFormReturn } from 'react-hook-form'
 
-import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary'
 
 export type CreatureTypeRecommendationFieldKey =
   | 'languageAffinities'

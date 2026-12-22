@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
 import { useIntegrationDb } from '../../test/setup/integration-db'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
+import { seedCampaignMembership } from '../../test/helpers/campaign-membership'
 import * as publishNotificationService from './publish-notification.service'
 import { publishCampaignMemberAssignedNotification } from './campaign-member-assigned-notification.lib'
 
@@ -19,13 +19,10 @@ describe('publishCampaignMemberAssignedNotification', () => {
     const coOwner = await makeTestUser({ email: 'lib-co-owner@example.com' })
     const ownerActor = owner
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: coOwner.id,
       campaignRole: 'co-owner',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     const publishSpy = vi.spyOn(publishNotificationService, 'publishNotification')

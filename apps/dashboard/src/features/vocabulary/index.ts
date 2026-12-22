@@ -22,6 +22,7 @@ export { useEquipmentCategoryVocabulary } from './hooks/use-equipment-category-v
 export { useVocabularySetMaps } from './hooks/use-vocabulary-set-maps'
 
 export {
+  buildLabelActiveVocabulary,
   buildLabelDescriptionActiveVocabulary,
   findVocabularyLabel,
   buildVocabularyFromSeedSet,
@@ -65,3 +66,21 @@ export {
 
 export { useCreatureFamilyVocabulary } from './hooks/use-creature-family-vocabulary'
 export * from './lib/sets/creature-families'
+export {
+  CREATURE_TYPE_CONCURRENT_SAVE_MESSAGE,
+  CREATURE_TYPE_CREATE_HEADLINE,
+  creatureTypeVocabularyEntrySheetFormSchema,
+  mapCreatureTypeEntryToSheetValues,
+  seedMonsterRecommendationsFromCatalog,
+} from './lib/creature-type-vocabulary-entry-form.lib'
+export type { CreatureTypeVocabularyEntrySheetFormValues } from './lib/creature-type-vocabulary-entry-form.lib'
+export {
+  CREATURE_TYPE_SHEET_DEFAULTS_UNAVAILABLE_MESSAGE,
+  CREATURE_TYPE_SHEET_UNAVAILABLE_DEFAULT_CHOICES_MESSAGE,
+  creatureTypeChangedFieldLoadBlocked,
+  creatureTypeSheetLoadFailedFieldMessage,
+  creatureTypeSheetLoadingFieldMessage,
+  creatureTypeSheetTryLoadingFieldAgainAccessibleName,
+  seedIdsRepresentableInOptions,
+} from './lib/creature-type-vocabulary-entry-sheet-copy.lib'
+export type { CreatureTypeSheetQueryReadiness } from './lib/creature-type-vocabulary-entry-sheet-copy.lib'

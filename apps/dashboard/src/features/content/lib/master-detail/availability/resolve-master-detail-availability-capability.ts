@@ -31,6 +31,8 @@ type EmbeddedCapabilityInput = {
   usesSpecializedAccessDialog: boolean
   openAccessDialog: () => void
   openAccessDialogForEnable?: () => void
+  /** Prefer for render-time reads — avoids RHF getter refs during render. */
+  readFieldValue?: (absolutePath: string) => unknown
   getValues: UseFormGetValues<Record<string, unknown>>
   setValue: UseFormSetValue<Record<string, unknown>>
 }
@@ -42,9 +44,12 @@ export function resolveEmbeddedMasterDetailAvailabilityCapability(
     return MASTER_DETAIL_UNSUPPORTED_AVAILABILITY_CAPABILITY
   }
 
+  const readField =
+    input.readFieldValue ?? ((absolutePath: string) => input.getValues(absolutePath as never))
+
   if (input.access.kind === 'campaignAccess') {
     const campaignAccessPrefix = `${input.namePrefix}.${input.access.fieldName}`
-    const rowValues = input.getValues(campaignAccessPrefix) as Record<string, unknown>
+    const rowValues = readField(campaignAccessPrefix) as Record<string, unknown>
     const parentAccess =
       input.formCtx != null
         ? input.access.resolveParentAccess({ formCtx: input.formCtx })
@@ -78,7 +83,7 @@ export function resolveEmbeddedMasterDetailAvailabilityCapability(
       presentation: input.presentation,
       namePrefix: input.namePrefix,
       fieldName: input.access.fieldName,
-      getValues: input.getValues,
+      readField,
       setValue: input.setValue,
     })
   }
@@ -128,11 +133,11 @@ function booleanBodyRowCapability(input: {
   presentation: MasterDetailAvailabilityPresentation
   namePrefix: string
   fieldName: 'available'
-  getValues: UseFormGetValues<Record<string, unknown>>
+  readField: (absolutePath: string) => unknown
   setValue: UseFormSetValue<Record<string, unknown>>
 }): MasterDetailAvailabilityCapabilityBoolean {
   const fieldPath = `${input.namePrefix}.${input.fieldName}` as const
-  const raw = input.getValues(fieldPath)
+  const raw = input.readField(fieldPath)
   const checked = mapBodyRowAvailableToForm(typeof raw === 'boolean' ? raw : undefined)
   const enable = () => {
     input.setValue(fieldPath, mapBodyRowAvailableFromForm(true) as never, {

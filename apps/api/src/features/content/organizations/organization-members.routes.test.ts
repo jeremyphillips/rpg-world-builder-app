@@ -11,7 +11,7 @@ import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { useIntegrationApp } from '../../../test/setup/integration-app'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { attachCharacterToCampaign, createCampaignNpc } from '../../campaign'
-import { CampaignCharacterParticipationModel } from '../../campaign/participation/campaign-character-participation.model'
+import { updateCampaignParticipationForTests } from '../../../test/helpers/campaign-participation'
 import { createPcRecord } from '../../character'
 import { createHomebrewContent } from '../lib/content-write.service'
 import {
@@ -159,7 +159,7 @@ describe('resolveOrganizationMembers', () => {
     })
     await setOrganizationConnection(campaign.id, pc.id, organization.id)
 
-    await CampaignCharacterParticipationModel.updateOne(
+    await updateCampaignParticipationForTests(
       { campaignId: campaign.id, characterId: pc.id },
       { $set: { leftAt: new Date() } },
     )

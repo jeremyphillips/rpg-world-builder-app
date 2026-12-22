@@ -303,9 +303,7 @@ export type VocabularyCreatureTypeMetadataPatch = Pick<
 export function vocabularyEntryPatchHasCreatureTypeMetadata(
   entryPatch: VocabularyCreatureTypeMetadataPatch,
 ): boolean {
-  return (
-    entryPatch.languageAffinities !== undefined || entryPatch.monsterRecommendations !== undefined
-  )
+  return CREATURE_TYPE_METADATA_KEYS.some((key) => entryPatch[key] !== undefined)
 }
 
 export function assertCreatureTypeMetadataSetOnly(

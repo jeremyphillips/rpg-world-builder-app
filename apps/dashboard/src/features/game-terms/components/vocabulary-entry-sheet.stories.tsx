@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { CREATURE_TYPE_CREATE_HEADLINE } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import { CREATURE_TYPE_CREATE_HEADLINE } from '@/features/vocabulary'
 
 import { VocabularyEntrySheet } from './vocabulary-entry-sheet'
 

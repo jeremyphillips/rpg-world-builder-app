@@ -1,3 +1,4 @@
+export { IdentityNameField } from './steps/identity/identity-name-field'
 export {
   CharacterBuilderPageShell,
   type CharacterBuilderPageShellProps,

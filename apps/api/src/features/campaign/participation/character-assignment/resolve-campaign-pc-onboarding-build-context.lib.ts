@@ -7,7 +7,7 @@ import { resolveIndexedCampaignSpellcastingProgressionConfig } from '@rpg/catalo
 
 import { HttpError } from '../../../../lib/http-error'
 import { findCampaignById } from '../../find-campaign-by-id'
-import { loadCampaignCharacterBuildCatalog } from '../../../character/lib/load-campaign-character-build-catalog.lib'
+import { loadCampaignCharacterBuildCatalog } from '../../../character'
 import { getRulesetPatchRead } from '../../../vocabulary'
 
 export async function resolveCampaignPcOnboardingBuildContext({

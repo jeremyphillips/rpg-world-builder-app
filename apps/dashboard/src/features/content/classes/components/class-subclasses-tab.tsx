@@ -104,9 +104,10 @@ function ClassSubclassesTabBody({
   const campaignAccessDialogRef = useRef<HTMLDivElement>(null)
   const accessDialogEnableIntentRef = useRef(false)
   const availabilityControlRef = useRef<SubclassAvailabilityControl | null>(null)
-  const [availabilityControlEpoch, setAvailabilityControlEpoch] = useState(0)
+  const [availabilityControl, setAvailabilityControl] =
+    useState<SubclassAvailabilityControl | null>(null)
   const handleAvailabilityControlChange = useCallback(() => {
-    setAvailabilityControlEpoch((epoch) => epoch + 1)
+    setAvailabilityControl(availabilityControlRef.current)
   }, [])
 
   const availabilityItems = useMemo(
@@ -167,16 +168,16 @@ function ClassSubclassesTabBody({
       selectedEntity: editor.selectedEntity,
       selectedAvailability,
       modifiedIds: editor.modifiedIds,
-      availabilityControl: availabilityControlRef.current,
+      availabilityControl,
     })
   }, [
+    availabilityControl,
     editor.modifiedIds,
     editor.selectedEntity,
     editor.selectedId,
     editor.selectedValues,
     selectedAvailability,
     selectedListItem,
-    availabilityControlEpoch,
   ])
 
   const handleAvailabilityChange = useCallback((subclassId: string, isAvailable: boolean) => {

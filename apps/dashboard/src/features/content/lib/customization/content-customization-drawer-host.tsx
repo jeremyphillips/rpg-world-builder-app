@@ -39,13 +39,18 @@ export function ContentCustomizationDrawerHost({
     onDrawerClose: closeDrawer,
     onResetSuccess,
   })
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) surface.prepareDrawerOpen()
+    if (!nextOpen) surface.prepareDrawerOpen()
+    onOpenChange(nextOpen)
+  }
 
   if (!surface.showSurface) return null
 
   return (
     <CampaignChangesDrawer
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       entityName={input.entity.name}
       counts={surface.counts ?? emptyOverlayChangeCounts()}
       sections={surface.sections}

@@ -1,6 +1,6 @@
 import { HttpError } from '../../../lib/http-error'
 import { areMongoTransactionsEnabled, runInTransaction } from '../../../lib/mongo-transaction'
-import { deletePcForUser, findPcForUser } from '../../character/character.repository'
+import { deletePcForUser, findPcForUser } from '../../character'
 import { clearOwnedMembershipControlForCharacter } from '../membership/clear-owned-membership-control-for-character.lib'
 import { markCharacterDeleteInFlight } from '../membership/character-relationship-write-flight.lib'
 import { deleteAllParticipationsForCharacter } from './campaign-character-participation.repository'

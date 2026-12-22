@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { startTransition, useCallback, useMemo, useRef, useState } from 'react'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import {
   getSeedCreatureTypeLanguageAffinities,
   getSeedCreatureTypeMonsterRecommendations,
@@ -11,27 +12,26 @@ import {
 } from '@rpg/contracts'
 import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
 
-import { useSkillProficiencies } from '@/features/content/skill-proficiencies/hooks/use-skill-proficiencies'
+import { useSkillProficiencies } from '@/features/content'
 import {
   buildActiveLanguageFieldOptions,
   buildActiveSenseFieldOptions,
   buildActiveSizeFieldOptions,
   buildVocabularyEntrySheetDefaultValues,
+  CREATURE_TYPE_CREATE_HEADLINE,
+  creatureTypeVocabularyEntrySheetFormSchema,
+  mapCreatureTypeEntryToSheetValues,
   resolveVocabularyEntrySheetHeadline,
+  seedMonsterRecommendationsFromCatalog,
   submitVocabularyEntrySheet,
   useLanguageVocabulary,
   useSenseVocabulary,
   useSizeVocabulary,
   useVocabularyEntryUsage,
   vocabularyEntrySheetFormSchema,
+  type CreatureTypeSheetQueryReadiness,
   type VocabularyEntrySheetSubmitResult,
 } from '@/features/vocabulary'
-import {
-  CREATURE_TYPE_CREATE_HEADLINE,
-  creatureTypeVocabularyEntrySheetFormSchema,
-  mapCreatureTypeEntryToSheetValues,
-  seedMonsterRecommendationsFromCatalog,
-} from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
 import {
   campaignRulesetLookupFailed,
   campaignRulesetLookupPending,
@@ -44,8 +44,6 @@ import { buildVocabularyEntrySheetFieldItems } from '../lib/vocabulary/vocabular
 import { isCreatureTypeBreathWeaponRecommendationEligible } from '../lib/vocabulary/creature-type-breath-weapon-eligibility.lib'
 import { rankSizeOptionsForChips } from '../lib/vocabulary/creature-type-vocabulary-entry-sheet-fields.lib'
 import type { CreatureTypeSheetFormCommands } from '../lib/vocabulary/creature-type-sheet-form-commands.lib'
-import type { CreatureTypeSheetQueryReadiness } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-sheet-copy.lib'
-
 type UseVocabularyEntrySheetOptions = {
   open: boolean
   mode: 'create' | 'edit'
@@ -75,11 +73,26 @@ export function useVocabularyEntrySheet({
   const groupId = `vocabulary-entry-availability-${entry?.id ?? 'create'}`
   const capabilities = getVocabularySetCapability(setId)
 
-  const sheetCommandsRef = useRef<CreatureTypeSheetFormCommands | undefined>(undefined)
+  const [sheetCommands, setSheetCommands] = useState<CreatureTypeSheetFormCommands | undefined>()
   const [commandsGeneration, setCommandsGeneration] = useState(0)
-  const bumpCommandsGeneration = useCallback(() => {
-    setCommandsGeneration((count) => count + 1)
-  }, [])
+  const commandsRegisteredRef = useRef(false)
+  const handleSheetCommandsChange = useCallback(
+    (commands: CreatureTypeSheetFormCommands | undefined) => {
+      startTransition(() => {
+        if (!commands) {
+          commandsRegisteredRef.current = false
+          setSheetCommands(undefined)
+          return
+        }
+        setSheetCommands(commands)
+        if (!commandsRegisteredRef.current) {
+          commandsRegisteredRef.current = true
+          setCommandsGeneration((count) => count + 1)
+        }
+      })
+    },
+    [],
+  )
 
   const { data: usage } = useVocabularyEntryUsage(
     campaignId,
@@ -188,7 +201,7 @@ export function useVocabularyEntrySheet({
       seedDefaultsAvailable: Boolean(rulesetId) && !seedDefaultsError,
       seedDefaultsLoading,
       seedDefaultsError,
-      commandsRef: sheetCommandsRef,
+      commands: sheetCommands,
       commandsGeneration,
       seedSnapshot,
       retrySeedDefaults: () => void campaignsQuery.refetch(),
@@ -199,6 +212,7 @@ export function useVocabularyEntrySheet({
   }, [
     commandsGeneration,
     entry?.source,
+    sheetCommands,
     isCreatureType,
     isEdit,
     languageOptions,
@@ -248,10 +262,7 @@ export function useVocabularyEntrySheet({
   )
 
   const handleSubmit = useCallback(
-    (
-      values: typeof defaultValues,
-      form?: import('react-hook-form').UseFormReturn<typeof defaultValues>,
-    ) =>
+    (values: typeof defaultValues, form?: UseFormReturn<typeof defaultValues>) =>
       submitVocabularyEntrySheet({
         values,
         isEdit,
@@ -259,9 +270,7 @@ export function useVocabularyEntrySheet({
         campaignId,
         setId,
         fields,
-        form: form as unknown as import('react-hook-form').UseFormReturn<
-          import('react-hook-form').FieldValues
-        >,
+        form: form as unknown as UseFormReturn<FieldValues>,
         creatureTypeQueryReadiness,
         onResult,
         onBlocked,
@@ -286,8 +295,7 @@ export function useVocabularyEntrySheet({
     fields,
     defaultValues,
     seedDefaults,
-    sheetCommandsRef,
-    bumpCommandsGeneration,
+    onSheetCommandsChange: handleSheetCommandsChange,
     handleSubmit,
   }
 }

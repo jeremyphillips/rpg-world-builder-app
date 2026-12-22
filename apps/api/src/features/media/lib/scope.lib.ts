@@ -1,6 +1,6 @@
 import type { MediaScope } from '@rpg/contracts'
 
-import { findCampaignMembershipLeanByCampaignAndUser } from '../../campaign/membership/campaign-membership.repository'
+import { findCampaignMembershipLeanByCampaignAndUser } from '../../campaign'
 import { HttpError } from '../../../lib/http-error'
 
 const AUTHORING_CAMPAIGN_ROLES = new Set(['owner', 'co-owner'])

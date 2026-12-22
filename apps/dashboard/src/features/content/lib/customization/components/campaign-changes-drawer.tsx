@@ -59,17 +59,18 @@ function CampaignChangesSummaryCard({ counts }: { counts: OverlayChangeCounts })
 }
 
 function useSectionExpansion(sectionIds: readonly string[], open: boolean) {
-  const [expandedById, setExpandedById] = useState<Record<string, boolean>>({})
+  const [userExpandedById, setUserExpandedById] = useState<Record<string, boolean>>({})
 
-  useEffect(() => {
-    if (!open) return
-    setExpandedById(Object.fromEntries(sectionIds.map((id) => [id, true])))
-  }, [open, sectionIds])
+  const expandedById = useMemo(() => {
+    if (!open) return userExpandedById
+    return Object.fromEntries(sectionIds.map((id) => [id, userExpandedById[id] ?? true]))
+  }, [open, sectionIds, userExpandedById])
 
   return {
     expandedById,
+    resetSectionExpansion: () => setUserExpandedById({}),
     setSectionExpanded: (sectionId: string, expanded: boolean) => {
-      setExpandedById((current) => ({ ...current, [sectionId]: expanded }))
+      setUserExpandedById((current) => ({ ...current, [sectionId]: expanded }))
     },
   }
 }
@@ -128,7 +129,17 @@ export function CampaignChangesDrawer({
 
   const postResetWarning = (postResetBlockers?.length ?? 0) > 0
   const sectionIds = useMemo(() => sections.map((section) => section.sectionId), [sections])
-  const { expandedById, setSectionExpanded } = useSectionExpansion(sectionIds, open)
+  const { expandedById, resetSectionExpansion, setSectionExpanded } = useSectionExpansion(
+    sectionIds,
+    open,
+  )
+  const handleDrawerOpenChange = useCallback(
+    (nextOpen: boolean) => {
+      if (nextOpen) resetSectionExpansion()
+      onOpenChange(nextOpen)
+    },
+    [onOpenChange, resetSectionExpansion],
+  )
 
   const showResetBlockedAlert = resetBlocked
   const resetDisabled = resetBlocked || hasUnsavedEdits || postResetWarning
@@ -219,7 +230,7 @@ export function CampaignChangesDrawer({
 
   const shellProps = {
     open,
-    onOpenChange,
+    onOpenChange: handleDrawerOpenChange,
     title: CUSTOMIZATION_DRAWER_TITLE,
     description: entityName,
   }

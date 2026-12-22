@@ -14,7 +14,7 @@ import { minimalStandalonePcInput } from '../../../test/fixtures/characters'
 import { minimalNpcRequestInput } from '../../../test/fixtures/npcs'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { attachCharacterToCampaign, createCampaignNpc } from '../../campaign'
-import { CampaignMembershipModel } from '../../campaign/campaign-membership.model'
+import { updateCampaignMembershipForTests } from '../../../test/helpers/campaign-membership'
 import { CharacterModel, createPcRecord } from '../../character'
 import { classWriteConfig } from '../classes/classes.config'
 import { equipmentWriteConfig } from '../equipment/equipment.config'
@@ -307,7 +307,7 @@ describe('content deletion service', () => {
     const campaign = await makeTestCampaign()
     const created = await createHomebrewContent(classWriteConfig, campaign.id, minimalClassInput)
 
-    await CampaignMembershipModel.updateOne(
+    await updateCampaignMembershipForTests(
       { campaignId: campaign.id, userId: campaign.owner.id },
       { $set: { controlledCharacterId: '000000000000000000000099' } },
     )

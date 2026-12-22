@@ -1,6 +1,10 @@
-import type { MutableRefObject } from 'react'
 import { ALIGNMENT_ENTRIES, sortCreatureSizes, type CreatureSize } from '@rpg/contracts'
-import { toOptions, type FieldLabelActionConfig, type FormItem } from '@rpg/ui/form'
+import {
+  toOptions,
+  type FieldLabelActionConfig,
+  type FieldOption,
+  type FormItem,
+} from '@rpg/ui/form'
 
 import { languageMultiComboboxField } from '@/lib/forms/language-combobox-form-fields.lib'
 
@@ -12,7 +16,7 @@ import {
   creatureTypeSheetLoadingFieldMessage,
   creatureTypeSheetTryLoadingFieldAgainAccessibleName,
   seedIdsRepresentableInOptions,
-} from '@/features/vocabulary/lib/creature-type-vocabulary-entry-sheet-copy.lib'
+} from '@/features/vocabulary'
 
 const alignmentOptions = toOptions(
   Object.keys(ALIGNMENT_ENTRIES),
@@ -64,10 +68,10 @@ function recommendationLabelActions(input: {
 }
 
 export type CreatureTypeVocabularySheetFieldCtx = {
-  languageOptions: import('@rpg/ui/form').FieldOption[]
-  sizeOptions: import('@rpg/ui/form').FieldOption[]
-  senseOptions: import('@rpg/ui/form').FieldOption[]
-  skillOptions: import('@rpg/ui/form').FieldOption[]
+  languageOptions: FieldOption[]
+  sizeOptions: FieldOption[]
+  senseOptions: FieldOption[]
+  skillOptions: FieldOption[]
   senseLoading: boolean
   senseError: boolean
   skillLoading: boolean
@@ -79,7 +83,6 @@ export type CreatureTypeVocabularySheetFieldCtx = {
   seedDefaultsAvailable: boolean
   seedDefaultsLoading: boolean
   seedDefaultsError: boolean
-  commandsRef: MutableRefObject<CreatureTypeSheetFormCommands | undefined>
   commandsGeneration: number
   commands?: CreatureTypeSheetFormCommands | undefined
   retrySeedDefaults?: () => void

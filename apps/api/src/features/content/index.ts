@@ -10,7 +10,12 @@ export {
   type ContentTypeName,
   type ContentTypeRegistration,
 } from './content-types'
-export { resolveCatalogForCampaign } from './content.service'
+export {
+  catalogOverlayFailureSlugs,
+  resolveCatalogForCampaign,
+  resolveCatalogForCampaignWithOverlayContext,
+  resolveContentListForCampaign,
+} from './content.service'
 export type { ContentTypeConfig } from './lib/content-type-config'
 export { attachCampaignAccessForTargetType } from './lib/content-campaign-access.service'
 export { loadCampaignAccessByTargetIds } from './lib/content-campaign-access.service'
@@ -18,7 +23,25 @@ export { getHomebrewContentSummary } from './lib/homebrew-summary.service'
 export { resolveSubclassesForCampaign } from './subclasses/list-subclasses'
 export { createHomebrewContent } from './lib/content-write.service'
 export type { WriteEntityBase } from './lib/content-write-config'
-export { filterCatalogForMembership } from './lib/filter-catalog-for-viewer'
+export {
+  filterCatalogForMembership,
+  type CatalogMembershipFilterInput,
+} from './lib/filter-catalog-for-viewer'
+export { applyCatalogListFilter, type CatalogListFilter } from './lib/apply-catalog-list-filter'
+export { projectContentReadModel } from './lib/project-content-read-model'
+export { resolveClassesListForCampaign } from './classes/derive-classes-catalog'
+export { resolveSubclassClassListSlice } from './classes/resolve-subclass-class-list-slice'
+export { equipmentContentConfig } from './equipment/equipment.config'
+export { featContentConfig } from './feats/feats.config'
+export { organizationContentConfig } from './organizations/organizations.config'
+export {
+  skillProficiencyContentConfig,
+  skillProficiencyRegistration,
+  skillProficiencyWriteConfig,
+} from './skill-proficiencies/skill-proficiencies.config'
+export { speciesContentConfig } from './species/species.config'
+export { spellContentConfig } from './spells/spells.config'
+export { subclassContentConfig } from './subclasses/subclasses.config'
 export {
   buildContentUsageResolverContext,
   resolveContentUsagePurpose,

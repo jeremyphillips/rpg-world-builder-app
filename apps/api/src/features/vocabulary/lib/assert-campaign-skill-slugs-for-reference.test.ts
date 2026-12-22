@@ -4,8 +4,7 @@ import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
-import { createHomebrewContent } from '../../content/lib/content-write.service'
-import { skillProficiencyWriteConfig } from '../../content/skill-proficiencies/skill-proficiencies.config'
+import { createHomebrewContent, skillProficiencyWriteConfig } from '../../content'
 import { assertMonsterRecommendationSkillRefsInCampaign } from './assert-campaign-skill-slugs-for-reference'
 import {
   updateVocabularyEntry,

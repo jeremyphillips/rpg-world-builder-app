@@ -21,19 +21,18 @@ export function GrantRowActionsSlot() {
   const array = useArrayFieldContext()
   const { control, getValues, trigger } = useFormContext()
   const location = groupLocation(array?.fullArrayName)
-  const groups = useWatch({ name: location?.groupsPath ?? 'grantGroups' }) as
-    | GrantGroups
-    | undefined
-  if (!array || !location || !groups) return null
-
-  const { groupsPath, groupIndex } = location
-  const rowIndex = array.rowIndex
-  const rowValue = groups[groupIndex]?.grants[rowIndex]
+  const groupsPath = location?.groupsPath ?? 'grantGroups'
+  const groups = useWatch({ name: groupsPath }) as GrantGroups | undefined
+  const rowIndex = array?.rowIndex ?? 0
+  const groupIndex = location?.groupIndex ?? 0
+  const rowValue = groups?.[groupIndex]?.grants[rowIndex]
   const parsedGrant = useMemo(() => {
     if (!rowValue) return { ok: false as const }
     const parsed = contentGrantSchema.safeParse(grantFromPersistedFormValue(rowValue))
     return parsed.success ? { ok: true as const, data: parsed.data } : { ok: false as const }
   }, [rowValue])
+
+  if (!array || !location || !groups) return null
 
   const actionItems = [
     { id: 'duplicate', label: 'Duplicate grant' },

@@ -606,7 +606,7 @@ async function updateSystemPatch<T extends StoredEntity>(
 
   const validationIntent = contentStatusToValidationIntent(existing.status)
 
-  let existingPatchDoc = (await config.patchModel.collection.findOne(
+  const existingPatchDoc = (await config.patchModel.collection.findOne(
     { campaignId, targetId: entityId },
     session ? { session } : {},
   )) as StoredOverlayPatchDocument | null
@@ -1074,7 +1074,7 @@ async function resolveUpdateEffectiveBody<T extends StoredEntity>(
     return mergeHomebrewEffectiveBody(existingBody, update)
   }
   const validationIntent = contentStatusToValidationIntent(existing.status)
-  let existingPatchDoc = (await config.patchModel.collection.findOne({
+  const existingPatchDoc = (await config.patchModel.collection.findOne({
     campaignId,
     targetId: existing.id,
   })) as StoredOverlayPatchDocument | null

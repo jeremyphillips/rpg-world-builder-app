@@ -13,6 +13,7 @@ export {
   fetchCharacterCreationRules,
   type BuilderCatalogLists,
 } from './api/ruleset-content-client'
+export { IdentityNameField } from './components/builder'
 export { CharacterListCard } from './components/character-list-card'
 export type { CharacterListCardData } from './components/character-list-card.lib'
 export { CharacterListRow } from './components/character-list-row'

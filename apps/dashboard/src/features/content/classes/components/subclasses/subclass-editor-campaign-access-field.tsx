@@ -3,7 +3,7 @@ import { useMemo, type RefObject } from 'react'
 import { buildBodyCampaignAccessStagedFieldItems } from '../../../lib/campaign-access/body-campaign-access-form-fields'
 import { formatCampaignAccessParticipantOptionLabel } from '../../../lib/campaign-access/campaign-access-labels'
 import { useCampaignAccessParticipantRoster } from '../../../lib/campaign-access/use-campaign-access-participant-roster'
-import { MasterDetailStagedAccessDialog } from '../../../components/master-detail/editor/internal/master-detail-staged-access-dialog.client'
+import { MasterDetailStagedAccessDialog } from '../../../components/master-detail'
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
 import {
   resolveSubclassParentCampaignAccess,

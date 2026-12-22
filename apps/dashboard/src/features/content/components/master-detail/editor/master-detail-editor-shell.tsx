@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react'
 import { useFormContext } from 'react-hook-form'
-import { MasterDetailStagedAccessDialog } from './internal/master-detail-staged-access-dialog.client'
+import { MasterDetailStagedAccessDialog } from './master-detail-staged-access-dialog'
 import { cn, panelVariants } from '@rpg/ui'
 
 import { masterDetailStagedAccessFormItemsFromHost } from '../../../lib/master-detail/availability/master-detail-staged-access-form-items.lib'

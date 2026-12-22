@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../lib/add-custom-refinement-issue'
-import { skillSchema } from '../content/skill-proficiency'
+import { skillRefSchema } from './skill-ref'
 import { alignmentSchema } from './alignment'
 import { creatureSizeSchema } from './creature-size'
 
@@ -50,7 +50,7 @@ const monsterRecommendationsFieldsSchema = z
     senseIds: z
       .array(z.string().regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/))
       .superRefine(refineUniqueStringItems(['senseIds'])),
-    skillRefs: z.array(skillSchema).superRefine(refineUniqueStringItems(['skillRefs'])),
+    skillRefs: z.array(skillRefSchema).superRefine(refineUniqueStringItems(['skillRefs'])),
     actionFamilies: z
       .array(monsterActionFamilyRecommendationSchema)
       .max(1)

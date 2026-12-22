@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useWatch } from 'react-hook-form'
 import { FormItems } from '@rpg/ui/form'
 
-import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary'
 
 import {
   buildCreatureTypeMonsterRecommendationsGroup,
@@ -29,7 +29,7 @@ export function CreatureTypeMonsterRecommendationsSlot(
       buildCreatureTypeMonsterRecommendationsGroup({
         ...ctx,
         currentValues,
-        commands: ctx.commandsRef.current,
+        commands: ctx.commands,
       }),
     ]
   }, [ctx, watched])

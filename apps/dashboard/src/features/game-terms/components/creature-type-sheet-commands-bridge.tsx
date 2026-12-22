@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, type MutableRefObject } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useFormContext } from 'react-hook-form'
 
-import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary'
 
 import {
   createCreatureTypeSheetFormCommands,
@@ -11,30 +11,27 @@ import {
 
 export function CreatureTypeSheetCommandsBridge({
   seedDefaults,
-  commandsRef,
-  onCommandsGenerationChange,
+  onCommandsChange,
 }: {
   seedDefaults: CreatureTypeSheetSeedDefaults | undefined
-  commandsRef: MutableRefObject<CreatureTypeSheetFormCommands | undefined>
-  onCommandsGenerationChange?: () => void
+  onCommandsChange?: (commands: CreatureTypeSheetFormCommands | undefined) => void
 }) {
   const form = useFormContext<CreatureTypeVocabularyEntrySheetFormValues>()
   const seedDefaultsRef = useRef(seedDefaults)
-  seedDefaultsRef.current = seedDefaults
-  const onGenerationChangeRef = useRef(onCommandsGenerationChange)
-  onGenerationChangeRef.current = onCommandsGenerationChange
+  const onCommandsChangeRef = useRef(onCommandsChange)
 
   useLayoutEffect(() => {
-    commandsRef.current = createCreatureTypeSheetFormCommands({
+    seedDefaultsRef.current = seedDefaults
+    onCommandsChangeRef.current = onCommandsChange
+    const commands = createCreatureTypeSheetFormCommands({
       form,
       getSeedDefaults: () => seedDefaultsRef.current,
     })
-    onGenerationChangeRef.current?.()
+    onCommandsChangeRef.current?.(commands)
     return () => {
-      commandsRef.current = undefined
-      onGenerationChangeRef.current?.()
+      onCommandsChangeRef.current?.(undefined)
     }
-  }, [commandsRef, form])
+  }, [form, seedDefaults])
 
   return null
 }

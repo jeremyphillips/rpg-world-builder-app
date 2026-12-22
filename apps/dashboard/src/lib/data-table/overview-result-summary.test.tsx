@@ -4,7 +4,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/availability-visibility-supplement'
+import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/create-availability-visibility-items'
 import { resolveAvailabilityVisibilitySummary } from '@/lib/campaign-availability/availability-visibility-summary.lib'
 
 import { ResultSummary } from './overview-result-summary'

@@ -3,8 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ReactNode } from 'react'
 
-import { campaignsQueryKey } from '@/features/campaign/hooks/use-campaigns'
-import { invalidateCampaignCharacterControlQueries } from '@/features/campaign/lib/characters/invalidate-campaign-character-control-queries'
+import { campaignsQueryKey, invalidateCampaignCharacterControlQueries } from '@/features/campaign'
 
 import { deleteCharacter, getCharacterRoutingContext } from '../api/character-client'
 import { useDeleteCharacter } from './use-delete-character'
@@ -15,9 +14,13 @@ vi.mock('../api/character-client', () => ({
   getCharacterRoutingContext: vi.fn(),
 }))
 
-vi.mock('@/features/campaign/lib/characters/invalidate-campaign-character-control-queries', () => ({
-  invalidateCampaignCharacterControlQueries: vi.fn(async () => undefined),
-}))
+vi.mock('@/features/campaign', async (importOriginal) => {
+  const actual = (await importOriginal()) as Record<string, unknown>
+  return {
+    ...actual,
+    invalidateCampaignCharacterControlQueries: vi.fn(async () => undefined),
+  }
+})
 
 const deleteMock = vi.mocked(deleteCharacter)
 const routingContextMock = vi.mocked(getCharacterRoutingContext)

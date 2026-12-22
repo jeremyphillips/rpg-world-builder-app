@@ -22,6 +22,12 @@ import {
 import { sampleResetBlockers } from '../components/__tests__/customization-composition-fixtures.lib'
 import { useContentCustomizationSurface } from '../use-content-customization-surface'
 
+import type * as UiModule from '@rpg/ui'
+import type * as ContentEditPersistLib from '../../forms/shells/edit/content-edit-persist.lib'
+import type * as ArmorClassAuthoringSessionLib from '../../forms/shells/session/armor-class-authoring-session.lib'
+import type * as CustomizationClientModule from '../customization-client'
+import type * as UseContentCustomizationModule from '../use-content-customization'
+
 vi.mock('@/features/campaign', () => ({
   useCanManageCampaign: vi.fn(() => true),
 }))
@@ -40,7 +46,7 @@ const customizationQuery = vi.hoisted(() => ({
 }))
 
 vi.mock('@rpg/ui', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@rpg/ui')>()
+  const actual = await importOriginal<typeof UiModule>()
   return {
     ...actual,
     toast: {
@@ -52,7 +58,7 @@ vi.mock('@rpg/ui', async (importOriginal) => {
 })
 
 vi.mock('../customization-client', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../customization-client')>()
+  const actual = await importOriginal<typeof CustomizationClientModule>()
   return {
     ...actual,
     getContentCustomization: vi.fn(),
@@ -62,7 +68,7 @@ vi.mock('../customization-client', async (importOriginal) => {
 })
 
 vi.mock('../use-content-customization', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../use-content-customization')>()
+  const actual = await importOriginal<typeof UseContentCustomizationModule>()
   return {
     ...actual,
     useContentCustomization: () => customizationQuery,
@@ -82,8 +88,7 @@ vi.mock('../../forms/shells/submit/pipeline/prepare-serialized-content-form-writ
 }))
 
 vi.mock('../../forms/shells/edit/content-edit-persist.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../forms/shells/edit/content-edit-persist.lib')>()
+  const actual = await importOriginal<typeof ContentEditPersistLib>()
   return {
     ...actual,
     persistContentEditUpdate: vi.fn(async () => undefined),
@@ -104,10 +109,7 @@ vi.mock('../../forms/shells/session/armor-class-authoring-session', () => ({
 }))
 
 vi.mock('../../forms/shells/session/armor-class-authoring-session.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<
-      typeof import('../../forms/shells/session/armor-class-authoring-session.lib')
-    >()
+  const actual = await importOriginal<typeof ArmorClassAuthoringSessionLib>()
   return {
     ...actual,
     useArmorClassAuthoringSession: () => ({

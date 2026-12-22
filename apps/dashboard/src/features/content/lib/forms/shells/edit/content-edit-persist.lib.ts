@@ -56,7 +56,7 @@ export async function persistContentEditUpdate<
     media?: ContentMedia
   },
 >(input: ContentEditPersistInput<TEntity>): Promise<FieldValues> {
-  const { def, entity, campaignId, layoutCtx, wireInput, form, mutation, queryClient } = input
+  const { def, campaignId, layoutCtx, wireInput, form, mutation, queryClient } = input
 
   let saved: unknown
   try {
@@ -69,7 +69,7 @@ export async function persistContentEditUpdate<
     throw new Error(CONTENT_MEDIA_STALE_FORM_MESSAGE, { cause: error })
   }
 
-  const savedRecord = saved as typeof entity & { media?: ContentMedia }
+  const savedRecord = saved as TEntity & { media?: ContentMedia }
   queryClient.setQueryData(def.queryKey(campaignId), (current: unknown) =>
     replaceCachedContentListEntity(current, savedRecord),
   )

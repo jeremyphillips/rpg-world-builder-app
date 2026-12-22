@@ -31,3 +31,10 @@ export {
   MasterDetailDeleteDialog,
   type MasterDetailDeleteDialogProps,
 } from './editor/master-detail-delete-dialog'
+
+export { adaptMasterDetailAcquisition } from './list/adapt-master-detail-acquisition'
+
+export {
+  MasterDetailStagedAccessDialog,
+  type MasterDetailStagedAccessDialogProps,
+} from './editor/master-detail-staged-access-dialog'

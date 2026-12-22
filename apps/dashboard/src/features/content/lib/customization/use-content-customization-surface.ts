@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 
 import type { ContentCustomizationSummary, ContentUsageBlocker } from '@rpg/contracts'
 import { useState } from 'react'
@@ -78,71 +78,34 @@ export function useContentCustomizationSurface({
 
   const handleResetConfirm = useCallback(() => {
     settleHandledRef.current = null
-    resetMutation.mutate({
-      entity: { id: entity.id, name: entity.name },
-      overlayVersion,
-    })
-  }, [entity.id, entity.name, overlayVersion, resetMutation])
+    resetMutation.mutate(
+      {
+        entity: { id: entity.id, name: entity.name },
+        overlayVersion,
+      },
+      {
+        onSettled: (data, error) => {
+          setResetDialogOpen(false)
+          if (error || !data) return
 
-  const wasDrawerOpenRef = useRef(false)
+          if (data.status === 'reset_blocked') {
+            setResetBlocked(true)
+            setResetBlockers(data.blockers)
+            return
+          }
 
-  useEffect(() => {
-    if (drawerOpen && !wasDrawerOpenRef.current) {
-      setPostResetBlockers(undefined)
-      setResetBlocked(false)
-      setResetBlockers([])
-      setResetDialogOpen(false)
-    }
-    if (!drawerOpen) {
-      setPostResetBlockers(undefined)
-      setResetBlocked(false)
-      setResetBlockers([])
-      setResetDialogOpen(false)
-    }
-    wasDrawerOpenRef.current = drawerOpen
-  }, [drawerOpen])
+          onResetSuccess?.(data.entity)
 
-  useEffect(() => {
-    if (resetMutation.isPending) return
+          if (data.postResetReferences.length > 0) {
+            setPostResetBlockers(data.postResetReferences)
+            return
+          }
 
-    const mutationId = [
-      resetMutation.status,
-      resetMutation.submittedAt ?? 0,
-      resetMutation.data?.status ?? 'none',
-    ].join(':')
-    if (settleHandledRef.current === mutationId) return
-
-    if (resetMutation.isError || resetMutation.isSuccess) {
-      settleHandledRef.current = mutationId
-      setResetDialogOpen(false)
-    }
-
-    if (!resetMutation.isSuccess || !resetMutation.data) return
-
-    if (resetMutation.data.status === 'reset_blocked') {
-      setResetBlocked(true)
-      setResetBlockers(resetMutation.data.blockers)
-      return
-    }
-
-    onResetSuccess?.(resetMutation.data.entity)
-
-    if (resetMutation.data.postResetReferences.length > 0) {
-      setPostResetBlockers(resetMutation.data.postResetReferences)
-      return
-    }
-
-    onDrawerClose?.()
-  }, [
-    onDrawerClose,
-    onResetSuccess,
-    resetMutation.data,
-    resetMutation.isError,
-    resetMutation.isPending,
-    resetMutation.isSuccess,
-    resetMutation.status,
-    resetMutation.submittedAt,
-  ])
+          onDrawerClose?.()
+        },
+      },
+    )
+  }, [entity.id, entity.name, onDrawerClose, onResetSuccess, overlayVersion, resetMutation])
 
   return {
     showSurface,

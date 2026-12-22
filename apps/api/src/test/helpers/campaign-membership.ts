@@ -1,3 +1,4 @@
+import type { CampaignRole } from '@rpg/contracts'
 import type { Express } from 'express'
 import type { Agent } from 'supertest'
 
@@ -38,4 +39,51 @@ export async function registerCampaignMember(
   })
 
   return { agent, csrfToken, userId }
+}
+
+/** Integration tests: insert a membership row without registering a user via HTTP. */
+export async function seedCampaignMembership({
+  campaignId,
+  userId,
+  campaignRole,
+  controlledCharacterId = null,
+  invitedAt = new Date(),
+  joinedAt = new Date(),
+}: {
+  campaignId: string
+  userId: string
+  campaignRole: CampaignRole
+  controlledCharacterId?: string | null
+  invitedAt?: Date
+  joinedAt?: Date | null
+}) {
+  return CampaignMembershipModel.create({
+    campaignId,
+    userId,
+    campaignRole,
+    controlledCharacterId,
+    invitedAt,
+    joinedAt,
+  })
+}
+
+export async function findCampaignMembershipLean(filter: { campaignId: string; userId: string }) {
+  return CampaignMembershipModel.findOne(filter).lean()
+}
+
+export async function findCampaignMembershipLeanById(membershipId: string) {
+  return CampaignMembershipModel.findById(membershipId).lean()
+}
+
+export async function countCampaignMembershipDocuments(
+  filter: Record<string, unknown>,
+): Promise<number> {
+  return CampaignMembershipModel.countDocuments(filter)
+}
+
+export async function updateCampaignMembershipForTests(
+  filter: Record<string, unknown>,
+  update: Record<string, unknown>,
+) {
+  return CampaignMembershipModel.updateOne(filter, update)
 }

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 
 import type { ContentTypeKey } from '@rpg/contracts'
 
@@ -14,17 +14,10 @@ import {
 import { ContentCustomizationDrawerHost } from './content-customization-drawer-host'
 import { resolveOverlayContentFormDef } from './resolve-overlay-content-form-def.lib'
 
-type ContentDetailCustomizationContextValue = {
-  leadingActions: ReactNode
-}
-
-const ContentDetailCustomizationContext = createContext<ContentDetailCustomizationContextValue>({
-  leadingActions: null,
-})
-
-export function useContentDetailCustomizationActions(): ReactNode {
-  return useContext(ContentDetailCustomizationContext).leadingActions
-}
+import {
+  ContentDetailCustomizationContext,
+  type ContentDetailCustomizationContextValue,
+} from './content-detail-customization.context'
 
 type ContentDetailCustomizationProviderProps = {
   contentTypeKey: ContentTypeKey

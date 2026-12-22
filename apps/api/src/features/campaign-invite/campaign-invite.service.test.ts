@@ -2,7 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import * as mongoTransaction from '../../lib/mongo-transaction'
 import { CampaignInviteModel } from './campaign-invite.model'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
+import {
+  countCampaignMembershipDocuments,
+  findCampaignMembershipLean,
+  seedCampaignMembership,
+} from '../../test/helpers/campaign-membership'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { makeTestUser } from '../../test/fixtures/users'
 import { useIntegrationDb } from '../../test/setup/integration-db'
@@ -65,13 +69,11 @@ describe('campaign invite service', () => {
     const player = await makeTestUser({ email: 'player@example.com' })
     const { id: campaignId, owner } = await makeTestCampaign()
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
       controlledCharacterId: 'char-1',
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     await expect(
@@ -90,13 +92,10 @@ describe('campaign invite service', () => {
     const player = await makeTestUser({ email: 'player@example.com' })
     const { id: campaignId, owner } = await makeTestCampaign()
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     const expiredInvite = await createInviteRecord({
@@ -128,13 +127,10 @@ describe('campaign invite service', () => {
     const player = await makeTestUser({ email: 'player@example.com' })
     const { id: campaignId, owner } = await makeTestCampaign()
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     await createInviteRecord({
@@ -278,7 +274,7 @@ describe('campaign invite service', () => {
     })
     expect(accepted).toMatchObject({ inviteId: invite.id, campaignId })
 
-    const membership = await CampaignMembershipModel.findOne({ campaignId, userId: player.id })
+    const membership = await findCampaignMembershipLean({ campaignId, userId: player.id })
     expect(membership).toMatchObject({
       campaignRole: 'pc',
       controlledCharacterId: null,
@@ -463,7 +459,7 @@ describe('campaign invite service', () => {
     const invite = await CampaignInviteModel.findOne({ campaignId, normalizedEmail: player.email })
     expect(invite?.status).toBe('pending')
 
-    const membershipCount = await CampaignMembershipModel.countDocuments({
+    const membershipCount = await countCampaignMembershipDocuments({
       campaignId,
       userId: player.id,
     })

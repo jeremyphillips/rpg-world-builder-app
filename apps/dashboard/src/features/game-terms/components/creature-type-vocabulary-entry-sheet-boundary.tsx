@@ -4,10 +4,9 @@ import { useFormContext } from 'react-hook-form'
 import { FormSessionBaselineProvider, useSchemaFormBaseline } from '@rpg/ui/form'
 import type { FormItem } from '@rpg/ui/form'
 
-import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary/lib/creature-type-vocabulary-entry-form.lib'
+import type { CreatureTypeVocabularyEntrySheetFormValues } from '@/features/vocabulary'
 
 import { CreatureTypeSheetCommandsBridge } from './creature-type-sheet-commands-bridge'
-import type { MutableRefObject } from 'react'
 
 import type {
   CreatureTypeSheetFormCommands,
@@ -18,15 +17,13 @@ function CreatureTypeVocabularyEntrySheetBoundaryInner({
   baseline,
   fields,
   seedDefaults,
-  commandsRef,
-  onCommandsGenerationChange,
+  onCommandsChange,
   children,
 }: {
   baseline: DefaultValues<CreatureTypeVocabularyEntrySheetFormValues>
   fields: FormItem[]
   seedDefaults: CreatureTypeSheetSeedDefaults | undefined
-  commandsRef: MutableRefObject<CreatureTypeSheetFormCommands | undefined>
-  onCommandsGenerationChange?: () => void
+  onCommandsChange?: (commands: CreatureTypeSheetFormCommands | undefined) => void
   children: ReactNode
 }) {
   const form = useFormContext<CreatureTypeVocabularyEntrySheetFormValues>()
@@ -40,8 +37,7 @@ function CreatureTypeVocabularyEntrySheetBoundaryInner({
     <FormSessionBaselineProvider value={session}>
       <CreatureTypeSheetCommandsBridge
         seedDefaults={seedDefaults}
-        commandsRef={commandsRef}
-        onCommandsGenerationChange={onCommandsGenerationChange}
+        onCommandsChange={onCommandsChange}
       />
       {children}
     </FormSessionBaselineProvider>
@@ -53,16 +49,14 @@ export function CreatureTypeVocabularyEntrySheetBoundary({
   baseline,
   fields,
   seedDefaults,
-  commandsRef,
-  onCommandsGenerationChange,
+  onCommandsChange,
   children,
 }: {
   enabled: boolean
   baseline: DefaultValues<CreatureTypeVocabularyEntrySheetFormValues>
   fields: FormItem[]
   seedDefaults: CreatureTypeSheetSeedDefaults | undefined
-  commandsRef: MutableRefObject<CreatureTypeSheetFormCommands | undefined>
-  onCommandsGenerationChange?: () => void
+  onCommandsChange?: (commands: CreatureTypeSheetFormCommands | undefined) => void
   children: ReactNode
 }) {
   if (!enabled) return <>{children}</>
@@ -72,8 +66,7 @@ export function CreatureTypeVocabularyEntrySheetBoundary({
       baseline={baseline}
       fields={fields}
       seedDefaults={seedDefaults}
-      commandsRef={commandsRef}
-      onCommandsGenerationChange={onCommandsGenerationChange}
+      onCommandsChange={onCommandsChange}
     >
       {children}
     </CreatureTypeVocabularyEntrySheetBoundaryInner>

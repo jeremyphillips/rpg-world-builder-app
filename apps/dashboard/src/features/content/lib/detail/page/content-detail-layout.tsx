@@ -17,7 +17,7 @@ import { getContentTypeItemLabel } from '@/features/content/lib/content-type-lab
 
 import { ContentMediaFallback, ContentMediaImage } from './content-media-image'
 import { ContentDetailEditAction } from './content-detail-edit-action'
-import { useContentDetailCustomizationActions } from '../../customization/content-detail-customization-context'
+import { useContentDetailCustomizationActions } from '../../customization/content-detail-customization-actions.hook'
 import { ContentDetailStatRows } from './content-detail-stat-rows'
 import { DEFAULT_HERO_STAT_ROW_COLUMN_COUNT } from './partition-hero-stat-row-groups.lib'
 import type { ContentStatRowData } from '../metadata/content-stat-rows'

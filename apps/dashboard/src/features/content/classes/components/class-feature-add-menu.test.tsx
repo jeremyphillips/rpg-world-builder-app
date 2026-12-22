@@ -4,7 +4,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, vi } from 'vitest'
 
-import { adaptMasterDetailAcquisition } from '@/features/content/components/master-detail/list/adapt-master-detail-acquisition'
+import { adaptMasterDetailAcquisition } from '@/features/content/components/master-detail'
 import { expectPlainDisplayCopy } from '@/test/expect-plain-display-copy'
 
 import type { FeatureRowForm } from '../lib/class-feature-form-fields'

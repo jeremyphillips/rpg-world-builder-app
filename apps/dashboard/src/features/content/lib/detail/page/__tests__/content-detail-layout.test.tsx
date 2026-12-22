@@ -10,13 +10,13 @@ vi.mock('@/features/campaign', () => ({
   useCanManageCampaign: vi.fn(),
 }))
 
-vi.mock('../../../customization/content-detail-customization-context', () => ({
+vi.mock('../../../customization/content-detail-customization-actions.hook', () => ({
   useContentDetailCustomizationActions: vi.fn(() => null),
 }))
 
 import { useCanManageCampaign } from '@/features/campaign'
 
-import { useContentDetailCustomizationActions } from '../../../customization/content-detail-customization-context'
+import { useContentDetailCustomizationActions } from '../../../customization/content-detail-customization-actions.hook'
 import { ContentDetailLayout } from '../content-detail-layout'
 
 const useCanManageCampaignMock = vi.mocked(useCanManageCampaign)

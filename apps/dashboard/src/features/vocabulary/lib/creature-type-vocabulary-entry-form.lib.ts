@@ -9,7 +9,7 @@ import {
 } from '@rpg/contracts'
 import { z } from 'zod'
 
-import { buildFormSaveLifecyclePathDivergenceReport } from '@/features/content/lib/forms/save-diagnostics/form-save-lifecycle-divergence.lib'
+import { buildFormSaveLifecyclePathDivergenceReport } from '@/features/content'
 import type { FormItem } from '@rpg/ui/form'
 import { areFormValuesEqual } from '@rpg/ui/form'
 

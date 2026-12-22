@@ -28,3 +28,4 @@ export {
 } from './lib/build-character-card-summary-dto.lib'
 export { updateCharacterMediaRecord } from './lib/update-character-media.lib'
 export { resolveCharacterDisplayImagesByRoleForRecord } from './lib/resolve-character-display-image.lib'
+export { loadCampaignCharacterBuildCatalog } from './lib/load-campaign-character-build-catalog.lib'

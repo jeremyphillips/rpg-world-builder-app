@@ -9,6 +9,7 @@ import {
   type ContentMedia,
   isContentTypeMediaEnabled,
   type ContentTypeKey,
+  type ContentCustomizationSummary,
   CATALOG_LAYER_TERM,
 } from '@rpg/contracts'
 import { dataTableColumnMeta, dataTableWidthMeta, SortableHeader } from '@rpg/ui'
@@ -41,7 +42,7 @@ export type ContentBase = {
   catalogLayer: CatalogLayer
   status: ContentStatus
   media?: ContentMedia
-  customization?: import('@rpg/contracts').ContentCustomizationSummary
+  customization?: ContentCustomizationSummary
 }
 
 export type ContentTableOptions<T> = {

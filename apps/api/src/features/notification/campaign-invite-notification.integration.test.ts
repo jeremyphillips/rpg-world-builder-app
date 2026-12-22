@@ -12,7 +12,7 @@ import { acceptCampaignInvite, revokeCampaignInvite, sendCampaignInvite } from '
 import { createInviteRecord } from '../campaign-invite'
 import { computeInviteExpiresAt } from '../campaign-invite'
 import { generateInviteToken, hashInviteToken } from '../campaign-invite'
-import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
+import { findFirstInviteLeanByCampaignAndEmail, patchInviteByIdForTest } from '../campaign-invite'
 import {
   campaignInviteDedupeKey,
   campaignInviteInviteeLifecycleDedupeKey,
@@ -43,21 +43,22 @@ describe('campaign invite notification integration', () => {
       provider,
     })
 
-    const invite = await CampaignInviteModel.findOne({
+    const inviteRecord = await findFirstInviteLeanByCampaignAndEmail(
       campaignId,
-      normalizedEmail: 'notify-player@example.com',
-    })
-    expect(invite).toBeTruthy()
+      'notify-player@example.com',
+    )
+    expect(inviteRecord).toBeTruthy()
+    const inviteId = String(inviteRecord!._id)
 
     await vi.waitFor(async () => {
       const notification = await findNotificationByDedupeKey({
         recipientUserId: player.id,
-        dedupeKey: campaignInviteInviteeLifecycleDedupeKey(invite!.id),
+        dedupeKey: campaignInviteInviteeLifecycleDedupeKey(inviteId),
       })
       expect(notification).toMatchObject({
         type: 'campaign.invite.received',
         title: 'Campaign invitation',
-        action: { kind: 'campaign_invite_review', inviteId: invite!.id },
+        action: { kind: 'campaign_invite_review', inviteId },
       })
     })
   })
@@ -97,7 +98,7 @@ describe('campaign invite notification integration', () => {
       expiresAt: computeInviteExpiresAt(),
       invitedByUserId: owner.id,
     })
-    await CampaignInviteModel.findByIdAndUpdate(invite.id, { deliveryStatus: 'sent' })
+    await patchInviteByIdForTest(invite.id, { deliveryStatus: 'sent' })
 
     await acceptCampaignInvite({
       rawToken,

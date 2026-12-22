@@ -10,28 +10,26 @@ import type {
   Spell,
   SystemRulesetId,
 } from '@rpg/contracts'
-import { resolveClassesListForCampaign } from '../../content/classes/derive-classes-catalog'
-import { resolveSubclassClassListSlice } from '../../content/classes/resolve-subclass-class-list-slice'
-import { equipmentContentConfig } from '../../content/equipment/equipment.config'
-import { featContentConfig } from '../../content/feats/feats.config'
-import type { ContentTypeConfig } from '../../content/lib/content-type-config'
-import { organizationContentConfig } from '../../content/organizations/organizations.config'
-import {
-  resolveCatalogForCampaign,
-  resolveContentListForCampaign,
-} from '../../content/content.service'
-import { attachCampaignAccessForTargetType } from '../../content/lib/content-campaign-access.service'
+import type { ContentTypeConfig } from '../../content'
 import {
   applyCatalogListFilter,
+  attachCampaignAccessForTargetType,
+  equipmentContentConfig,
+  featContentConfig,
+  organizationContentConfig,
+  projectContentReadModel,
+  resolveCatalogForCampaign,
+  resolveClassesListForCampaign,
+  resolveContentListForCampaign,
+  resolveSubclassClassListSlice,
+  skillProficiencyContentConfig,
+  speciesContentConfig,
+  spellContentConfig,
+  subclassContentConfig,
   type CatalogListFilter,
-} from '../../content/lib/apply-catalog-list-filter'
-import type { CatalogMembershipFilterInput } from '../../content/lib/filter-catalog-for-viewer'
-import { skillProficiencyContentConfig } from '../../content/skill-proficiencies/skill-proficiencies.config'
-import { speciesContentConfig } from '../../content/species/species.config'
-import { spellContentConfig } from '../../content/spells/spells.config'
-import { subclassContentConfig } from '../../content/subclasses/subclasses.config'
+  type CatalogMembershipFilterInput,
+} from '../../content'
 import { listRulesetLanguageOptions } from '../../ruleset'
-import { projectContentReadModel } from '../../content/lib/project-content-read-model'
 
 type CampaignCatalogContentType =
   | 'species'

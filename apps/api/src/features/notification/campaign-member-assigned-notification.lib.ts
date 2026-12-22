@@ -1,4 +1,4 @@
-import { listManagerUserIdsForCampaign } from '../campaign/membership/campaign-membership.repository'
+import { listManagerUserIdsForCampaign } from '../campaign'
 import { findCampaignById } from '../campaign'
 import { findSessionUserById } from '../user'
 import { campaignMemberAssignedDedupeKey } from './notification-dedupe-keys'
