@@ -4,10 +4,13 @@ import {
   abilitySchema,
   addCustomRefinementIssue,
   campaignLevelSchema,
+  fieldValidationMessages,
+  levelValidationMessages,
   MAX_CHARACTER_LEVEL,
 } from '@rpg/contracts'
 import type { RefinementCtx } from 'zod'
 
+import { MINIMUM_SCORE_FIELD_LABEL, MIN_LEVEL_FIELD_LABEL } from './requirement-editor-constants'
 import {
   prerequisiteEditorSchema,
   type PrerequisiteEditorValue,
@@ -15,6 +18,59 @@ import {
 } from './requirement-editor-form-schema'
 import { isRequirementLeafForm } from './requirement-editor-form-values'
 import { requirementEditorValidationMessages } from './requirement-editor-form-messages'
+
+function isMissingNumericOperand(value: unknown): boolean {
+  return value === '' || value === undefined || value === null
+}
+
+function resolveMinLevelValidationMessage(level: unknown, maxLevel: number): string | null {
+  if (isMissingNumericOperand(level)) {
+    return requirementEditorValidationMessages.minLevelRequired()
+  }
+
+  const numeric = typeof level === 'number' ? level : Number(level)
+  if (Number.isNaN(numeric)) {
+    return fieldValidationMessages.invalidNumber()
+  }
+
+  const parsed = campaignLevelSchema(maxLevel).safeParse(numeric)
+  if (parsed.success) {
+    return null
+  }
+
+  const issue = parsed.error.issues[0]
+  if (issue?.code === 'too_small') {
+    return fieldValidationMessages.minNumber({ label: MIN_LEVEL_FIELD_LABEL, min: 1 })
+  }
+  if (issue?.code === 'too_big') {
+    if (maxLevel !== MAX_CHARACTER_LEVEL) {
+      return levelValidationMessages.overCampaignMax({ maxLevel })
+    }
+    return fieldValidationMessages.maxNumber({ label: MIN_LEVEL_FIELD_LABEL, max: maxLevel })
+  }
+  return fieldValidationMessages.integer({ label: MIN_LEVEL_FIELD_LABEL })
+}
+
+function resolveAbilityMinimumValidationMessage(minimum: unknown): string | null {
+  if (isMissingNumericOperand(minimum)) {
+    return fieldValidationMessages.requiredText({ label: MINIMUM_SCORE_FIELD_LABEL })
+  }
+
+  const numeric = typeof minimum === 'number' ? minimum : Number(minimum)
+  if (Number.isNaN(numeric)) {
+    return fieldValidationMessages.invalidNumber()
+  }
+  if (!Number.isInteger(numeric)) {
+    return fieldValidationMessages.integer({ label: MINIMUM_SCORE_FIELD_LABEL })
+  }
+  if (numeric < ABILITY_SCORE_MIN || numeric > ABILITY_SCORE_MAX) {
+    return requirementEditorValidationMessages.abilityMinimumRange({
+      min: ABILITY_SCORE_MIN,
+      max: ABILITY_SCORE_MAX,
+    })
+  }
+  return null
+}
 
 function addCustomIssue(ctx: RefinementCtx, path: (string | number)[], message: string): void {
   addCustomRefinementIssue(ctx, message, path)
@@ -39,15 +95,13 @@ function validateLeaf(
   }
 
   switch (leaf.type) {
-    case 'minLevel':
-      if (!campaignLevelSchema(maxLevel).safeParse(leaf.level).success) {
-        addCustomIssue(
-          ctx,
-          [...path, 'level'],
-          requirementEditorValidationMessages.minLevelRequired(),
-        )
+    case 'minLevel': {
+      const levelMessage = resolveMinLevelValidationMessage(leaf.level, maxLevel)
+      if (levelMessage) {
+        addCustomIssue(ctx, [...path, 'level'], levelMessage)
       }
       return
+    }
     case 'abilityMinimum':
       if (!abilitySchema.safeParse(leaf.ability).success) {
         addCustomIssue(
@@ -56,15 +110,11 @@ function validateLeaf(
           requirementEditorValidationMessages.abilityRequired(),
         )
       }
-      if (leaf.minimum < ABILITY_SCORE_MIN || leaf.minimum > ABILITY_SCORE_MAX) {
-        addCustomIssue(
-          ctx,
-          [...path, 'minimum'],
-          requirementEditorValidationMessages.abilityMinimumRange({
-            min: ABILITY_SCORE_MIN,
-            max: ABILITY_SCORE_MAX,
-          }),
-        )
+      {
+        const minimumMessage = resolveAbilityMinimumValidationMessage(leaf.minimum)
+        if (minimumMessage) {
+          addCustomIssue(ctx, [...path, 'minimum'], minimumMessage)
+        }
       }
       return
     case 'spellcasting':

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { formatFieldMessage, fieldValidationMessages } from '@rpg/contracts'
 import { describe, expect, it, vi } from 'vitest'
 
 import { AbilityScoreNumeric } from './ability-score-numeric'
@@ -38,6 +39,21 @@ describe('AbilityScoreNumeric', () => {
     expect(onCommit).toHaveBeenCalledWith(12)
   })
 
+  it('calls onCommit exactly once when Enter blurs the field', async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={onCommit} />)
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const input = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(input)
+    await user.type(input, '12')
+    await user.keyboard('{Enter}')
+
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit).toHaveBeenCalledWith(12)
+  })
+
   it('reverts on Escape without onCommit', async () => {
     const user = userEvent.setup()
     const onCommit = vi.fn()
@@ -51,6 +67,29 @@ describe('AbilityScoreNumeric', () => {
 
     expect(onCommit).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('10')
+  })
+
+  it('rejects a blank draft with required copy when not clearable on blur', async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={onCommit} />)
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const input = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(input)
+    await user.tab()
+
+    expect(onCommit).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('')
+    expect(
+      screen.getByText(
+        formatFieldMessage(fieldValidationMessages.requiredText({ label: 'Strength score' })),
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
   })
 
   it('commits null when clearable and the field is emptied on blur', async () => {
@@ -75,7 +114,7 @@ describe('AbilityScoreNumeric', () => {
     expect(onCommit).toHaveBeenCalledWith(null)
   })
 
-  it('reverts a non-integer draft on blur', async () => {
+  it('keeps a non-integer draft visible with feedback on blur', async () => {
     const user = userEvent.setup()
     const onCommit = vi.fn()
     render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={onCommit} />)
@@ -83,11 +122,78 @@ describe('AbilityScoreNumeric', () => {
     await user.click(screen.getByRole('button', { name: 'Strength score' }))
     const input = screen.getByRole('textbox', { name: 'Strength score' })
     await user.clear(input)
-    await user.type(input, '1a2')
+    await user.type(input, '10.5')
     await user.tab()
 
     expect(onCommit).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('10')
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('10.5')
+    expect(
+      screen.getByText(
+        formatFieldMessage(fieldValidationMessages.integer({ label: 'Strength score' })),
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('keeps an out-of-range draft visible with feedback on blur', async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={onCommit} />)
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const input = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(input)
+    await user.type(input, '9999')
+    await user.tab()
+
+    expect(onCommit).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveTextContent('9999')
+    expect(
+      screen.getByText(
+        formatFieldMessage(fieldValidationMessages.maxNumber({ label: 'Strength score', max: 30 })),
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+  })
+
+  it('clears the error and commits after a valid correction', async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={onCommit} />)
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const input = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(input)
+    await user.type(input, '9999')
+    await user.tab()
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const corrected = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(corrected)
+    await user.type(corrected, '14')
+    await user.tab()
+
+    expect(onCommit).toHaveBeenCalledWith(14)
+    expect(
+      screen.queryByText(
+        formatFieldMessage(fieldValidationMessages.maxNumber({ label: 'Strength score', max: 30 })),
+      ),
+    ).not.toBeInTheDocument()
+  })
+
+  it('retains the committed modifier while a draft is rejected', async () => {
+    const user = userEvent.setup()
+    render(<AbilityScoreNumeric ability="str" value={10} min={1} max={30} onCommit={vi.fn()} />)
+
+    await user.click(screen.getByRole('button', { name: 'Strength score' }))
+    const input = screen.getByRole('textbox', { name: 'Strength score' })
+    await user.clear(input)
+    await user.type(input, '9999')
+    await user.tab()
+
+    expect(screen.getByText('+0')).toBeInTheDocument()
   })
 
   it('steps an out-of-range value toward the max without disabling decrease', async () => {

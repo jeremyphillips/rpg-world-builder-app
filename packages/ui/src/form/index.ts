@@ -652,3 +652,9 @@ export {
 } from './session/form-session-baseline.client'
 
 export { disableFormItems } from './config/disable-form-items.lib'
+export { createMemoizedFormEvaluator } from './lifecycle/memoized-form-evaluator.lib'
+export {
+  FieldCommitSchedulerProvider,
+  useFieldCommitScheduler,
+} from './session/field-commit-scheduler.context'
+export { useProgressiveFieldBinding } from './session/use-progressive-field-binding.client'

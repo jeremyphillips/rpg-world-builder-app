@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { Ability, CampaignCharacterGetResponse } from '@rpg/contracts'
+import {
+  ABILITY_SCORE_MIN,
+  CHARACTER_ABILITY_SCORE_MAX,
+  type Ability,
+  type CampaignCharacterGetResponse,
+} from '@rpg/contracts'
 
 import type { CharacterDetailAbilityScoreEditor } from '@/features/character'
 
@@ -30,18 +35,36 @@ export function useCampaignCharacterAbilityScoreEditor(
   const [abilityScores, setAbilityScores] =
     useState<Partial<Record<Ability, number>>>(initialAbilityScores)
   const syncedInitialAbilityScoresRef = useRef(initialAbilityScores)
+  const syncedCharacterIdRef = useRef(characterId)
   const [pendingAbilities, setPendingAbilities] = useState<Set<Ability>>(() => new Set())
+  const [commitErrors, setCommitErrors] = useState<Partial<Record<Ability, string>>>({})
   const requestGenerationRef = useRef<Partial<Record<Ability, number>>>({})
 
   useEffect(() => {
     if (!characterId) {
       return
     }
-    if (areAbilityScoresEqual(initialAbilityScores, syncedInitialAbilityScoresRef.current)) {
+
+    const characterChanged = syncedCharacterIdRef.current !== characterId
+    const scoresChanged = !areAbilityScoresEqual(
+      initialAbilityScores,
+      syncedInitialAbilityScoresRef.current,
+    )
+
+    if (!characterChanged && !scoresChanged) {
       return
     }
-    syncedInitialAbilityScoresRef.current = initialAbilityScores
-    setAbilityScores(initialAbilityScores)
+
+    if (characterChanged) {
+      syncedCharacterIdRef.current = characterId
+    }
+    if (scoresChanged) {
+      syncedInitialAbilityScoresRef.current = initialAbilityScores
+      setAbilityScores(initialAbilityScores)
+    }
+
+    setCommitErrors({})
+    setPendingAbilities(() => new Set())
   }, [characterId, initialAbilityScores])
 
   const mutation = useMutation({
@@ -63,22 +86,37 @@ export function useCampaignCharacterAbilityScoreEditor(
   const onCommit = useCallback(
     async (ability: Ability, score: number) => {
       if (!campaignId || !characterId) return
+      if (score < ABILITY_SCORE_MIN || score > CHARACTER_ABILITY_SCORE_MAX) return
       if (abilityScores[ability] === score) return
 
       const generation = (requestGenerationRef.current[ability] ?? 0) + 1
       requestGenerationRef.current[ability] = generation
       const previousScore = abilityScores[ability]
 
+      setCommitErrors((current) => {
+        if (!current[ability]) return current
+        const next = { ...current }
+        delete next[ability]
+        return next
+      })
       setAbilityScores((current) => ({ ...current, [ability]: score }))
       setPendingAbilities((current) => new Set(current).add(ability))
 
       try {
         await mutation.mutateAsync({ ability, score, generation })
-      } catch {
+      } catch (error) {
+        const message =
+          error instanceof Error && error.message.length > 0
+            ? error.message
+            : 'Could not update ability score.'
         if (requestGenerationRef.current[ability] === generation) {
           setAbilityScores((current) => ({
             ...current,
             [ability]: previousScore,
+          }))
+          setCommitErrors((current) => ({
+            ...current,
+            [ability]: message,
           }))
         }
       } finally {
@@ -97,6 +135,8 @@ export function useCampaignCharacterAbilityScoreEditor(
     [pendingAbilities],
   )
 
+  const getCommitError = useCallback((ability: Ability) => commitErrors[ability], [commitErrors])
+
   if (!campaignId || !characterId) {
     return undefined
   }
@@ -105,5 +145,6 @@ export function useCampaignCharacterAbilityScoreEditor(
     abilityScores,
     onCommit,
     isAbilityPending,
+    getCommitError,
   }
 }

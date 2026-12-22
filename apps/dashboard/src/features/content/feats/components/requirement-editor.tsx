@@ -1,10 +1,12 @@
-import { Fragment, useCallback, useEffect } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
 import {
   useController,
   useFieldArray,
   useFormContext,
   useFormState,
   useWatch,
+  type ControllerRenderProps,
+  type FieldValues,
 } from 'react-hook-form'
 import {
   ActionButton,
@@ -36,6 +38,8 @@ import {
   resolveFieldErrorMessage,
   resolveFirstFieldErrorMessage,
   resolveNestedFieldErrorMessage,
+  useProgressiveFieldBinding,
+  type FieldConfig,
 } from '@rpg/ui/form'
 import { ABILITY_SCORE_MAX, ABILITY_SCORE_MIN, MAX_CHARACTER_LEVEL } from '@rpg/contracts'
 
@@ -117,6 +121,59 @@ function parseNumberInput(raw: string): number | '' {
   return Number.isNaN(parsed) ? '' : parsed
 }
 
+function useOperandEscapeRestore<TFieldValues extends FieldValues>(
+  field: ControllerRenderProps<TFieldValues>,
+  progressiveField: ControllerRenderProps<TFieldValues>,
+) {
+  const committedRef = useRef(field.value)
+  const skipBlurCommitRef = useRef(false)
+
+  return {
+    onFocus: () => {
+      committedRef.current = field.value
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      skipBlurCommitRef.current = true
+      progressiveField.onChange(committedRef.current)
+      event.currentTarget.blur()
+    },
+    onBlur: () => {
+      if (skipBlurCommitRef.current) {
+        skipBlurCommitRef.current = false
+        field.onBlur()
+        return
+      }
+      progressiveField.onBlur()
+    },
+  }
+}
+
+function useRequirementProgressiveNumberField<TFieldValues extends FieldValues>(
+  fieldPath: string,
+  fieldName: string,
+  label: string,
+  field: ControllerRenderProps<TFieldValues>,
+) {
+  const renderConfig = useMemo(
+    () =>
+      ({
+        type: 'number',
+        name: fieldName,
+        label,
+      }) satisfies FieldConfig,
+    [fieldName, label],
+  )
+
+  return useProgressiveFieldBinding({
+    field,
+    renderConfig,
+    fullName: fieldPath,
+    boundPaths: [fieldPath],
+  })
+}
+
 function sentenceSelectValue(value: unknown): string | undefined {
   if (value === undefined || value === null || value === '') return undefined
   return String(value)
@@ -159,6 +216,13 @@ function MinLevelSegments({ idPrefix, leafPath, maxCharacterLevel, size }: MinLe
     name: levelPath,
   })
   const levelValidation = useRequirementFieldValidation(levelPath, levelFieldState.error?.message)
+  const progressiveLevelField = useRequirementProgressiveNumberField(
+    levelPath,
+    'level',
+    MIN_LEVEL_FIELD_LABEL,
+    levelField,
+  )
+  const levelOperandHandlers = useOperandEscapeRestore(levelField, progressiveLevelField)
 
   return (
     <>
@@ -183,8 +247,14 @@ function MinLevelSegments({ idPrefix, leafPath, maxCharacterLevel, size }: MinLe
             size={size}
             className={fieldWidthVariants({ width: 'xs' })}
             value={levelField.value ?? ''}
-            onChange={(event) => levelField.onChange(parseNumberInput(event.target.value))}
-            onBlur={levelField.onBlur}
+            onChange={(event) =>
+              progressiveLevelField.onChange(parseNumberInput(event.target.value))
+            }
+            onFocus={levelOperandHandlers.onFocus}
+            onKeyDown={levelOperandHandlers.onKeyDown}
+            onBlur={levelOperandHandlers.onBlur}
+            aria-invalid={levelValidation.invalid || undefined}
+            aria-describedby={levelValidation.describedBy}
           />
         </Field.Control>
         <Field.Error />
@@ -216,6 +286,13 @@ function AbilityMinimumSegments({ idPrefix, leafPath, size }: AbilityMinimumSegm
     minimumPath,
     minimumFieldState.error?.message,
   )
+  const progressiveMinimumField = useRequirementProgressiveNumberField(
+    minimumPath,
+    'minimum',
+    MINIMUM_SCORE_FIELD_LABEL,
+    minimumField,
+  )
+  const minimumOperandHandlers = useOperandEscapeRestore(minimumField, progressiveMinimumField)
 
   return (
     <>
@@ -277,8 +354,14 @@ function AbilityMinimumSegments({ idPrefix, leafPath, size }: AbilityMinimumSegm
             size={size}
             className={fieldWidthVariants({ width: 'xs' })}
             value={minimumField.value ?? ''}
-            onChange={(event) => minimumField.onChange(parseNumberInput(event.target.value))}
-            onBlur={minimumField.onBlur}
+            onChange={(event) =>
+              progressiveMinimumField.onChange(parseNumberInput(event.target.value))
+            }
+            onFocus={minimumOperandHandlers.onFocus}
+            onKeyDown={minimumOperandHandlers.onKeyDown}
+            onBlur={minimumOperandHandlers.onBlur}
+            aria-invalid={minimumValidation.invalid || undefined}
+            aria-describedby={minimumValidation.describedBy}
           />
         </Field.Control>
         <Field.Error />

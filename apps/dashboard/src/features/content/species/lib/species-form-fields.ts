@@ -53,7 +53,10 @@ import {
   MULTICLASSING_FIELD_PREFIX,
   speciesLevelLimitsFields,
 } from './species-rules-form-fields'
-import { heritageDraftFormSchema, heritageFormSchema } from './species-heritage-form-fields'
+import {
+  createHeritageDraftFormSchema,
+  createHeritageFormSchema,
+} from './species-heritage-form-fields'
 import { speciesCharacterCreationFormSchema } from './species-rules-form-fields'
 import { refineSpeciesCharacterCreationForm } from './species-rules-form-values'
 import {
@@ -62,7 +65,11 @@ import {
   movementWithHoverGroup,
   refineMovementRows,
 } from './species-movement-form-fields'
-import { traitRowDraftFormSchema, traitRowFormSchema } from './species-trait-form-schema'
+import {
+  createTraitRowDraftFormSchema,
+  createTraitRowFormSchema,
+} from './species-trait-form-schema'
+import { effectiveMaxFromCtx } from '../../lib/form-options/content-campaign-rules'
 import { heritageOptionItemFields, traitItemFields } from './species-trait-form-fields'
 
 /** Species form validation messages (tier 3 form overrides). */
@@ -85,6 +92,7 @@ export function createSpeciesFormSchema(
   formCtx: ContentFormCtx = {},
 ) {
   const allowedSet = new Set(allowedCreatureTypes)
+  const campaignMax = effectiveMaxFromCtx(formCtx)
 
   return z
     .object({
@@ -97,8 +105,8 @@ export function createSpeciesFormSchema(
       movement: z.array(movementRowFormSchema).min(1),
       hover: z.boolean().optional(),
       languageAffinities: z.array(z.string()).optional(),
-      traits: z.array(traitRowFormSchema),
-      heritage: heritageFormSchema.optional(),
+      traits: z.array(createTraitRowFormSchema(campaignMax)),
+      heritage: createHeritageFormSchema(campaignMax).optional(),
       characterCreation: speciesCharacterCreationFormSchema.optional(),
       culture: speciesCultureFormSchema.optional(),
     })
@@ -121,7 +129,8 @@ export function createSpeciesFormSchema(
     })
 }
 
-export function createSpeciesDraftFormSchema() {
+export function createSpeciesDraftFormSchema(formCtx: ContentFormCtx = {}) {
+  const campaignMax = effectiveMaxFromCtx(formCtx)
   return withManagedContentMediaFormSchema(
     z.object({
       name: z.string(),
@@ -132,8 +141,8 @@ export function createSpeciesDraftFormSchema() {
       movement: z.array(movementRowDraftFormSchema).default([]),
       hover: z.boolean().optional(),
       languageAffinities: z.array(z.string()).optional(),
-      traits: z.array(traitRowDraftFormSchema).default([]),
-      heritage: heritageDraftFormSchema.optional(),
+      traits: z.array(createTraitRowDraftFormSchema(campaignMax)).default([]),
+      heritage: createHeritageDraftFormSchema(campaignMax).optional(),
       characterCreation: speciesCharacterCreationFormSchema.optional(),
       culture: speciesCultureFormSchema.optional(),
     }),

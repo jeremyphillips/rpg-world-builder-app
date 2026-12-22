@@ -1,13 +1,23 @@
 /** @vitest-environment jsdom */
-import { contentGrantSchema, grantGroupsSchema, type ContentGrant } from '@rpg/contracts'
+import {
+  contentGrantSchema,
+  formatFieldMessage,
+  grantGroupsSchema,
+  levelValidationMessages,
+  type ContentGrant,
+} from '@rpg/contracts'
 import { TabbedForm } from '@rpg/ui/form'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
+import { makeContentFormCtx } from '../../fixtures/content-form-ctx'
 import { persistedGrantGroupField } from './persisted-grant-fields'
-import { persistedGrantGroupsFormSchema } from './persisted-grant-form-schema'
+import {
+  createPersistedGrantGroupsFormSchema,
+  persistedGrantGroupsFormSchema,
+} from './persisted-grant-form-schema'
 
 const limitedUse = {
   kind: 'uses',
@@ -238,11 +248,136 @@ it('edits a constrained language choice without changing its ID or neighboring f
   })
 })
 
+const extendedCampaignCtx = makeContentFormCtx({ campaignRules: { maxCharacterLevel: 25 } })
+
+function grantGroupFieldUnlockMax(ctx: typeof extendedCampaignCtx): number {
+  const field = persistedGrantGroupField(ctx)
+  const unlockGroup = field.fields.find(
+    (item) => 'kind' in item && item.kind === 'group' && item.name === 'unlock',
+  )
+  if (!unlockGroup || unlockGroup.kind !== 'group') {
+    throw new Error('Missing unlock group')
+  }
+  const levelField = unlockGroup.fields.find(
+    (item) => 'type' in item && item.type === 'number' && item.name === 'unlock.level',
+  )
+  if (!levelField || !('max' in levelField)) {
+    throw new Error('Missing unlock level field')
+  }
+  return levelField.max as number
+}
+
+it('suggests the next unlock above 20 when the campaign cap allows it', () => {
+  const field = persistedGrantGroupField(extendedCampaignCtx)
+  const menu = field.addAction?.menu
+  if (!menu?.resolveItems) throw new Error('Missing grant group menu resolver')
+  const occupied: { unlock?: { level: number }; grants: { id: string }[] }[] = [
+    { grants: [{ id: 'default' }] },
+    ...Array.from({ length: 20 }, (_, index) => ({
+      unlock: { level: index + 1 },
+      grants: [{ id: `level-${index + 1}` }],
+    })),
+  ]
+  const items = menu.resolveItems({}, occupied)
+  const appendDefaults = items[0]?.appendDefaults
+  expect(typeof appendDefaults).toBe('object')
+  expect(appendDefaults).toEqual({ grants: [], unlock: { level: 21 } })
+  expect(grantGroupFieldUnlockMax(extendedCampaignCtx)).toBe(25)
+})
+
+it('round-trips a permitted unlock level above 20 through the mounted form', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn(async (_values) => undefined)
+  const grantGroups = grantGroupsSchema.parse([
+    {
+      unlock: { level: 22 },
+      grants: [{ kind: 'sense', id: 'high-level', type: 'darkvision', range: 120 }],
+    },
+  ])
+  const schema = z.object({
+    grantGroups: createPersistedGrantGroupsFormSchema(25),
+  })
+  const { unmount } = render(
+    <TabbedForm
+      schema={schema}
+      tabs={[
+        { id: 'grants', label: 'Grants', fields: [persistedGrantGroupField(extendedCampaignCtx)] },
+      ]}
+      defaultValues={{ grantGroups }}
+      onSubmit={onSubmit}
+      footer={<button type="submit">Save changes</button>}
+    />,
+  )
+
+  await user.click(screen.getByRole('button', { name: 'Save changes' }))
+  await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+  expect(onSubmit.mock.calls[0]?.[0]).toEqual({ grantGroups })
+
+  unmount()
+  render(
+    <TabbedForm
+      schema={schema}
+      tabs={[
+        { id: 'grants', label: 'Grants', fields: [persistedGrantGroupField(extendedCampaignCtx)] },
+      ]}
+      defaultValues={{ grantGroups }}
+      onSubmit={onSubmit}
+      footer={<button type="submit">Save changes</button>}
+    />,
+  )
+  expect(screen.getByRole('spinbutton', { name: 'Unlock level' })).toHaveValue(22)
+})
+
+it('shows campaign-cap copy beside unlock level above the extended campaign max', async () => {
+  const user = userEvent.setup()
+  const onSubmit = vi.fn(async (_values) => undefined)
+  const capMessage = formatFieldMessage(levelValidationMessages.overCampaignMax({ maxLevel: 25 }))
+  const grantGroups = grantGroupsSchema.parse([
+    {
+      unlock: { level: 26 },
+      grants: [{ kind: 'sense', id: 'over-cap', type: 'darkvision', range: 60 }],
+    },
+  ])
+  const schema = z.object({
+    grantGroups: createPersistedGrantGroupsFormSchema(25),
+  })
+
+  render(
+    <TabbedForm
+      schema={schema}
+      tabs={[
+        { id: 'grants', label: 'Grants', fields: [persistedGrantGroupField(extendedCampaignCtx)] },
+      ]}
+      defaultValues={{ grantGroups }}
+      onSubmit={onSubmit}
+      footer={<button type="submit">Save changes</button>}
+    />,
+  )
+
+  const unlockInput = screen.getByRole('spinbutton', { name: 'Unlock level' })
+  expect(unlockInput).toHaveValue(26)
+
+  await user.click(unlockInput)
+  await user.tab()
+  await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+  await waitFor(() => {
+    expect(screen.getByText(capMessage)).toBeInTheDocument()
+  })
+  expect(unlockInput).toHaveAttribute('aria-invalid', 'true')
+  expect(onSubmit).not.toHaveBeenCalled()
+})
+
 it('keeps languageChoice and sense grants on the same persisted group', () => {
   const groups = [
     {
       grants: [
-        { id: 'choice', kind: 'languageChoice' as const, choose: 1, categories: ['standard' as const] },
+        {
+          id: 'choice',
+          kind: 'languageChoice' as const,
+          choose: 1,
+          categories: ['standard' as const],
+        },
         { id: 'sense', kind: 'sense' as const, type: 'darkvision' as const, range: 90 },
       ],
     },

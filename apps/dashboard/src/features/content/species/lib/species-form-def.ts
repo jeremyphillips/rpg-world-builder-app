@@ -61,7 +61,7 @@ const speciesFormDef: ContentFormDef<Species, SpeciesFormValues, CreateSpeciesIn
   draftSchema: speciesDraftFormSchema,
   resolveSchema: (ctx, intent = 'publish') =>
     intent === 'draft'
-      ? createSpeciesDraftFormSchema()
+      ? createSpeciesDraftFormSchema(ctx)
       : createSpeciesFormSchema(
           allowedCharacterCreatureTypesFromCtx(ctx),
           ctx.creatureTypeVocabulary?.activeIds,

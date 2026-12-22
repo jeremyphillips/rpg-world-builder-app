@@ -7,31 +7,47 @@ import {
   HERITAGE_GROUP_LEGEND,
   HERITAGE_NAME_HINT,
 } from './species-heritage-form-labels'
+import { MAX_CHARACTER_LEVEL } from '@rpg/contracts'
+
 import { heritageOptionRowObjectSchema, refinePublishedTraitRow } from './species-trait-form-schema'
 
-export const heritageOptionRowDraftFormSchema = heritageOptionRowObjectSchema()
+export function createHeritageOptionRowDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return heritageOptionRowObjectSchema(maxLevel)
+}
 
-export const heritageOptionRowFormSchema =
-  heritageOptionRowDraftFormSchema.superRefine(refinePublishedTraitRow)
+export function createHeritageOptionRowFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return createHeritageOptionRowDraftFormSchema(maxLevel).superRefine(refinePublishedTraitRow)
+}
+
+export const heritageOptionRowDraftFormSchema = createHeritageOptionRowDraftFormSchema()
+export const heritageOptionRowFormSchema = createHeritageOptionRowFormSchema()
 
 export type HeritageOptionRowForm = z.infer<typeof heritageOptionRowFormSchema>
 
-export const heritageFormSchema = z.object({
-  id: z.string().min(1).optional(),
-  name: z.string().min(1),
-  description: z.string().optional(),
-  choose: z.coerce.number().int().min(1).default(1),
-  options: z.array(heritageOptionRowFormSchema).min(1),
-})
+export function createHeritageFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return z.object({
+    id: z.string().min(1).optional(),
+    name: z.string().min(1),
+    description: z.string().optional(),
+    choose: z.coerce.number().int().min(1).default(1),
+    options: z.array(createHeritageOptionRowFormSchema(maxLevel)).min(1),
+  })
+}
+
+export const heritageFormSchema = createHeritageFormSchema()
 
 /** Draft heritage form — options and grants may be incomplete while authoring. */
-export const heritageDraftFormSchema = z.object({
-  id: z.string().min(1).optional(),
-  name: z.string(),
-  description: z.string().optional(),
-  choose: z.coerce.number().int().min(1).default(1),
-  options: z.array(heritageOptionRowDraftFormSchema).default([]),
-})
+export function createHeritageDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return z.object({
+    id: z.string().min(1).optional(),
+    name: z.string(),
+    description: z.string().optional(),
+    choose: z.coerce.number().int().min(1).default(1),
+    options: z.array(createHeritageOptionRowDraftFormSchema(maxLevel)).default([]),
+  })
+}
+
+export const heritageDraftFormSchema = createHeritageDraftFormSchema()
 
 export type HeritageForm = z.infer<typeof heritageFormSchema>
 

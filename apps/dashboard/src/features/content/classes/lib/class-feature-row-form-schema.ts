@@ -9,7 +9,7 @@ import {
   contentTableSchema,
 } from '@rpg/contracts'
 
-import { persistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
+import { createPersistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
 
 function refineFeatureRowGrantUnlockLevels(
   row: { level: number; grantGroups: GrantGroups },
@@ -65,7 +65,7 @@ function createFeatureRowBaseFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) 
       intro: z.string().optional(),
       description: z.string().optional(),
       level: featureRowLevelFormSchema(maxLevel),
-      grantGroups: persistedGrantGroupsFormSchema,
+      grantGroups: createPersistedGrantGroupsFormSchema(maxLevel),
     })
     .superRefine((row, ctx) => refineFeatureRowGrantUnlockLevelsFromForm(row, ctx, maxLevel))
 }
@@ -92,7 +92,7 @@ export function createFeatureRowDraftFormSchema(maxLevel: number = MAX_CHARACTER
       name: z.string(),
       description: z.string().optional(),
       level: featureRowLevelFormSchema(maxLevel),
-      grantGroups: persistedGrantGroupsFormSchema,
+      grantGroups: createPersistedGrantGroupsFormSchema(maxLevel),
       available: z.boolean().default(true),
       tables: z.array(contentTableSchema).default([]),
     })
