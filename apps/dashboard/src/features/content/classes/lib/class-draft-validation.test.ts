@@ -40,7 +40,7 @@ describe('class create defaults draft persist path', () => {
         {
           kind: 'custom' as const,
           name: 'Rage',
-          level: 1,
+          level: '1',
           grantGroups: [],
           tables: [rageProgressionTableFixture],
           available: true,

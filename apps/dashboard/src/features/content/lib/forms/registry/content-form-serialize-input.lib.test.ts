@@ -22,6 +22,8 @@ const mediaEnabledDef = {
   routeKey: 'classes' as const,
   supportsManagedMedia: true as const,
   mediaDomain: 'class' as const,
+  schema: z.object({ name: z.string(), media: contentMediaSchema.optional() }),
+  buildFields: () => [],
   toInput: vi.fn(() => ({ name: 'Test Class' })),
 }
 
@@ -148,6 +150,9 @@ describe('serializeContentFormInput', () => {
     const def = {
       routeKey: 'monsters' as const,
       supportsManagedMedia: false,
+      schema: z.object({ name: z.string() }),
+      buildFields: () => [],
+      buildTabs: () => [],
       toInput: vi.fn(() => ({ name: 'Patched' })),
       normalizeOverlayBody: vi.fn(() => ({ name: 'Patched' })),
     }
@@ -208,20 +213,25 @@ describe('serializeContentFormInput', () => {
       features: raw.features.map((row, index) => (index === 0 ? { ...row, level: '2' } : row)),
     }
 
-    const layoutCtx = { entity: fighter }
+    const formCtx = { entityId: fighter.id, entitySlug: fighter.slug }
+    const inputCtx = { entity: fighter }
     const evaluatedBaseline = evaluateContentFormDocumentForWire(
       classFormDef,
-      classFormDef.toFormValues(fighter) as never,
-      layoutCtx,
+      classFormDef.toFormValues(fighter) as ClassFormValues,
+      formCtx,
       'publish',
     )
     const overlayOptions = {
       operation: 'update' as const,
       entityId: fighter.id,
       rulesetId: 'srd-cc-5.2.1',
-      formCtx: layoutCtx,
+      formCtx,
       catalogSeed: { name: fighter.name },
-      overlayBaseline: classFormDef.normalizeOverlayBody!(evaluatedBaseline, layoutCtx, 'publish'),
+      overlayBaseline: classFormDef.normalizeOverlayBody!(
+        evaluatedBaseline as ClassFormValues,
+        inputCtx,
+        'publish',
+      ),
       seedRowIdsByPath: {},
     }
 
@@ -231,14 +241,14 @@ describe('serializeContentFormInput', () => {
     try {
       serializeContentFormInput(
         classFormDef,
-        mutated as never,
+        mutated,
         { entity: { ...fighter, catalogLayer: 'system' as const, overlayVersion: null } },
         'publish',
         overlayOptions,
       )
       expect(evaluateSpy).toHaveBeenCalled()
       const firstArg = normalizeSpy.mock.calls[0]?.[0] as ClassFormValues
-      const evaluatedMutated = evaluateClassFormDocument(mutated, layoutCtx, 'publish')
+      const evaluatedMutated = evaluateClassFormDocument(mutated, formCtx, 'publish')
       expect(firstArg.features[0]?.level).toEqual(evaluatedMutated.features[0]?.level)
     } finally {
       normalizeSpy.mockRestore()
@@ -250,6 +260,8 @@ describe('serializeContentFormInput', () => {
     const def = {
       routeKey: 'spells' as const,
       supportsManagedMedia: false,
+      schema: z.object({ name: z.string(), media: contentMediaSchema.optional() }),
+      buildFields: () => [],
       toInput: vi.fn(() => ({ name: 'Spell' })),
     }
 

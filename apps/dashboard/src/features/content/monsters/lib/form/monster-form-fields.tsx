@@ -48,6 +48,7 @@ import {
   monsterLairEnabledVisibility,
   monsterLairFormFields,
 } from '../statistics/monster-lair-form-fields'
+import { monsterCreatureTypeChoiceRecommendationResolve } from '../creature-details/monster-creature-type-recommendations.lib'
 import { monsterClassificationFields } from './monster-classification-fields'
 import { MONSTER_FORM_TAB } from './monster-form-view'
 import {
@@ -112,15 +113,21 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
       heading: { label: 'Identity' },
       fields: [
         descriptionField(ctx),
-        createCreatureSizesFieldConfig({
-          hint: MONSTER_SIZES_FIELD_HINT,
-          options: buildActiveSizeFieldOptions(ctx.sizeVocabulary, ctx.creatureSizesSeedIds),
-        }),
         vocabularySelectFieldForTerm(CREATURE_TYPE_TERM, {
           name: 'creatureType',
           options: creatureTypeOptions(ctx),
           required: true,
         }),
+        {
+          ...createCreatureSizesFieldConfig({
+            hint: MONSTER_SIZES_FIELD_HINT,
+            options: buildActiveSizeFieldOptions(ctx.sizeVocabulary, ctx.creatureSizesSeedIds),
+          }),
+          choiceRecommendationResolve: monsterCreatureTypeChoiceRecommendationResolve(
+            ctx,
+            'sizeIds',
+          ),
+        } as FormItem,
         ...monsterClassificationFields(ctx),
         {
           type: 'select',
@@ -128,6 +135,10 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
           label: 'Alignment',
           options: alignmentOptions,
           required: true,
+          choiceRecommendationResolve: monsterCreatureTypeChoiceRecommendationResolve(
+            ctx,
+            'alignments',
+          ),
         },
       ],
     },

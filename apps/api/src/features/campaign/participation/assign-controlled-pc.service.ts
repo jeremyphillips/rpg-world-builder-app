@@ -3,8 +3,7 @@ import { isValidObjectId } from 'mongoose'
 
 import { HttpError } from '../../../lib/http-error'
 import { CampaignMembershipModel } from '../campaign-membership.model'
-import { findPcForUser } from '../../character'
-import { CharacterModel } from '../../character/character.model'
+import { CharacterModel, findPcForUser } from '../../character'
 import {
   attachCharacterToCampaign,
   findOpenParticipationForCharacter,

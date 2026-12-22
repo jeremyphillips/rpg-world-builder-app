@@ -14,6 +14,16 @@ const overlayVersionWireSchema = z.union([
   z.object({ v: z.literal(1), g: z.string().min(1), u: z.literal(true) }),
 ])
 
+/** DOM globals used at runtime (Node 16+ / browsers); declared here for ES2023-only dependents. */
+declare const TextEncoder: {
+  new (): { encode(input: string): Uint8Array }
+}
+declare const TextDecoder: {
+  new (): { decode(input: Uint8Array): string }
+}
+declare function btoa(data: string): string
+declare function atob(data: string): string
+
 function utf8ToBytes(value: string): Uint8Array {
   return new TextEncoder().encode(value)
 }

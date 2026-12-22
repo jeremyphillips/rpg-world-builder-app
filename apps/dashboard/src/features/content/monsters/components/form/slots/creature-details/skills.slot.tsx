@@ -18,6 +18,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@rpg/ui'
+import { toComboboxFieldOptions } from '@rpg/ui/form'
 import { useFormContext } from 'react-hook-form'
 
 import { entityAnatomyTrailingGroupSecondaryVariants } from '../../../../../lib/entity/anatomy/entity-anatomy-trailing.variants'
@@ -228,6 +229,7 @@ function MonsterCreatureDetailsSkillsSlotView({
   addSkillKey,
   addSkill,
   passivePerception,
+  skillRecommendation,
 }: MonsterCreatureDetailsSkillsSlotState) {
   return (
     <div className="flex flex-col gap-2">
@@ -238,7 +240,8 @@ function MonsterCreatureDetailsSkillsSlotView({
           id="monster-add-skill"
           label={MONSTER_ADD_SKILL_LABEL}
           labelVisibility="srOnly"
-          options={addOptions}
+          options={toComboboxFieldOptions(addOptions)}
+          recommendation={skillRecommendation}
           multiple={false}
           enableSearch
           noun={proficiencyDomainFieldNoun('skill')}
@@ -255,7 +258,7 @@ function MonsterCreatureDetailsSkillsSlotView({
               key={row.skill}
               row={row}
               index={index}
-              skill={skillOptions.find((option) => option.id === row.skill)}
+              skill={skillOptions.find((option) => option.slug === row.skill)}
               derived={derived}
               proficiencyBonus={proficiencyBonus}
               values={values}

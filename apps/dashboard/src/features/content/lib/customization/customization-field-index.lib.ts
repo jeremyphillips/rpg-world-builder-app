@@ -72,11 +72,7 @@ function registerRowFields(
     if (item.kind === 'group' || item.kind === 'row') {
       if (!Array.isArray(item.fields)) continue
       registerRowFields(meta, item.fields, prefix)
-      continue
     }
-
-    if (!Array.isArray(item.fields)) continue
-    registerRowFields(meta, item.fields, prefix)
   }
 }
 
@@ -87,7 +83,8 @@ function walkItems(
 ): void {
   for (const item of items) {
     if (!isContainer(item)) {
-      const path = pathPrefix ? `${pathPrefix}.${item.name}` : item.name
+      const primaryName = resolveFieldConfigPrimaryName(item)
+      const path = pathPrefix ? `${pathPrefix}.${primaryName}` : primaryName
       index.topLevelFields.set(path, item)
       if (!index.topLevelFieldOrder.includes(path)) {
         index.topLevelFieldOrder.push(path)
@@ -101,7 +98,7 @@ function walkItems(
         label: arrayHeadingLabel(item),
         rowFields: new Map(),
         rowFieldOrder: [],
-        discriminatorPath: item.variant?.discriminatorKey,
+        discriminatorPath: item.item?.rowVariantTopology?.discriminatorKey,
       }
       registerRowFields(meta, item.fields, '')
       index.arrays.set(arrayPath, meta)
@@ -126,11 +123,7 @@ function walkItems(
     if (item.kind === 'group' || item.kind === 'row') {
       if (!Array.isArray(item.fields)) continue
       walkItems(item.fields, pathPrefix, index)
-      continue
     }
-
-    if (!Array.isArray(item.fields)) continue
-    walkItems(item.fields, pathPrefix, index)
   }
 }
 
@@ -244,7 +237,7 @@ export function listFieldConfigsForPaths(
     }
   }
   for (const path of paths) {
-    if (!ordered.some((field) => field.name === path)) {
+    if (!ordered.some((field) => resolveFieldConfigPrimaryName(field) === path)) {
       const field = index.topLevelFields.get(path)
       if (field) ordered.push(field)
     }

@@ -132,10 +132,10 @@ export function resolveCatalog<T extends Identified>(
       policy !== undefined
         ? {
             seedRowIdsByPath: buildSeedRowIdsByPath(seedBody, policy),
-            ...(storedOverlay
+            ...(storedOverlay && overlay
               ? {
                   overlayVersion: encodeOverlayVersionFromPatchDocument({
-                    generation: overlay.generation,
+                    generation: overlay.generation as string,
                     patch: overlay.patch,
                   }),
                 }

@@ -4,19 +4,48 @@ import type {
   VocabularyOptionWithUsage,
   VocabularyUsageReference,
 } from '@rpg/contracts'
-import type { FormItem } from '@rpg/ui/form'
+import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
+import type { FormItem, GroupFieldItem } from '@rpg/ui/form'
 
 import { UsageReferencesSection } from '@/lib/usage-references/usage-references-section'
-
-import { CREATURE_TYPE_SET_ID } from '@rpg/contracts'
-import type { FieldOption } from '@rpg/ui/form'
 
 import {
   buildVocabularyEntrySheetFields,
   requireVocabularyEntryFormDefinition,
   vocabularyAvailableFromStatus,
 } from '@/features/vocabulary'
-import { languageMultiComboboxField } from '@/lib/forms/language-combobox-form-fields.lib'
+
+import { CreatureTypeMonsterRecommendationsSlot } from '../../components/slots/creature-type-monster-recommendations.slot'
+import type { CreatureTypeVocabularySheetFieldCtx } from './creature-type-vocabulary-entry-sheet-fields.lib'
+
+function identityLeafFieldsWithoutChrome(fields: FormItem[]): GroupFieldItem[] {
+  return fields.map((field) => ({
+    ...field,
+    chrome: { variant: 'none' as const },
+  })) as GroupFieldItem[]
+}
+
+function nestCampaignAvailabilityWithoutContainer(availability: FormItem[]): GroupFieldItem[] {
+  return availability.map((field) =>
+    'kind' in field && field.kind === 'group'
+      ? { ...field, fieldChrome: { variant: 'none' as const } }
+      : field,
+  ) as GroupFieldItem[]
+}
+
+function buildCreatureTypeIdentityContainer(
+  nameAndDescription: FormItem[],
+  availability: FormItem[],
+): FormItem {
+  return {
+    kind: 'group',
+    fieldChrome: { variant: 'container' },
+    fields: [
+      ...identityLeafFieldsWithoutChrome(nameAndDescription),
+      ...nestCampaignAvailabilityWithoutContainer(availability),
+    ],
+  }
+}
 
 export function buildVocabularyEntrySheetFieldItems(input: {
   setId: VocabularyOptionSetId
@@ -27,33 +56,37 @@ export function buildVocabularyEntrySheetFieldItems(input: {
   entry?: VocabularyOptionWithUsage
   usageResolution: boolean
   references: VocabularyUsageReference[]
-  languageOptions?: FieldOption[]
+  creatureType?: Omit<CreatureTypeVocabularySheetFieldCtx, 'currentValues'>
 }): FormItem[] {
   requireVocabularyEntryFormDefinition(input.setId)
 
-  const availabilityFields = buildVocabularyEntrySheetFields({
+  const baseFields = buildVocabularyEntrySheetFields({
     groupId: input.groupId,
     pending: input.isPending,
     available: input.entry ? vocabularyAvailableFromStatus(input.entry.status) : true,
   })
 
-  const creatureTypeFields =
-    input.setId === CREATURE_TYPE_SET_ID
+  const nameAndDescription = baseFields.slice(0, 2)
+  const availability = baseFields.slice(2)
+
+  const creatureTypeBlock: FormItem[] =
+    input.setId === CREATURE_TYPE_SET_ID && input.creatureType
       ? [
-          languageMultiComboboxField({
-            name: 'languageAffinities',
-            label: 'Language affinities',
-            hint: 'Choose languages broadly associated with this creature type. Leave blank when languages vary by species, as with Humanoids. These are recommendations in monster creation, not automatic grants.',
-            options: input.languageOptions ?? [],
-          }),
+          {
+            kind: 'slot',
+            composition: 'content',
+            name: 'creatureTypeMonsterRecommendations',
+            render: () =>
+              createElement(CreatureTypeMonsterRecommendationsSlot, input.creatureType!),
+          },
         ]
       : []
 
-  const sheetFields = [
-    ...availabilityFields.slice(0, 2),
-    ...creatureTypeFields,
-    ...availabilityFields.slice(2),
-  ]
+  const isCreatureTypeSheet = input.setId === CREATURE_TYPE_SET_ID && input.creatureType != null
+
+  const sheetFields: FormItem[] = isCreatureTypeSheet
+    ? [buildCreatureTypeIdentityContainer(nameAndDescription, availability), ...creatureTypeBlock]
+    : [...nameAndDescription, ...availability, ...creatureTypeBlock]
 
   if (!input.isEdit || !input.usageResolution) {
     return sheetFields

@@ -137,6 +137,8 @@ create a bounded inner scroller when `externalFooter` is set.
 Placement in every mode:
 
 - **Header** sits in the scroll region, outside `contentWrapper` (wrapper wraps fields / tab panels only).
+  When `contentWrapper` is set, the shell passes a `FormRhythmStack` of field peers into the
+  wrapper so overlay chrome (`DrawerShell.Body`, etc.) cannot collapse `--form-stack-gap`.
 - **`scrollBodyClassName`** (top inset) enters through the shared scroll slot (`FormStickyScrollBody`
   or external `DialogPanelScrollRegion`), not as padding on the scroll container alone.
 - **Validation summary** and **form error** live with footer chrome — inline `FormActionsBar` / flat
@@ -363,27 +365,53 @@ Adapters resolve effective hint presentation once. `Field.Root` stores that `hin
 
 ### Field recommendations
 
-Field-owned recommendations (single inline quick-add **or** a grouped outline list) share one
-placement band: **below label/hint, above the control**. Cardinality does not change placement —
-[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx) owns the band via
-`FieldLayoutRecommendation` (`FieldRecommendation | FieldRecommendationGroup`).
-
-Pass `recommendation` on [`FormField`](../src/components/field/anatomy/form-field.tsx),
-[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx), leaf wrappers such as
-[`ComboboxField`](../src/components/field/combobox-field/combobox-field.client.tsx), or schema-driven
-combobox fields via `recommendation` / `recommendationResolve` on [`ComboboxFieldConfig`](../src/form/field-config/choice-fields.types.ts).
+Field-owned recommendations (summary copy, single inline quick-add, or a grouped outline list)
+share one placement band: **below label/hint, above the control**. Cardinality does not change
+placement — [`FieldLayout`](../src/components/field/anatomy/field-layout.tsx) owns the band via
+`FieldLayoutRecommendation`.
 
 ```ts
-type FieldLayoutRecommendation = FieldRecommendation | FieldRecommendationGroup
+type FieldLayoutRecommendation =
+  | FieldRecommendationSummary
+  | FieldRecommendation
+  | FieldRecommendationGroup
 ```
 
+#### Choice fields (select, chips, combobox)
+
+Use one mutually exclusive input on [`SelectFieldConfig`](../src/form/field-config/choice-fields.types.ts),
+[`ChipsFieldConfig`](../src/form/field-config/choice-fields.types.ts), and
+[`ComboboxFieldConfig`](../src/form/field-config/choice-fields.types.ts):
+
+| Input                         | Use                                                                                         |
+| ----------------------------- | ------------------------------------------------------------------------------------------- |
+| `recommendation`              | Static inline/group band for non-choice consumers (equipment collections, action choosers). |
+| `recommendationResolve`       | Dynamic inline/group band.                                                                  |
+| `choiceRecommendation`        | Static `{ kind: 'choice', source, values }` tied to option ids.                             |
+| `choiceRecommendationResolve` | Dynamic choice payload; add comboboxes may also supply `choiceRecommendationActionBuilder`. |
+
+Feature code owns eligibility (creature type, campaign options, selected values). The shared
+[`projectChoiceRecommendation`](../src/form/recommendations/project-choice-recommendation.lib.ts)
+resolver projects choice input to:
+
+- **Select / chips** — noninteractive `FieldRecommendationSummary` in the band; select rows show a
+  quiet **Recommended** trailing marker (disabled reasons win).
+- **Add combobox** — summary and/or inline/group actions from the action builder; popup rows use
+  **Recommended for {creature type}** supporting copy without rewriting genuine descriptions.
+
+Never combine static and dynamic recommendation inputs, choice payloads with layout markup, or
+chips `introText` for recommendation copy.
+
+Pass resolved `FieldLayoutRecommendation` on [`FormField`](../src/components/field/anatomy/form-field.tsx),
+[`FieldLayout`](../src/components/field/anatomy/field-layout.tsx), leaf wrappers, or through the
+schema renderers above.
+
 - **Not** a hint, description, placeholder, or validation message — do not repurpose `hint`.
-- **Not** combobox option `metadata` (dropdown row supporting text).
+- **Not** ad hoc combobox `metadata` for creature-type copy — use choice projection annotations.
 - Recommendations stay in the label region even when `hintPosition` is `below-control` (hint
   remains in the message region under the control).
-- Dynamic field recommendations: `recommendationResolve: { dependsOn, recommendationWhen(values, ctx) }`
-  where `ctx` exposes `setValue` / `getValues` for quick-add mutations. Keep eligibility logic in
-  the feature layer; the renderer only wires placement.
+- Dynamic layout recommendations: `recommendationResolve: { dependsOn, recommendationWhen(values, ctx) }`
+  where `ctx` exposes `setValue` / `getValues` for quick-add mutations.
 
 **Collection recommendations.** For inventory-style hosts (e.g. monster equipment), render
 [`FieldRecommendationGroupView`](../src/components/field/anatomy/field-recommendation.client.tsx)

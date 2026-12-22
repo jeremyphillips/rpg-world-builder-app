@@ -17,6 +17,8 @@ import {
   characterLanguageSource,
   classLanguageSource,
   creatureTypeLanguageSource,
+  creatureTypeSizeRecommendationSource,
+  creatureTypeSenseRecommendationSource,
   equipmentCategorySource,
   speciesCreatureTypeSource,
   speciesDamageTypeSource,
@@ -52,6 +54,7 @@ const VOCABULARY_USAGE_REGISTRATIONS_LIST = [
     sources: [
       { source: speciesSizeSource, entry: true, batch: true },
       { source: monsterSizeSource, entry: true, batch: true },
+      { source: creatureTypeSizeRecommendationSource, entry: true, batch: true },
     ],
     summaryLabels: { singular: 'reference', plural: 'references' },
   }),
@@ -91,8 +94,11 @@ const VOCABULARY_USAGE_REGISTRATIONS_LIST = [
   }),
   defineVocabularyUsage({
     setId: SENSE_SET_ID,
-    sources: [{ source: speciesSenseSource, entry: true, batch: true }],
-    summaryLabels: { singular: 'species', plural: 'species' },
+    sources: [
+      { source: speciesSenseSource, entry: true, batch: true },
+      { source: creatureTypeSenseRecommendationSource, entry: true, batch: true },
+    ],
+    summaryLabels: { singular: 'reference', plural: 'references' },
   }),
 ] as const satisfies readonly VocabularyUsageRegistration[]
 

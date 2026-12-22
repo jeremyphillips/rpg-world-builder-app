@@ -1,4 +1,5 @@
 import { PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
+import type { FormItem } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
 
 import { coreAttributesFields } from '../../classes/lib/class-basics-form-fields'
@@ -8,6 +9,7 @@ import { buildMonsterTabs } from '../../monsters/lib/form/monster-form-fields'
 import { monsterFormDef } from '../../monsters/lib/form/monster-form-def'
 import { buildSpellTabs } from '../../spells/lib/spell-form-fields'
 import { spellFormDef } from '../../spells/lib/spell-form-def'
+import type { ContentFormCtx } from '../forms/registry/content-form-registry'
 import { describeCustomizationEntryWithFields } from './describe-customization-entry'
 import {
   pilotClassFormCtx,
@@ -22,14 +24,14 @@ const spellCtx = pilotSpellFormCtx
 const monsterCtx = pilotMonsterFormCtx
 
 function tabFields(
-  def: { nameField: (ctx: ReturnType<typeof makeContentFormCtx>) => unknown },
-  buildTabs: (ctx: ReturnType<typeof makeContentFormCtx>) => { id: string; fields: unknown[] }[],
-  ctx: ReturnType<typeof makeContentFormCtx>,
+  def: { nameField: (ctx: ContentFormCtx) => FormItem },
+  buildTabs: (ctx: ContentFormCtx) => { id: string; fields: FormItem[] }[],
+  ctx: ContentFormCtx,
   tabId: string,
-) {
+): FormItem[] {
   const tab = buildTabs(ctx).find((row) => row.id === tabId)
   expect(tab).toBeDefined()
-  return [def.nameField(ctx), ...(tab!.fields as never[])]
+  return [def.nameField(ctx), ...tab!.fields]
 }
 
 describe('pilot customization labels', () => {

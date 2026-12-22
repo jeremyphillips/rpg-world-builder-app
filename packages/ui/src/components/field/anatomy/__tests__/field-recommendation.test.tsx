@@ -8,7 +8,7 @@ import { Input } from '../../primitives/input/input.client'
 
 describe('FieldLayout recommendation', () => {
   const recommendation = {
-    content: 'Recommended for this creature type: Dragon',
+    content: 'Recommended for Dragon',
     action: { label: '+ Add', ariaLabel: 'Add Draconic', onClick: vi.fn() },
   }
 
@@ -25,7 +25,7 @@ describe('FieldLayout recommendation', () => {
 
     const label = screen.getByText('Languages')
     const hint = screen.getByText('Choose languages.')
-    const recommendationText = screen.getByText(/Recommended for this creature type/)
+    const recommendationText = screen.getByText(/Recommended for Dragon/)
     const control = screen.getByRole('textbox', { name: 'Languages control' })
 
     expect(label.compareDocumentPosition(hint) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -48,7 +48,7 @@ describe('FieldLayout recommendation', () => {
       </Field.Root>,
     )
 
-    const recommendationText = screen.getByText(/Recommended for this creature type/)
+    const recommendationText = screen.getByText(/Recommended for Dragon/)
     const control = screen.getByRole('textbox', { name: 'Languages control' })
     const hint = screen.getByText('Supporting text.')
 
@@ -70,9 +70,7 @@ describe('FieldLayout recommendation', () => {
       </Field.Root>,
     )
 
-    const row = screen
-      .getByText(/Recommended for this creature type/)
-      .closest('[data-field-recommendation]')
+    const row = screen.getByText(/Recommended for Dragon/).closest('[data-field-recommendation]')
     expect(row).toHaveClass('mt-1')
     expect(row?.querySelector('span.text-style-caption.text-foreground')).toBeTruthy()
 

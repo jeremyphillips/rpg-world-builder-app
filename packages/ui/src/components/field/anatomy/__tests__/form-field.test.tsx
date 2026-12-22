@@ -76,6 +76,49 @@ describe('FormField', () => {
     ).toBeTruthy()
   })
 
+  it('links settings summary recommendations through aria-describedby', () => {
+    render(
+      <FormField
+        id="sizes"
+        label="Sizes"
+        labelPosition="settings"
+        recommendation={{
+          kind: 'summary',
+          text: 'Recommended for Humanoid — Small or Medium',
+        }}
+      >
+        <input id="sizes" data-testid="control" />
+      </FormField>,
+    )
+
+    const control = screen.getByTestId('control')
+    const summary = screen.getByText('Recommended for Humanoid — Small or Medium')
+
+    expect(summary).toHaveAttribute('id', 'sizes-recommendation')
+    expect(control.getAttribute('aria-describedby')).toContain('sizes-recommendation')
+  })
+
+  it('links column summary recommendations through aria-describedby', () => {
+    render(
+      <FormField
+        id="alignment"
+        label="Alignment"
+        recommendation={{
+          kind: 'summary',
+          text: 'Recommended for Undead — Lawful Evil or Neutral Evil',
+        }}
+      >
+        <input id="alignment" data-testid="control" />
+      </FormField>,
+    )
+
+    const control = screen.getByTestId('control')
+    const summary = screen.getByText('Recommended for Undead — Lawful Evil or Neutral Evil')
+
+    expect(summary).toHaveAttribute('id', 'alignment-recommendation')
+    expect(control.getAttribute('aria-describedby')).toContain('alignment-recommendation')
+  })
+
   it('renders label and hint in the left column when labelPosition is settings', () => {
     render(
       <FormField

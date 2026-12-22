@@ -11,7 +11,7 @@ import { createTestCampaign, registerAndLoginTestUser } from '../../test/auth-ag
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { setMembershipControlledPcs } from '../../test/helpers/campaign-participation'
 import { registerCampaignMember } from '../../test/helpers/campaign-membership'
-import { createPcRecord } from '../character/character.repository'
+import { createPcRecord } from '../character'
 import { overlayPatchGeneration } from '../../test/helpers/system-overlay-write'
 import { useIntegrationApp } from '../../test/setup/integration-app'
 import { useIntegrationDb } from '../../test/setup/integration-db'

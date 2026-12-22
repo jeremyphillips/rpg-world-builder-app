@@ -6,10 +6,9 @@ import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { makeTestUser } from '../../test/fixtures/users'
 import { useIntegrationDb } from '../../test/setup/integration-db'
-import { assignControlledPcToCampaignMember } from '../campaign/participation/assign-controlled-pc.service'
-import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
-import { createOrConfirmPlayerMembership } from '../campaign/participation/create-or-confirm-player-membership'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
+import { assignControlledPcToCampaignMember, createOrConfirmPlayerMembership } from '../campaign'
+import { findCampaignMembershipLeanById } from '../../test/helpers/campaign-membership'
+import { findCampaignParticipationLean } from '../../test/helpers/campaign-participation'
 import { CharacterModel } from './character.model'
 import { createPcRecord } from './character.repository'
 import { deleteCharacterForUser } from './character.service'
@@ -62,22 +61,22 @@ describe('deleteCharacterForUser', () => {
     expect(await CharacterModel.findById(toDelete.id).lean()).toBeNull()
     expect(await CharacterModel.findById(kept.id).lean()).not.toBeNull()
 
-    const membershipAAfter = await CampaignMembershipModel.findById(membershipA.id).lean()
+    const membershipAAfter = await findCampaignMembershipLeanById(membershipA.id)
     expect(membershipAAfter?.controlledCharacterId ?? null).toBeNull()
 
-    const membershipBAfter = await CampaignMembershipModel.findById(membershipB.id).lean()
+    const membershipBAfter = await findCampaignMembershipLeanById(membershipB.id)
     expect(membershipBAfter?.controlledCharacterId).toBe(kept.id)
 
-    const deletedParticipation = await CampaignCharacterParticipationModel.findOne({
+    const deletedParticipation = await findCampaignParticipationLean({
       campaignId: campaignA,
       characterId: toDelete.id,
-    }).lean()
+    })
     expect(deletedParticipation).toBeNull()
 
-    const keptParticipation = await CampaignCharacterParticipationModel.findOne({
+    const keptParticipation = await findCampaignParticipationLean({
       campaignId: campaignB,
       characterId: kept.id,
-    }).lean()
+    })
     expect(keptParticipation).not.toBeNull()
   })
 

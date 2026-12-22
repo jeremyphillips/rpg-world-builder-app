@@ -102,6 +102,7 @@ export const CompactClassReference: Story = {
         sample: <span data-semantic-class-target>{spec.useCase}</span>,
         propsLabel: spec.key,
         className: spec.className,
+        keyValues: spec.className,
         useCase: spec.useCase,
       }))}
     />

@@ -1,10 +1,14 @@
 import {
   CREATURE_TYPE_SET_ID,
   type ContentUsageBlocker,
+  type UpdateVocabularyEntryInput,
   type VocabularyOptionSetId,
   type VocabularyOptionWithUsage,
 } from '@rpg/contracts'
 import { getVocabularySetCapability } from '@rpg/contracts'
+import type { FormItem } from '@rpg/ui/form'
+import { getFormSessionBaseline } from '@rpg/ui/form'
+import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { fetchVocabularyDisableAvailability } from '../api/vocabulary-api'
 import {
@@ -14,6 +18,16 @@ import {
   type VocabularyEntrySheetFormValues,
 } from './vocabulary-entry-form-fields'
 import { getVocabularyEntryFormDefinition } from './vocabulary-entry-form-registry'
+import {
+  buildCreatureTypeVocabularyCreatePayload,
+  buildCreatureTypeVocabularyEditPatch,
+  type CreatureTypeVocabularyEntrySheetFormValues,
+} from './creature-type-vocabulary-entry-form.lib'
+import {
+  CREATURE_TYPE_SHEET_CHANGED_FIELD_LOAD_BLOCKED_MESSAGE,
+  creatureTypeChangedFieldLoadBlocked,
+  type CreatureTypeSheetQueryReadiness,
+} from './creature-type-vocabulary-entry-sheet-copy.lib'
 
 export function requireVocabularyEntryFormDefinition(setId: VocabularyOptionSetId): void {
   const capability = getVocabularySetCapability(setId)
@@ -87,15 +101,103 @@ export function buildVocabularyEntrySheetDefaultValues(
   }
 }
 
+export type VocabularyEntrySheetSubmitResult =
+  | { kind: 'create'; values: VocabularyEntryFormValues }
+  | { kind: 'patch'; patch: UpdateVocabularyEntryInput }
+  | { kind: 'noop' }
+
+async function submitCreatureTypeVocabularyEntrySheet(input: {
+  values: CreatureTypeVocabularyEntrySheetFormValues
+  isEdit: boolean
+  entry?: VocabularyOptionWithUsage
+  campaignId: string
+  fields: FormItem[]
+  form?: UseFormReturn<FieldValues>
+  creatureTypeQueryReadiness?: CreatureTypeSheetQueryReadiness
+  onResult: (result: VocabularyEntrySheetSubmitResult) => void | Promise<void>
+  onBlocked: (blockers: ContentUsageBlocker[]) => void
+}): Promise<void> {
+  const nextStatus = vocabularyStatusFromAvailable(input.values.available)
+
+  if (input.isEdit && input.entry) {
+    const allowed = await assertVocabularyDisableAllowedForSheetEdit({
+      campaignId: input.campaignId,
+      setId: CREATURE_TYPE_SET_ID,
+      entry: input.entry,
+      nextStatus,
+      onBlocked: input.onBlocked,
+    })
+    if (!allowed) {
+      return
+    }
+
+    const baseline =
+      (getFormSessionBaseline(input.form?.control)?.baseline as
+        | CreatureTypeVocabularyEntrySheetFormValues
+        | undefined) ?? input.values
+
+    if (
+      input.creatureTypeQueryReadiness &&
+      creatureTypeChangedFieldLoadBlocked({
+        baseline,
+        values: input.values,
+        readiness: input.creatureTypeQueryReadiness,
+      })
+    ) {
+      input.form?.setError('root', {
+        type: 'manual',
+        message: CREATURE_TYPE_SHEET_CHANGED_FIELD_LOAD_BLOCKED_MESSAGE,
+      })
+      return
+    }
+
+    const patch = buildCreatureTypeVocabularyEditPatch({
+      baseline,
+      values: input.values,
+      items: input.fields,
+    })
+    if (!patch) {
+      await input.onResult({ kind: 'noop' })
+      return
+    }
+
+    await input.onResult({ kind: 'patch', patch })
+    return
+  }
+
+  await input.onResult({
+    kind: 'create',
+    values: buildCreatureTypeVocabularyCreatePayload(input.values),
+  })
+}
+
 export async function submitVocabularyEntrySheet(input: {
-  values: VocabularyEntrySheetFormValues
+  values: VocabularyEntrySheetFormValues | CreatureTypeVocabularyEntrySheetFormValues
   isEdit: boolean
   entry?: VocabularyOptionWithUsage
   campaignId: string
   setId: VocabularyOptionSetId
-  onSubmit: (values: VocabularyEntryFormValues) => void | Promise<void>
+  fields?: FormItem[]
+  form?: UseFormReturn<FieldValues>
+  creatureTypeQueryReadiness?: CreatureTypeSheetQueryReadiness
+  onResult: (result: VocabularyEntrySheetSubmitResult) => void | Promise<void>
   onBlocked: (blockers: ContentUsageBlocker[]) => void
 }): Promise<void> {
+  if (input.setId === CREATURE_TYPE_SET_ID) {
+    await submitCreatureTypeVocabularyEntrySheet({
+      values: input.values as CreatureTypeVocabularyEntrySheetFormValues,
+      isEdit: input.isEdit,
+      entry: input.entry,
+      campaignId: input.campaignId,
+      fields: input.fields ?? [],
+      form: input.form,
+      creatureTypeQueryReadiness: input.creatureTypeQueryReadiness,
+      onResult: input.onResult,
+      onBlocked: input.onBlocked,
+    })
+    return
+  }
+
   const nextStatus = vocabularyStatusFromAvailable(input.values.available)
   const formValues = vocabularyEntryFormValuesFromSheet(input.setId, input.values, nextStatus)
 
@@ -111,11 +213,21 @@ export async function submitVocabularyEntrySheet(input: {
       return
     }
 
-    await input.onSubmit(formValues)
+    await input.onResult({
+      kind: 'patch',
+      patch: {
+        label: formValues.label,
+        description: formValues.description || undefined,
+        status: formValues.status,
+        ...(formValues.languageAffinities !== undefined
+          ? { languageAffinities: formValues.languageAffinities }
+          : {}),
+      },
+    })
     return
   }
 
-  await input.onSubmit(formValues)
+  await input.onResult({ kind: 'create', values: formValues })
 }
 
 export function resolveVocabularyEntrySheetHeadline(

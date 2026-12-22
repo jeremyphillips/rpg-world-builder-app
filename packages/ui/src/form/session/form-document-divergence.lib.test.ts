@@ -37,8 +37,9 @@ describe('writeFormValuePath', () => {
 
     expect(Array.isArray(updated.features)).toBe(true)
     expect(updated.features).toHaveLength(2)
-    expect(updated.features[0]).toEqual({ name: 'A', level: 1, note: '' })
-    expect(updated.features[1]).toEqual({ name: 'B' })
+    const features = updated.features as Array<Record<string, unknown>>
+    expect(features[0]).toEqual({ name: 'A', level: 1, note: '' })
+    expect(features[1]).toEqual({ name: 'B' })
   })
 
   it('keeps nested grant arrays and sibling keys when writing a deep path', () => {

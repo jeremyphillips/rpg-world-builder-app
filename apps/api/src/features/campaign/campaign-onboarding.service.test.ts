@@ -8,7 +8,7 @@ import {
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
-import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
+import { patchInviteByIdForTest, readInviteLeanById } from '../campaign-invite'
 import { CharacterModel, createPcRecord } from '../character'
 import { CampaignMembershipModel } from './campaign-membership.model'
 import { CampaignCharacterParticipationModel } from './participation/campaign-character-participation.model'
@@ -158,7 +158,7 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
+    const refreshedInvite = await readInviteLeanById(invite.id)
     expect(refreshedInvite?.status).toBe('accepted')
 
     const context = await getCampaignOnboardingContext({
@@ -188,7 +188,7 @@ describe('campaign onboarding service', () => {
       userEmail: player.email,
     })
 
-    await CampaignInviteModel.findByIdAndUpdate(invite.id, { status: 'expired' })
+    await patchInviteByIdForTest(invite.id, { status: 'expired' })
 
     const character = await createPcRecord(minimalStandalonePcInput, player.id)
 
@@ -206,7 +206,7 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
+    const refreshedInvite = await readInviteLeanById(invite.id)
     expect(refreshedInvite?.status).toBe('expired')
 
     const membership = await CampaignMembershipModel.findOne({
@@ -258,7 +258,7 @@ describe('campaign onboarding service', () => {
     }).lean()
     expect(membership?.controlledCharacterId).toEqual(result.characterId)
 
-    const refreshedInvite = await CampaignInviteModel.findById(invite.id).lean()
+    const refreshedInvite = await readInviteLeanById(invite.id)
     expect(refreshedInvite?.status).toBe('accepted')
   })
 
@@ -466,13 +466,13 @@ describe('campaign onboarding service', () => {
     const olderAcceptedAt = new Date('2026-01-01T00:00:00.000Z')
     const newerAcceptedAt = new Date('2026-02-01T00:00:00.000Z')
 
-    await CampaignInviteModel.findByIdAndUpdate(olderInvite.id, {
+    await patchInviteByIdForTest(olderInvite.id, {
       status: 'accepted',
       acceptedByUserId: player.id,
       acceptedAt: olderAcceptedAt,
       normalizedEmail: player.email,
     })
-    await CampaignInviteModel.findByIdAndUpdate(newerInvite.id, {
+    await patchInviteByIdForTest(newerInvite.id, {
       status: 'accepted',
       acceptedByUserId: player.id,
       acceptedAt: newerAcceptedAt,
@@ -505,8 +505,8 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    const refreshedOlderInvite = await CampaignInviteModel.findById(olderInvite.id).lean()
-    const refreshedNewerInvite = await CampaignInviteModel.findById(newerInvite.id).lean()
+    const refreshedOlderInvite = await readInviteLeanById(olderInvite.id)
+    const refreshedNewerInvite = await readInviteLeanById(newerInvite.id)
     expect(refreshedOlderInvite?.status).toBe('accepted')
     expect(refreshedNewerInvite?.status).toBe('accepted')
   })
@@ -535,13 +535,13 @@ describe('campaign onboarding service', () => {
     const olderAcceptedAt = new Date('2026-01-01T00:00:00.000Z')
     const newerAcceptedAt = new Date('2026-02-01T00:00:00.000Z')
 
-    await CampaignInviteModel.findByIdAndUpdate(olderInvite.id, {
+    await patchInviteByIdForTest(olderInvite.id, {
       status: 'accepted',
       acceptedByUserId: player.id,
       acceptedAt: olderAcceptedAt,
       normalizedEmail: player.email,
     })
-    await CampaignInviteModel.findByIdAndUpdate(newerInvite.id, {
+    await patchInviteByIdForTest(newerInvite.id, {
       status: 'accepted',
       acceptedByUserId: player.id,
       acceptedAt: newerAcceptedAt,
@@ -573,8 +573,8 @@ describe('campaign onboarding service', () => {
       characterId: character.id,
     })
 
-    const refreshedOlderInvite = await CampaignInviteModel.findById(olderInvite.id).lean()
-    const refreshedNewerInvite = await CampaignInviteModel.findById(newerInvite.id).lean()
+    const refreshedOlderInvite = await readInviteLeanById(olderInvite.id)
+    const refreshedNewerInvite = await readInviteLeanById(newerInvite.id)
     expect(refreshedOlderInvite?.status).toBe('accepted')
     expect(refreshedNewerInvite?.status).toBe('accepted')
   })

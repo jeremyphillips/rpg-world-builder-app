@@ -24,6 +24,7 @@ const mockCtx: ContentFormCtx = {
     activeIds: new Set(['dragon']),
     labelById: { dragon: 'Dragon' },
     languageAffinitiesById: { dragon: ['draconic'] },
+    monsterRecommendationsById: {},
   },
   options: {
     skills: {

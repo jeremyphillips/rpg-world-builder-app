@@ -28,6 +28,7 @@ export interface TextFieldProps
   size?: FieldSize
   controlSize?: FieldSize
   trailingAction?: TrailingFieldActionConfig
+  labelActions?: React.ReactNode
 }
 
 /**
@@ -53,6 +54,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>((pro
     controlSize,
     chrome,
     trailingAction,
+    labelActions,
     disabled,
     type,
     ...inputProps
@@ -87,6 +89,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>((pro
     <FormField
       id={id}
       label={label}
+      labelActions={labelActions}
       labelVisibility={labelVisibility}
       error={error}
       invalid={invalid}

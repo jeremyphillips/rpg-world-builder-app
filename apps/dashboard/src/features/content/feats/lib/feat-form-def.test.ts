@@ -67,6 +67,7 @@ describe('featFormDef create vs update modes', () => {
       category: 'general',
       prerequisiteEditor: requirementExpressionToEditor(undefined),
       repeatableAllowed: false,
+      benefitSections: [],
     }
     const input = featFormDef.toInput(formValues)
     expect(input.slug).toBe(deriveContentKey('Custom Feat'))

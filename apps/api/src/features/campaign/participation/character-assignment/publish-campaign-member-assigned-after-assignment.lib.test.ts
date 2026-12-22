@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import * as memberAssignedNotification from '../../../notification/campaign-member-assigned-notification.lib'
+import * as memberAssignedNotification from '../../../notification'
 import { publishCampaignMemberAssignedAfterAssignment } from './publish-campaign-member-assigned-after-assignment.lib'
 
 afterEach(() => {

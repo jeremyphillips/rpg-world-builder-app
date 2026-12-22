@@ -9,8 +9,7 @@ vi.mock('./find-campaign-by-id', () => ({
 }))
 
 vi.mock('./membership/load-campaign-member-relationship.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('./membership/load-campaign-member-relationship.lib')>()
+  const actual = await importOriginal<Record<string, unknown>>()
   return {
     ...actual,
     loadCampaignMemberRelationshipForUser: vi.fn(),

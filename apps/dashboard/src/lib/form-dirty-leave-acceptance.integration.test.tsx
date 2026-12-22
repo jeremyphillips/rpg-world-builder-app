@@ -13,6 +13,7 @@ import {
   TabbedForm,
   useFormBodyUnsaved,
   type FormItem,
+  type FormValueSync,
   type TabbedFormTab,
 } from '@rpg/ui/form'
 
@@ -51,7 +52,6 @@ const tabbedSchema = syncSchema
 type ScalarValues = z.infer<typeof scalarSchema>
 type MasterDetailValues = z.infer<typeof masterDetailSchema>
 type SyncValues = z.infer<typeof syncSchema>
-type TabbedValues = z.infer<typeof tabbedSchema>
 
 const baseFields: FormItem[] = [{ type: 'text', name: 'title', label: 'Title' }]
 
@@ -215,7 +215,7 @@ function EditSessionChrome<TFieldValues extends FieldValues>({
       <button type="button" disabled={actionState.discardDisabled} onClick={actionState.discard}>
         Discard changes
       </button>
-      <MutationHarnessButtons form={form} />
+      <MutationHarnessButtons form={form as unknown as UseFormReturn<ScalarValues>} />
       {children}
       <ComposedLeaveGuard />
       <Link to="/away">Leave route</Link>
@@ -359,11 +359,6 @@ async function leaveAndExpectAwayWithoutPrompt(user: ReturnType<typeof userEvent
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
 }
 
-const scalarBaseline: DefaultValues<ScalarValues> = {
-  title: 'Baseline',
-  meta: { note: 'nested' },
-}
-
 const masterDetailBaseline: DefaultValues<MasterDetailValues> = {
   title: 'Baseline',
   features: [
@@ -460,7 +455,7 @@ describe('form dirty leave acceptance matrix', () => {
             label: 'Detail',
             visibility: {
               dependsOn: ['driver'],
-              visibleWhen: (values: TabbedValues) => values.driver === true,
+              visibleWhen: (values) => values.driver === true,
             },
           },
         ],
@@ -508,12 +503,13 @@ describe('form dirty leave acceptance matrix', () => {
       { type: 'switch', name: 'driver', label: 'Driver' },
       { type: 'text', name: 'derived', label: 'Derived' },
     ]
-    const valueSyncs = [
+    const valueSyncs: FormValueSync[] = [
       {
         dependsOn: ['driver'],
-        apply: (values: SyncValues, changedKeys: string[]) => {
+        apply: (values, changedKeys) => {
+          const driver = values.driver === true
           if (!changedKeys.includes('driver')) return undefined
-          return { derived: values.driver ? 'on' : 'idle' }
+          return { derived: driver ? 'on' : 'idle' }
         },
       },
     ]

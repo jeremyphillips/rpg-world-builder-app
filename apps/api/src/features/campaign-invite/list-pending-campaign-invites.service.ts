@@ -1,6 +1,6 @@
 import type { CampaignInviteInviteeListItem } from '@rpg/contracts'
 
-import { listMembershipCampaignIdsForUser } from '../campaign/membership/campaign-membership.repository'
+import { listMembershipCampaignIdsForUser } from '../campaign'
 import { CampaignModel, type CampaignSchemaType } from '../campaign'
 import { findUsersByIds } from '../user'
 import { expireInviteIfNeeded, normalizeInviteEmail } from './campaign-invite.lib'

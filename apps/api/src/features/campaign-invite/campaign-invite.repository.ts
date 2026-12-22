@@ -6,7 +6,9 @@ import type { WithMongoSession } from '../../lib/mongo-session'
 import { CampaignInviteModel, type CampaignInviteSchemaType } from './campaign-invite.model'
 import { toCampaignInvite } from './to-campaign-invite'
 
-type CampaignInviteRecord = CampaignInviteSchemaType & {
+export type { CampaignInviteSchemaType }
+
+export type CampaignInviteRecord = CampaignInviteSchemaType & {
   _id: unknown
   createdAt: Date
   updatedAt: Date
@@ -290,4 +292,38 @@ export async function deleteInvitesForAdminUser(
     ],
   })
   return { deletedCount: result.deletedCount }
+}
+
+/** Integration-test read path — prefer `findInviteById` in product code. */
+export async function readInviteLeanById(inviteId: string): Promise<CampaignInviteRecord | null> {
+  return CampaignInviteModel.findById(inviteId).lean<CampaignInviteRecord | null>()
+}
+
+/** Integration-test write path for invite row patches. */
+export async function patchInviteByIdForTest(
+  inviteId: string,
+  update: Partial<CampaignInviteSchemaType>,
+): Promise<void> {
+  await CampaignInviteModel.findByIdAndUpdate(inviteId, update)
+}
+
+export async function findFirstInviteLeanByCampaignAndEmail(
+  campaignId: string,
+  normalizedEmail: string,
+): Promise<CampaignInviteRecord | null> {
+  return CampaignInviteModel.findOne({
+    campaignId,
+    normalizedEmail,
+  }).lean<CampaignInviteRecord | null>()
+}
+
+export async function countAcceptedInvitesForCampaignAndUser(
+  campaignId: string,
+  acceptedByUserId: string,
+): Promise<number> {
+  return CampaignInviteModel.countDocuments({
+    campaignId,
+    acceptedByUserId,
+    status: 'accepted',
+  })
 }

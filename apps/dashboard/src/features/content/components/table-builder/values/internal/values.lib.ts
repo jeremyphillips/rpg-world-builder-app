@@ -1,4 +1,4 @@
-import { useFieldArray, useFormContext, useWatch } from 'react-hook-form'
+import { useFieldArray, useFormContext, useWatch, type FieldArrayWithId } from 'react-hook-form'
 
 import {
   TABLE_BUILDER_FIELD_ARRAY_KEY,
@@ -33,7 +33,7 @@ export type TableBuilderValuesState = {
   includeLevel: boolean
   hasNoColumns: boolean
   gridTemplate: string
-  fields: ReturnType<typeof useFieldArray<TableBuilderFormValues, 'rows'>>['fields']
+  fields: FieldArrayWithId<TableBuilderFormValues, 'rows', typeof TABLE_BUILDER_FIELD_ARRAY_KEY>[]
   rowLevels: Array<number | undefined>
   usedLevels: number[]
   addRowDisabled: boolean

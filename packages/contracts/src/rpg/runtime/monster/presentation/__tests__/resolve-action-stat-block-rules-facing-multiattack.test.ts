@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Monster, MonsterAction } from '../../../../content/monster/action/index'
+import type { Monster } from '../../../../content/monster'
+import type { MonsterAction } from '../../../../content/monster/action/index'
 import {
   buildSpellDisplayContext,
   MONSTER_UNRESOLVED_CATALOG_REFERENCE,
@@ -37,7 +38,7 @@ describe('resolveActionStatBlockRulesFacing multiattack', () => {
       reactions: [],
       equipment: [],
       legendaryActions: { uses: { normal: 0 }, actions: [] },
-    } as Monster
+    } as unknown as Monster
 
     const facing = resolveActionStatBlockRulesFacing(
       actions[1]!,

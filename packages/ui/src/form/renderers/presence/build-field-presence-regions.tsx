@@ -55,15 +55,27 @@ function headerRow(label: ReactNode, action: ReactNode, size: FieldSize): ReactN
  * Heading and control nodes for one field shell.
  * Does not render `FieldLayout` or `Field.Root`.
  */
+function mergeLabelActions(staticActions: ReactNode, presenceAction: ReactNode): ReactNode {
+  if (!staticActions) return presenceAction
+  if (!presenceAction) return staticActions
+  return (
+    <>
+      {staticActions}
+      {presenceAction}
+    </>
+  )
+}
+
 export function buildFieldPresenceRegions(input: {
   label: ReactNode
   control: ReactNode
   presence: FieldPresenceState
   controlId: string
+  labelActions?: ReactNode
   presentationSize?: FieldSize
   actionSize?: FieldSize
 }): FieldPresenceRegionNodes {
-  const { label, control, presence, controlId } = input
+  const { label, control, presence, controlId, labelActions } = input
   const presentationSize = input.presentationSize ?? 'md'
   const actionSize = input.actionSize ?? presentationSize
 
@@ -106,7 +118,7 @@ export function buildFieldPresenceRegions(input: {
       return {
         label: headerRow(
           label,
-          chrome.addDisabled && !summary ? null : addButton,
+          mergeLabelActions(labelActions, chrome.addDisabled && !summary ? null : addButton),
           presentationSize,
         ),
         control: summary ?? null,
@@ -134,7 +146,7 @@ export function buildFieldPresenceRegions(input: {
   )
 
   return {
-    label: headerRow(label, removeButton, presentationSize),
+    label: headerRow(label, mergeLabelActions(labelActions, removeButton), presentationSize),
     control,
     bareControl: false,
     sourcePreview: chrome.sourcePreview ? (

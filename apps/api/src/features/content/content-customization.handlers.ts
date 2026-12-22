@@ -4,6 +4,7 @@ import { contentOverlayResetRequestSchema } from '@rpg/contracts'
 
 import { HttpError } from '../../lib/http-error'
 import { getContentTypeConfig, getContentWriteConfig, isContentWriteType } from './content-types'
+import type { ContentTypeConfig } from './lib/content-type-config'
 import { sendContentOverlayResetResponse } from './lib/content-overlay-reset-response.lib'
 import {
   getContentCustomizationChangeSet,
@@ -29,7 +30,7 @@ export async function getContentCustomizationChangeSetHandler(
     throw new HttpError(404, 'not_found', `Unknown content type "${contentType}".`)
   }
 
-  const readConfig = getContentTypeConfig(contentType)
+  const readConfig = getContentTypeConfig(contentType) as ContentTypeConfig<{ id: string }>
   const result = await getContentCustomizationChangeSet(readConfig, campaignId, entityId)
   res.status(200).json(result)
 }

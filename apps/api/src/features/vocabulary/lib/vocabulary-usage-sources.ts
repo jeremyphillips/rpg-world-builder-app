@@ -3,6 +3,10 @@ import type { CharacterClass, Equipment, Monster, Species, Spell } from '@rpg/co
 import { extractClassLanguageIds } from './reference-sources/classes'
 import { indexCharacterLanguageBlockersByLanguageId } from './reference-sources/characters-languages'
 import { indexCreatureTypeLanguageBlockersByLanguageId } from './reference-sources/creature-types-languages'
+import {
+  indexCreatureTypeSenseRecommendationBlockersBySenseId,
+  indexCreatureTypeSizeRecommendationBlockersBySizeId,
+} from './reference-sources/creature-types-recommendations'
 import { extractEquipmentCategoryId, extractWeaponPropertyIds } from './reference-sources/equipment'
 import {
   extractSpeciesCreatureTypeId,
@@ -155,6 +159,16 @@ export const characterLanguageSource: VocabularyUsageSource = {
 /** Creature-type language affinities from the campaign-resolved creature-types set. */
 export const creatureTypeLanguageSource: VocabularyUsageSource = {
   loadBlockerIndex: (ctx) => indexCreatureTypeLanguageBlockersByLanguageId(ctx),
+}
+
+/** Creature-type size recommendations from the campaign-resolved creature-types set. */
+export const creatureTypeSizeRecommendationSource: VocabularyUsageSource = {
+  loadBlockerIndex: (ctx) => indexCreatureTypeSizeRecommendationBlockersBySizeId(ctx),
+}
+
+/** Creature-type sense recommendations from the campaign-resolved creature-types set. */
+export const creatureTypeSenseRecommendationSource: VocabularyUsageSource = {
+  loadBlockerIndex: (ctx) => indexCreatureTypeSenseRecommendationBlockersBySenseId(ctx),
 }
 
 export const speciesSenseSource = deferredCatalogSource(async () => {

@@ -207,17 +207,13 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
     onLeaveGuardReady,
     inFormNavigation,
   }
-  const initialDefaultActiveTabIdRef = React.useRef<string | undefined | 'pending'>('pending')
-  if (initialDefaultActiveTabIdRef.current === 'pending' && tabbedFormTabs) {
-    initialDefaultActiveTabIdRef.current = resolveContentFormTabFromSearch(
+  const defaultActiveTabId = React.useMemo(() => {
+    if (!tabbedFormTabs?.length) return undefined
+    return resolveContentFormTabFromSearch(
       tabbedFormTabs,
       searchParams.get(CONTENT_FORM_TAB_SEARCH_PARAM),
     )
-  }
-  const defaultActiveTabId =
-    initialDefaultActiveTabIdRef.current === 'pending'
-      ? undefined
-      : initialDefaultActiveTabIdRef.current
+  }, [searchParams, tabbedFormTabs])
   const activeTabId = React.useMemo(
     () =>
       resolveContentFormActiveTabId(

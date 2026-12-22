@@ -1,8 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { CampaignListItem, ContentDeletionResult } from '@rpg/contracts'
 
-import { campaignsQueryKey } from '@/features/campaign/hooks/use-campaigns'
-import { invalidateCampaignCharacterControlQueries } from '@/features/campaign/lib/characters/invalidate-campaign-character-control-queries'
+import { campaignsQueryKey, invalidateCampaignCharacterControlQueries } from '@/features/campaign'
 
 import { deleteCharacter, getCharacterRoutingContext } from '../api/character-client'
 import { resolveCampaignIdsForPcDeleteInvalidation } from '../lib/resolve-campaign-ids-for-pc-delete-invalidation'

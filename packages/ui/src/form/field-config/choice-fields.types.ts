@@ -13,11 +13,11 @@ import type { BaseFieldConfig, OptionalDisclosureConfig } from './field-base.typ
 import type {
   FieldDynamicComboboxFilterSelects,
   FieldDynamicComboboxOptions,
-  FieldDynamicRecommendation,
   FieldDynamicSelectOptions,
   ComboboxFilterDimensionConfig,
 } from './field-dynamic.types'
-import type { FieldLayoutRecommendation } from '../../components/field/anatomy/field-recommendation.types'
+import type { ChoiceFieldRecommendationConfig } from './choice-field-recommendation.types'
+import type { ChoiceRecommendationActionBuilder } from '../recommendations/project-choice-recommendation.lib'
 import type {
   FieldOption,
   FieldOptionAvailability,
@@ -43,7 +43,7 @@ export type { ComboboxRenderSelectedItem } from '../../components/field/combobox
  *   required: true,
  * })
  */
-export interface SelectFieldConfig extends BaseFieldConfig {
+type SelectFieldConfigCore = BaseFieldConfig & {
   type: 'select'
   /** Static options — omit when `optionsResolve` supplies the list at render time. */
   options?: SelectFieldOptionListItem[]
@@ -77,6 +77,8 @@ export interface SelectFieldConfig extends BaseFieldConfig {
   /** `above` (default) — label over control. `settings` — label + hint left, control right. */
   labelPosition?: FieldLabelPosition
 }
+
+export type SelectFieldConfig = SelectFieldConfigCore & ChoiceFieldRecommendationConfig
 
 export interface RadioFieldConfig extends BaseFieldConfig {
   type: 'radio'
@@ -135,7 +137,7 @@ export interface SwitchFieldConfig extends BaseFieldConfig {
  * `multiple: true` (default) → value is `string[]`; pick any number.
  * `multiple: false` → value is `string`; acts as a styled single-select.
  */
-export interface ChipsFieldConfig extends BaseFieldConfig {
+type ChipsFieldConfigCore = BaseFieldConfig & {
   type: 'chips'
   /**
    * Visible lead-in above the chip row when `label` stays sr-only or concise.
@@ -175,6 +177,9 @@ export interface ChipsFieldConfig extends BaseFieldConfig {
    */
   resolveOptionLabel?: (value: string) => string | undefined
 }
+
+export type ChipsFieldConfig = ChipsFieldConfigCore & ChoiceFieldRecommendationConfig
+
 export interface ChooseFromChipsFieldConfig extends BaseFieldConfig {
   type: 'chooseFromChips'
   chooseName: string
@@ -233,7 +238,7 @@ export interface InlineChooseCountFieldConfig extends BaseFieldConfig {
  *   placeholder: 'Search tags…',
  * })
  */
-export interface ComboboxFieldConfig extends BaseFieldConfig {
+type ComboboxFieldConfigCore = BaseFieldConfig & {
   type: 'combobox'
   /** Static options — omit when `optionsResolve` supplies the list at render time. */
   options?: FieldOption[]
@@ -274,12 +279,17 @@ export interface ComboboxFieldConfig extends BaseFieldConfig {
   filterSelects?: readonly ComboboxFilterDimensionConfig[]
   /** Dynamic dimension filters resolved from watched values; replaces `filterSelects` when set. */
   filterSelectsResolve?: FieldDynamicComboboxFilterSelects
-  /** Static inline or grouped recommendation in the field label band (above the control). */
-  recommendation?: FieldLayoutRecommendation
-  /** Dynamic recommendation; `dependsOn` triggers re-resolution. */
-  recommendationResolve?: FieldDynamicRecommendation
+  /**
+   * Builds inline/group band actions for add comboboxes from projected choice values.
+   * Omit on select/chips — those controls render summary copy only.
+   */
+  choiceRecommendationActionBuilder?: ChoiceRecommendationActionBuilder
   /** When false, omits the panel search row (keyboard nav targets the listbox). */
   enableSearch?: boolean
+  /** Shows the closed-state loading placeholder and caret spinner while options resolve. */
+  loading?: boolean
+  /** Overrides the panel empty-state message (for example a failed option load). */
+  emptyMessage?: string
   /** Overrides generated `Search {plural}…` panel copy. */
   searchPlaceholder?: string
   optionAvailability?: FieldOptionAvailability
@@ -294,3 +304,5 @@ export interface ComboboxFieldConfig extends BaseFieldConfig {
    */
   resolveOptionLabel?: (value: string) => string | undefined
 }
+
+export type ComboboxFieldConfig = ComboboxFieldConfigCore & ChoiceFieldRecommendationConfig

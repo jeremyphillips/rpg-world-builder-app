@@ -1,5 +1,5 @@
 import type { CampaignInvite } from '@rpg/contracts'
-import { listManagerUserIdsForCampaign } from '../campaign/membership/campaign-membership.repository'
+import { listManagerUserIdsForCampaign } from '../campaign'
 import { findCampaignById } from '../campaign'
 import { findSessionUserById, findUserByEmail } from '../user'
 import {

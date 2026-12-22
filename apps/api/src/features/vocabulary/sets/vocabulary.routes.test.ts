@@ -136,6 +136,53 @@ describe('vocabulary routes', () => {
     }
   })
 
+  it('returns nested validation paths for unknown monsterRecommendations skillRefs', async () => {
+    const { agent, csrfToken } = await registerAndLogin()
+    const campaignId = await createCampaign(agent, csrfToken)
+
+    const res = await agent
+      .patch(`/api/campaigns/${campaignId}/vocabulary/${CREATURE_TYPE_SET_ID}/entries/dragon`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        monsterRecommendations: {
+          skillRefs: ['not-a-real-skill'],
+        },
+      })
+      .expect(400)
+
+    expect(res.body.error.details.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: 'monsterRecommendations.skillRefs.0',
+          code: 'unknown_skill',
+        }),
+      ]),
+    )
+  })
+
+  it('returns nested validation paths for invalid monsterRecommendations payloads', async () => {
+    const { agent, csrfToken } = await registerAndLogin()
+    const campaignId = await createCampaign(agent, csrfToken)
+
+    const res = await agent
+      .patch(`/api/campaigns/${campaignId}/vocabulary/${CREATURE_TYPE_SET_ID}/entries/dragon`)
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        monsterRecommendations: {
+          skillRefs: ['srd-cc-5.2.1:perception'],
+        },
+      })
+      .expect(400)
+
+    expect(res.body.error.details.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          path: 'monsterRecommendations.skillRefs.0',
+        }),
+      ]),
+    )
+  })
+
   it('rejects create payloads with setId in the body', async () => {
     const { agent, csrfToken } = await registerAndLogin()
     const campaignId = await createCampaign(agent, csrfToken)

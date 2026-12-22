@@ -453,6 +453,9 @@ export function ButtonDropdown({
   triggerPresentation = 'labeled',
   supportingWrap,
   showItemAliases = true,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  defaultFamilyNavId,
 }: ButtonDropdownProps) {
   const searchPlaceholder =
     enableSearch === false
@@ -484,7 +487,15 @@ export function ButtonDropdown({
     openFamily,
     goBack,
     setActiveIndex,
-  } = useButtonDropdownControl({ groups, items, enableSearch, onSelectItem })
+  } = useButtonDropdownControl({
+    groups,
+    items,
+    enableSearch,
+    onSelectItem,
+    open: controlledOpen,
+    onOpenChange: controlledOnOpenChange,
+    defaultFamilyNavId,
+  })
 
   const groupedSections = familyView
     ? [{ group: null, items: displayItems }]

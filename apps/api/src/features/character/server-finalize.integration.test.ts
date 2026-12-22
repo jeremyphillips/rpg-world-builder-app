@@ -8,9 +8,12 @@ import {
   hashInviteToken,
 } from '../campaign-invite'
 import { CharacterModel } from './index'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
-import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
-import { completeCampaignOnboardingForUser } from '../campaign/campaign-onboarding.service'
+import { findCampaignMembershipLean } from '../../test/helpers/campaign-membership'
+import { findCampaignParticipationLean } from '../../test/helpers/campaign-participation'
+import {
+  completeCampaignOnboardingForUser,
+  isCampaignCharacterAssignmentFailureError,
+} from '../campaign'
 import { createPcRecord } from './character.repository'
 import {
   illegalPcDraftQuotaViolation,
@@ -24,8 +27,6 @@ import { registerAndLoginTestUser } from '../../test/auth-agent'
 import { CSRF_HEADER } from '../../lib/cookies'
 import { useIntegrationApp } from '../../test/setup/integration-app'
 import { useIntegrationDb } from '../../test/setup/integration-db'
-import { isCampaignCharacterAssignmentFailureError } from '../campaign/participation/character-assignment/campaign-character-assignment-failure.lib'
-
 const getApp = useIntegrationApp()
 
 useIntegrationDb()
@@ -73,10 +74,10 @@ describe('server finalize — PC create and onboarding', () => {
     const afterCharacters = await CharacterModel.countDocuments({ userId: player.id })
     expect(afterCharacters).toBe(beforeCharacters)
 
-    const membership = await CampaignMembershipModel.findOne({
+    const membership = await findCampaignMembershipLean({
       campaignId,
       userId: player.id,
-    }).lean()
+    })
     expect(membership?.controlledCharacterId).toBeNull()
   })
 
@@ -185,11 +186,11 @@ describe('server finalize — PC create and onboarding', () => {
       characterId: eligibleCharacter.id,
     })
 
-    const participation = await CampaignCharacterParticipationModel.findOne({
+    const participation = await findCampaignParticipationLean({
       campaignId,
       characterId: eligibleCharacter.id,
       leftAt: null,
-    }).lean()
+    })
     expect(participation).toBeTruthy()
   })
 

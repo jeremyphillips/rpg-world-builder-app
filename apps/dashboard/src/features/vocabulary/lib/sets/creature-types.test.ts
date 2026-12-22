@@ -64,4 +64,21 @@ describe('creature-types vocabulary', () => {
     expect(vocabulary.languageAffinitiesById.dragon).toEqual(['draconic'])
     expect(vocabulary.languageAffinitiesById.humanoid).toEqual([])
   })
+
+  it('maps resolved monster recommendations by creature type id', () => {
+    const vocabulary = buildCreatureTypeVocabulary({
+      options: [
+        {
+          id: 'dragon',
+          label: 'Dragon',
+          source: 'system',
+          status: 'active',
+          monsterRecommendations: { skillRefs: ['perception'] },
+          usedBy: 0,
+        },
+      ],
+    })
+
+    expect(vocabulary.monsterRecommendationsById.dragon).toEqual({ skillRefs: ['perception'] })
+  })
 })

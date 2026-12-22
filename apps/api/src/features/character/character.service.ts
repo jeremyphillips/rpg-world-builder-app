@@ -9,7 +9,7 @@ import type {
 import type { ParsedCreatePcCharacterBody } from '@rpg/contracts'
 import { applyCharacterVitalTransitionMetadata } from '@rpg/contracts'
 
-import { executeCharacterDeleteCascadeForUser } from '../campaign/participation/execute-character-delete-cascade.lib'
+import { executeCharacterDeleteCascadeForUser } from '../campaign'
 import { resolveCrossCampaignCharacterRelationshipBlockers } from '../character-relationships'
 import { assertStandalonePcCreateRestrictions } from './assert-standalone-pc-create'
 import { finalizePcCharacterDraftForPersist } from './lib/finalize-pc-character-draft.lib'

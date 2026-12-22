@@ -12,6 +12,8 @@ import { FieldAnatomyRowShell } from '../anatomy/field-anatomy-row-shell.client'
 import { Field, type FieldSize, useFieldRootContext } from '../anatomy/field.client'
 import { useFieldRowParticipation } from '../anatomy/field-row-anatomy.context'
 import { FieldLayout } from '../anatomy/field-layout'
+import { FieldPresenceHeadingLabel } from '../../../form/renderers/presence/build-field-presence-regions'
+import { resolveRecommendationSummaryA11y } from '../anatomy/field-recommendation.lib'
 import {
   fieldAnatomyStackVariants,
   fieldChipWrapGapClasses,
@@ -23,6 +25,7 @@ import type { FieldOption } from '../../../form/field-config/field-options'
 import type { FieldWidth } from '../anatomy/field-control.variants'
 import type { SelectFieldValueProps } from '../select-field/select-field-value-props'
 import type { FieldLabelPresentationProps } from '../anatomy/field-label-props'
+import type { FieldLayoutRecommendation } from '../anatomy/field-recommendation.types'
 import { Chip, type ChipSize } from '../../status/chip.client'
 import { ChipGroup } from '../../status/chip-group.client'
 import {
@@ -165,6 +168,8 @@ export interface ChipsFieldProps extends SelectFieldValueProps, FieldLabelPresen
   chrome?: FieldChrome
   showSelectedCheckmark?: boolean
   collectiveSelection?: ChipsCollectiveSelection
+  recommendation?: FieldLayoutRecommendation | null
+  labelActions?: React.ReactNode
 }
 
 /**
@@ -215,12 +220,15 @@ export function ChipsField({
   chrome,
   showSelectedCheckmark,
   collectiveSelection,
+  recommendation,
+  labelActions,
 }: ChipsFieldProps) {
   const inAnatomyRow = useFieldRowParticipation()
   const resolvedChipSize = chipSize ?? controlSize ?? size
   const resolvedHintPosition = inAnatomyRow ? 'below-control' : hintPosition
   const labelId = `${id}-label`
   const rootWidth = resolveFieldAnatomyWidth(width, chrome)
+  const recommendationSummaryA11y = resolveRecommendationSummaryA11y(id, recommendation)
 
   const chipsOptions = (labelledBy: string, semanticRole?: 'group' | 'radiogroup') => (
     <ChipsFieldOptions
@@ -291,20 +299,38 @@ export function ChipsField({
       width={rootWidth}
       labelVisibility={labelVisibility}
       anatomy
+      {...recommendationSummaryA11y}
     >
       <FieldLayout
         wrapControl={false}
         size={size}
         controlSize={controlSize}
         controlBand="content-sized"
+        recommendation={recommendation}
         label={
-          <FieldRadiogroupLabel
-            id={labelId}
-            label={label}
-            required={required}
-            info={info}
-            size={size}
-          />
+          labelActions ? (
+            <FieldPresenceHeadingLabel
+              size={size}
+              nameCluster={
+                <FieldRadiogroupLabel
+                  id={labelId}
+                  label={label}
+                  required={required}
+                  info={info}
+                  size={size}
+                />
+              }
+              actions={labelActions}
+            />
+          ) : (
+            <FieldRadiogroupLabel
+              id={labelId}
+              label={label}
+              required={required}
+              info={info}
+              size={size}
+            />
+          )
         }
         control={
           <ChipsFieldGroup labelId={labelId} multiple={multiple}>

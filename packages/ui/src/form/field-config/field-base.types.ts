@@ -203,6 +203,8 @@ export interface BaseFieldConfig {
   omitImplicitDefault?: boolean
   /** Renders the label `[i]` InfoTooltip. */
   info?: ReactNode
+  /** Optional label-row actions rendered beside the visible field name. */
+  labelActions?: readonly FieldLabelActionConfig[]
   required?: boolean
   disabled?: boolean
   /**
@@ -365,4 +367,13 @@ export type TrailingFieldActionConfig = {
   pending?: boolean
   /** Caller-owned operation error — not RHF field validation. */
   error?: string
+}
+
+/** Text action on a field label row (for example clear or restore). */
+export type FieldLabelActionConfig = {
+  id: string
+  label: string
+  accessibleName: string
+  onAction: () => void | Promise<void>
+  disabled?: boolean
 }

@@ -92,14 +92,6 @@ function RemoveUtility({ label }: { label: string }) {
   )
 }
 
-function SelectAction() {
-  return (
-    <Button type="button" variant="text" size="xs">
-      Select
-    </Button>
-  )
-}
-
 function EntityCardDisclosureRecipe() {
   const [collapsed, setCollapsed] = useState(true)
   return (

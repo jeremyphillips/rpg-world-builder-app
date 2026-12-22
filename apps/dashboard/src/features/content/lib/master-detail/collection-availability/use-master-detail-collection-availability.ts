@@ -1,6 +1,8 @@
 import type { MasterDetailCampaignAvailabilityFilter } from '@rpg/contracts'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
+import type { MasterDetailAvailabilityVisibilitySupplementInput } from '@/lib/campaign-availability/master-detail-availability-visibility-supplement'
+
 import { isMasterDetailRowVisible } from './master-detail-availability-state.lib'
 import type { MasterDetailAvailabilityPresentation } from './master-detail-availability.types'
 import { reconcileMasterDetailCollectionSelection } from './master-detail-collection-selection.lib'
@@ -44,10 +46,12 @@ export function useMasterDetailCollectionAvailability<
   } = filter
 
   const revealAllUnavailableRef = useRef(revealAllUnavailable)
-  revealAllUnavailableRef.current = revealAllUnavailable
-
   const onSelectedIdChangeRef = useRef(onSelectedIdChange)
-  onSelectedIdChangeRef.current = onSelectedIdChange
+
+  useLayoutEffect(() => {
+    revealAllUnavailableRef.current = revealAllUnavailable
+    onSelectedIdChangeRef.current = onSelectedIdChange
+  }, [onSelectedIdChange, revealAllUnavailable])
 
   useLayoutEffect(() => {
     const change = onSelectedIdChangeRef.current
@@ -87,16 +91,10 @@ export function useMasterDetailCollectionAvailability<
     [hideUnavailableItems, showUnavailableItems],
   )
 
-  const countSupplement = useMemo(
-    () => ({
-      scope,
-      mode: (showUnavailable
-        ? 'all'
-        : 'available') satisfies MasterDetailCampaignAvailabilityFilter,
-      onModeChange,
-    }),
-    [scope, showUnavailable, onModeChange],
-  )
+  const countSupplement = useMemo((): MasterDetailAvailabilityVisibilitySupplementInput => {
+    const mode: MasterDetailCampaignAvailabilityFilter = showUnavailable ? 'all' : 'available'
+    return { scope, mode, onModeChange }
+  }, [scope, showUnavailable, onModeChange])
 
   const ensureRowVisibleForSelection = useCallback(
     (rowId: string) => {

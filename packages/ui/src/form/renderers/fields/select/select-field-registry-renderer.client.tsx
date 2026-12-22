@@ -15,6 +15,7 @@ import {
 } from './select-field-renderer-views.client'
 import { useSelectFieldChangePresentation } from './use-select-field-change-presentation.client'
 import { useSelectFieldRendererState } from './use-select-field-renderer-state.client'
+import { useChoiceFieldRecommendation } from '../use-choice-field-recommendation.client'
 
 function selectChrome(
   control: SelectControlProjection,
@@ -38,6 +39,12 @@ export function renderSelectField({
   const renderConfig = config as SelectFieldConfig
   const form = useFormContext()
   const state = useSelectFieldRendererState({ config: renderConfig, field })
+  const { recommendation, selectOptions } = useChoiceFieldRecommendation(renderConfig, {
+    options: state.flatOptions,
+    selectOptionList: state.resolvedOptions,
+    value: field.value as string | undefined,
+    disabled: control.disabled,
+  })
   const clearedValue = selectFieldEmptySentinel(renderConfig)
   const copyContext = resolveFieldCopyContext(renderConfig)
   const chrome = selectChrome(control, shell)
@@ -98,7 +105,8 @@ export function renderSelectField({
         })
         form.setValue(field.name, clearedValue as never, { shouldDirty: true, shouldTouch: true })
       }}
-      resolvedOptions={state.resolvedOptions}
+      resolvedOptions={selectOptions ?? state.resolvedOptions}
+      recommendation={recommendation}
       validation={validation}
       value={changePresentation.value}
     />

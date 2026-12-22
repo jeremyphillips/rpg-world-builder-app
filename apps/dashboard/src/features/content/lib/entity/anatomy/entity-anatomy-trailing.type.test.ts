@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { describe, expectTypeOf, it } from 'vitest'
 import type {
   EntityAnatomyTrailing,

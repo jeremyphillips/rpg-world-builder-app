@@ -14,15 +14,15 @@ function asRecord(value: unknown): Record<string, unknown> {
 }
 
 export const overlayRowIdentitySideSchema = z.object({
-  seed: z.record(z.unknown()).optional(),
-  campaign: z.record(z.unknown()).optional(),
+  seed: z.record(z.string(), z.unknown()).optional(),
+  campaign: z.record(z.string(), z.unknown()).optional(),
 })
 
 export type OverlayRowIdentitySide = z.infer<typeof overlayRowIdentitySideSchema>
 
 export const overlayCollectionIdentityContextSchema = z.object({
   idKey: z.enum(['id', 'entryId']),
-  rows: z.record(overlayRowIdentitySideSchema),
+  rows: z.record(z.string(), overlayRowIdentitySideSchema),
 })
 
 export type OverlayCollectionIdentityContext = z.infer<
@@ -32,9 +32,9 @@ export type OverlayCollectionIdentityContext = z.infer<
 export const overlayChangeSetIdentityContextSchema = z.object({
   seedEntityName: z.string().optional(),
   campaignEntityName: z.string().optional(),
-  seedEquipment: z.array(z.record(z.unknown())).optional(),
-  campaignEquipment: z.array(z.record(z.unknown())).optional(),
-  collections: z.record(overlayCollectionIdentityContextSchema),
+  seedEquipment: z.array(z.record(z.string(), z.unknown())).optional(),
+  campaignEquipment: z.array(z.record(z.string(), z.unknown())).optional(),
+  collections: z.record(z.string(), overlayCollectionIdentityContextSchema),
 })
 
 export type OverlayChangeSetIdentityContext = z.infer<typeof overlayChangeSetIdentityContextSchema>
@@ -55,7 +55,7 @@ function identityPolicyAtPath(
   let node: OverlayPolicyNode = root
   for (const segment of segments) {
     if (node.kind !== 'deep') return undefined
-    const child = node.fields[segment]
+    const child: OverlayPolicyNode | undefined = node.fields[segment]
     if (!child) return undefined
     node = child
   }

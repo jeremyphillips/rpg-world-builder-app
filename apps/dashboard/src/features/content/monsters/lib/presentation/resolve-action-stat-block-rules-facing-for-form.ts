@@ -64,9 +64,9 @@ export type MonsterActionRulesPreviewOutcome =
 
 function allSectionRows(monster: Monster, section: MonsterActionSection): PublishedAction[] {
   if (section === 'legendaryActions') {
-    return monsterActionSectionRows<MonsterLegendaryAction>(monster, 'legendaryActions')
+    return [...monsterActionSectionRows<MonsterLegendaryAction>(monster, 'legendaryActions')]
   }
-  return monster[section] as PublishedAction[]
+  return [...(monster[section] as PublishedAction[])]
 }
 
 function availableSectionRows(monster: Monster, section: MonsterActionSection): PublishedAction[] {

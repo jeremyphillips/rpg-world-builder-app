@@ -4,13 +4,14 @@ import { MemoryRouter, useSearchParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { ContentSchemaFormShell } from './content-schema-form-shell'
+import type * as UiFormModule from '@rpg/ui/form'
 import type { TabbedFormTab } from '@rpg/ui/form'
 
 const capturedFormProps = vi.hoisted(() => ({ current: null as Record<string, unknown> | null }))
 const capturedTabbedProps = vi.hoisted(() => ({ current: null as Record<string, unknown> | null }))
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@rpg/ui/form')>()
+  const actual = await importOriginal<typeof UiFormModule>()
   return {
     ...actual,
     Form: (props: Record<string, unknown>) => {

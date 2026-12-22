@@ -168,7 +168,9 @@ async function seedBodyForSystemEntity<T extends WriteEntityBase>(
   rulesetId: string,
   entityId: string,
 ): Promise<Record<string, unknown>> {
-  const seed = loadSystemContent(config.readConfig, rulesetId).find((row) => row.id === entityId)
+  const seed = loadSystemContent(config.readConfig, rulesetId as 'srd-cc-5.2.1').find(
+    (row) => row.id === entityId,
+  )
   if (!seed) {
     throw new HttpError(404, 'not_found', 'Content record not found.')
   }

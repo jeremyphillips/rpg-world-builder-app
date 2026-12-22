@@ -25,7 +25,7 @@ function draftsEqual(left: Record<string, unknown>, right: Record<string, unknow
 function isStagedCampaignAccessDraftValid(values: Record<string, unknown>): boolean {
   if (!('visibilityMode' in values) || !('participantIds' in values)) return true
   const patch = toCampaignAccessPatch({
-    available: values.available as boolean | undefined,
+    available: values.available === true,
     visibilityMode: values.visibilityMode as never,
     participantIds: (values.participantIds as string[] | undefined) ?? [],
   })

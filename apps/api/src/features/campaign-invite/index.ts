@@ -13,6 +13,10 @@ export {
   revokeAcceptedInvitesForMemberRemoval,
   countInvitesForAdminDependency,
   deleteInvitesForAdminUser,
+  countAcceptedInvitesForCampaignAndUser,
+  findFirstInviteLeanByCampaignAndEmail,
+  patchInviteByIdForTest,
+  readInviteLeanById,
 } from './campaign-invite.repository'
 export {
   acceptCampaignInvite,

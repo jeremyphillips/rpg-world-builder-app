@@ -4,7 +4,6 @@ import {
   encodeOverlayVersionFromPatchDocument,
   overlayApplyFailureToListCode,
   overlayPolicyForParticipant,
-  overlayVersionsEqual,
   OVERLAY_VERSION_UNREADABLE_REVISION,
   parseStoredOverlayInput,
   readPatchRevisionVariant,
@@ -151,8 +150,12 @@ export function readOverlayVersionFromPatchDocument(
   if (patchDocumentMissingGeneration(document.generation)) {
     throwOverlayFailure({ code: 'overlay-generation-missing' })
   }
+  const generation = document.generation
+  if (typeof generation !== 'string' || generation.length === 0) {
+    throwOverlayFailure({ code: 'overlay-generation-missing' })
+  }
   return encodeOverlayVersionFromPatchDocument({
-    generation: document.generation,
+    generation,
     patch: document.patch,
   })
 }

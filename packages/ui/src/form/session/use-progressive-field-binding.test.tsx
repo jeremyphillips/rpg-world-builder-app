@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { FormUiProvider, useFormUiContext } from '../context/form-ui.context'
 import { makeResolver } from '../config/form-resolver'
 import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
-import type { FormItem } from '../field-config'
+import type { FieldConfig, FormItem } from '../field-config'
 import { isPathRevealed } from '../errors/resolve-field-error-presentation.lib'
 import { FieldCommitSchedulerProvider } from './field-commit-scheduler.context'
 import { useProgressiveFieldBinding } from './use-progressive-field-binding.client'
@@ -51,7 +51,7 @@ describe('useProgressiveFieldBinding', () => {
     const { result } = renderHook(
       () => {
         const { field } = useController({ name: 'name' })
-        const renderConfig = fields[0]!
+        const renderConfig = fields[0] as FieldConfig
         const bound = useProgressiveFieldBinding({
           field,
           renderConfig,
@@ -102,7 +102,7 @@ describe('useProgressiveFieldBinding', () => {
         const { field } = useController({ name: 'name' })
         return useProgressiveFieldBinding({
           field,
-          renderConfig: fields[0]!,
+          renderConfig: fields[0] as FieldConfig,
           fullName: 'name',
           boundPaths: ['name'],
           commitPhase: 'blur',
@@ -149,7 +149,7 @@ describe('useProgressiveFieldBinding', () => {
         const { field } = useController({ name: 'name' })
         return useProgressiveFieldBinding({
           field,
-          renderConfig: fields[0]!,
+          renderConfig: fields[0] as FieldConfig,
           fullName: 'name',
           boundPaths: ['name'],
           commitPhase: 'blur',

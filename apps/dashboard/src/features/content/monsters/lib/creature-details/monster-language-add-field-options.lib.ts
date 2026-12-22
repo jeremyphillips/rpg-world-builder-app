@@ -29,7 +29,6 @@ export function resolveMonsterLanguageAddFieldVocabulary(
     activeLanguageOptions: baseOptions,
     selectedLanguageIds: selected,
     affinityLanguageIds: affinityIds,
-    creatureTypeLabel,
   })
 
   return { languageOptions, affinityIds, creatureTypeLabel }

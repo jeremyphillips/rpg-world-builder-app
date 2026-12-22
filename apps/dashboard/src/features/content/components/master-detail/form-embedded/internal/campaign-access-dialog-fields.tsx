@@ -7,7 +7,7 @@ import type { FormEmbeddedMasterDetailAccessConfig } from '../../../../lib/maste
 import { resolveMasterDetailInheritedRestrictionHint } from '../../../../lib/master-detail/embedded/master-detail-effective-access.lib'
 import type { EmbeddedMasterDetailRow } from '../../../../lib/master-detail/embedded/build-embedded-master-detail-rows'
 import type { ContentFormCtx } from '../../../../lib/forms/registry/content-form-registry'
-import { MasterDetailStagedAccessDialog } from '../../editor/internal/master-detail-staged-access-dialog.client'
+import { MasterDetailStagedAccessDialog } from '../../editor/master-detail-staged-access-dialog'
 
 type MasterDetailBodyCampaignAccessDialogFieldsProps = {
   access: Extract<FormEmbeddedMasterDetailAccessConfig, { kind: 'campaignAccess' }>

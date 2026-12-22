@@ -10,6 +10,7 @@ import {
   type ContentValidationIntent,
   type CreateClassInput,
   type Spellcasting,
+  hitDieSchema,
 } from '@rpg/contracts'
 
 import {
@@ -142,7 +143,7 @@ function classCharacterCreationInputFromForm(
 }
 
 function featuresForInput(
-  rows: ClassFormParsedValues['features'],
+  rows: ClassFormValues['features'],
   existing: readonly ClassFeature[] | undefined,
   validationIntent: ContentValidationIntent,
   className: string,
@@ -158,8 +159,16 @@ type ClassWirePayloadParts = {
   features: ClassFeature[]
 }
 
+function resolvedHitDieForWire(
+  hitDie: ClassFormValues['hitDie'],
+): ClassFormParsedValues['hitDie'] | undefined {
+  if (hitDie === '' || hitDie === undefined) return undefined
+  const parsed = hitDieSchema.safeParse(typeof hitDie === 'string' ? Number(hitDie) : hitDie)
+  return parsed.success ? parsed.data : undefined
+}
+
 function classWirePayloadBase(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
@@ -174,38 +183,43 @@ function classWirePayloadBase(
 }
 
 function classDraftWirePayload(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
   return {
     ...classWirePayloadBase(values, ctx, parts),
     ...(values.primaryAbilities?.length ? { primaryAbilities: values.primaryAbilities } : {}),
-    ...(values.hitDie !== undefined ? { hitDie: values.hitDie } : {}),
+    ...(resolvedHitDieForWire(values.hitDie) !== undefined
+      ? { hitDie: resolvedHitDieForWire(values.hitDie) }
+      : {}),
     ...(parts.proficiencies ? { proficiencies: parts.proficiencies } : {}),
   }
 }
 
 function classPublishWirePayload(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   parts: ClassWirePayloadParts,
 ) {
   return {
     ...classWirePayloadBase(values, ctx, parts),
     primaryAbilities: values.primaryAbilities,
-    hitDie: values.hitDie,
+    hitDie: resolvedHitDieForWire(values.hitDie)!,
     proficiencies: parts.proficiencies!,
   }
 }
 
 function classWirePayloadParts(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent,
 ): ClassWirePayloadParts {
   return {
-    characterCreation: classCharacterCreationInputFromForm(values, ctx?.entity),
+    characterCreation: classCharacterCreationInputFromForm(
+      values as ClassFormParsedValues,
+      ctx?.entity,
+    ),
     proficiencies: proficienciesForInput(
       values.proficiencies,
       values.weaponProficiencyMode,
@@ -222,7 +236,7 @@ function classWirePayloadParts(
 }
 
 function classWirePayload(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent,
 ) {
@@ -233,7 +247,7 @@ function classWirePayload(
 }
 
 export function buildClassCreateInput(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
   ctx: ContentFormInputCtx<CharacterClass> | undefined,
   validationIntent: ContentValidationIntent = 'publish',
 ) {
@@ -309,7 +323,7 @@ export function spellbookAcquisitionToFormValues(spellcasting: Spellcasting | un
 }
 
 function resolveSpellbookAcquisitionFromFormValues(
-  values: ClassFormParsedValues,
+  values: ClassFormValues,
 ): ClassGainProgression | undefined {
   if (values.spellSelectionModel !== 'prepareFromLearnedCollection') return undefined
 
@@ -337,7 +351,7 @@ function resolveSpellbookAcquisitionFromFormValues(
   })
 }
 
-function hasCompleteSpellcastingCore(values: ClassFormParsedValues): boolean {
+function hasCompleteSpellcastingCore(values: ClassFormValues): boolean {
   return Boolean(
     values.hasSpellcasting &&
     values.spellcasting?.slotProgressionId &&
@@ -456,9 +470,7 @@ export function classSpellcastingPreviewParentDependsOn(
   return CLASS_SPELLCASTING_PREVIEW_PARENT_FIELD_KEYS.map((key) => `${parentPrefix}${key}`)
 }
 
-export function spellcastingFromFormValues(
-  values: ClassFormParsedValues,
-): Spellcasting | undefined {
+export function spellcastingFromFormValues(values: ClassFormValues): Spellcasting | undefined {
   const { grantsCantrips, spellcasting, spellSelectionChangePackage, cantripChangePackage } = values
   if (!hasCompleteSpellcastingCore(values) || !spellcasting) {
     return undefined

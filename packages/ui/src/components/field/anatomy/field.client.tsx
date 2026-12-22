@@ -105,6 +105,9 @@ export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
   invalid?: boolean
   /** Overrides the auto-computed `aria-describedby` for the control. */
   describedBy?: string
+  /** Noninteractive recommendation summary linked via `aria-describedby`. */
+  hasRecommendationSummary?: boolean
+  recommendationSummaryId?: string
   /** Helper text shown when there is no error (below-control) or always (below-label). */
   hint?: string
   /** Where helper text renders — drives hint visibility and `aria-describedby`. */
@@ -140,6 +143,8 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
       error,
       invalid,
       describedBy: describedByOverride,
+      hasRecommendationSummary,
+      recommendationSummaryId,
       hint,
       hintPosition = 'below-label',
       hintIcon,
@@ -174,6 +179,8 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
           error,
           invalid,
           describedByOverride,
+          hasRecommendationSummary,
+          recommendationSummaryId,
           hint,
           hintPosition,
           hintIcon,
@@ -192,6 +199,8 @@ const FieldRoot = React.forwardRef<HTMLDivElement, FieldRootProps>(
         error,
         invalid,
         describedByOverride,
+        hasRecommendationSummary,
+        recommendationSummaryId,
         hint,
         hintPosition,
         hintIcon,

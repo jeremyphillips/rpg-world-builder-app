@@ -1,5 +1,6 @@
 import { assignControlledPcToCampaignMember } from '../../features/campaign/participation/assign-controlled-pc.service'
 import { attachCharacterToCampaign } from '../../features/campaign/participation/campaign-character-participation.repository'
+import { CampaignCharacterParticipationModel } from '../../features/campaign/participation/campaign-character-participation.model'
 import { CampaignMembershipModel } from '../../features/campaign/campaign-membership.model'
 import { runInTransaction } from '../../lib/mongo-transaction'
 
@@ -54,4 +55,15 @@ export async function setMembershipControlledPcs({
       session,
     })
   })
+}
+
+export async function findCampaignParticipationLean(filter: Record<string, unknown>) {
+  return CampaignCharacterParticipationModel.findOne(filter).lean()
+}
+
+export async function updateCampaignParticipationForTests(
+  filter: Record<string, unknown>,
+  update: Record<string, unknown>,
+) {
+  return CampaignCharacterParticipationModel.updateOne(filter, update)
 }

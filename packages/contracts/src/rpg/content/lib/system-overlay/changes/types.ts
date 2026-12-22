@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { OverlayReadDiagnostics } from '../overlay-failures'
+import type { StoredOverlay } from '../stored'
 
 import type { OverlayChangeSetIdentityContext } from './identity-context'
 
@@ -108,4 +109,4 @@ export type OverlayChangeSet = {
   identityContext?: OverlayChangeSetIdentityContext
 }
 
-export type WalkTouchedOption = { touched: import('../stored').StoredOverlay | 'all' }
+export type WalkTouchedOption = { touched: StoredOverlay | 'all' }

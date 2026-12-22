@@ -173,6 +173,7 @@ export {
   type FieldPresentationConfig,
   type FieldType,
   type FieldOption,
+  type FieldOptionWeaponPossessionRecommendation,
   type FieldOptionGroup,
   type SelectOptionTrailing,
   type SelectFieldOptionListItem,
@@ -191,6 +192,7 @@ export {
   resolveFormValueSyncApplyResult,
   type FieldAssignOnValueChange,
   type TrailingFieldActionConfig,
+  type FieldLabelActionConfig,
   type TextFieldConfig,
   type TextSuggestionsFieldConfig,
   type NumberFieldConfig,
@@ -326,6 +328,15 @@ export {
   defineDependentField,
 } from './form-authoring'
 export { isRowSlotItem } from './field-config'
+export {
+  decorateFieldOptionsWithComboboxAnnotations,
+  projectChoiceRecommendation,
+  type ChoiceRecommendationProjection,
+  type ChoiceRecommendationActionBuilder,
+} from './recommendations/project-choice-recommendation.lib'
+export { toComboboxFieldOptions } from './renderers/fields/combobox/combobox-field-form.lib'
+export type { FieldChoiceRecommendation } from './recommendations/choice-recommendation.types'
+export type { FieldDynamicChoiceRecommendation } from './recommendations/field-dynamic-choice-recommendation.types'
 export {
   collectDisplayDependsOn,
   displayContentIsEmpty,

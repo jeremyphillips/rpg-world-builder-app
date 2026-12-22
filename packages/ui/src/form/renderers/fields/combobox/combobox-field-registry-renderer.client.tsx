@@ -14,17 +14,21 @@ export function renderComboboxField({
   field,
   namePrefix,
   controlSize,
+  config,
 }: { control: ComboboxControlProjection } & RegisteredFieldChrome): ReactElement {
   const model = useComboboxFieldRendererModel({
-    config: control as ComboboxFieldConfig,
+    config: config as ComboboxFieldConfig,
     field,
     controlSize,
     namePrefix,
   })
 
+  const { labelActions, ...shellWithoutLabelActions } = shell
+
   return (
     <ComboboxField
-      {...shell}
+      {...shellWithoutLabelActions}
+      labelActions={labelActions}
       labelVisibility={shell.labelVisibility}
       options={model.comboboxOptions}
       multiple={model.multiple}
@@ -33,7 +37,7 @@ export function renderComboboxField({
       closedPlaceholderIntent={control.closedPlaceholderIntent}
       noun={control.noun}
       searchPlaceholder={control.searchPlaceholder}
-      recommendation={model.recommendation ?? control.recommendation}
+      recommendation={model.recommendation}
       value={model.choiceField.value}
       onChange={model.choiceField.onChange}
       onBlur={model.choiceField.onBlur}
@@ -42,6 +46,8 @@ export function renderComboboxField({
       resolveOptionLabel={control.resolveOptionLabel}
       filter={model.filter}
       enableSearch={control.enableSearch}
+      loading={(config as ComboboxFieldConfig).loading}
+      emptyMessage={(config as ComboboxFieldConfig).emptyMessage}
     />
   )
 }

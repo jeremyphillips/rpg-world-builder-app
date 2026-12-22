@@ -11,7 +11,8 @@ import {
   createPublishInputSchema,
 } from '../lib/envelope/content-input-schemas'
 import { draftAuthoredContentBodySchema } from '../lib/envelope/draft-authored-content'
-import { contentBodyBaseSchema, contentMetaSchema, slugSchema } from '../lib/envelope'
+import { skillRefSchema } from '../../vocab/skill-ref'
+import { contentBodyBaseSchema, contentMetaSchema } from '../lib/envelope'
 import { contentStoredOverlayPatchSchema } from '../lib/system-overlay/patch-document'
 
 // ---------------------------------------------------------------------------
@@ -20,7 +21,7 @@ import { contentStoredOverlayPatchSchema } from '../lib/system-overlay/patch-doc
 // labels, descriptions, and campaign patches at read/UI time.
 // ---------------------------------------------------------------------------
 
-export const skillSchema = slugSchema
+export const skillSchema = skillRefSchema
 
 export type SkillId = z.infer<typeof skillSchema>
 

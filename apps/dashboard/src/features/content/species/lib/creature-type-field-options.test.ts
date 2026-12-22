@@ -38,6 +38,7 @@ describe('getCharacterCreatureTypeFieldOptions', () => {
       labelById: { humanoid: 'Humanoid', fey: 'Fey' },
       activeIds: new Set(['humanoid']),
       languageAffinitiesById: {},
+      monsterRecommendationsById: {},
     }
 
     expect(
@@ -73,6 +74,7 @@ describe('getCreatureTypeLabel', () => {
           labelById: { fey: 'Custom Fey' },
           activeIds: new Set(['fey']),
           languageAffinitiesById: {},
+          monsterRecommendationsById: {},
         },
       }),
     ).toBe('Custom Fey')

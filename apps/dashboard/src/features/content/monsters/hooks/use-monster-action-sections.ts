@@ -272,10 +272,12 @@ export function useMonsterActionSections(
   useEffect(() => {
     if (formState.submitCount === 0) return
     const resolved = resolveFirstInvalidActionPath(formState.errors, getValues())
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- focus first invalid action after failed submit.
+
     if (resolved) {
       beforeSelectActionId?.(resolved.id)
-      setSelectedActionId(resolved.id)
+      queueMicrotask(() => {
+        setSelectedActionId(resolved.id)
+      })
     }
   }, [beforeSelectActionId, formState.errors, formState.submitCount, getValues])
 

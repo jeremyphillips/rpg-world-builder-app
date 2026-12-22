@@ -5,7 +5,7 @@ import type {
 } from '@rpg/contracts'
 
 import { findCampaignById } from '../campaign'
-import { listAdminMembershipRecordsForUser } from '../campaign/membership/campaign-membership.repository'
+import { listAdminMembershipRecordsForUser } from '../campaign'
 import { matchesTextSearchQuery } from '../../lib/text-search.lib'
 
 export async function listAdminUserCampaigns(

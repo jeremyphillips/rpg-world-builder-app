@@ -17,10 +17,8 @@ import { notifyVocabularyEntryCreated, notifyVocabularyEntrySaved } from '@/lib/
 import { CatalogOverviewTable } from '@/lib/data-table/catalog-overview-table'
 
 import { BulkVocabularyAvailabilityDialog } from '../components/bulk-vocabulary-availability-dialog'
-import {
-  VocabularyEntrySheet,
-  type VocabularyEntryFormValues,
-} from '../components/vocabulary-entry-sheet'
+import { VocabularyEntrySheet } from '../components/vocabulary-entry-sheet'
+import type { VocabularyEntrySheetSubmitResult } from '@/features/vocabulary'
 import {
   UNKNOWN_VOCABULARY_SET_MESSAGE,
   useVocabularyMutations,
@@ -76,8 +74,14 @@ function VocabularyOverviewPage({
     mutations.patchEntry.isPending ||
     mutations.deleteEntry.isPending
 
-  async function handleSheetSubmit(values: VocabularyEntryFormValues) {
-    if (sheet.mode === 'create') {
+  async function handleSheetResult(result: VocabularyEntrySheetSubmitResult) {
+    if (result.kind === 'noop') {
+      setSheet({ mode: 'closed' })
+      return
+    }
+
+    if (result.kind === 'create') {
+      const values = result.values
       await mutations.createEntry.mutateAsync({
         setId,
         id: deriveVocabularyEntryId(values.label),
@@ -85,23 +89,19 @@ function VocabularyOverviewPage({
         description: values.description || undefined,
         status: values.status,
         ...(setId === CREATURE_TYPE_SET_ID
-          ? { languageAffinities: values.languageAffinities }
+          ? {
+              languageAffinities: values.languageAffinities,
+              monsterRecommendations: values.monsterRecommendations,
+            }
           : {}),
       })
       notifyVocabularyEntryCreated(values.label)
     } else if (sheet.mode === 'edit') {
       await mutations.patchEntry.mutateAsync({
         entryId: sheet.entry.id,
-        input: {
-          label: values.label,
-          description: values.description || undefined,
-          status: values.status,
-          ...(setId === CREATURE_TYPE_SET_ID
-            ? { languageAffinities: values.languageAffinities }
-            : {}),
-        },
+        input: result.patch,
       })
-      notifyVocabularyEntrySaved(values.label)
+      notifyVocabularyEntrySaved(result.patch.label ?? sheet.entry.label)
     }
 
     setSheet({ mode: 'closed' })
@@ -164,7 +164,7 @@ function VocabularyOverviewPage({
         createHeadline={`New ${singularLabel.toLowerCase()}`}
         entry={sheet.mode === 'edit' ? sheet.entry : undefined}
         isPending={isMutating}
-        onSubmit={(values) => handleSheetSubmit(values)}
+        onResult={handleSheetResult}
       />
 
       {overview.capabilities.bulkAvailability ? (

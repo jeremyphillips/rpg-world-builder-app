@@ -6,6 +6,8 @@ import {
   walkOverlayChanges,
 } from '@rpg/contracts'
 import { PREVIEW_RAIL_EMPTY_TEXT } from '@rpg/ui'
+import type { FormItem } from '@rpg/ui/form'
+import type { OverlayChangeEntry, OverlayFieldChange, OverlayRowChangeEntry } from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { makeEquipment } from '@/test/fixtures/factories'
@@ -47,14 +49,18 @@ const minimalMonsterTraitSeed = {
 } as const
 
 function tabFields(
-  def: { nameField: (ctx: ReturnType<typeof makeContentFormCtx>) => unknown },
-  buildTabs: (ctx: ReturnType<typeof makeContentFormCtx>) => { id: string; fields: unknown[] }[],
+  def: { nameField: (ctx: ReturnType<typeof makeContentFormCtx>) => FormItem },
+  buildTabs: (ctx: ReturnType<typeof makeContentFormCtx>) => { id: string; fields: FormItem[] }[],
   ctx: ReturnType<typeof makeContentFormCtx>,
   tabId: string,
-) {
+): FormItem[] {
   const tab = buildTabs(ctx).find((row) => row.id === tabId)
   expect(tab).toBeDefined()
-  return [def.nameField(ctx), ...(tab!.fields as never[])]
+  return [def.nameField(ctx), ...tab!.fields]
+}
+
+function rowFieldChanges(entry: OverlayChangeEntry | undefined): OverlayFieldChange[] | undefined {
+  return entry?.unit === 'row' ? (entry as OverlayRowChangeEntry).fieldChanges : undefined
 }
 
 const shortswordEquipment = makeEquipment({
@@ -82,7 +88,7 @@ describe('customization row identity', () => {
 
     const draft = {
       ...catalogSeed,
-      actions: catalogSeed.actions.map((row: Record<string, unknown>) =>
+      actions: (catalogSeed.actions as Record<string, unknown>[]).map((row) =>
         row.id === 'shortsword' ? { ...row, available: false } : row,
       ),
     }
@@ -124,10 +130,13 @@ describe('customization row identity', () => {
 
   it('treats omitted and true body-row availability as equivalent in overlay changes', () => {
     const catalog = getMonsterBySlug(RULESET_ID, 'skeleton')
-    const catalogSeed = catalogOverlaySeed(catalog as Record<string, unknown>)
+    const catalogSeed = catalogOverlaySeed(catalog as Record<string, unknown>) as Record<
+      string,
+      unknown
+    > & { actions: Record<string, unknown>[] }
     const draftExplicitTrue = {
       ...catalogSeed,
-      actions: catalogSeed.actions.map((row: Record<string, unknown>) =>
+      actions: catalogSeed.actions.map((row) =>
         row.id === 'shortsword' ? { ...row, available: true } : row,
       ),
     }
@@ -141,7 +150,9 @@ describe('customization row identity', () => {
     const rowEntry = resolved.changeSet.entries.find(
       (entry) => entry.unit === 'row' && entry.rowId === 'shortsword',
     )
-    const availabilityChange = rowEntry?.fieldChanges?.find((change) => change.path === 'available')
+    const availabilityChange = rowFieldChanges(rowEntry)?.find(
+      (change) => change.path === 'available',
+    )
     expect(availabilityChange).toBeUndefined()
   })
 
@@ -152,7 +163,7 @@ describe('customization row identity', () => {
       ...catalogSeed,
       traits: [...catalogSeed.traits, { id: 'extra-trait', name: 'Extra trait' }],
     }
-    const removedEffective = { ...catalogSeed, traits: [] as typeof catalogSeed.traits }
+    const removedEffective = { ...catalogSeed, traits: [] as unknown as typeof catalogSeed.traits }
     const addedWalk = createCollectingSink()
     walkOverlayChanges(catalogSeed, addedEffective, policy, addedWalk.sink, { touched: 'all' })
     const removedWalk = createCollectingSink()
@@ -245,7 +256,6 @@ describe('customization row identity', () => {
       catalogSeed,
       draft,
     })
-    const orderEntry = resolved.changeSet.entries.find((e) => e.unit === 'order')
     const ctx = monsterCtxWithEquipment()
     const sections = resolveCustomizationSections(monsterFormDef, ctx, resolved.changeSet)
     const described = sections

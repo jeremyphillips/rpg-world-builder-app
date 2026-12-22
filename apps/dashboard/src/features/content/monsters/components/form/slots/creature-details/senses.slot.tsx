@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { getSenseLabel, nounFromTerm, SENSE_SET_ID, SENSE_TERM, type SenseId } from '@rpg/contracts'
 import { ComboboxField, JoinedPairFieldForm } from '@rpg/ui'
+import { toComboboxFieldOptions } from '@rpg/ui/form'
 
 import { buildLabelDescriptionActiveVocabulary, useVocabularySet } from '@/features/vocabulary'
 
@@ -15,6 +16,12 @@ import {
 } from '../../../../lib/creature-details/monster-creature-details-form-labels'
 import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 import { MonsterCreatureDetailsRemoveRowButton } from '../../creature-details/slot-parts'
+import { appendMonsterSense } from '../../../../lib/creature-details/append-monster-sense.lib'
+import {
+  resolveMonsterCreatureTypeComboboxAddRecommendation,
+  resolveMonsterCreatureTypeChoiceRecommendation,
+  resolveMonsterCreatureTypeSource,
+} from '../../../../lib/creature-details/monster-creature-type-recommendations.lib'
 
 function MonsterSenseRangeRowTrailing({
   row,
@@ -121,17 +128,51 @@ export function MonsterCreatureDetailsSensesSlot({ ctx }: { ctx: ContentFormCtx 
     [ctx.senseVocabulary, selected, senseDescriptions],
   )
   const [addSenseKey, setAddSenseKey] = useState(0)
+  const creatureType = values?.creatureType
+  const selectedSenseIds = useMemo(() => senseRows.map((row) => row.type), [senseRows])
+
+  const appendSense = useCallback(
+    (senseId: string) => {
+      appendMonsterSense(form, values?.senses, senseId)
+      setAddSenseKey((key) => key + 1)
+    },
+    [form, values?.senses],
+  )
+
+  const { options: senseOptionsWithRecommendation, recommendation: senseRecommendation } =
+    useMemo(() => {
+      const source = resolveMonsterCreatureTypeSource(ctx, creatureType)
+      if (!source) {
+        return { options: senseOptions, recommendation: null }
+      }
+      const choice = resolveMonsterCreatureTypeChoiceRecommendation({
+        ctx,
+        creatureTypeId: creatureType,
+        field: 'senseIds',
+      })
+      const configuredIds = source.recommendations?.senseIds ?? []
+      return resolveMonsterCreatureTypeComboboxAddRecommendation({
+        options: senseOptions,
+        selectedIds: selectedSenseIds,
+        choice,
+        configuredIds,
+        creatureTypeLabel: source.creatureTypeLabel,
+        onAdd: appendSense,
+      })
+    }, [appendSense, creatureType, ctx, selectedSenseIds, senseOptions])
+
   if (!values) return null
 
   return (
     <div className="flex flex-col gap-2">
-      {senseOptions.length > 0 ? (
+      {senseOptionsWithRecommendation.length > 0 ? (
         <ComboboxField
           key={addSenseKey}
           id="monster-add-sense"
           label={MONSTER_ADD_SENSE_LABEL}
           labelVisibility="srOnly"
-          options={senseOptions}
+          options={toComboboxFieldOptions(senseOptionsWithRecommendation)}
+          recommendation={senseRecommendation}
           multiple={false}
           enableSearch={false}
           noun={nounFromTerm(SENSE_TERM)}
@@ -139,10 +180,7 @@ export function MonsterCreatureDetailsSensesSlot({ ctx }: { ctx: ContentFormCtx 
           value=""
           onChange={(next) => {
             if (typeof next !== 'string' || !next) return
-            form.setValue('senses', [{ type: next }, ...(values.senses ?? [])], {
-              shouldDirty: true,
-            })
-            setAddSenseKey((key) => key + 1)
+            appendSense(next)
           }}
         />
       ) : null}

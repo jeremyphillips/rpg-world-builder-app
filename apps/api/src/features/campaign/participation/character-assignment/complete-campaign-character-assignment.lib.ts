@@ -8,7 +8,7 @@ import {
 
 import { HttpError } from '../../../../lib/http-error'
 import { areMongoTransactionsEnabled } from '../../../../lib/mongo-transaction'
-import { CharacterModel } from '../../../character/character.model'
+import { CharacterModel } from '../../../character'
 import { loadCampaignMemberRelationshipForMembership } from '../../membership/load-campaign-member-relationship.lib'
 import { isCharacterDeleteInFlight } from '../../membership/character-relationship-write-flight.lib'
 import { findOpenParticipation } from '../campaign-character-participation.repository'

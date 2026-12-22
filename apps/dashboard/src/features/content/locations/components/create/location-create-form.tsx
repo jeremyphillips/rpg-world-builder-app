@@ -97,7 +97,9 @@ export type LocationCreateFormProps = {
   mounted: boolean
   leaveGuardEnabled: boolean
   leaveBridgeRef: MutableRefObject<ContentFormHostLeaveBridge | null>
-  chrome?: ContentFormHostChrome | ((ctx: { pending: boolean }) => ContentFormHostChrome)
+  chrome?:
+    | ContentFormHostChrome<LocationDraftFormValues>
+    | ((ctx: { pending: boolean }) => ContentFormHostChrome<LocationDraftFormValues>)
   onTrustedClose: () => void
   /** Stable across setup revisits so draft/dirty survive phase swaps. */
   formKey: string
@@ -229,7 +231,7 @@ function buildBuildingCreateFooterChrome(input: {
   submitLabel: string
   onBack: () => void
   onCancel: () => void
-}): ContentFormHostChrome {
+}): ContentFormHostChrome<LocationDraftFormValues> {
   return {
     contentWrapper: (content) => content,
     footer: () => (
@@ -261,7 +263,9 @@ type LocationCreateFormShellProps = LocationCreateFormBodyProps & {
   campaignAccessDraftRef: MutableRefObject<ContentCampaignAccessPatch | null>
   fields: ReturnType<typeof contentFormFields>
   pending: boolean
-  chrome: ContentFormHostChrome | ((ctx: { pending: boolean }) => ContentFormHostChrome)
+  chrome:
+    | ContentFormHostChrome<LocationDraftFormValues>
+    | ((ctx: { pending: boolean }) => ContentFormHostChrome<LocationDraftFormValues>)
   extraUnsavedEdits?: boolean
   onSubmit: FormSubmitHandler<LocationDraftFormValues>
   formError?: string | null

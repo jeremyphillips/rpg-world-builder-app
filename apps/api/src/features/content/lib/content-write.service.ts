@@ -606,7 +606,7 @@ async function updateSystemPatch<T extends StoredEntity>(
 
   const validationIntent = contentStatusToValidationIntent(existing.status)
 
-  let existingPatchDoc = (await config.patchModel.collection.findOne(
+  const existingPatchDoc = (await config.patchModel.collection.findOne(
     { campaignId, targetId: entityId },
     session ? { session } : {},
   )) as StoredOverlayPatchDocument | null
@@ -644,7 +644,7 @@ async function updateSystemPatch<T extends StoredEntity>(
   return {
     ...(parsed as Record<string, unknown>),
     overlayVersion,
-  } as T
+  } as unknown as T
 }
 
 async function saveNewHomebrewRecordWithOptionalMedia<T extends StoredEntity>(
@@ -1074,7 +1074,7 @@ async function resolveUpdateEffectiveBody<T extends StoredEntity>(
     return mergeHomebrewEffectiveBody(existingBody, update)
   }
   const validationIntent = contentStatusToValidationIntent(existing.status)
-  let existingPatchDoc = (await config.patchModel.collection.findOne({
+  const existingPatchDoc = (await config.patchModel.collection.findOne({
     campaignId,
     targetId: existing.id,
   })) as StoredOverlayPatchDocument | null

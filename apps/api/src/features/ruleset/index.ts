@@ -1,2 +1,6 @@
 export { rulesetRouter } from './ruleset.routes'
-export { listRulesetLanguageOptions, listSystemContentForRuleset } from './ruleset.service'
+export {
+  getStandaloneRulesetPatchRead,
+  listRulesetLanguageOptions,
+  listSystemContentForRuleset,
+} from './ruleset.service'

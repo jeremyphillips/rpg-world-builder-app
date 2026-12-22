@@ -50,7 +50,7 @@ export function buildClassFeatureAcquisition({
       const kind = itemId
       if (kind === 'custom') {
         onAddRows([
-          { name: '', level: 1, grantGroups: [], tables: [], available: true, kind: 'custom' },
+          { name: '', level: '1', grantGroups: [], tables: [], available: true, kind: 'custom' },
         ])
         return
       }

@@ -3,6 +3,8 @@
 Monsters / stat block entries. Part of the [`content`](../README.md) feature; see
 [feature-conventions](../../../../docs/feature-conventions.md) for layout.
 
+See the [creature type recommendation proposal](./docs/creature-type-recommendations.md) for SRD evidence and the [implementation specification](../../../../../../docs/roadmap/creature-type-recommendations-plan.md) for UI behavior, copy and verification.
+
 ## Key paths
 
 | Area                                  | Path                                                                                                                                                                            |

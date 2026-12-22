@@ -37,6 +37,25 @@ const toolOptions: FieldOption[] = [
 ]
 
 describe('toComboboxFieldOptions', () => {
+  it('prefers recommendation trailing copy over description in panel metadata', () => {
+    expect(
+      toComboboxFieldOptions([
+        {
+          value: 'perception',
+          label: 'Perception',
+          description: 'Wisdom (Perception) check.',
+          trailing: { text: 'Recommended for Dragon', variant: 'quiet' },
+        },
+      ]),
+    ).toEqual([
+      {
+        value: 'perception',
+        label: 'Perception',
+        metadata: 'Recommended for Dragon',
+      },
+    ])
+  })
+
   it('maps disabledReason onto combobox panel options', () => {
     expect(
       toComboboxFieldOptions([

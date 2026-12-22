@@ -72,7 +72,7 @@ describe('monster system overlay managed media serialize', () => {
 
     const draft: MonsterFormValues = {
       ...baselineValues,
-      sizes: toggledSizes,
+      sizes: toggledSizes as MonsterFormValues['sizes'],
     }
     delete (draft as { media?: unknown }).media
 
@@ -96,7 +96,7 @@ describe('monster system overlay managed media serialize', () => {
       serializeOptions: {
         overlayBaseline,
         catalogSeed: loaded.catalogSeed,
-        expectedOverlayRevision: loaded.entity.overlayRevision ?? 0,
+        expectedOverlayVersion: loaded.entity.overlayVersion ?? null,
         entityId: loaded.entity.id,
         seedRowIdsByPath: loaded.entity.seedRowIdsByPath,
       },

@@ -141,7 +141,7 @@ export function useSubclassDetailEditor({
     mode: 'onSubmit',
   })
 
-  const sessionBaseline = useSchemaFormBaseline(form, formDefaults, fields)
+  const sessionBaseline = useSchemaFormBaseline<SubclassFormValues>(form, formDefaults, fields)
 
   const handlePreviewAvailabilityChange = useCallback(
     (available: boolean) => {

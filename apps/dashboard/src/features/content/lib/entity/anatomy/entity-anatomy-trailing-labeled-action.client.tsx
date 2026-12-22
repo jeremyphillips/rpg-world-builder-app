@@ -34,7 +34,7 @@ export function EntityAnatomyTrailingLabeledAction({
     utility,
   } = action
 
-  const size = resolveSelectionOptionCardHeaderActionSize(density)
+  const size = resolveSelectionOptionCardHeaderActionSize(density ?? 'comfortable')
   const control = intent ? (
     <CatalogPickerRowAction
       intent={intent}

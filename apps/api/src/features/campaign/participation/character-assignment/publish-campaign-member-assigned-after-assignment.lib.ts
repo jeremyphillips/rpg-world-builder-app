@@ -1,6 +1,6 @@
 import type { CompleteCampaignCharacterAssignmentResult } from '@rpg/contracts'
 
-import { publishCampaignMemberAssignedNotification } from '../../../notification/campaign-member-assigned-notification.lib'
+import { publishCampaignMemberAssignedNotification } from '../../../notification'
 
 export function publishCampaignMemberAssignedAfterAssignment(input: {
   result: CompleteCampaignCharacterAssignmentResult

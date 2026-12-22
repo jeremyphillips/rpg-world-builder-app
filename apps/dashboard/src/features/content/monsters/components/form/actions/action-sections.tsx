@@ -1,8 +1,7 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   actionsReferencingAction,
   isWeaponEquipment,
-  resolveCreatureFormsContext,
   resolveEquipmentInstanceReferenceLabel,
 } from '@rpg/contracts'
 import { ConfirmDialog } from '@rpg/ui'
@@ -77,6 +76,11 @@ import type { MonsterFormValues } from '../../../lib/form/monster-form-values'
 import { monsterActionRowResolveFields } from '../../../lib/master-detail/monster-embedded-validation-fields'
 import { useMonsterActionSections } from '../../../hooks/use-monster-action-sections'
 import { MonsterActionDetail } from './action-detail'
+import { MonsterActionsFamilyRecommendation } from './monster-actions-family-recommendation.client'
+import {
+  actionAcquisitionSectionRows,
+  shapeShiftDisabledReason,
+} from '../../../lib/actions/acquisition/monster-action-acquisition-context.lib'
 
 const SECTION_HEADINGS = {
   actions: MONSTER_ACTIONS_HEADING,
@@ -84,29 +88,6 @@ const SECTION_HEADINGS = {
   reactions: MONSTER_REACTIONS_HEADING,
   legendaryActions: MONSTER_LEGENDARY_ACTIONS_HEADING,
 } as const satisfies Record<MonsterActionSection, string>
-
-function shapeShiftDisabledReason(values: MonsterFormValues): string | undefined {
-  const formsContext = values.forms
-    ? resolveCreatureFormsContext(values.forms, values.name)
-    : undefined
-  if (!formsContext) return 'Add forms before adding Shape-Shift.'
-  if (formsContext.status !== 'complete') return 'Select the true form before adding Shape-Shift.'
-  if (formsContext.alternateDestinations.length === 0) {
-    return 'Add a form other than the true form before adding Shape-Shift.'
-  }
-  return undefined
-}
-
-function actionAcquisitionSectionRows(values: MonsterFormValues) {
-  return {
-    actions: values.actions ?? [],
-    bonusActions: values.bonusActions ?? [],
-    reactions: values.reactions ?? [],
-    ...(values.legendaryActions
-      ? { legendaryActions: { actions: values.legendaryActions.actions } }
-      : {}),
-  }
-}
 
 function buildMonsterActionAcquisition({
   section,
@@ -362,6 +343,20 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
 
   const weaponGrants = resolveMonsterFormWeaponGrants(values)
   const pickerItems = resolveWeaponPickerItems(values, ctx, weaponGrants, weaponPickerSection)
+  const actionsFamilyAcquisition = useMemo(
+    () => ({
+      weapons,
+      weaponActions: weaponActionReferences(values),
+      allowAddWeapon,
+      shapeShiftDisabledReason: shapeShiftDisabledReason(values),
+      sectionRows: actionAcquisitionSectionRows(values),
+      hasReferenceTargets: ((values.actions ?? []) as MonsterActionDraftRow[]).some(
+        isActionReferenceAcquisitionTarget,
+      ),
+      spellCatalogReady: ctx.spellCatalogStatus === 'ready',
+    }),
+    [allowAddWeapon, ctx.spellCatalogStatus, values, weapons],
+  )
 
   const { titlesBySection, rowsBySection, actionRows } = useMonsterActionDetailRows(
     ctx,
@@ -386,7 +381,10 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
         }
       : undefined,
   })
-  beforeSelectActionIdRef.current = (actionId) => collection.ensureRowVisibleForSelection(actionId)
+  const { ensureRowVisibleForSelection } = collection
+  useLayoutEffect(() => {
+    beforeSelectActionIdRef.current = (actionId) => ensureRowVisibleForSelection(actionId)
+  }, [ensureRowVisibleForSelection])
   const visibleIds = useMemo(
     () => new Set(collection.visibleItems.map((item) => item.rowId)),
     [collection.visibleItems],
@@ -470,6 +468,17 @@ export function MonsterActionSections({ ctx }: { ctx: ContentFormCtx }) {
                 sections.addAcquisition(target, choice)
               },
             }),
+            recommendation:
+              section === 'actions' ? (
+                <MonsterActionsFamilyRecommendation
+                  ctx={ctx}
+                  acquisition={actionsFamilyAcquisition}
+                  onSelectChoice={(choice) => {
+                    if (choice.type === 'add-weapon') return
+                    sections.addAcquisition('actions', choice)
+                  }}
+                />
+              ) : undefined,
             items: rowsBySection[section].allRows
               .filter((row) => visibleIds.has(row.item.id))
               .map((row) => labeledItemById.get(row.item.id) ?? row.item),

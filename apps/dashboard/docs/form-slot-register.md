@@ -4,7 +4,7 @@ Production `kind: 'slot'` declarations in the dashboard. Tests, stories, and
 prose mentions are not declarations. `locations/README.md` names `kind: 'slot'`
 and is not one.
 
-**91 static literals in 37 files, 89 identities.**
+**92 static literals in 41 files, 89 identities.**
 
 The ratchet allowlist is
 `apps/dashboard/src/test/form-slot-literal-baseline.json`. Each key is the
@@ -57,20 +57,18 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 
 | File                                                                     | Literals |
 | ------------------------------------------------------------------------ | -------: |
-| `spells/resolution/lib/form/resolution-form-slots.ts`                    |        9 |
+| `spells/resolution/lib/form/resolution-form-slots.ts`                    |       11 |
 | `monsters/lib/form/monster-form-fields.tsx`                              |        7 |
-| `monsters/lib/actions/detail-fields/section-composers.tsx`               |        6 |
-| `monsters/lib/creature-details/monster-creature-details-form-fields.tsx` |        5 |
+| `character/lib/steps/abilities-form-fields.ts`                           |        6 |
 | `monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx`   |        6 |
-| `monsters/lib/actions/detail-fields/shared-mechanics.tsx`                |        5 |
 | `character/lib/steps/identity-form-fields.ts`                            |        5 |
-| `character/lib/steps/abilities-form-fields.ts`                           |        5 |
 | `lib/forms/organization-form-projection.ts`                              |        4 |
+| `monsters/lib/creature-details/monster-creature-details-form-fields.tsx` |        4 |
 | `campaign/.../character-configuration-form-fields.ts`                    |        3 |
 | `classes/lib/class-spellcasting-form-fields.ts`                          |        3 |
+| `monsters/lib/actions/detail-fields/shared-mechanics.tsx`                |        3 |
 | `monsters/lib/statistics/monster-armor-class-fields.tsx`                 |        3 |
-| `monsters/lib/actions/detail-fields/save-authoring.tsx`                  |        3 |
-| Remaining 26 files                                                       | 1–2 each |
+| Remaining 28 files                                                       | 1–2 each |
 
 `ownedSlot` in `monster-form-fields.tsx` is one factory covering five names:
 `experiencePointsOverride`, `proficiencies.savingThrows`, `bonusActions`,
@@ -268,7 +266,10 @@ assignment boards, media, campaign availability (`available`,
 resolution graph (`_resolutionOutcomes`, `_resolutionProgression`,
 `_resolutionEmptyState`, `_collapsedMissOutcomeGate`, `_saveRepeatSave`,
 `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection`),
-`usageReferences`, builder registration slots,
+`creatureTypeMonsterRecommendations` (`composition: 'content'`, render
+`features/game-terms/components/slots/creature-type-monster-recommendations.slot.tsx`,
+creature-type vocabulary sheets only) and `usageReferences` (`composition: 'content'`,
+edit vocabulary sheets), builder registration slots,
 `publishCatalogWriteGate`, proficiency cues, narrative generation, and
 `attackRangeCluster`.
 

@@ -26,6 +26,11 @@ export type PrepareSerializedContentFormWriteInput<TValues extends FieldValues> 
     | 'toInput'
     | 'normalizeOverlayBody'
     | 'serializePreparedWrite'
+    | 'overlayParticipantId'
+    | 'schema'
+    | 'resolveSchema'
+    | 'buildFields'
+    | 'buildTabs'
   >
   /** Parsed values from the commit pipeline. */
   values: TValues

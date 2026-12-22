@@ -495,21 +495,21 @@ function ContentEditFormBody({
     canManage && Boolean(def.overlayParticipantId) && customizationSummary?.state === 'modified'
   const formKey = `${entityForForm.id}:${armorClassRulesSignature(authoring.snapshot)}:${authoring.generation}:${readContentOverlayVersion(entityForForm) ?? 'none'}:${resetGeneration}`
   const handleCustomizationResetSuccess = useCallback(
-    (resetEntity: ContentEditFormBodyProps['entity']) => {
+    (resetEntity: { id: string; name: string } & Record<string, unknown>) => {
       const resetLoaded = loadContentEditFormState({
         def,
-        entity: resetEntity,
+        entity: resetEntity as ContentEditFormBodyProps['entity'],
         optionsCtx: ctx,
         formCtx,
         campaignId,
         entityId,
         armorClassRules: authoring.snapshot,
       })
-      setResetFormEntity(resetEntity)
+      setResetFormEntity(resetEntity as ContentEditFormBodyProps['entity'])
       setOverlayBaseline(
         recomputeContentEditOverlayBaseline({
           def,
-          entity: resetEntity,
+          entity: resetEntity as ContentEditFormBodyProps['entity'],
           layoutCtx: resetLoaded.layoutCtx,
           validationIntent: resetLoaded.validationIntent,
           baseline: resetLoaded.defaultValues as FieldValues,
@@ -562,7 +562,9 @@ function ContentEditFormBody({
       }),
     persist: async (wireInput, form, meta) => {
       const navigationFields = resolveContentFormNavigationFields(def, layoutCtx)
-      const armorClassItems = navigationFields.filter((item) => item.name?.startsWith('armorClass'))
+      const armorClassItems = navigationFields.filter(
+        (item) => 'name' in item && item.name?.startsWith('armorClass'),
+      )
       if (
         armorClassAuthoringBlocksBodyPersist({
           sensitive: authoring.sensitive,
@@ -651,7 +653,7 @@ function ContentEditFormBody({
             {customizationChromeInput ? (
               <ContentEditCustomizationNotice
                 campaignId={campaignId}
-                summary={customizationSummary}
+                summary={customizationChromeInput.summary}
                 onReviewChanges={() => setChangesDrawerOpen(true)}
               />
             ) : null}

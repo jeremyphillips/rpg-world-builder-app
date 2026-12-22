@@ -1,4 +1,4 @@
-import type { ContentCustomizationSummary } from '@rpg/contracts'
+import { emptyOverlayChangeCounts, type ContentCustomizationSummary } from '@rpg/contracts'
 import type { AnyContentFormDef, ContentFormCtx } from '../forms/registry/content-form-registry'
 import { CampaignChangesDrawer } from './components/campaign-changes-drawer'
 import { useContentCustomizationSurface } from './use-content-customization-surface'
@@ -39,15 +39,20 @@ export function ContentCustomizationDrawerHost({
     onDrawerClose: closeDrawer,
     onResetSuccess,
   })
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) surface.prepareDrawerOpen()
+    if (!nextOpen) surface.prepareDrawerOpen()
+    onOpenChange(nextOpen)
+  }
 
   if (!surface.showSurface) return null
 
   return (
     <CampaignChangesDrawer
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       entityName={input.entity.name}
-      counts={surface.counts}
+      counts={surface.counts ?? emptyOverlayChangeCounts()}
       sections={surface.sections}
       postResetBlockers={surface.postResetBlockers}
       resetBlockers={surface.effectiveResetBlockers}

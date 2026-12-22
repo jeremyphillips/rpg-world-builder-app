@@ -28,6 +28,7 @@ import type { EditableGridFieldRendererProps } from './fields/editable-grid-fiel
 import { LazyFieldSuspense, lazyFieldComponent } from './lazy-field.client'
 import { buildFieldShellProps, type FieldShellOptions } from './field-shell-props.lib'
 import { useChoiceFieldCardinalityBinding } from './use-choice-field-cardinality.client'
+import { useChoiceFieldRecommendation } from './fields/use-choice-field-recommendation.client'
 import type { StandardRegistryType } from './field-renderer-families.lib'
 import { renderTextField } from './fields/text-field-registry-renderer.client'
 import { renderNumberField } from './fields/number-stepper-field-registry-renderer.client'
@@ -87,11 +88,22 @@ function ChipsFieldCardinalityAdapter({
     emptyValue,
     config.omitImplicitDefault,
   )
+  const { recommendation, options: recommendationOptions } = useChoiceFieldRecommendation(config, {
+    options: config.options ?? [],
+    value: choiceField.value as string | string[] | undefined,
+    disabled: config.disabled,
+    namePrefix: args.namePrefix,
+  })
+  const shell = shellFor({ config, field, ...args }, validation, bothSizes)
+  const { labelActions, ...shellWithoutLabelActions } = shell
+
   return (
     <ChipsField
-      {...shellFor({ config, field, ...args }, validation, bothSizes)}
+      {...shellWithoutLabelActions}
+      labelActions={labelActions}
       introText={config.introText}
-      options={config.options ?? []}
+      recommendation={recommendation}
+      options={recommendationOptions}
       multiple={config.multiple}
       max={config.max}
       chipSize={config.chipSize}
@@ -220,9 +232,11 @@ export const fieldRenderers: {
   },
   switch: ({ config, field, ...args }) => {
     const validation = { error: args.error, invalid: args.invalid, describedBy: args.describedBy }
+    const shell = shellFor({ config, field, ...args }, validation, bothSizes)
+    const { labelActions: _labelActions, ...switchShell } = shell
     return (
       <SwitchField
-        {...shellFor({ config, field, ...args }, validation, bothSizes)}
+        {...switchShell}
         labelPosition={config.labelPosition}
         checked={field.value ?? false}
         onCheckedChange={field.onChange}

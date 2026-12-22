@@ -14,8 +14,7 @@ import {
   resolvePcCharacterIdsFromHealth,
 } from '@rpg/contracts'
 
-import { listCharactersForUser } from '../../character'
-import { CharacterModel } from '../../character/character.model'
+import { CharacterModel, listCharactersForUser } from '../../character'
 import { CampaignMembershipModel } from '../campaign-membership.model'
 import { findCampaignMembershipByCampaignAndUser } from './campaign-membership.repository'
 import {

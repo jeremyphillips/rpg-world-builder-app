@@ -105,7 +105,9 @@ export function useUnsavedChangesConfirm({
 }): UnsavedChangesConfirmController {
   const [lifecycle, setLifecycle] = useState(createInitialLeaveLifecycleState)
   const lifecycleRef = useRef(lifecycle)
-  lifecycleRef.current = lifecycle
+  useEffect(() => {
+    lifecycleRef.current = lifecycle
+  }, [lifecycle])
 
   const pendingContinuationRef = useRef<(() => void) | null>(null)
   const pendingCancelRef = useRef<(() => void) | null>(null)

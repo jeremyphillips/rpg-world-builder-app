@@ -1,9 +1,18 @@
 import type {
+  MonsterRecommendationsPatch,
   VocabularyOption,
   VocabularyOptionSet,
   VocabularyOptionSetPatch,
   VocabularySystemEntryPatchEntry,
 } from '@rpg/contracts'
+
+const RECOMMENDATION_FIELDS = [
+  'alignments',
+  'sizeIds',
+  'senseIds',
+  'skillRefs',
+  'actionFamilies',
+] as const satisfies readonly (keyof MonsterRecommendationsPatch)[]
 
 function resolveLanguageAffinities(
   seedAffinities: string[] | undefined,
@@ -19,6 +28,41 @@ function resolveLanguageAffinities(
   }
 
   return seedAffinities
+}
+
+function assignMonsterRecommendationField<K extends (typeof RECOMMENDATION_FIELDS)[number]>(
+  resolved: MonsterRecommendationsPatch,
+  field: K,
+  value: NonNullable<MonsterRecommendationsPatch[K]>,
+): void {
+  resolved[field] = value
+}
+
+function resolveMonsterRecommendations(
+  seedRecommendations: MonsterRecommendationsPatch | undefined,
+  patch: Pick<VocabularySystemEntryPatchEntry, 'monsterRecommendations'> | undefined,
+  campaignRecommendations: MonsterRecommendationsPatch | undefined,
+): MonsterRecommendationsPatch | undefined {
+  if (campaignRecommendations !== undefined) {
+    return campaignRecommendations
+  }
+
+  const resolved: MonsterRecommendationsPatch = {}
+
+  for (const field of RECOMMENDATION_FIELDS) {
+    const patchValue = patch?.monsterRecommendations?.[field]
+    if (patchValue !== undefined) {
+      assignMonsterRecommendationField(resolved, field, patchValue)
+      continue
+    }
+
+    const seedValue = seedRecommendations?.[field]
+    if (seedValue !== undefined) {
+      assignMonsterRecommendationField(resolved, field, seedValue)
+    }
+  }
+
+  return Object.keys(resolved).length > 0 ? resolved : undefined
 }
 
 /** Merge catalog seed with a campaign vocabulary patch into one resolved set. */
@@ -43,6 +87,11 @@ export function resolveVocabularySet(
       patch,
       undefined,
     )
+    const monsterRecommendations = resolveMonsterRecommendations(
+      seedOption.monsterRecommendations,
+      patch,
+      undefined,
+    )
 
     return {
       id: seedOption.id,
@@ -52,6 +101,7 @@ export function resolveVocabularySet(
       status: patch?.status ?? seedOption.status,
       ...(patch?.media !== undefined ? { media: patch.media } : {}),
       ...(languageAffinities !== undefined ? { languageAffinities } : {}),
+      ...(monsterRecommendations !== undefined ? { monsterRecommendations } : {}),
       ...(seedOption.parentId !== undefined ? { parentId: seedOption.parentId } : {}),
       ...(seedOption.allowedCreatureTypes !== undefined
         ? { allowedCreatureTypes: seedOption.allowedCreatureTypes }
@@ -73,6 +123,9 @@ export function resolveVocabularySet(
       media: entry.media,
       ...(entry.languageAffinities !== undefined
         ? { languageAffinities: entry.languageAffinities }
+        : {}),
+      ...(entry.monsterRecommendations !== undefined
+        ? { monsterRecommendations: entry.monsterRecommendations }
         : {}),
     })
   }

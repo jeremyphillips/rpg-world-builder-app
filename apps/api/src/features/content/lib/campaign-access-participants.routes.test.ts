@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { CSRF_HEADER } from '../../../lib/cookies'
 import { attachCharacterToCampaign } from '../../campaign'
-import { CampaignMembershipModel } from '../../campaign/campaign-membership.model'
+import { seedCampaignMembership } from '../../../test/helpers/campaign-membership'
 import { createPcRecord } from '../../character'
 import { minimalStandalonePcInput } from '../../../test/fixtures/characters'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'
@@ -62,13 +62,10 @@ describe('campaign access participants route', () => {
       .get('/api/auth/me')
       .set(CSRF_HEADER, member.csrfToken)
       .expect(200)
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: meRes.body.user.id as string,
       campaignRole: 'pc',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     await member.agent

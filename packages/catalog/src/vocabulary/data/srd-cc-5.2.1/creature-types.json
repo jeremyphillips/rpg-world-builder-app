@@ -8,53 +8,82 @@
   {
     "id": "beast",
     "label": "Beast",
-    "description": "Beasts are nonhumanoid creatures that are a natural part of the fantasy ecology (e.g. animals, dinosaurs, giant insects)."
+    "description": "Beasts are nonhumanoid creatures that are a natural part of the fantasy ecology (e.g. animals, dinosaurs, giant insects).",
+    "monsterRecommendations": {
+      "alignments": ["unaligned"]
+    }
   },
   {
     "id": "celestial",
     "label": "Celestial",
     "description": "Celestials are creatures native to the Upper Planes, many of them the servants of deities (e.g. angels, couatls, pegasi).",
-    "languageAffinities": ["celestial"]
+    "languageAffinities": ["celestial"],
+    "monsterRecommendations": {
+      "alignments": ["lg", "ng", "cg"]
+    }
   },
   {
     "id": "construct",
     "label": "Construct",
-    "description": "Constructs are made, not born—built to follow orders, whether mindless automatons or sentient creations (e.g. golems, animated objects)."
+    "description": "Constructs are made, not born—built to follow orders, whether mindless automatons or sentient creations (e.g. golems, animated objects).",
+    "monsterRecommendations": {
+      "alignments": ["unaligned"]
+    }
   },
   {
     "id": "dragon",
     "label": "Dragon",
     "description": "Dragons are large reptilian creatures of ancient origin and tremendous power, including true dragons, wyverns, and dragon-kin.",
-    "languageAffinities": ["draconic"]
+    "languageAffinities": ["draconic"],
+    "monsterRecommendations": {
+      "senseIds": ["darkvision", "blindsight"],
+      "skillRefs": ["perception", "stealth"],
+      "actionFamilies": [{ "definitionId": "save", "familyId": "breath-weapon" }]
+    }
   },
   {
     "id": "elemental",
     "label": "Elemental",
     "description": "Elementals are creatures native to the elemental planes, embodying earth, air, fire, and water (e.g. elementals, genies, mephits).",
-    "languageAffinities": ["primordial"]
+    "languageAffinities": ["primordial"],
+    "monsterRecommendations": {
+      "senseIds": ["darkvision"]
+    }
   },
   {
     "id": "fey",
     "label": "Fey",
     "description": "Fey are magical creatures closely tied to the forces of nature and the Feywild (e.g. dryads, pixies, hags).",
-    "languageAffinities": ["sylvan"]
+    "languageAffinities": ["sylvan"],
+    "monsterRecommendations": {
+      "skillRefs": ["stealth"]
+    }
   },
   {
     "id": "fiend",
     "label": "Fiend",
     "description": "Fiends are creatures of wickedness native to the Lower Planes (e.g. demons, devils, yugoloths).",
-    "languageAffinities": ["abyssal", "infernal"]
+    "languageAffinities": ["abyssal", "infernal"],
+    "monsterRecommendations": {
+      "alignments": ["le", "ne", "ce"]
+    }
   },
   {
     "id": "giant",
     "label": "Giant",
     "description": "Giants tower over humans and their kind, ranging from ogres and trolls to true giants with their own societies.",
-    "languageAffinities": ["giant"]
+    "languageAffinities": ["giant"],
+    "monsterRecommendations": {
+      "sizeIds": ["large", "huge"]
+    }
   },
   {
     "id": "humanoid",
     "label": "Humanoid",
-    "description": "Humanoids are the main peoples of a fantasy world, both civilized and savage, and include most playable species (e.g. humans, elves, dwarves, orcs)."
+    "description": "Humanoids are the main peoples of a fantasy world, both civilized and savage, and include most playable species (e.g. humans, elves, dwarves, orcs).",
+    "monsterRecommendations": {
+      "sizeIds": ["small", "medium"]
+    }
   },
   {
     "id": "monstrosity",
@@ -64,7 +93,11 @@
   {
     "id": "ooze",
     "label": "Ooze",
-    "description": "Oozes are gelatinous creatures that rarely have a fixed shape, dwelling in caverns and dungeons and subsisting on refuse and prey (e.g. gelatinous cubes, black puddings)."
+    "description": "Oozes are gelatinous creatures that rarely have a fixed shape, dwelling in caverns and dungeons and subsisting on refuse and prey (e.g. gelatinous cubes, black puddings).",
+    "monsterRecommendations": {
+      "alignments": ["unaligned"],
+      "senseIds": ["blindsight"]
+    }
   },
   {
     "id": "plant",
@@ -74,6 +107,10 @@
   {
     "id": "undead",
     "label": "Undead",
-    "description": "Undead are once-living creatures brought to a horrifying state of undeath through necromancy or curse (e.g. zombies, vampires, liches, ghosts)."
+    "description": "Undead are once-living creatures brought to a horrifying state of undeath through necromancy or curse (e.g. zombies, vampires, liches, ghosts).",
+    "monsterRecommendations": {
+      "alignments": ["le", "ne", "ce"],
+      "senseIds": ["darkvision"]
+    }
   }
 ]

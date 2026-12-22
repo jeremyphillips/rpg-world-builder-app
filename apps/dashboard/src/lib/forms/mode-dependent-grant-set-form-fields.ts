@@ -131,7 +131,7 @@ function grantSetDependentFields(options: ModeDependentGrantSetFieldOptions): Fo
     ...(resolveOptionLabel ? { resolveOptionLabel } : {}),
     ...(itemsRequired ? { required: true } : {}),
     visibility: visibleWhenGrantMode(modeFieldName, specificMode),
-  })
+  } as FormItem)
 
   return fields
 }

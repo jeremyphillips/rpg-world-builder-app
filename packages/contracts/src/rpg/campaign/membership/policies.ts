@@ -1,3 +1,4 @@
+import type { CampaignRole } from '../../../shared/roles'
 import type { CampaignOverviewMemberOnboardingState } from '../campaign-overview-dtos'
 import type { CampaignOnboardingAccessResult } from '../onboarding/resolve-access'
 import { isCampaignManager } from '../is-campaign-manager'
@@ -128,7 +129,7 @@ export function resolveCampaignOnboardingAccessFromHealth({
   controlledCharacterId,
   userOwnedOpenParticipationCharacterIds,
 }: {
-  role: import('../../../shared/roles').CampaignRole
+  role: CampaignRole
   relationship: CampaignMemberRelationshipResult
   controlledCharacterId: string | null
   userOwnedOpenParticipationCharacterIds: readonly string[]

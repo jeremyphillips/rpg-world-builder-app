@@ -2,7 +2,7 @@ import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 import { Button } from '@rpg/ui'
 import type { FilterFieldId } from '@rpg/ui/filters'
 
-import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/availability-visibility-supplement'
+import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/create-availability-visibility-items'
 import {
   CAMPAIGN_ACCESS_TABLE_SHOW_UNAVAILABLE_LABEL,
   formatShowUnavailableAriaLabel,

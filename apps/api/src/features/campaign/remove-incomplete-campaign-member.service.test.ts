@@ -12,7 +12,7 @@ import {
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
-import { CampaignInviteModel } from '../campaign-invite/campaign-invite.model'
+import { countAcceptedInvitesForCampaignAndUser, readInviteLeanById } from '../campaign-invite'
 import { createPcRecord } from '../character'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { createOrConfirmPlayerMembership } from './participation/create-or-confirm-player-membership'
@@ -59,7 +59,7 @@ describe('removeIncompleteCampaignMember', () => {
     }).lean()
     expect(remainingMembership).toBeNull()
 
-    const revokedInvite = await CampaignInviteModel.findById(invite.id).lean()
+    const revokedInvite = await readInviteLeanById(invite.id)
     expect(revokedInvite?.status).toBe('revoked')
   })
 
@@ -139,7 +139,7 @@ describe('removeIncompleteCampaignMember', () => {
     }).lean()
     expect(remainingMembership).not.toBeNull()
 
-    const inviteAfter = await CampaignInviteModel.findById(invite.id).lean()
+    const inviteAfter = await readInviteLeanById(invite.id)
     expect(inviteAfter?.status).toBe('accepted')
   })
 
@@ -187,11 +187,7 @@ describe('removeIncompleteCampaignMember', () => {
       membershipCountBefore,
     )
 
-    const acceptedInviteCount = await CampaignInviteModel.countDocuments({
-      campaignId,
-      acceptedByUserId: player.id,
-      status: 'accepted',
-    })
+    const acceptedInviteCount = await countAcceptedInvitesForCampaignAndUser(campaignId, player.id)
     expect(acceptedInviteCount).toBe(1)
   })
 })

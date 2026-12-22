@@ -1,7 +1,11 @@
 import { loadSeedClasses } from '@rpg/catalog/classes'
 import { getMonsterBySlug, loadSeedMonsters } from '@rpg/catalog/monsters'
 import { loadSeedSpells } from '@rpg/catalog/spells'
-import { emptyOverlayChangeCounts, matchesContentCustomizationFilter } from '@rpg/contracts'
+import {
+  emptyOverlayChangeCounts,
+  matchesContentCustomizationFilter,
+  type ContentCustomizationSummary,
+} from '@rpg/contracts'
 import { describe, expect, it } from 'vitest'
 
 import { classFormDef } from '../../classes/lib/class-form-def'
@@ -11,9 +15,9 @@ import { buildMonsterTabs } from '../../monsters/lib/form/monster-form-fields'
 import { spellFormDef } from '../../spells/lib/spell-form-def'
 import { buildSpellTabs } from '../../spells/lib/spell-form-fields'
 import { speciesFormDef } from '../../species/lib/species-form-def'
+import type { SpeciesFormValues } from '../../species/lib/species-form-fields'
 import { pickSpecies } from '../fixtures/pick'
 import { makeContentFormCtx } from '../fixtures/content-form-ctx'
-import type { AnyContentFormDef } from '../forms/registry/content-form-registry'
 import {
   catalogOverlaySeed,
   classOverlaySeed,
@@ -166,7 +170,13 @@ describe('pilot customization surface parity', () => {
     const seed = catalogOverlaySeed(elf as Record<string, unknown>)
     const formValues = speciesFormDef.toFormValues(elf)
     const overlayBody = speciesFormDef.normalizeOverlayBody!(
-      { ...formValues, name: `${elf.name} (campaign)` },
+      {
+        ...formValues,
+        name: `${elf.name} (campaign)`,
+        creatureType: formValues.creatureType ?? elf.creatureType,
+        sizes: formValues.sizes ?? [],
+        movement: formValues.movement ?? [],
+      } as SpeciesFormValues,
       { entity: elf },
       'publish',
     )
@@ -232,7 +242,9 @@ describe('pilot customization surface parity', () => {
     const summary: ContentCustomizationSummary = {
       state: 'unresolved',
       storedPatch: 'present',
+      hasDiagnostics: false,
       counts: null,
+      overlayVersion: null,
     }
     const listRow = { catalogLayer: 'system' as const, customization: summary }
     expect(matchesContentCustomizationFilter(listRow, 'all')).toBe(true)

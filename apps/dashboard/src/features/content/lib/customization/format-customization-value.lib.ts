@@ -25,7 +25,8 @@ export function formatCustomizationEmptyValue(): string {
 }
 
 function formatBodyRowAvailabilityValue(value: unknown): string {
-  return resolveVocabularyAvailabilitySummary(effectiveBodyRowAvailable(value)).status.label
+  const status = resolveVocabularyAvailabilitySummary(effectiveBodyRowAvailable(value)).status
+  return status?.label ?? formatCustomizationEmptyValue()
 }
 
 function formatScalar(value: unknown): string {
@@ -36,7 +37,7 @@ function formatScalar(value: unknown): string {
 
 function shouldFormatAsRichText(field: FieldConfig | undefined, value: unknown): value is string {
   if (typeof value !== 'string') return false
-  if (field?.type === 'richText' || field?.type === 'markdown') return true
+  if (field?.type === 'richtext' || field?.type === 'markdown') return true
   return looksLikeRichTextHtml(value)
 }
 
@@ -51,8 +52,8 @@ function resolveSelectLabel(field: FieldConfig, value: unknown): string | undefi
     return undefined
   }
   const options = field.options ?? []
-  const match = options.find((option) => option.value === value)
-  return match?.label
+  const match = options.find((option) => 'value' in option && option.value === value)
+  return match && 'label' in match ? match.label : undefined
 }
 
 function isChoiceReferenceField(field: FieldConfig): field is FieldConfig & {
@@ -76,7 +77,9 @@ function formatSpellReferenceLabelFromCtx(
   value: string,
   ctx: ContentFormCtx,
 ): string | undefined {
-  if (field.name !== 'spellIds' && !path.includes('spellIds')) return undefined
+  if (!('name' in field) || (field.name !== 'spellIds' && !path.includes('spellIds'))) {
+    return undefined
+  }
   return spellReferencePresentationFromCtx(ctx).displayName(value)
 }
 

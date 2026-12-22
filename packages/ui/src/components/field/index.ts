@@ -91,7 +91,10 @@ export type {
   FieldRecommendationItem,
   FieldLayoutRecommendation,
 } from './anatomy/field-recommendation.types'
-export { isFieldRecommendationGroup } from './anatomy/field-recommendation.types'
+export {
+  isFieldRecommendationGroup,
+  isFieldRecommendationSummary,
+} from './anatomy/field-recommendation.types'
 export {
   FieldRecommendationInline,
   FieldRecommendationGroupView,

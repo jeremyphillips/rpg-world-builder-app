@@ -964,10 +964,37 @@ const dashboardContentSubsystemImportGuard = {
   },
 }
 
+const dashboardContentConsumerRestrictedImportOptions = mergeRestrictedImportOptions(
+  mergeRestrictedImportOptions(
+    subsystemOutsideRestrictedImportOptions,
+    contentTableBuilderBridgeRestrictedImportOptions,
+    masterDetailAvailabilityVisibilityRestrictedImportOptions,
+  ),
+  masterDetailAvailabilityDialogHostRestrictedImportOptions,
+)
+
 const dashboardMasterDetailAvailabilityDialogHostImportGuard = {
-  files: ['src/features/content/**/*.{ts,tsx}'],
+  files: dashboardContentSubsystemImportGuard.files,
   ignores: [
-    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    ...dashboardContentSubsystemImportGuard.ignores,
+    'src/features/content/lib/master-detail/embedded/use-embedded-master-detail-rows.ts',
+    'src/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types.ts',
+  ],
+  rules: {
+    '@typescript-eslint/no-restricted-imports': [
+      'error',
+      dashboardContentConsumerRestrictedImportOptions,
+    ],
+  },
+}
+
+const masterDetailDomainImportRuleOptions =
+  dashboardMasterDetailDomainImportGuard.rules['@typescript-eslint/no-restricted-imports'][1]
+
+const dashboardMasterDetailInsiderAvailabilityDialogHostImportGuard = {
+  files: [`${masterDetailBoundaries.root}/**/*.{ts,tsx}`],
+  ignores: [
+    ...dashboardMasterDetailDomainImportGuard.ignores,
     'src/features/content/lib/master-detail/embedded/use-embedded-master-detail-rows.ts',
     'src/features/content/lib/master-detail/availability/master-detail-availability-dialog-host.types.ts',
   ],
@@ -975,11 +1002,7 @@ const dashboardMasterDetailAvailabilityDialogHostImportGuard = {
     '@typescript-eslint/no-restricted-imports': [
       'error',
       mergeRestrictedImportOptions(
-        mergeRestrictedImportOptions(
-          subsystemOutsideRestrictedImportOptions,
-          contentTableBuilderBridgeRestrictedImportOptions,
-          masterDetailAvailabilityVisibilityRestrictedImportOptions,
-        ),
+        masterDetailDomainImportRuleOptions,
         masterDetailAvailabilityDialogHostRestrictedImportOptions,
       ),
     ],
@@ -1651,6 +1674,7 @@ export default [
   dashboardContentSubsystemImportGuard,
   dashboardMasterDetailDomainImportGuard,
   dashboardMasterDetailAvailabilityDialogHostImportGuard,
+  dashboardMasterDetailInsiderAvailabilityDialogHostImportGuard,
   dashboardMasterDetailAvailabilityVisibilitySyntaxGuard,
   dashboardCharacterBuilderShellStepWiringGuard,
   dashboardCharacterBuilderFeatureInternalImportGuard,

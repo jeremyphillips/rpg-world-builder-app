@@ -3,7 +3,9 @@ import type { Request, Response } from 'express'
 import {
   createVocabularyCampaignEntryRequestSchema,
   deriveVocabularyEntryId,
+  toApiValidationIssues,
   updateVocabularyEntryInputSchema,
+  vocabularyEntryPatchHasCreatureTypeMetadata,
   vocabularyOptionSetIdSchema,
 } from '@rpg/contracts'
 import type {
@@ -56,7 +58,9 @@ export async function createVocabularyEntry(req: Request, res: Response): Promis
 
   const parsed = createVocabularyCampaignEntryRequestSchema.safeParse(req.body)
   if (!parsed.success) {
-    throw HttpError.badRequest('Invalid vocabulary entry payload.', parsed.error.flatten())
+    throw HttpError.badRequest('Invalid vocabulary entry payload.', {
+      issues: toApiValidationIssues(parsed.error.issues),
+    })
   }
 
   const canonicalId = deriveVocabularyEntryId(parsed.data.label)
@@ -75,6 +79,7 @@ export async function createVocabularyEntry(req: Request, res: Response): Promis
     description: parsed.data.description,
     status: parsed.data.status,
     languageAffinities: parsed.data.languageAffinities,
+    monsterRecommendations: parsed.data.monsterRecommendations,
   }
 
   if (input.status !== undefined) {
@@ -99,13 +104,16 @@ export async function patchVocabularyEntry(req: Request, res: Response): Promise
   const setId = parseSetId(rawSetId)
   const parsed = updateVocabularyEntryInputSchema.safeParse(req.body as UpdateVocabularyEntryInput)
   if (!parsed.success) {
-    throw HttpError.badRequest('Invalid vocabulary entry patch.', parsed.error.flatten())
+    throw HttpError.badRequest('Invalid vocabulary entry patch.', {
+      issues: toApiValidationIssues(parsed.error.issues),
+    })
   }
 
   const hasLabelOrDescription =
     parsed.data.label !== undefined || parsed.data.description !== undefined
   const hasStatus = parsed.data.status !== undefined
-  if (hasLabelOrDescription) {
+  const hasCreatureTypeMetadata = vocabularyEntryPatchHasCreatureTypeMetadata(parsed.data)
+  if (hasLabelOrDescription || hasCreatureTypeMetadata) {
     assertVocabularySetCapability(setId, 'edit')
   }
   if (hasStatus) {

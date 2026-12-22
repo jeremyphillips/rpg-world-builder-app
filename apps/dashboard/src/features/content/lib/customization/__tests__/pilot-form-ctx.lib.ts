@@ -5,7 +5,7 @@ import { evaluateClassFormDocument } from '../../../classes/lib/class-form-docum
 import { classFormDef } from '../../../classes/lib/class-form-def'
 import type { CharacterClass } from '@rpg/contracts'
 import { makeContentFormCtx } from '../../fixtures/content-form-ctx'
-import { buildSeedSpellSchoolVocabulary } from '@/features/vocabulary/lib/sets/spell-schools'
+import { buildSeedSpellSchoolVocabulary } from '@/features/vocabulary'
 
 export const pilotMonsterFormCtx = makeContentFormCtx({
   equipmentCatalogStatus: 'ready',

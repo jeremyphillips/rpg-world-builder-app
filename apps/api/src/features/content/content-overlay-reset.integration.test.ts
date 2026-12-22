@@ -25,7 +25,7 @@ import { useIntegrationApp } from '../../test/setup/integration-app'
 import { useIntegrationDb } from '../../test/setup/integration-db'
 import { createCampaignNpc } from '../campaign'
 import { CharacterModel } from '../character'
-import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
+import { updateCampaignParticipationForTests } from '../../test/helpers/campaign-participation'
 import {
   createMediaAssetRecord,
   findMediaAssetsByIds,
@@ -668,7 +668,7 @@ describe('content overlay reset routes', () => {
       species: { id: ELF_ID, heritageId: ADDED_HERITAGE_ID },
     })
 
-    await CampaignCharacterParticipationModel.updateOne(
+    await updateCampaignParticipationForTests(
       { campaignId, characterId: npc.character.id },
       { $set: { leftAt: new Date() } },
     )

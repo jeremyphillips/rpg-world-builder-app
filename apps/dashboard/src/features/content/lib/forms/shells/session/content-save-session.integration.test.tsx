@@ -341,7 +341,7 @@ describe('content save session save notices', () => {
     const user = userEvent.setup()
     const accessSave = vi.fn(async () => ({
       status: 'blocked' as const,
-      blockers: [{ code: 'usage_limit', message: 'Blocked' }],
+      blockers: [{ kind: 'rule' as const, code: 'usage_limit', message: 'Blocked' }],
     }))
     const onSubmit = vi.fn()
 

@@ -11,7 +11,7 @@ import {
   aggregateCampaignRoleCountsForUsers,
   countControlledCharactersForUser,
   userOwnsCampaigns as membershipUserOwnsCampaigns,
-} from '../campaign/membership/campaign-membership.repository'
+} from '../campaign'
 import { countInvitesForAdminDependency } from '../campaign-invite'
 import { CharacterModel } from '../character'
 import { countSuperadminsExcluding, type UserWithActivityTimestamps } from '../user'

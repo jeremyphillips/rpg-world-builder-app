@@ -6,16 +6,38 @@ import {
   FieldRecommendationInline,
 } from './field-recommendation.client'
 import type { FieldLayoutRecommendation } from './field-recommendation.types'
-import { isFieldRecommendationGroup } from './field-recommendation.types'
-import { fieldRecommendationRowClasses } from './field.variants'
+import {
+  isFieldRecommendationGroup,
+  isFieldRecommendationSummary,
+} from './field-recommendation.types'
+import {
+  fieldRecommendationRowClasses,
+  fieldRecommendationSupportingTextClasses,
+} from './field.variants'
 
 export function FieldRecommendationFieldContent({
   recommendation,
   className,
+  summaryId,
 }: {
   recommendation: FieldLayoutRecommendation
   className?: string
+  summaryId?: string
 }) {
+  if (isFieldRecommendationSummary(recommendation)) {
+    return (
+      <div className={cn(fieldRecommendationRowClasses, className)} data-field-recommendation="">
+        <span
+          id={summaryId}
+          className={fieldRecommendationSupportingTextClasses}
+          data-field-recommendation-summary=""
+        >
+          {recommendation.text}
+        </span>
+      </div>
+    )
+  }
+
   if (isFieldRecommendationGroup(recommendation)) {
     return (
       <div className={cn(fieldRecommendationRowClasses, className)}>

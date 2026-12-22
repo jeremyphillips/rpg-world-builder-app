@@ -1,7 +1,7 @@
 import {
   matchesContentCustomizationFilter,
   type ContentCustomizationSummary,
-  type OverlayChangeEntry,
+  type OverlayChangeSet,
 } from '@rpg/contracts'
 import { PreviewRail } from '@rpg/ui'
 import { ModificationIndicator } from '@rpg/ui'
@@ -32,10 +32,7 @@ export function assertManagedSurfaceParity(args: {
   def: AnyContentFormDef
   ctx: ContentFormCtx
   summary: ContentCustomizationSummary
-  changeSet: {
-    entries: OverlayChangeEntry[]
-    diagnostics: { identityConflicts: []; orphanedSeedOverrides: [] }
-  }
+  changeSet: OverlayChangeSet
 }) {
   const sections = resolveCustomizationSections(args.def, args.ctx, args.changeSet)
   const ownedSections = sections.filter(

@@ -1,7 +1,7 @@
 import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 import type { FilterFieldId } from '@rpg/ui/filters'
 
-import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/availability-visibility-supplement'
+import { createAvailabilityVisibilityItems } from '@/lib/campaign-availability/create-availability-visibility-items'
 import { resolveAvailabilityVisibilitySummary } from '@/lib/campaign-availability/availability-visibility-summary.lib'
 import type { ResultSummarySupplement } from '@/lib/data-table/overview-result-summary'
 

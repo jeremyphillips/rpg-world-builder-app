@@ -21,7 +21,7 @@ describe('resolveSpellcastingGrantingFeatureRulesDocument', () => {
       className: bard.name,
       rulesetId: RULESET,
       spellcasting: spellcastingFromFormValues(formValues),
-      featureRow: { ...featureRow, level: 1 },
+      featureRow: { ...featureRow, level: '1' },
       spellcastingProgression: PROGRESSION,
     })
 
@@ -29,7 +29,7 @@ describe('resolveSpellcastingGrantingFeatureRulesDocument', () => {
       className: bard.name,
       rulesetId: RULESET,
       spellcasting: spellcastingFromFormValues(formValues),
-      featureRow: { ...featureRow, level: 10 },
+      featureRow: { ...featureRow, level: '10' },
       spellcastingProgression: PROGRESSION,
     })
 

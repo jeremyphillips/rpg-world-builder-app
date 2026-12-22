@@ -23,14 +23,28 @@ export function useButtonDropdownControl({
   items,
   enableSearch = true,
   onSelectItem,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange,
+  defaultFamilyNavId,
 }: {
   groups: readonly ButtonDropdownGroup[]
   items: readonly ButtonDropdownItem[]
   enableSearch?: boolean
   onSelectItem: (id: string) => void
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+  defaultFamilyNavId?: string
 }) {
   const generatedId = React.useId()
-  const [open, setOpen] = React.useState(false)
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false)
+  const open = controlledOpen ?? uncontrolledOpen
+  const setOpen = React.useCallback(
+    (nextOpen: boolean) => {
+      if (controlledOnOpenChange) controlledOnOpenChange(nextOpen)
+      else setUncontrolledOpen(nextOpen)
+    },
+    [controlledOnOpenChange],
+  )
   const [query, setQuery] = React.useState('')
   const [familyNavId, setFamilyNavId] = React.useState<string | undefined>(undefined)
   const [activeIndex, setActiveIndex] = React.useState(0)
@@ -69,15 +83,41 @@ export function useButtonDropdownControl({
     scrollPositionByView.current = { root: 0 }
   }, [])
 
+  const applyOpenNavigation = React.useCallback(() => {
+    if (defaultFamilyNavId && browseFamilyChildren(items, defaultFamilyNavId)?.length) {
+      setQuery('')
+      setFamilyNavId(defaultFamilyNavId)
+      setActiveIndex(0)
+      setHighlightByView({ root: 0, [defaultFamilyNavId]: 0 })
+      scrollPositionByView.current = { root: 0, [defaultFamilyNavId]: 0 }
+      return
+    }
+    resetNavigation()
+  }, [defaultFamilyNavId, items, resetNavigation])
+
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
       setOpen(nextOpen)
       if (!nextOpen) {
         resetNavigation()
+        return
       }
+      applyOpenNavigation()
     },
-    [resetNavigation],
+    [applyOpenNavigation, resetNavigation, setOpen],
   )
+
+  const previousOpenRef = React.useRef(open)
+  React.useLayoutEffect(() => {
+    const wasOpen = previousOpenRef.current
+    previousOpenRef.current = open
+    if (open && !wasOpen) {
+      applyOpenNavigation()
+    }
+    if (!open && wasOpen) {
+      resetNavigation()
+    }
+  }, [applyOpenNavigation, open, resetNavigation])
 
   const saveScrollForView = React.useCallback((key: ViewKey) => {
     const top = listboxRef.current?.scrollTop ?? 0

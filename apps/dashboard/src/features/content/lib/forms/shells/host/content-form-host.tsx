@@ -31,9 +31,9 @@ export type ContentFormHostLeaveBridge = {
   runTrustedClose: (continuation: () => void) => void
 }
 
-export type ContentFormHostChrome = {
+export type ContentFormHostChrome<TFieldValues extends FieldValues = FieldValues> = {
   contentWrapper: (content: React.ReactNode) => React.ReactNode
-  footer: () => React.ReactNode
+  footer: React.ReactNode | ((form: UseFormReturn<TFieldValues>) => React.ReactNode)
 }
 
 export type ContentFormHostProps<TFormValues extends FieldValues> = {
@@ -47,7 +47,7 @@ export type ContentFormHostProps<TFormValues extends FieldValues> = {
   wrapForm?: (form: React.ReactNode) => React.ReactNode
   form: ContentFormHostFormProps<TFormValues>
   leaveBridgeRef: React.MutableRefObject<ContentFormHostLeaveBridge | null>
-  chrome: ContentFormHostChrome
+  chrome: ContentFormHostChrome<TFormValues>
   /** Optional class hooks matching drawer defaults when omitted. */
   formClassName?: string
   /** Scroll viewport layout / vertical overrides when `externalFooter` — never pass horizontal inset (`px-6`). */

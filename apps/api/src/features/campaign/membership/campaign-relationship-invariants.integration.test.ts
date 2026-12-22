@@ -16,7 +16,11 @@ import { minimalStandalonePcInput } from '../../../test/fixtures/characters'
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { makeTestUser } from '../../../test/fixtures/users'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
-import { CampaignInviteModel } from '../../campaign-invite/campaign-invite.model'
+import {
+  countAcceptedInvitesForCampaignAndUser,
+  findFirstInviteLeanByCampaignAndEmail,
+  readInviteLeanById,
+} from '../../campaign-invite'
 import { CampaignMembershipModel } from '../campaign-membership.model'
 import { CampaignCharacterParticipationModel } from '../participation/campaign-character-participation.model'
 import { completeCampaignOnboardingForUser } from '../campaign-onboarding.service'
@@ -283,7 +287,7 @@ describe('campaign relationship mongo invariants', () => {
       }),
     ])
 
-    const refreshed = await CampaignInviteModel.findById(invite.id).lean()
+    const refreshed = await readInviteLeanById(invite.id)
     expect(refreshed?.status).toMatch(/^(accepted|revoked)$/)
 
     const membershipCount = await CampaignMembershipModel.countDocuments({
@@ -324,10 +328,10 @@ describe('campaign relationship mongo invariants', () => {
       }),
     ).rejects.toThrow('membership write failed')
 
-    const invite = await CampaignInviteModel.findOne({
+    const invite = await findFirstInviteLeanByCampaignAndEmail(
       campaignId,
-      normalizedEmail: player.email,
-    }).lean()
+      player.email.toLowerCase(),
+    )
     expect(invite?.status).toBe('pending')
     expect(await CampaignMembershipModel.countDocuments({ campaignId, userId: player.id })).toBe(0)
   })
@@ -341,10 +345,10 @@ describe('campaign relationship mongo invariants', () => {
       campaignId,
       userId: player.id,
     }).lean()
-    const inviteBefore = await CampaignInviteModel.findOne({
+    const inviteBefore = await findFirstInviteLeanByCampaignAndEmail(
       campaignId,
-      normalizedEmail: player.email,
-    }).lean()
+      player.email.toLowerCase(),
+    )
 
     vi.spyOn(CampaignMembershipModel, 'deleteOne').mockImplementationOnce(
       () =>
@@ -362,10 +366,10 @@ describe('campaign relationship mongo invariants', () => {
     ).rejects.toThrow('membership delete failed')
 
     expect(await CampaignMembershipModel.countDocuments({ campaignId, userId: player.id })).toBe(1)
-    const inviteAfter = await CampaignInviteModel.findOne({
+    const inviteAfter = await findFirstInviteLeanByCampaignAndEmail(
       campaignId,
-      normalizedEmail: player.email,
-    }).lean()
+      player.email.toLowerCase(),
+    )
     expect(inviteAfter?.status).toBe(inviteBefore?.status)
     expect(inviteAfter?.status).toBe('accepted')
   })
@@ -421,11 +425,10 @@ describe('campaign relationship mongo invariants', () => {
       campaignId,
       userId: player.id,
     })
-    const acceptedInviteCountBefore = await CampaignInviteModel.countDocuments({
+    const acceptedInviteCountBefore = await countAcceptedInvitesForCampaignAndUser(
       campaignId,
-      acceptedByUserId: player.id,
-      status: 'accepted',
-    })
+      player.id,
+    )
 
     vi.spyOn(mongoTransaction, 'areMongoTransactionsEnabled').mockReturnValue(false)
 
@@ -440,12 +443,8 @@ describe('campaign relationship mongo invariants', () => {
     expect(await CampaignMembershipModel.countDocuments({ campaignId, userId: player.id })).toBe(
       membershipCountBefore,
     )
-    expect(
-      await CampaignInviteModel.countDocuments({
-        campaignId,
-        acceptedByUserId: player.id,
-        status: 'accepted',
-      }),
-    ).toBe(acceptedInviteCountBefore)
+    expect(await countAcceptedInvitesForCampaignAndUser(campaignId, player.id)).toBe(
+      acceptedInviteCountBefore,
+    )
   })
 })

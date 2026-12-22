@@ -9,7 +9,7 @@ import {
 type Expect<T extends true> = T
 
 type _UnsupportedIsClosed = Expect<
-  MasterDetailAvailabilityCapability extends { kind: 'unsupported' } ? true : false
+  MasterDetailAvailabilityCapability extends { kind: 'unsupported' } ? false : true
 >
 
 type _BooleanHasNoSettingsOpener = Expect<

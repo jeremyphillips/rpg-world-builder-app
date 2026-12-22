@@ -389,6 +389,50 @@ describe('ButtonDropdown', () => {
     expect(screen.getByRole('menuitem', { name: /Sunlight Sensitivity/i })).toBeInTheDocument()
   })
 
+  it('opens directly on defaultFamilyNavId children when the menu opens', async () => {
+    const user = userEvent.setup()
+    const onSelectItem = vi.fn()
+    render(
+      <ButtonDropdown
+        label="Add trait"
+        noun={traitSearchNoun}
+        groups={[{ id: 'templates', label: 'Templates' }]}
+        defaultFamilyNavId="family-nav:light-sensitivity"
+        items={[
+          {
+            kind: 'family',
+            id: 'family-nav:light-sensitivity',
+            label: 'Light Sensitivity',
+            groupId: 'templates',
+            children: [
+              {
+                kind: 'leaf',
+                id: 'family:light-sensitivity:preset:sunlight-sensitivity',
+                label: 'Sunlight Sensitivity',
+                groupId: 'templates',
+              },
+            ],
+          },
+          {
+            kind: 'leaf',
+            id: 'other-trait',
+            label: 'Other trait',
+            groupId: 'templates',
+          },
+        ]}
+        onSelectItem={onSelectItem}
+      />,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Add trait' }))
+    expect(onSelectItem).not.toHaveBeenCalled()
+    expect(screen.getByRole('menuitem', { name: /Sunlight Sensitivity/i })).toBeInTheDocument()
+    expect(screen.queryByRole('menuitem', { name: /Other trait/i })).not.toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: BUTTON_DROPDOWN_FAMILY_BACK_ARIA_LABEL }),
+    ).toBeInTheDocument()
+  })
+
   it('returns focus to search when backing out of a family view', async () => {
     const user = userEvent.setup()
     render(

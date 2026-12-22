@@ -3,6 +3,7 @@ export {
   buildSeedCreatureTypeVocabulary,
   buildActiveCreatureTypeFieldOptions,
   getCreatureTypeLabel,
+  getCreatureTypeMonsterRecommendations,
   type CreatureTypeVocabulary,
 } from './lib/sets/creature-types'
 export {

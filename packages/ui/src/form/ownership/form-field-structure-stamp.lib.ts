@@ -1,13 +1,20 @@
-import type { FormItem } from '../field-config'
+import type { FieldConfig, FormItem } from '../field-config'
 import { isContainer } from '../field-config'
 import { collectArraySections } from '../errors/resolve-field-order'
 import { resolveArrayItemCollapseKey } from '../config/array/array-item-collapse.lib'
+
+function leafFieldIdentity(field: FieldConfig): string {
+  if (field.type === 'joinedPair') {
+    return `${field.type}:${field.controlId ?? field.start.name}`
+  }
+  return `${field.type}:${field.name}`
+}
 
 function structuralFieldToken(item: FormItem): string {
   if (isContainer(item)) {
     const kind = item.kind
     if (kind === 'dependent') {
-      return `dep:${item.controller.type}:${item.controller.name}:${structuralItemsToken(item.dependents.fields as readonly FormItem[])}`
+      return `dep:${leafFieldIdentity(item.controller)}:${structuralItemsToken(item.dependents.fields as readonly FormItem[])}`
     }
     if (kind === 'group') {
       const label = item.heading?.label ?? ''
@@ -26,15 +33,11 @@ function structuralFieldToken(item: FormItem): string {
       return `cols:${item.columns.map((column) => structuralItemsToken(column.fields as readonly FormItem[])).join('+')}`
     }
     if (kind === 'display') {
-      return `disp:${item.variant}`
+      return `disp:${item.id}`
     }
   }
 
-  const field = item
-  if (field.type === 'inlineSentence' || field.type === 'joinedPair') {
-    return `${field.type}:${field.name}`
-  }
-  return `${field.type}:${field.name}`
+  return leafFieldIdentity(item)
 }
 
 function structuralItemsToken(items: readonly FormItem[]): string {

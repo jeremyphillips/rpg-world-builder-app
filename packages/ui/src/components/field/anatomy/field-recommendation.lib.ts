@@ -6,6 +6,7 @@ import type {
   FieldRecommendationGroup,
   FieldRecommendationItem,
 } from './field-recommendation.types'
+import { isFieldRecommendationSummary } from './field-recommendation.types'
 import type { FormDensity } from '../../../form/form-density'
 
 /** Minimum actionable recommendations before bulk add is shown. */
@@ -42,4 +43,20 @@ export function resolveFieldLayoutRecommendation(
   recommendation: FieldLayoutRecommendation | null | undefined,
 ): FieldLayoutRecommendation | null {
   return recommendation ?? null
+}
+
+export function resolveRecommendationSummaryA11y(
+  controlId: string,
+  recommendation: FieldLayoutRecommendation | null | undefined,
+): {
+  hasRecommendationSummary: boolean
+  recommendationSummaryId: string | undefined
+} {
+  if (recommendation && isFieldRecommendationSummary(recommendation)) {
+    return {
+      hasRecommendationSummary: true,
+      recommendationSummaryId: `${controlId}-recommendation`,
+    }
+  }
+  return { hasRecommendationSummary: false, recommendationSummaryId: undefined }
 }

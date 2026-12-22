@@ -1,4 +1,12 @@
-import { useCallback, useMemo, useRef } from 'react'
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import type { FormItem } from '@rpg/ui/form'
 
@@ -11,7 +19,7 @@ import {
   buildEmbeddedMasterDetailRows,
   findEmbeddedMasterDetailRowByFieldId,
 } from './build-embedded-master-detail-rows'
-import { buildSelectedMasterDetailIdentity } from './build-selected-master-detail-identity'
+import { buildEmbeddedMasterDetailSelectedIdentity } from './build-embedded-master-detail-selected-identity.lib'
 import {
   buildEmbeddedFieldArrayRowSnapshot,
   isEmbeddedFieldArrayRowReady,
@@ -19,7 +27,6 @@ import {
 import type { FormEmbeddedMasterDetailAccessConfig } from './master-detail-access.types'
 import { createMasterDetailAvailabilityDialogHost } from '../availability/master-detail-availability-dialog-host.types'
 import { buildSpellcastingStagedAvailabilityFormItems } from '../availability/master-detail-staged-access-form-items.lib'
-import { resolveEmbeddedMasterDetailAvailabilityCapability } from '../availability/resolve-master-detail-availability-capability'
 import { useMasterDetailRowValidation } from '../master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from '../field-array/use-master-detail-array'
@@ -79,6 +86,10 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
   showDelete = true,
 }: UseEmbeddedMasterDetailRowsParams<TRow>) {
   const { getValues, setValue } = useFormContext()
+  const setValueRef = useRef(setValue)
+  useLayoutEffect(() => {
+    setValueRef.current = setValue
+  }, [setValue])
   const watched = useWatch({ name: fieldName }) as unknown[] | undefined
   const fieldCount = editor.fields.length
   // Live rows are read during render. `useWatch` refreshes this render; `getValues`
@@ -173,11 +184,6 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     if (dialog) openCampaignAvailabilityDialog(dialog)
   }, [])
 
-  const openAvailabilityDialogForEnable = useCallback(() => {
-    accessDialogEnableIntentRef.current = true
-    openAvailabilityDialogForSelectedRow()
-  }, [openAvailabilityDialogForSelectedRow])
-
   const lastAddedFieldId = editor.lastAddedFieldId
 
   const selectedRowNamePrefix = selectedRow ? `${fieldName}.${selectedRow.formIndex}` : undefined
@@ -226,8 +232,29 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     selectedRowUsesSpecializedAvailabilityDialog,
   ])
 
-  const selectedIdentity = ((): MasterDetailEditorIdentity | undefined => {
-    if (!selectedRow || !selectedRowNamePrefix) return undefined
+  const readEmbeddedRowField = useCallback(
+    (absolutePath: string) => {
+      if (!selectedRowNamePrefix || !absolutePath.startsWith(`${selectedRowNamePrefix}.`)) {
+        return undefined
+      }
+      const relative = absolutePath.slice(selectedRowNamePrefix.length + 1)
+      const row = liveRows[selectedRow?.formIndex ?? -1] as Record<string, unknown> | undefined
+      if (!row) return undefined
+      return relative.split('.').reduce<unknown>((value, key) => {
+        if (!value || typeof value !== 'object') return undefined
+        return (value as Record<string, unknown>)[key]
+      }, row)
+    },
+    [liveRows, selectedRow?.formIndex, selectedRowNamePrefix],
+  )
+
+  const [selectedIdentity, setSelectedIdentity] = useState<MasterDetailEditorIdentity | undefined>()
+
+  useEffect(() => {
+    if (!selectedRow || !selectedRowNamePrefix) {
+      startTransition(() => setSelectedIdentity(undefined))
+      return
+    }
     const row = liveRows[selectedRow.formIndex]
     const listDisplay = resolveListDisplay({
       field: { id: selectedRow.fieldId },
@@ -236,28 +263,46 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       entityCatalogLayer: formCtx.entityCatalogLayer,
       getRowIssueCount,
     })
-    const availabilityCapability = resolveEmbeddedMasterDetailAvailabilityCapability({
+
+    const nextIdentity = buildEmbeddedMasterDetailSelectedIdentity({
       access,
       formCtx,
-      presentation: access ? selectedRow.availability : undefined,
-      namePrefix: selectedRowNamePrefix,
-      usesSpecializedAccessDialog: selectedRowUsesSpecializedAvailabilityDialog,
+      selectedRow,
+      selectedRowNamePrefix,
+      selectedRowUsesSpecializedAvailabilityDialog,
+      liveRows,
+      listDisplay,
+      showRowBadges,
+      lastAddedFieldId,
+      getRowHeaderIssues,
       openAccessDialog: openAvailabilityDialogForSelectedRow,
-      openAccessDialogForEnable: openAvailabilityDialogForEnable,
+      openAccessDialogForEnable: () => {
+        accessDialogEnableIntentRef.current = true
+        openAvailabilityDialogForSelectedRow()
+      },
       getValues,
       setValue,
+      readEmbeddedRowField,
     })
-    // eslint-disable-next-line react-hooks/refs -- availability opens from a user gesture, not during render.
-    return buildSelectedMasterDetailIdentity({
-      selectedRow,
-      row,
-      listDisplay,
-      issueCount: showRowBadges ? (selectedRow.item.issueCount ?? 0) : 0,
-      headerIssues: getRowHeaderIssues(selectedRow.formIndex),
-      availabilityCapability,
-      lastAddedFieldId,
-    })
-  })()
+
+    startTransition(() => setSelectedIdentity(nextIdentity))
+  }, [
+    access,
+    formCtx,
+    getRowHeaderIssues,
+    getRowIssueCount,
+    getValues,
+    lastAddedFieldId,
+    liveRows,
+    openAvailabilityDialogForSelectedRow,
+    readEmbeddedRowField,
+    resolveListDisplay,
+    selectedRow,
+    selectedRowNamePrefix,
+    selectedRowUsesSpecializedAvailabilityDialog,
+    setValue,
+    showRowBadges,
+  ])
 
   const availabilityDialogHost = useMemo(() => {
     if (

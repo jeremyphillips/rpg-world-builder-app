@@ -134,6 +134,20 @@ function toResolvedSet(
   }
 }
 
+function copyCreatureTypeMetadata(seed: CreatureTypeSeedOption): {
+  languageAffinities?: CreatureTypeSeedOption['languageAffinities']
+  monsterRecommendations?: CreatureTypeSeedOption['monsterRecommendations']
+} {
+  return {
+    ...(seed.languageAffinities !== undefined
+      ? { languageAffinities: seed.languageAffinities }
+      : {}),
+    ...(seed.monsterRecommendations !== undefined
+      ? { monsterRecommendations: seed.monsterRecommendations }
+      : {}),
+  }
+}
+
 function toResolvedCreatureTypeSet(seeds: readonly CreatureTypeSeedOption[]): VocabularyOptionSet {
   return {
     id: CREATURE_TYPE_SET_ID,
@@ -143,7 +157,7 @@ function toResolvedCreatureTypeSet(seeds: readonly CreatureTypeSeedOption[]): Vo
       description: seed.description,
       source: 'system',
       status: 'active',
-      ...(seed.languageAffinities ? { languageAffinities: seed.languageAffinities } : {}),
+      ...copyCreatureTypeMetadata(seed),
     })),
   }
 }
@@ -253,6 +267,13 @@ export function getSeedCreatureTypeLanguageAffinities(
   id: string,
 ): readonly string[] {
   return getSeedCreatureTypeEntry(rulesetId, id)?.languageAffinities ?? []
+}
+
+export function getSeedCreatureTypeMonsterRecommendations(
+  rulesetId: SystemRulesetId,
+  id: string,
+): CreatureTypeSeedOption['monsterRecommendations'] {
+  return getSeedCreatureTypeEntry(rulesetId, id)?.monsterRecommendations
 }
 
 // ---------------------------------------------------------------------------

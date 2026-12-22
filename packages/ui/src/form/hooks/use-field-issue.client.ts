@@ -10,7 +10,6 @@ import {
   isFieldPathEligibleForPresentation,
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
-import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationSessionProjection } from './use-form-validation-session-projection.client'
 import { useFormValidationRevealProjection } from './use-form-validation-reveal-projection.client'
 

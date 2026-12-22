@@ -75,7 +75,7 @@ const tablessRolloutDefs = [
 
 describe.each(tablessRolloutDefs)(
   'rollout customization path coverage ($label, tabless)',
-  ({ label, def }) => {
+  ({ label: _label, def }) => {
     const ctx = makeContentFormCtx()
 
     it('has no tabs or explicit pathOwners', () => {

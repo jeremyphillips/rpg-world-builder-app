@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 
+import type * as ArmorClassAuthoringSessionLib from '../session/armor-class-authoring-session.lib'
+import type * as ContentEditCustomizationSurfaceModule from '../../../customization/content-edit-customization-surface'
 import type * as UseContentMutationsModule from '../../../list/use-content-mutations'
 
 import { ContentEditShell } from './content-edit-shell'
@@ -27,8 +29,7 @@ vi.mock('../session/armor-class-authoring-session', () => ({
 }))
 
 vi.mock('../session/armor-class-authoring-session.lib', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../session/armor-class-authoring-session.lib')>()
+  const actual = await importOriginal<typeof ArmorClassAuthoringSessionLib>()
   return {
     ...actual,
     useArmorClassAuthoringSession: () => ({
@@ -74,7 +75,7 @@ vi.mock('../layout/content-form-shell-layout', async () => {
 
   function CustomizationResetProbeLayout({
     defaultValues,
-    formKey,
+    formKey: _formKey,
     formHeaderPrefix,
     formAccessory,
     onSubmit,
@@ -143,10 +144,7 @@ vi.mock('@/components/layout/breadcrumb/use-breadcrumb-label', () => ({
 }))
 
 vi.mock('../../../customization/content-edit-customization-surface', async (importOriginal) => {
-  const actual =
-    await importOriginal<
-      typeof import('../../../customization/content-edit-customization-surface')
-    >()
+  const actual = await importOriginal<typeof ContentEditCustomizationSurfaceModule>()
   return {
     ...actual,
     ContentEditCustomizationNotice: () => null,

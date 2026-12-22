@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { isFormDocumentDiverged } from '@rpg/ui/form'
 
 import { evaluateContentFormDocumentForWire } from '../../lib/forms/validation/content-form-wire-evaluate.lib'
-import { compareFeaturesByLevel } from '../components/class-features-tab'
+import { compareFeaturesByLevel } from './class-features-tab-level-normalize.lib'
 import { evaluateClassFormDocument } from './class-form-document-evaluate.lib'
 import { classFormDef, type ClassFormValues } from './class-form-def'
 import { buildClassCreateInput } from './class-form-values'
@@ -179,7 +179,7 @@ describe('class and subclass wire boundary', () => {
     const raw = classFormDef.toFormValues(fighter) as ClassFormValues
     const parsed = evaluateContentFormDocumentForWire(classFormDef, raw, {}, 'publish')
     expect(() =>
-      classFormDef.normalizeOverlayBody!(parsed, { entity: fighter }, 'publish'),
+      classFormDef.normalizeOverlayBody!(parsed as ClassFormValues, { entity: fighter }, 'publish'),
     ).not.toThrow()
   })
 })

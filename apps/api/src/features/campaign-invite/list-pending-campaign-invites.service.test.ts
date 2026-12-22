@@ -4,7 +4,7 @@ import { createInviteRecord } from './campaign-invite.repository'
 import { listPendingCampaignInvitesForUser } from './list-pending-campaign-invites.service'
 import { computeInviteExpiresAt } from './campaign-invite.lib'
 import { generateInviteToken, hashInviteToken } from './campaign-invite-token'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
+import { seedCampaignMembership } from '../../test/helpers/campaign-membership'
 import { makeTestUser } from '../../test/fixtures/users'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { useIntegrationDb } from '../../test/setup/integration-db'
@@ -40,13 +40,10 @@ describe('listPendingCampaignInvitesForUser', () => {
     const player = await makeTestUser({ email: 'member-player@example.com' })
     const { id: campaignId, owner } = await makeTestCampaign()
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     await createInviteRecord({

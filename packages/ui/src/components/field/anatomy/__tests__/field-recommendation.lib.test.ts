@@ -6,6 +6,7 @@ import {
   resolveFieldLayoutRecommendation,
   resolveFieldRecommendationButtonScale,
   resolveFieldRecommendationGroupBulkAction,
+  resolveRecommendationSummaryA11y,
 } from '../field-recommendation.lib'
 import type { FieldRecommendation, FieldRecommendationGroup } from '../field-recommendation.types'
 
@@ -93,5 +94,26 @@ describe('resolveFieldLayoutRecommendation', () => {
 
   it('returns the recommendation when hint is below-control', () => {
     expect(resolveFieldLayoutRecommendation('below-control', sample)).toBe(sample)
+  })
+})
+
+describe('resolveRecommendationSummaryA11y', () => {
+  it('links summary recommendations to the control description chain', () => {
+    expect(
+      resolveRecommendationSummaryA11y('alignment', {
+        kind: 'summary',
+        text: 'Recommended for Undead — Lawful Evil or Neutral Evil',
+      }),
+    ).toEqual({
+      hasRecommendationSummary: true,
+      recommendationSummaryId: 'alignment-recommendation',
+    })
+  })
+
+  it('omits summary wiring for inline and group recommendations', () => {
+    expect(resolveRecommendationSummaryA11y('languages', sample)).toEqual({
+      hasRecommendationSummary: false,
+      recommendationSummaryId: undefined,
+    })
   })
 })

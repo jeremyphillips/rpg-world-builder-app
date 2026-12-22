@@ -17,7 +17,7 @@ import {
 
 function readCampaignAccessRow(values: Record<string, unknown>): ContentCampaignAccessPatch {
   return toCampaignAccessPatch({
-    available: values.available as boolean | undefined,
+    available: values.available === true,
     visibilityMode: values.visibilityMode as ContentCampaignAccessPatch['visibilityMode'],
     participantIds: (values.participantIds as string[] | undefined) ?? [],
   })

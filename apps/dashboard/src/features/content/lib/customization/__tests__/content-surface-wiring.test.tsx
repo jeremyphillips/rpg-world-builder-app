@@ -16,7 +16,9 @@ describe('content surface wiring', () => {
       canManage: true,
     })
 
-    const catalogLayerColumn = columns.find((column) => column.accessorKey === 'catalogLayer')
+    const catalogLayerColumn = columns.find(
+      (column) => 'accessorKey' in column && column.accessorKey === 'catalogLayer',
+    )
     expect(catalogLayerColumn).toBeDefined()
 
     const cell = catalogLayerColumn!.cell as (ctx: {

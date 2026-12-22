@@ -86,6 +86,23 @@ describe('resolveWeaponProficiencyMissingRecommendations', () => {
     ])
   })
 
+  it('does not treat description-only match copy as a missing recommendation', () => {
+    const recommendations = resolveWeaponProficiencyMissingRecommendations({
+      options: [
+        {
+          value: 'srd:club',
+          label: 'Club',
+          description: MATCHES_OWNED_WEAPON_LABEL,
+        },
+      ],
+      equipmentCatalog: [],
+      targets: [],
+      inventory: [],
+      selectedIds: new Set(),
+    })
+    expect(recommendations).toEqual([])
+  })
+
   it('excludes grants already selected or covered by category proficiency', () => {
     const recommendations = resolveWeaponProficiencyMissingRecommendations({
       options,

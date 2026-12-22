@@ -209,6 +209,23 @@ describe.each<ShellKind>(['form', 'tabbed'])('shared shell layout matrix (%s)', 
     expect(scrollRegion).toContainElement(wrapper)
   })
 
+  it('keeps peer field stack gap inside contentWrapper chrome', () => {
+    renderMatrixShell(kind, {
+      sticky: true,
+      documentScroll: false,
+      contentWrapper: (content) => (
+        <div data-testid="chrome-body" className="flex min-h-0 flex-1 flex-col overflow-hidden p-0">
+          {content}
+        </div>
+      ),
+    })
+
+    const chromeBody = screen.getByTestId('chrome-body')
+    // Default Form density is comfortable → gap-6. Body chrome has no gap of its own.
+    expect(chromeBody.firstElementChild).toHaveClass('gap-6')
+    expect(chromeBody).toContainElement(screen.getByRole('textbox', { name: /name/i }))
+  })
+
   it('applies scrollBodyClassName inset inside the shared scroll slot in docked mode', () => {
     renderMatrixShell(kind, {
       sticky: true,

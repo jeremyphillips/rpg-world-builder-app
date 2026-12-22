@@ -172,7 +172,7 @@ export function spellReferencePresentationFromCtx(
 
 export type AuthoredSpellReferenceComboboxFieldConfig = Omit<
   ComboboxFieldConfig,
-  'options' | 'resolveOptionLabel' | 'noun' | 'type'
+  'options' | 'resolveOptionLabel' | 'noun' | 'type' | 'recommendation'
 > &
   Pick<ComboboxFieldConfig, 'name' | 'label'>
 
@@ -189,5 +189,5 @@ export function authoredSpellReferenceComboboxField(
     options: referenceSpellFieldOptions(ctx.options?.spells),
     resolveOptionLabel: (spellId) => spellReferences.displayName(spellId),
     noun: nounFromContentType('spells'),
-  }
+  } as ComboboxFieldConfig
 }

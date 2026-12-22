@@ -7,9 +7,14 @@ import {
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
-import { CampaignMembershipModel } from '../campaign/campaign-membership.model'
-import { CampaignCharacterParticipationModel } from '../campaign/participation/campaign-character-participation.model'
-import { completeCampaignOnboardingForUser } from '../campaign/campaign-onboarding.service'
+import * as campaignFeature from '../campaign'
+import { completeCampaignOnboardingForUser } from '../campaign'
+import {
+  findCampaignMembershipLean,
+  seedCampaignMembership,
+  updateCampaignMembershipForTests,
+} from '../../test/helpers/campaign-membership'
+import { updateCampaignParticipationForTests } from '../../test/helpers/campaign-participation'
 import { createPcRecord } from '../character'
 import { makeTestCampaign } from '../../test/fixtures/campaigns'
 import { minimalStandalonePcDraft } from '../../test/fixtures/character-builder-drafts'
@@ -19,7 +24,6 @@ import { useIntegrationDb } from '../../test/setup/integration-db'
 import { campaignMemberAssignedDedupeKey } from './notification-dedupe-keys'
 import { findNotificationByDedupeKey, markNotificationRead } from './notification.repository'
 import { NotificationModel } from './notification.model'
-import * as assignControlledPcService from '../campaign/participation/assign-controlled-pc.service'
 import { publishCampaignMemberAssignedNotification } from './campaign-member-assigned-notification.lib'
 
 useIntegrationDb()
@@ -59,21 +63,18 @@ describe('campaign.member.assigned notification integration', () => {
       displayName: 'River Player',
     })
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: coOwner.id,
       campaignRole: 'co-owner',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     await acceptInviteForPlayer(campaignId, owner.id, player)
 
-    const membership = await CampaignMembershipModel.findOne({
+    const membership = await findCampaignMembershipLean({
       campaignId,
       userId: player.id,
-    }).lean()
+    })
     expect(membership).toBeTruthy()
 
     const character = await createPcRecord(minimalStandalonePcInput, player.id)
@@ -130,29 +131,26 @@ describe('campaign.member.assigned notification integration', () => {
     const player = await makeTestUser({ email: 'reconnect-notify-player@example.com' })
     const { id: campaignId } = await makeTestCampaign({ owner })
 
-    await CampaignMembershipModel.create({
+    await seedCampaignMembership({
       campaignId,
       userId: player.id,
       campaignRole: 'pc',
-      controlledCharacterId: null,
-      invitedAt: new Date(),
-      joinedAt: new Date(),
     })
 
     const character = await createPcRecord(minimalStandalonePcInput, player.id)
-    await CampaignMembershipModel.updateOne(
+    await updateCampaignMembershipForTests(
       { campaignId, userId: player.id },
       { $set: { controlledCharacterId: character.id } },
     )
-    await CampaignCharacterParticipationModel.updateOne(
+    await updateCampaignParticipationForTests(
       { campaignId, characterId: character.id },
       { $set: { leftAt: new Date() } },
     )
 
-    const membership = await CampaignMembershipModel.findOne({
+    const membership = await findCampaignMembershipLean({
       campaignId,
       userId: player.id,
-    }).lean()
+    })
 
     const result = await completeCampaignOnboardingForUser({
       campaignId,
@@ -246,10 +244,10 @@ describe('campaign.member.assigned notification integration', () => {
     const player = await makeTestUser({ email: 'race-notify@example.com' })
     await acceptInviteForPlayer(campaignId, owner.id, player)
 
-    const membership = await CampaignMembershipModel.findOne({
+    const membership = await findCampaignMembershipLean({
       campaignId,
       userId: player.id,
-    }).lean()
+    })
 
     const draftA = {
       ...minimalStandalonePcDraft(),
@@ -345,7 +343,7 @@ describe('campaign.member.assigned notification integration', () => {
 
     const character = await createPcRecord(minimalStandalonePcInput, player.id)
 
-    vi.spyOn(assignControlledPcService, 'assignControlledPcToCampaignMember').mockRejectedValueOnce(
+    vi.spyOn(campaignFeature, 'assignControlledPcToCampaignMember').mockRejectedValueOnce(
       new Error('injected assign failure'),
     )
 

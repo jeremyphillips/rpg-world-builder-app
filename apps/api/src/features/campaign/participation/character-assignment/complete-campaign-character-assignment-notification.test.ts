@@ -12,7 +12,7 @@ import { makeTestCampaign } from '../../../../test/fixtures/campaigns'
 import { minimalStandalonePcInput } from '../../../../test/fixtures/characters'
 import { makeTestUser } from '../../../../test/fixtures/users'
 import { useIntegrationDb } from '../../../../test/setup/integration-db'
-import * as memberAssignedNotification from '../../../notification/campaign-member-assigned-notification.lib'
+import * as memberAssignedNotification from '../../../notification'
 import { completeCampaignCharacterAssignment } from './complete-campaign-character-assignment.lib'
 import { CampaignMembershipModel } from '../../campaign-membership.model'
 

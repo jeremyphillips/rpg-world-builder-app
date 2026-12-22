@@ -9,15 +9,7 @@ import type { ResolutionFormValues } from '../../lib/form/resolution-form-schema
 import { RESOLUTION_FIELD_NAME } from '../../lib/form/resolution-form-values'
 import { resolutionFormToSelectionContext } from '../../lib/selection/resolution-selection-context.lib'
 import { buildResolutionMethodOptions } from '../../lib/selection/resolution-selection-options.lib'
-
-export function resolutionMethodOptionFromForm(
-  resolution: ResolutionFormValues | undefined,
-): ResolutionMethodOption {
-  if (!resolution) return 'ranged-spell'
-  if (resolution.methodKind === 'automatic') return 'automatic'
-  if (resolution.methodKind === 'saving-throw') return 'saving-throw'
-  return resolution.attackType ?? 'ranged-spell'
-}
+import { resolutionMethodOptionFromForm } from './spell-resolution-method-select.lib'
 
 /** Resolution method select routed through confirm-first change planning. */
 export function SpellResolutionMethodSelect() {

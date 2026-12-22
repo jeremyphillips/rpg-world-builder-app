@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect } from 'react'
-import type { ContentCustomizationSummary } from '@rpg/contracts'
+import { emptyOverlayChangeCounts, type ContentCustomizationSummary } from '@rpg/contracts'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 
 import { useCanManageCampaign } from '@/features/campaign'
@@ -34,7 +34,12 @@ export function ContentEditCustomizationNotice({
   if (!canManage || summary.state !== 'modified') {
     return null
   }
-  return <CampaignChangesCard counts={summary.counts} onReviewChanges={onReviewChanges} />
+  return (
+    <CampaignChangesCard
+      counts={summary.counts ?? emptyOverlayChangeCounts()}
+      onReviewChanges={onReviewChanges}
+    />
+  )
 }
 
 /** Publishes the composed leave state from inside the form providers without remounting customization chrome. */

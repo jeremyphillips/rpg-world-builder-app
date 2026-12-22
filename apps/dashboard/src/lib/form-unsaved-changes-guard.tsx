@@ -38,9 +38,11 @@ function useFormLeaveBeforeUnload({
   const pendingRef = useRef(pending)
   const discardGuardRef = useRef(discardGuard)
 
-  isDirtyRef.current = isDirty
-  pendingRef.current = pending
-  discardGuardRef.current = discardGuard
+  useEffect(() => {
+    isDirtyRef.current = isDirty
+    pendingRef.current = pending
+    discardGuardRef.current = discardGuard
+  }, [discardGuard, isDirty, pending])
 
   useEffect(() => {
     if (!enabled) {
@@ -86,42 +88,40 @@ function FormUnsavedChangesRouterAdapterInner({
   const pendingRef = useRef(pending)
   const discardGuardRef = useRef(discardGuard)
 
-  isDirtyRef.current = discardGuard.isDirty
-  pendingRef.current = pending
-  discardGuardRef.current = discardGuard
-
-  const shouldBlockNavigationRef = useRef<
-    (args: {
-      currentLocation: { pathname: string; search: string }
-      nextLocation: { pathname: string; search: string }
-    }) => boolean
-  >(() => false)
-
-  shouldBlockNavigationRef.current = ({ currentLocation, nextLocation }) => {
-    if (
-      currentLocation.pathname === nextLocation.pathname &&
-      currentLocation.search === nextLocation.search
-    ) {
-      return false
-    }
-    if (discardGuardRef.current.consumeTrustedBypass()) {
-      return false
-    }
-    if (
-      isInFormOnlyNavigation(currentLocation, nextLocation, inFormNavigation?.inFormSearchParams) &&
-      !pendingRef.current
-    ) {
-      return false
-    }
-    return pendingRef.current || isDirtyRef.current
-  }
+  useEffect(() => {
+    isDirtyRef.current = discardGuard.isDirty
+    pendingRef.current = pending
+    discardGuardRef.current = discardGuard
+  }, [discardGuard, pending])
 
   const shouldBlockNavigation = useCallback(
     (args: {
       currentLocation: { pathname: string; search: string }
       nextLocation: { pathname: string; search: string }
-    }) => shouldBlockNavigationRef.current(args),
-    [],
+    }) => {
+      const { currentLocation, nextLocation } = args
+      if (
+        currentLocation.pathname === nextLocation.pathname &&
+        currentLocation.search === nextLocation.search
+      ) {
+        return false
+      }
+      if (discardGuard.consumeTrustedBypass()) {
+        return false
+      }
+      if (
+        isInFormOnlyNavigation(
+          currentLocation,
+          nextLocation,
+          inFormNavigation?.inFormSearchParams,
+        ) &&
+        !pending
+      ) {
+        return false
+      }
+      return pending || discardGuard.isDirty
+    },
+    [discardGuard, inFormNavigation?.inFormSearchParams, pending],
   )
 
   const blocker = useBlocker(shouldBlockNavigation)
@@ -186,7 +186,7 @@ function FormUnsavedChangesRouterAdapterInner({
       return
     }
 
-    guard.onProceedInterrupted({ blockerStillBlocked: blocker.state === 'blocked' })
+    guard.onProceedInterrupted({ blockerStillBlocked: true })
   }, [blocker, blocker.state, location, pending])
 
   useEffect(() => {

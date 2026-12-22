@@ -2,11 +2,8 @@ import type { CampaignRole } from '@rpg/contracts'
 import { isValidObjectId } from 'mongoose'
 
 import { CampaignModel } from '../campaign'
-import {
-  listMembershipCampaignIdsForUser,
-  listMembershipsForCampaignIds,
-} from '../campaign/membership/campaign-membership.repository'
-import { loadCampaignMemberRelationshipForUser } from '../campaign/membership/load-campaign-member-relationship.lib'
+import { listMembershipCampaignIdsForUser, listMembershipsForCampaignIds } from '../campaign'
+import { loadCampaignMemberRelationshipForUser } from '../campaign'
 import {
   isEligibleDirectMessagePeerInSharedCampaign,
   type DirectMessageMembershipContext,

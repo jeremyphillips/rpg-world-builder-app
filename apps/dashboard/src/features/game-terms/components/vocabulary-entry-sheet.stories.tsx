@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { CREATURE_TYPE_CREATE_HEADLINE } from '@/features/vocabulary'
+
 import { VocabularyEntrySheet } from './vocabulary-entry-sheet'
 
 const editEntry = {
@@ -20,9 +22,9 @@ const meta = {
     onOpenChange: () => undefined,
     campaignId: 'camp_1',
     setId: 'creature-types' as const,
-    createHeadline: 'Add creature type',
+    createHeadline: CREATURE_TYPE_CREATE_HEADLINE,
     isPending: false,
-    onSubmit: async () => undefined,
+    onResult: async () => undefined,
   },
 } satisfies Meta<typeof VocabularyEntrySheet>
 
@@ -33,6 +35,7 @@ type Story = StoryObj<typeof meta>
 export const CreateOpen: Story = {
   args: {
     mode: 'create',
+    onResult: async () => undefined,
   },
 }
 
@@ -41,6 +44,7 @@ export const EditOpen: Story = {
   args: {
     mode: 'edit',
     entry: editEntry,
+    onResult: async () => undefined,
   },
 }
 
@@ -49,5 +53,6 @@ export const Pending: Story = {
   args: {
     mode: 'create',
     isPending: true,
+    onResult: async () => undefined,
   },
 }

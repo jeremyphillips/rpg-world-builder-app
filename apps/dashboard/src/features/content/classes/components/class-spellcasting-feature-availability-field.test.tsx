@@ -22,7 +22,7 @@ function AvailabilityHarness({
 
   const watchedAvailable = useWatch({
     control: form.control,
-    name: `${namePrefix}.available`,
+    name: `${namePrefix}.available` as 'features.0.available',
   })
 
   return (

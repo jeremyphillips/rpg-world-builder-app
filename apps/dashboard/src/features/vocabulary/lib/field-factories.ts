@@ -1,5 +1,10 @@
 import { nounFromTerm, vocabularyTermFieldCopy, type VocabularyTerm } from '@rpg/contracts'
-import type { ComboboxFieldConfig, FieldOption, SelectFieldConfig } from '@rpg/ui/form'
+import type {
+  ComboboxFieldConfig,
+  FieldLabelActionConfig,
+  FieldOption,
+  SelectFieldConfig,
+} from '@rpg/ui/form'
 
 type VocabularyMemberFieldBase = Pick<
   SelectFieldConfig,
@@ -66,6 +71,7 @@ type VocabularyComboboxFieldForTermConfig = Omit<VocabularyMemberFieldBase, 'lab
   defaultValue?: string | string[]
   enableSearch?: boolean
   label?: string
+  labelActions?: readonly FieldLabelActionConfig[]
 }
 
 /** Combobox field with default label and placeholder from a taxonomy term. */
