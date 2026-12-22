@@ -1,3 +1,4 @@
+import type { SubclassFeature } from '../class'
 import {
   availableBodyRows,
   isBodyRowAvailable,
@@ -15,4 +16,20 @@ export function classFeaturesUnlockedAtLevel<T extends { available?: boolean; le
   characterLevel: number,
 ): T[] {
   return availableClassFeatures(features).filter((feature) => feature.level <= characterLevel)
+}
+
+/** Subclass features unlocked at or below the given character level. */
+export function subclassFeaturesUnlockedAtLevel(
+  features: readonly SubclassFeature[],
+  characterLevel: number,
+): SubclassFeature[] {
+  return features.filter((feature) => feature.level <= characterLevel)
+}
+
+/** Subclass features gated above the current character level. */
+export function futureSubclassFeatures(
+  features: readonly SubclassFeature[],
+  characterLevel: number,
+): SubclassFeature[] {
+  return features.filter((feature) => feature.level > characterLevel)
 }

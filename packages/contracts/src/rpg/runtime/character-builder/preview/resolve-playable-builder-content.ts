@@ -1,5 +1,5 @@
 import { resolveAllowedCreatureTypesFromPolicy } from '../../../campaign/campaign-rules'
-import type { CharacterClass } from '../../../content/classes/class'
+import type { CharacterClass, ResolvedSubclass } from '../../../content/classes/class'
 import type { Equipment } from '../../../content/equipment'
 import type { Species } from '../../../content/species'
 import type { Spell } from '../../../content/spell'
@@ -18,6 +18,7 @@ import type { CharacterBuildContext } from '../context'
 export type PlayableBuilderContent = {
   species: Species[]
   classes: CharacterClass[]
+  subclasses: ResolvedSubclass[]
   spells: Spell[]
   equipment: Equipment[]
   organizations: Organization[]
@@ -64,6 +65,11 @@ export function resolvePlayableBuilderContent(
   species = filterPlayableCatalogItems(species, context)
 
   const classes = filterPlayableCatalogItems(context.catalog.classes, context)
+  const classIds = new Set(classes.map((entry) => entry.id))
+  const subclasses = filterPlayableCatalogItems(
+    (context.catalog.subclasses ?? []).filter((row) => classIds.has(row.classId)),
+    context,
+  )
   const equipment = filterPlayableCatalogItems(context.catalog.equipment, context)
   const organizations = filterPlayableCatalogItems(context.catalog.organizations, context)
 
@@ -76,6 +82,7 @@ export function resolvePlayableBuilderContent(
   return {
     species,
     classes,
+    subclasses,
     spells,
     equipment,
     organizations,

@@ -16,6 +16,12 @@ export type CharacterBuilderFooterProps = {
   createLabel: string
   creatingLabel: string
   reviewFooterHint: string
+  continueLabel?: string
+  continueDisabled?: boolean
+  secondaryAction?: {
+    label: string
+    onClick: () => void
+  }
   onBack: () => void
   onContinue: () => void
   onCreateCharacter: () => void
@@ -30,6 +36,9 @@ export function CharacterBuilderFooter({
   creatingLabel,
   reviewFooterHint,
   onBack,
+  continueLabel = 'Continue',
+  continueDisabled = false,
+  secondaryAction,
   onContinue,
   onCreateCharacter,
   isCreating = false,
@@ -66,9 +75,15 @@ export function CharacterBuilderFooter({
           >
             {isCreating ? creatingLabel : createLabel}
           </Button>
-        ) : canContinue ? (
-          <Button variant="primary" type="button" onClick={onContinue}>
-            Continue
+        ) : secondaryAction ? (
+          <Button type="button" variant="outline" onClick={secondaryAction.onClick}>
+            {secondaryAction.label}
+          </Button>
+        ) : null}
+
+        {onReview ? null : canContinue ? (
+          <Button variant="primary" type="button" disabled={continueDisabled} onClick={onContinue}>
+            {continueLabel}
           </Button>
         ) : null}
       </div>

@@ -22,6 +22,8 @@ export type CharacterBuilderStepContentProps = {
   resolution: CharacterBuildResolution
   validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string
+  graphChangeProposalOpen: boolean
+  onCatalogRefetch?: () => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void
   onNavigateToStep: CharacterBuilderNavigateToStep

@@ -40,6 +40,7 @@ const mockFetchCatalog = vi.mocked(fetchCampaignBuilderCatalog)
 const emptyCatalog = {
   species: [],
   classes: [],
+  subclasses: [],
   spells: [],
   equipment: [],
   skillProficiencies: [],

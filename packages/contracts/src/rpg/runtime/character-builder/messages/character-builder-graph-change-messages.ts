@@ -19,4 +19,124 @@ export const characterBuilderGraphChangeMessages = {
     'validation.characterBuilder.graphChange.resolutionUnavailableDescription',
     () => 'Builder rules could not be resolved right now. Your selections were not changed.',
   ),
+  changeConfirmationDescription: defineMessage(
+    'validation.characterBuilder.graphChange.changeConfirmationDescription',
+    () => 'These selections will be removed.',
+  ),
+  changeClassHeadline: defineMessage<{ nextClassName: string }>(
+    'validation.characterBuilder.graphChange.changeClassHeadline',
+    ({ nextClassName }) => `Change class to ${nextClassName}?`,
+  ),
+  keepClassLabel: defineMessage<{ className: string }>(
+    'validation.characterBuilder.graphChange.keepClassLabel',
+    ({ className }) => `Keep ${className}`,
+  ),
+  changeClassLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeClassLabel',
+    () => 'Change class',
+  ),
+  changeLevelHeadline: defineMessage<{ nextLevel: number }>(
+    'validation.characterBuilder.graphChange.changeLevelHeadline',
+    ({ nextLevel }) => `Change level to ${nextLevel}?`,
+  ),
+  changeLevelHeadlineWithFrom: defineMessage<{ fromLevel: number; toLevel: number }>(
+    'validation.characterBuilder.graphChange.changeLevelHeadlineWithFrom',
+    ({ fromLevel, toLevel }) => `Change level from ${fromLevel} to ${toLevel}?`,
+  ),
+  keepCurrentLevelLabel: defineMessage(
+    'validation.characterBuilder.graphChange.keepCurrentLevelLabel',
+    () => 'Keep current level',
+  ),
+  changeLevelLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeLevelLabel',
+    () => 'Change level',
+  ),
+  changeSpeciesHeadline: defineMessage<{ nextSpeciesName: string }>(
+    'validation.characterBuilder.graphChange.changeSpeciesHeadline',
+    ({ nextSpeciesName }) => `Change species to ${nextSpeciesName}?`,
+  ),
+  keepCurrentSpeciesLabel: defineMessage<{ speciesName: string }>(
+    'validation.characterBuilder.graphChange.keepCurrentSpeciesLabel',
+    ({ speciesName }) => `Keep ${speciesName}`,
+  ),
+  changeSpeciesLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeSpeciesLabel',
+    () => 'Change species',
+  ),
+  changeHeritageHeadline: defineMessage(
+    'validation.characterBuilder.graphChange.changeHeritageHeadline',
+    () => 'Change heritage?',
+  ),
+  keepCurrentHeritageLabel: defineMessage<{ heritageName: string }>(
+    'validation.characterBuilder.graphChange.keepCurrentHeritageLabel',
+    ({ heritageName }) => `Keep ${heritageName}`,
+  ),
+  changeHeritageLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeHeritageLabel',
+    () => 'Change heritage',
+  ),
+  changeSubclassHeadline: defineMessage<{ nextSubclassName: string }>(
+    'validation.characterBuilder.graphChange.changeSubclassHeadline',
+    ({ nextSubclassName }) => `Change subclass to ${nextSubclassName}?`,
+  ),
+  removeSubclassHeadline: defineMessage(
+    'validation.characterBuilder.graphChange.removeSubclassHeadline',
+    () => 'Remove subclass?',
+  ),
+  keepSubclassLabel: defineMessage<{ subclassName: string }>(
+    'validation.characterBuilder.graphChange.keepSubclassLabel',
+    ({ subclassName }) => `Keep ${subclassName}`,
+  ),
+  changeSubclassLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeSubclassLabel',
+    () => 'Change subclass',
+  ),
+  removeSubclassLabel: defineMessage(
+    'validation.characterBuilder.graphChange.removeSubclassLabel',
+    () => 'Remove subclass',
+  ),
+  lossCategorySubclass: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategorySubclass',
+    () => 'Subclass',
+  ),
+  lossCategorySkills: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategorySkills',
+    () => 'Skills',
+  ),
+  lossCategoryFeats: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryFeats',
+    () => 'Feats',
+  ),
+  lossCategoryLanguages: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryLanguages',
+    () => 'Languages',
+  ),
+  lossCategoryProficiencies: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryProficiencies',
+    () => 'Proficiencies',
+  ),
+  lossCategorySpells: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategorySpells',
+    () => 'Spells',
+  ),
+  lossCategoryEquipment: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryEquipment',
+    () => 'Equipment',
+  ),
+  lossCategoryImprovements: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryImprovements',
+    () => 'Improvements',
+  ),
+  lossCategoryChoices: defineMessage(
+    'validation.characterBuilder.graphChange.lossCategoryChoices',
+    () => 'Choices',
+  ),
+  lossLineWithSource: defineMessage<{ label: string; source: string }>(
+    'validation.characterBuilder.graphChange.lossLineWithSource',
+    ({ label, source }) => `${label} (${source})`,
+  ),
+  missingContentLabel: defineMessage(
+    'validation.characterBuilder.graphChange.missingContentLabel',
+    () => 'Unavailable content',
+  ),
 }

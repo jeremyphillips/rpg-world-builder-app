@@ -1,9 +1,11 @@
 @layer components {
   .dash-character-builder {
     display: flex;
+    min-width: 0;
     min-height: 0;
     flex: 1 1 0%;
     flex-direction: column;
+    overflow-x: clip;
     --character-builder-header-rail-gap: 1rem;
   }
 
@@ -17,6 +19,11 @@
     border-bottom-style: solid;
     border-bottom-color: var(--border);
     padding-bottom: var(--character-builder-header-rail-gap);
+
+    @variant max-md {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   .dash-character-builder__title-row {
@@ -27,6 +34,11 @@
     align-items: center;
     column-gap: calc(var(--spacing) * 8);
     row-gap: calc(var(--spacing) * 2);
+
+    @variant max-md {
+      flex-direction: column;
+      align-items: flex-start;
+    }
   }
 
   .dash-character-builder__body {
@@ -36,6 +48,10 @@
     overflow: hidden;
     gap: var(--character-builder-header-rail-gap);
     grid-template-columns: 200px minmax(0, 1fr);
+
+    @variant max-md {
+      grid-template-columns: minmax(0, 1fr);
+    }
 
     @variant xl {
       grid-template-columns: 200px minmax(0, 1fr) 280px;
@@ -57,6 +73,10 @@
     display: flex;
     min-height: 0;
     flex-direction: column;
+
+    @variant max-md {
+      display: none;
+    }
   }
 
   .dash-character-builder__form {

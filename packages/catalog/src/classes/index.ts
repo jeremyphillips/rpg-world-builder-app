@@ -1,6 +1,13 @@
 import { z } from 'zod'
 import { classSchema, classStoredSchema, subclassSchema, getContentTypeTerm } from '@rpg/contracts'
-import type { CharacterClass, ClassStored, Subclass, SystemRulesetId } from '@rpg/contracts'
+import {
+  DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+  type CharacterClass,
+  type ClassStored,
+  type ResolvedSubclass,
+  type Subclass,
+  type SystemRulesetId,
+} from '@rpg/contracts'
 
 import { getBySlug } from '../lib/get-by-slug'
 import barbarianRaw from './data/srd-cc-5.2.1/barbarian.json'
@@ -93,6 +100,14 @@ export function loadSeedClasses(rulesetId: SystemRulesetId): CharacterClass[] {
 
 export function loadSeedSubclasses(rulesetId: SystemRulesetId): Subclass[] {
   return SEED_BY_RULESET[rulesetId].subclasses
+}
+
+/** Seed subclasses with default system campaign access for builder and API catalogs. */
+export function loadResolvedSeedSubclasses(rulesetId: SystemRulesetId): ResolvedSubclass[] {
+  return loadSeedSubclasses(rulesetId).map((subclass) => ({
+    ...subclass,
+    campaignAccess: DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+  }))
 }
 
 /** Subclasses belonging to one parent class, identified by the class's opaque id. */

@@ -2,7 +2,7 @@ import type { z } from 'zod'
 
 import type { SystemRulesetId } from '../../primitives/ruleset'
 import type { ContentPlayActor } from '../content-access/content-play-actor'
-import type { CharacterClass } from '../../content/classes/class'
+import type { CharacterClass, ResolvedSubclass } from '../../content/classes/class'
 import type { Equipment } from '../../content/equipment'
 import type { Feat } from '../../content/feat'
 import type { SkillProficiency } from '../../content/skill-proficiency'
@@ -37,6 +37,10 @@ export type CharacterBuildLanguageOption = LanguageSeedOption
 export type CharacterBuildCatalog = {
   species: Species[]
   classes: CharacterClass[]
+  /** Full subclass records for builder resolution (not id/name summaries on classes). */
+  subclasses?: ResolvedSubclass[]
+  /** Campaign nested subclass lists that failed to load, keyed by parent class id. */
+  subclassListLoadFailedClassIds?: readonly string[]
   spells: Spell[]
   equipment: Equipment[]
   skillProficiencies: SkillProficiency[]
@@ -50,6 +54,7 @@ export type CharacterBuildCatalog = {
 export type CharacterBuildCatalogIndex = {
   species: ReadonlyMap<string, Species>
   classes: ReadonlyMap<string, CharacterClass>
+  subclasses: ReadonlyMap<string, ResolvedSubclass>
   spells: ReadonlyMap<string, Spell>
   equipment: ReadonlyMap<string, Equipment>
   skillProficiencies: ReadonlyMap<string, SkillProficiency>
@@ -77,6 +82,7 @@ export function indexCharacterBuildCatalog(
   return {
     species: byId(catalog.species),
     classes: byId(catalog.classes),
+    subclasses: byId(catalog.subclasses ?? []),
     spells: byId(catalog.spells),
     equipment: byId(catalog.equipment),
     skillProficiencies: byId(catalog.skillProficiencies),

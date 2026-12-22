@@ -16,9 +16,10 @@ export function resolveClassFeatureGrantChoiceSets(
   if (!characterClass) return []
 
   const cohort = collectActiveCharacterGrants({ draft, catalogIndex, characterClass })
-  const classOccurrences = cohort.filter(
-    (occurrence) => occurrence.sources[0]?.kind === 'classFeature',
-  )
+  const classOccurrences = cohort.filter((occurrence) => {
+    const kind = occurrence.sources[0]?.kind
+    return kind === 'classFeature' || kind === 'subclassFeature'
+  })
 
   return resolveChoiceSetsFromActiveCohort(classOccurrences, catalogIndex)
 }

@@ -1,5 +1,6 @@
 import type { CharacterBuildContext } from '../context'
 import { sanitizeClassForLevel } from '../progression/character-level-policy'
+import { clearSubclassIdWhenNotApplicable } from '../progression/subclass-draft-policy'
 import {
   resolveCharacterBuild,
   type CharacterBuildResolution,
@@ -8,18 +9,30 @@ import type { CharacterBuilderDraft } from './draft'
 import { reconcileEquipmentForClassChange } from './apply-selected-class-change'
 import type { BuilderSelectionRemoval } from './prune-invalid-builder-selections'
 import { pruneSelectionsFromResolution } from './prune-selections-from-resolution'
+import type {
+  BuilderGraphChange,
+  BuilderGraphPresentationReferences,
+  BuilderStructuralIdentityLoss,
+} from './builder-graph-proposal.types'
+import {
+  resolveBuilderGraphPresentationReferences,
+  resolveBuilderStructuralIdentityLosses,
+} from './resolve-builder-graph-structural-losses'
 
-export type BuilderGraphChange =
-  | { type: 'setSpecies'; speciesId: string | undefined }
-  | { type: 'setHeritage'; heritageId: string; choiceSetId: string }
-  | { type: 'setClass'; classId: string | undefined }
-  | { type: 'setLevel'; level: number }
+export type { BuilderGraphChange } from './builder-graph-proposal.types'
+export type {
+  BuilderGraphPresentationReferences,
+  BuilderStructuralIdentityLoss,
+} from './builder-graph-proposal.types'
 
 export type BuilderGraphProposal = {
   baseDraft: CharacterBuilderDraft
   context: CharacterBuildContext
   nextDraft: CharacterBuilderDraft
+  change: BuilderGraphChange
   removed: readonly BuilderSelectionRemoval[]
+  structuralLosses: readonly BuilderStructuralIdentityLoss[]
+  presentation: BuilderGraphPresentationReferences
   resolution: CharacterBuildResolution
 }
 
@@ -77,11 +90,25 @@ function applyStructuralGraphEdit(
       if ((draft.class.classId ?? undefined) === nextClassId) {
         return draft
       }
+      const { subclassId: _removed, ...classWithoutSubclass } = draft.class
+      return {
+        ...draft,
+        class: {
+          ...classWithoutSubclass,
+          classId: nextClassId,
+        },
+      }
+    }
+    case 'setSubclass': {
+      const nextSubclassId = change.subclassId || undefined
+      if ((draft.class.subclassId ?? undefined) === nextSubclassId) {
+        return draft
+      }
       return {
         ...draft,
         class: {
           ...draft.class,
-          classId: nextClassId,
+          subclassId: nextSubclassId,
         },
       }
     }
@@ -104,7 +131,11 @@ function reconcileGraphChangeDraft(
   change: BuilderGraphChange,
   context: CharacterBuildContext,
 ): CharacterBuilderDraft {
-  const structuralDraft = applyStructuralGraphEdit(draft, change)
+  let structuralDraft = applyStructuralGraphEdit(draft, change)
+
+  if (change.type === 'setLevel') {
+    structuralDraft = clearSubclassIdWhenNotApplicable(structuralDraft, context)
+  }
 
   if (change.type !== 'setClass') {
     return structuralDraft
@@ -132,6 +163,7 @@ function reconcileUntilStable(args: {
   baseDraft: CharacterBuilderDraft
   candidateDraft: CharacterBuilderDraft
   context: CharacterBuildContext
+  change: BuilderGraphChange
 }): BuilderGraphChangeResult {
   const iterationCap = countSelectedChoiceIds(args.candidateDraft) + 1
   let candidateDraft = args.candidateDraft
@@ -150,7 +182,19 @@ function reconcileUntilStable(args: {
 
     if (!changed) {
       const settledResolution = resolveCharacterBuild(nextDraft, args.context)
-      if (allRemoved.length === 0) {
+      const structuralLosses = resolveBuilderStructuralIdentityLosses({
+        change: args.change,
+        baseDraft: args.baseDraft,
+        nextDraft,
+        context: args.context,
+      })
+      const presentation = resolveBuilderGraphPresentationReferences({
+        change: args.change,
+        baseDraft: args.baseDraft,
+        nextDraft,
+        context: args.context,
+      })
+      if (allRemoved.length === 0 && structuralLosses.length === 0) {
         return {
           status: 'committed',
           draft: nextDraft,
@@ -164,7 +208,10 @@ function reconcileUntilStable(args: {
           baseDraft: args.baseDraft,
           context: args.context,
           nextDraft,
+          change: args.change,
           removed: allRemoved,
+          structuralLosses,
+          presentation,
           resolution: settledResolution,
         },
       }
@@ -203,6 +250,7 @@ export function applyBuilderGraphChange(
     baseDraft: draft,
     candidateDraft,
     context,
+    change,
   })
 }
 

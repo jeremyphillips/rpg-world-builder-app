@@ -69,6 +69,85 @@ describe('applyBuilderGraphChange', () => {
     )
   })
 
+  it('surfaces structural subclass loss when lowering level below unlock', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: {
+        classId: 'srd-cc-5.2.1:fighter',
+        subclassId: 'srd-cc-5.2.1:champion',
+        level: 3,
+      },
+    }
+
+    const result = applyBuilderGraphChange(draft, builderTestContext, {
+      type: 'setLevel',
+      level: 2,
+    })
+
+    expect(result.status).toBe('proposal')
+    if (result.status !== 'proposal') return
+    expect(result.proposal.removed).toEqual([])
+    expect(result.proposal.structuralLosses).toEqual([
+      {
+        kind: 'subclass',
+        subclassId: 'srd-cc-5.2.1:champion',
+        label: 'Champion',
+      },
+    ])
+  })
+
+  it('clears subclass identity when level drops below unlock', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: {
+        classId: 'srd-cc-5.2.1:fighter',
+        subclassId: 'srd-cc-5.2.1:champion',
+        level: 3,
+      },
+    }
+
+    const result = applyBuilderGraphChange(draft, builderTestContext, {
+      type: 'setLevel',
+      level: 2,
+    })
+
+    const nextDraft =
+      result.status === 'committed'
+        ? result.draft
+        : result.status === 'proposal'
+          ? result.proposal.nextDraft
+          : draft
+
+    expect(nextDraft.class.level).toBe(2)
+    expect(nextDraft.class.subclassId).toBeUndefined()
+  })
+
+  it('clears subclass identity when the parent class changes', () => {
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: {
+        classId: 'srd-cc-5.2.1:fighter',
+        subclassId: 'srd-cc-5.2.1:champion',
+        level: 3,
+      },
+    }
+
+    const result = applyBuilderGraphChange(draft, builderTestContext, {
+      type: 'setClass',
+      classId: 'srd-cc-5.2.1:wizard',
+    })
+
+    const nextDraft =
+      result.status === 'committed'
+        ? result.draft
+        : result.status === 'proposal'
+          ? result.proposal.nextDraft
+          : draft
+
+    expect(nextDraft.class.classId).toBe('srd-cc-5.2.1:wizard')
+    expect(nextDraft.class.subclassId).toBeUndefined()
+  })
+
   it('settles class-driven dependent removals to one draft matching fresh resolve', () => {
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
@@ -118,7 +197,15 @@ describe('confirmBuilderGraphProposal', () => {
       baseDraft,
       context: builderTestContext,
       nextDraft,
+      change: { type: 'setClass', classId: 'srd-cc-5.2.1:wizard' },
       removed: [],
+      structuralLosses: [],
+      presentation: {
+        committedClassName: 'Fighter',
+        proposedClassName: 'Wizard',
+        committedLevel: 1,
+        proposedLevel: 1,
+      },
       resolution,
     }
 

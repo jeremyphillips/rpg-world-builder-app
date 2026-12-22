@@ -1,6 +1,8 @@
 import type { CharacterBuildCatalog, SystemRulesetId } from '@rpg/contracts'
 import type { CharacterClass } from '@rpg/contracts'
 
+import { loadResolvedSeedSubclasses } from '@rpg/catalog/classes'
+
 import { listRulesetLanguageOptions, listSystemContentForRuleset } from '../../ruleset'
 
 const BUILDER_CONTENT_TYPES = [
@@ -33,6 +35,7 @@ export function loadRulesetCharacterBuildCatalog(
   return {
     species,
     classes,
+    subclasses: loadResolvedSeedSubclasses(rulesetId),
     spells,
     equipment,
     skillProficiencies,

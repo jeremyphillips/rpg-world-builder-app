@@ -12,11 +12,10 @@ export const CHANGE_HERITAGE_LABEL = formatFieldMessage(
   characterBuilderDependentChoiceMessages.changeHeritage(),
 )
 
-// Future subclass step:
-// export const DEPENDENT_KIND_SUBCLASS = DEPENDENT_CHOICE_KINDS.subclass
-// export const CHANGE_SUBCLASS_LABEL = formatFieldMessage(
-//   characterBuilderDependentChoiceMessages.changeSubclass(),
-// )
+export const DEPENDENT_KIND_SUBCLASS = DEPENDENT_CHOICE_KINDS.subclass
+export const CHANGE_SUBCLASS_LABEL = formatFieldMessage(
+  characterBuilderDependentChoiceMessages.changeSubclass(),
+)
 
 export type ParentChoiceTitleMetaInput = {
   dependentKindLabel: string

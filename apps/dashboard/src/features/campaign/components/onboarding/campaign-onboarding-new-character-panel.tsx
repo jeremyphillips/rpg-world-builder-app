@@ -38,6 +38,7 @@ export function CampaignOnboardingNewCharacterPanel({
     isPending,
     isError,
     error,
+    refetch,
   } = useCampaignPcOnboardingBuildContext(campaignId, session?.user.id)
   const { mutateAsync: completeCampaignOnboarding } = useCompleteCampaignOnboarding(campaignId)
 
@@ -86,11 +87,17 @@ export function CampaignOnboardingNewCharacterPanel({
           isError={isError}
           errorLabel={error?.message}
           defaultErrorLabel="Could not load character builder."
+          onRetry={() => {
+            void refetch()
+          }}
         >
           {buildContext ? (
             <CharacterBuilderShell
               context={buildContext}
               catalog={catalog}
+              onCatalogRefetch={() => {
+                void refetch()
+              }}
               submit={submit}
               onSubmitted={onSubmitted}
               onExit={onBack}

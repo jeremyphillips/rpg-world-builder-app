@@ -14,8 +14,8 @@ import { resolveNpcTemplateRoleChoices } from '../../npc/resolve-npc-template-ro
 
 /**
  * Ordered registry of choice-source resolvers. `resolveAvailableChoices` iterates
- * this list and concatenates results. Future sources (starting equipment, spellcasting,
- * feats, subclass, background) add a single entry each.
+ * this list and concatenates results. Subclass feature grants flow through
+ * {@link resolveClassFeatureGrantChoices} via the active grant cohort.
  */
 export const CHOICE_SOURCE_RESOLVERS: readonly ChoiceSourceResolver[] = [
   resolveRulesetLanguageChoices,

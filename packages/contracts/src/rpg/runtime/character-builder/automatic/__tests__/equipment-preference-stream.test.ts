@@ -63,6 +63,7 @@ function catalogIndex(): CharacterBuildCatalogIndex {
   return {
     species: new Map(),
     classes: new Map(),
+    subclasses: new Map(),
     spells: new Map(),
     equipment: new Map([
       [spear.id, spear],

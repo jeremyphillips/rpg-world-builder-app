@@ -70,4 +70,22 @@ describe('resolveBuilderCharacterSummaryParts', () => {
       ),
     ).toBe('Elf · Level 0')
   })
+
+  it('includes subclass names when provided on the draft', () => {
+    expect(
+      formatCharacterSummary(
+        resolveBuilderCharacterSummaryParts(
+          {
+            species: {},
+            class: {
+              classId: 'srd-cc-5.2.1:fighter',
+              level: 7,
+              subclassId: 'srd-cc-5.2.1:champion',
+            },
+          },
+          lookup,
+        ),
+      ),
+    ).toBe('Level 7 Fighter (Champion)')
+  })
 })

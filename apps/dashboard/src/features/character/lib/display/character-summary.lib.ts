@@ -4,7 +4,9 @@ import type {
   ContentDisplayImagesByRole,
 } from '@rpg/contracts'
 import {
+  characterBuilderValidationMessages,
   formatCharacterSummary,
+  formatFieldMessage,
   resolvedDisplayNameName,
   resolveCharacterSummaryParts,
   resolveTraitDisplayName,
@@ -30,7 +32,9 @@ function createDashboardSummaryLabelLookup(
     },
     className: (classId) =>
       catalogIndex.classes.get(classId)?.name ?? formatContentReferenceLabel(classId),
-    subclassName: (subclassId) => formatContentReferenceLabel(subclassId),
+    subclassName: (subclassId) =>
+      catalogIndex.subclasses.get(subclassId)?.name ??
+      formatFieldMessage(characterBuilderValidationMessages.subclassUnavailable()),
   }
 }
 

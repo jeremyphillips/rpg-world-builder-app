@@ -18,6 +18,7 @@ export type GrantOccurrenceHost =
   | 'speciesTrait'
   | 'heritageOption'
   | 'classFeature'
+  | 'subclassFeature'
   | 'catalogInspection'
 
 export type GrantOccurrenceIdentity = {

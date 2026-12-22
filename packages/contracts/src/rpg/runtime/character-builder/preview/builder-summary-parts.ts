@@ -12,7 +12,7 @@ export type { CharacterSummaryLabelLookup } from '../../character/summary/charac
 export function resolveBuilderCharacterSummaryParts(
   draft: {
     species: Pick<CharacterBuilderDraftSpecies, 'speciesId' | 'heritageId'>
-    class: Pick<CharacterBuilderDraftClass, 'classId' | 'level'>
+    class: Pick<CharacterBuilderDraftClass, 'classId' | 'level' | 'subclassId'>
   },
   lookup: CharacterSummaryLabelLookup,
 ): CharacterSummaryParts {
@@ -20,15 +20,21 @@ export function resolveBuilderCharacterSummaryParts(
     ? resolveSpeciesSummaryPart(draft.species.speciesId, draft.species.heritageId, lookup)
     : undefined
 
-  const classes =
-    draft.class.classId && lookup.className(draft.class.classId)
-      ? [
-          {
-            name: lookup.className(draft.class.classId)!,
-            level: draft.class.level,
-          },
-        ]
-      : []
+  const className = draft.class.classId ? lookup.className(draft.class.classId) : undefined
+  const subclassName =
+    draft.class.subclassId && lookup.subclassName
+      ? lookup.subclassName(draft.class.subclassId)
+      : undefined
+
+  const classes = className
+    ? [
+        {
+          name: className,
+          level: draft.class.level,
+          ...(subclassName ? { subclassName } : {}),
+        },
+      ]
+    : []
 
   return {
     ...(species ? { species } : {}),

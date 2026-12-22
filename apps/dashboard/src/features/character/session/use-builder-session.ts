@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   applyEquipmentStepAction,
   createEmptyCharacterBuilderDraft,
+  resolveCharacterBuild,
+  resolveEffectiveBuilderSteps,
   type BuilderGraphChange,
   type BuilderGraphProposal,
   type CharacterBuildCatalogIndex,
@@ -28,6 +30,7 @@ import {
   applyBuilderSessionGraphChange,
   BUILDER_SESSION_STALE_EQUIPMENT_RESULT,
   confirmBuilderSessionGraphProposal,
+  type BuilderSessionGraphResult,
 } from './apply-builder-session-edit.lib'
 import type {
   BuilderEquipmentActionOptions,
@@ -71,7 +74,7 @@ export type BuilderSessionActions = {
   continueRestoredDraft: () => void
   discardRestoredDraft: () => void
   applyFieldPatch: (patch: Partial<CharacterBuilderDraft>, touchCurrentStep?: boolean) => void
-  applyGraphChange: (change: BuilderGraphChange) => void
+  applyGraphChange: (change: BuilderGraphChange) => BuilderSessionGraphResult
   applyChoiceSelection: (choiceSetId: string, selection: readonly string[]) => void
   applyEquipmentAction: (
     action: BuilderEquipmentStepAction,
@@ -290,26 +293,26 @@ export function useBuilderSession({
           runEvent({ type: 'draft_edit', draft: nextDraft })
         }
       },
-      applyGraphChange: (change) => {
-        if (!draft) return
+      applyGraphChange: (change): BuilderSessionGraphResult => {
+        if (!draft) return { kind: 'unchanged' }
         const result = applyBuilderSessionGraphChange(draft, context, change)
         if (result.kind === 'committed') {
           runEvent({ type: 'draft_edit', draft: result.draft })
           runEvent({ type: 'proposal', proposal: null })
           runEvent({ type: 'graph_change_feedback', feedback: null })
-          return
+          return result
         }
         if (result.kind === 'proposal') {
           runEvent({ type: 'proposal', proposal: result.proposal })
           runEvent({ type: 'graph_change_feedback', feedback: null })
-          return
+          return result
         }
         if (result.kind === 'reconciliation_failed') {
           runEvent({
             type: 'graph_change_feedback',
             feedback: { kind: 'reconciliation_failed' },
           })
-          return
+          return result
         }
         if (result.kind === 'resolution_unavailable') {
           runEvent({
@@ -317,6 +320,7 @@ export function useBuilderSession({
             feedback: { kind: 'resolution_unavailable' },
           })
         }
+        return result
       },
       applyChoiceSelection: (choiceSetId, selection) => {
         if (!draft) return
@@ -409,14 +413,20 @@ export function useBuilderSession({
         runEvent({ type: 'submit' })
       },
       requestAdvance: (input) => {
-        if (!draft || !resolution) return null
+        const settledDraft = store?.getState().draft
+        if (!settledDraft) return null
+        const settledResolution = resolveCharacterBuild(settledDraft, context)
+        if (settledResolution.catalog === 'unavailable') return null
+        const effectiveSteps = resolveEffectiveBuilderSteps(context, settledDraft)
         const result = requestBuilderStepAdvance({
-          draft,
+          draft: settledDraft,
           context,
-          resolution,
-          ...input,
+          resolution: settledResolution,
+          currentStepId: input.currentStepId,
+          effectiveSteps,
+          patch: input.patch,
         })
-        if (result.draft !== draft) {
+        if (result.draft !== settledDraft) {
           runEvent({ type: 'draft_edit', draft: result.draft })
         }
         if (result.status === 'validation_failed') {

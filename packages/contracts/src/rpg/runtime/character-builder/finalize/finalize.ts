@@ -306,7 +306,17 @@ export function assembleCharacterBuildSheet(
     imageKey: effectiveDraft.identity.imageKey,
     media: effectiveDraft.identity.media,
     rulesetId: context.rulesetId,
-    classes: isClasslessLevelZero ? [] : [{ classId: classId!, level: effectiveDraft.class.level }],
+    classes: isClasslessLevelZero
+      ? []
+      : [
+          {
+            classId: classId!,
+            level: effectiveDraft.class.level,
+            ...(effectiveDraft.class.subclassId
+              ? { subclassId: effectiveDraft.class.subclassId }
+              : {}),
+          },
+        ],
     species: {
       id: speciesId,
       heritageId: effectiveDraft.species.heritageId,

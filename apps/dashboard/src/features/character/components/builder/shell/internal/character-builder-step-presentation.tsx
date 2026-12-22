@@ -60,10 +60,12 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
   class: {
     render: (props) => (
       <ClassStep
-        context={props.resolution.context}
-        draft={props.resolution.draft}
+        resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
+        graphChangeProposalOpen={props.graphChangeProposalOpen}
+        onCatalogRefetch={props.onCatalogRefetch}
+        onStepComplete={props.onStepComplete}
       />
     ),
     continue: 'direct',

@@ -1,9 +1,12 @@
+import { loadResolvedSeedSubclasses } from '@rpg/catalog/classes'
+
 import type {
   CharacterBuildLanguageOption,
   CharacterClass,
   Equipment,
   Feat,
   Organization,
+  ResolvedSubclass,
   RulesetPatchRead,
   SkillProficiency,
   Species,
@@ -36,6 +39,8 @@ export type BuilderCatalogContentKey = (typeof BUILDER_CATALOG_CONTENT)[number][
 export type BuilderCatalogLists = {
   species: Species[]
   classes: CharacterClass[]
+  subclasses: ResolvedSubclass[]
+  subclassListLoadFailedClassIds?: readonly string[]
   spells: Spell[]
   equipment: Equipment[]
   skillProficiencies: SkillProficiency[]
@@ -117,6 +122,7 @@ export async function fetchBuilderCatalog(
   return {
     species,
     classes,
+    subclasses: loadResolvedSeedSubclasses(rulesetId),
     spells,
     equipment,
     skillProficiencies,

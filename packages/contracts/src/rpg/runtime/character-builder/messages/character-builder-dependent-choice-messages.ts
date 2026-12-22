@@ -32,6 +32,10 @@ export const characterBuilderDependentChoiceMessages = {
   changeHeritage: defineMessage('validation.characterBuilder.dependentChoice.changeHeritage', () =>
     formatChangeSpeciesHeritageLabel(),
   ),
+  changeSubclass: defineMessage(
+    'validation.characterBuilder.dependentChoice.changeSubclass',
+    () => 'Change subclass',
+  ),
   parentChoiceRequired: defineMessage<{ kind: string }>(
     'validation.characterBuilder.dependentChoice.parentChoiceRequired',
     ({ kind }) => `${capitalizeKindLabel(kind)} required`,

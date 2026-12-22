@@ -10,6 +10,8 @@ export const unitTestFiles = [
   'src/features/campaign/resolve-campaign-onboarding-completion-context.lib.test.ts',
   'src/features/character-import/dnd-beyond-acquisition.service.test.ts',
   'src/features/character/lib/build-character-card-summary-dto.lib.test.ts',
+  'src/features/character/lib/load-campaign-character-build-catalog.lib.test.ts',
+  'src/features/character/lib/load-ruleset-character-build-catalog.lib.test.ts',
   'src/features/content/content-types.integration-manifest.test.ts',
   'src/features/content/content-types.test.ts',
   'src/features/content/classes/resolve-subclass-class-list-slice.test.ts',

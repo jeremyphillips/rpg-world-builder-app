@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  characterBuilderValidationMessages,
   createCampaignContentEligibilityIndex,
   DEFAULT_CONTENT_CAMPAIGN_ACCESS,
   formatCharacterSummary,
+  formatFieldMessage,
   resolveCharacterSummaryParts,
   type CampaignContentEligibilityEntry,
 } from '@rpg/contracts'
@@ -77,6 +79,28 @@ describe('buildCharacterCardSummaryDto', () => {
         contentIndex,
       }).classIds,
     ).toEqual(['srd-cc-5.2.1:fighter', 'srd-cc-5.2.1:rogue'])
+  })
+
+  it('uses localized missing-content fallback when subclass index entry is absent', () => {
+    const missingSubclassId = 'campaign:homebrew:missing-subclass'
+    const character = {
+      id: 'char_missing_subclass',
+      name: 'Nyra',
+      species: { id: 'srd-cc-5.2.1:dwarf' },
+      classes: [
+        {
+          classId: 'srd-cc-5.2.1:fighter',
+          subclassId: missingSubclassId,
+          level: 3,
+        },
+      ],
+    }
+
+    const summary = buildCharacterCardSummaryDto({ character, contentIndex }).summary
+    const fallback = formatFieldMessage(characterBuilderValidationMessages.subclassUnavailable())
+
+    expect(summary).toBe(`Dwarf · Level 3 Fighter (${fallback})`)
+    expect(summary).not.toContain(missingSubclassId)
   })
 
   it('matches dashboard-resolved parts for the same character fixture', () => {

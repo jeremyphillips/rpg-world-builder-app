@@ -31,6 +31,7 @@ const mockFetchRules = vi.mocked(fetchCharacterCreationRules)
 const emptyCatalog = {
   species: [],
   classes: [],
+  subclasses: [],
   spells: [],
   equipment: [],
   skillProficiencies: [],

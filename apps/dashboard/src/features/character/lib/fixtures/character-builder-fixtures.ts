@@ -25,6 +25,7 @@ import { makeSpecies } from '@/test/fixtures/factories/species'
 const emptyCatalog: StandaloneBuildContext['catalog'] = {
   species: [],
   classes: [],
+  subclasses: [],
   spells: [],
   equipment: [],
   skillProficiencies: [],

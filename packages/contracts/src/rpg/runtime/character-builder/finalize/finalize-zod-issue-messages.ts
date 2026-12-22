@@ -23,8 +23,14 @@ const CREATE_INPUT_ZOD_PATH_MESSAGES: ReadonlyArray<{
     message: characterBuilderValidationMessages.speciesRequired,
   },
   {
-    matches: (path) => path === 'classes' || Boolean(path?.startsWith('classes.')),
+    matches: (path) =>
+      path === 'classes' ||
+      (Boolean(path?.startsWith('classes.')) && !path?.includes('.subclassId')),
     message: characterBuilderValidationMessages.classRequired,
+  },
+  {
+    matches: (path) => Boolean(path?.includes('.subclassId')),
+    message: characterBuilderValidationMessages.subclassUnavailable,
   },
   {
     matches: (path) => path === 'abilityScores' || Boolean(path?.startsWith('abilityScores.')),

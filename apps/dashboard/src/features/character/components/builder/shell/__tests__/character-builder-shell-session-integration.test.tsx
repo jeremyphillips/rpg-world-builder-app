@@ -32,6 +32,12 @@ import {
   createPopulatedStandaloneBuilderContextFixture,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import {
+  makeClassStored,
+  storedFighterClassStored,
+} from '@/test/fixtures/factories/additional/class-stored'
+import { makeCharacterBuildCatalog } from '@/test/fixtures/factories/additional/character-build-catalog'
+import { pickClass, pickSkillProficiency } from '@/test/fixtures/pick'
+import {
   createEquipmentStepContextFixture,
   equipmentStepBardClassFixture,
   equipmentStepLeatherArmorFixture,
@@ -470,6 +476,66 @@ describe('CharacterBuilderShell session integration', () => {
 
     await waitFor(() => {
       expect(store.getState().draft.equipment?.purchases).toEqual([])
+    })
+  })
+
+  it('warns with human labels when changing class from Fighter with Athletics to Wizard', async () => {
+    const user = userEvent.setup()
+    const athletics = pickSkillProficiency('athletics')
+    const wizardClass = makeClassStored({ ...pickClass('wizard'), primaryAbilities: ['int'] })
+    const catalog = makeCharacterBuildCatalog({
+      classes: [storedFighterClassStored, wizardClass],
+      skillProficiencies: [athletics],
+    })
+    const context = createPopulatedStandaloneBuilderContextFixture({ catalog })
+    const fighterId = storedFighterClassStored.id
+    const skillChoiceSetId = `class:${fighterId}:class-skills`
+    const seed = {
+      ...createEmptyCharacterBuilderDraft(),
+      identity: { name: 'Brakka', alignment: 'ng' as const, gender: 'female' as const },
+      species: { speciesId: catalog.species[0]!.id },
+      class: { classId: fighterId, level: 1 as const },
+      abilities: {
+        method: 'standard-array' as const,
+        scores: { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 },
+      },
+      choiceSelections: {
+        [skillChoiceSetId]: [athletics.id],
+      },
+      currentStepId: 'class' as const,
+    }
+    const hostProps = createCharacterBuilderHostProps(context, {
+      context,
+      seed,
+      onSeedApplied: vi.fn(),
+    })
+    const store = getBuilderStoreForContext(context)
+
+    renderShell(<CharacterBuilderShell {...hostProps} />)
+    await screen.findByRole('heading', { name: 'Class', level: 2 })
+
+    await user.click(screen.getByRole('button', { name: 'Change class' }))
+    await user.click(screen.getByRole('radio', { name: /Wizard/i }))
+    await user.click(screen.getByRole('button', { name: 'Use class' }))
+
+    expect(await screen.findByText('Change class to Wizard?')).toBeInTheDocument()
+    expect(screen.getByText('Athletics (Fighter class)')).toBeInTheDocument()
+    expect(screen.queryByText(skillChoiceSetId)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Keep Fighter' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Change class to Wizard?')).not.toBeInTheDocument()
+    })
+    expect(store.getState().draft.class.classId).toBe(fighterId)
+
+    await user.click(screen.getByRole('button', { name: 'Change class' }))
+    await user.click(screen.getByRole('radio', { name: /Wizard/i }))
+    await user.click(screen.getByRole('button', { name: 'Use class' }))
+    await screen.findByText('Change class to Wizard?')
+    await user.click(screen.getByRole('button', { name: 'Change class' }))
+
+    await waitFor(() => {
+      expect(store.getState().draft.class.classId).toBe(wizardClass.id)
     })
   })
 

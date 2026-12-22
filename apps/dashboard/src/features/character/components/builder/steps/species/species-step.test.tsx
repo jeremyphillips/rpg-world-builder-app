@@ -27,7 +27,10 @@ import {
   populatedBuilderCatalog,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import { CHANGE_HERITAGE_LABEL } from '../../../../lib/builder/builder-parent-choice-status.lib'
+import type { BuilderSessionGraphResult } from '../../../../session/apply-builder-session-edit.lib'
 import { SpeciesStep } from './species-step'
+
+const unchangedGraphResult = { kind: 'unchanged' } satisfies BuilderSessionGraphResult
 
 vi.mock('@/features/vocabulary', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -86,7 +89,7 @@ function renderSpeciesStep({
 }: {
   context: CharacterBuildContext
   draft?: CharacterBuilderDraft
-  applyGraphChange?: (change: BuilderGraphChange) => void
+  applyGraphChange?: (change: BuilderGraphChange) => BuilderSessionGraphResult
 }) {
   const resolution = resolveCharacterBuild(draft, context)
 
@@ -94,7 +97,7 @@ function renderSpeciesStep({
     <SpeciesStep
       resolution={resolution}
       validationIssues={[]}
-      applyGraphChange={applyGraphChange}
+      applyGraphChange={applyGraphChange ?? (() => unchangedGraphResult)}
     />,
   )
 }
@@ -106,14 +109,14 @@ function StatefulSpeciesStep({
 }: {
   context: ReturnType<typeof createElfContext>
   initialDraft?: CharacterBuilderDraft
-  applyGraphChangeSpy?: (change: BuilderGraphChange) => void
+  applyGraphChangeSpy?: (change: BuilderGraphChange) => BuilderSessionGraphResult
 }) {
   const [draft, setDraft] = useState(initialDraft)
   const resolution = useMemo(() => resolveCharacterBuild(draft, context), [context, draft])
 
   const applyGraphChange = useCallback(
     (change: BuilderGraphChange) => {
-      applyGraphChangeSpy?.(change)
+      const spyResult = applyGraphChangeSpy?.(change)
       if (change.type === 'setSpecies') {
         setDraft((current) => ({
           ...current,
@@ -124,6 +127,7 @@ function StatefulSpeciesStep({
           },
         }))
       }
+      return spyResult ?? unchangedGraphResult
     },
     [applyGraphChangeSpy],
   )

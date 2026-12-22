@@ -8,6 +8,7 @@ import { assembleWeaponProficiencyEntries } from '../assemble-weapon-proficienci
 const emptyCatalogIndex = {
   equipment: new Map(),
   classes: new Map(),
+  subclasses: new Map(),
   species: new Map(),
   spells: new Map(),
   skillProficiencies: new Map(),

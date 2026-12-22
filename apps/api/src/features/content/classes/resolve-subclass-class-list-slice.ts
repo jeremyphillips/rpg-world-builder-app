@@ -12,6 +12,8 @@ import { subclassContentConfig } from '../subclasses/subclasses.config'
 export type SubclassClassListSlice = {
   summariesByClassId: Map<string, ContentSummaryRef[]>
   failureCountByClassId: Map<string, number>
+  /** Visible full records for character builder catalogs (same filter pass as summaries). */
+  builderSubclasses: ResolvedSubclass[]
 }
 
 /** Raw catalog rows from `resolveContentListForCampaign` (before campaign-access attach). */
@@ -33,12 +35,7 @@ export async function resolveSubclassClassListSlice(
     ? subclassList
     : await resolveContentListForCampaign(subclassContentConfig, campaignId)
 
-  const withCampaignAccess = await attachCampaignAccessForTargetType(
-    campaignId,
-    'subclasses',
-    items as ResolvedSubclass[],
-  )
-  const visible = applyCatalogListFilter(withCampaignAccess, filter)
+  const visible = await resolveVisibleSubclassRows(campaignId, filter, items as ResolvedSubclass[])
 
   const summariesByClassId = new Map<string, ContentSummaryRef[]>()
   for (const subclass of visible) {
@@ -53,7 +50,20 @@ export async function resolveSubclassClassListSlice(
     overlayFailures,
   )
 
-  return { summariesByClassId, failureCountByClassId }
+  return { summariesByClassId, failureCountByClassId, builderSubclasses: visible }
+}
+
+async function resolveVisibleSubclassRows(
+  campaignId: string,
+  filter: CatalogListFilter | undefined,
+  items: ResolvedSubclass[],
+): Promise<ResolvedSubclass[]> {
+  const withCampaignAccess = await attachCampaignAccessForTargetType(
+    campaignId,
+    'subclasses',
+    items,
+  )
+  return applyCatalogListFilter(withCampaignAccess, filter) as ResolvedSubclass[]
 }
 
 async function overlayFailureCountsForParents(

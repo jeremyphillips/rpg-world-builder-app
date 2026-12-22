@@ -17,6 +17,21 @@ describe('resolveNpcOverviewClassName', () => {
     expect(resolveNpcOverviewClassName(SAMPLE_NPC.character, catalogIndex)).toBe('Fighter')
   })
 
+  it('includes subclass name when present on the saved class entry', () => {
+    const character = {
+      ...SAMPLE_NPC.character,
+      classes: [
+        {
+          classId: 'srd-cc-5.2.1:fighter',
+          subclassId: 'srd-cc-5.2.1:champion',
+          level: 3,
+        },
+      ],
+    }
+
+    expect(resolveNpcOverviewClassName(character, catalogIndex)).toBe('Fighter (Champion)')
+  })
+
   it('title-cases unknown class ids', () => {
     const character = {
       ...SAMPLE_NPC.character,

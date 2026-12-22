@@ -76,6 +76,10 @@ Entry surfaces and acquisition kinds →
   `@rpg/api`).
 - Runs `finalizePcCharacterBuild` — failures return `pc_character_build_invalid`
   with builder validation issues; nothing is persisted.
+- Validates optional `draft.class.subclassId` against the loaded builder catalog and
+  campaign subclassing rules (`validateSubclassSelection` inside finalize); forged,
+  wrong-parent, premature, disabled, or hidden ids block create rather than being stripped
+  silently.
 - Then applies the same standalone restrictions and `createPcRecord` as below.
 
 **Import snapshot (`CreateCharacterInput`)**
@@ -109,6 +113,8 @@ Entry surfaces and acquisition kinds →
   `CampaignPcBuildContext` (API loaders + `resolveCampaignBuildContext`).
 - Runs `finalizePcCharacterBuild` inside the assignment flow — `build_invalid`
   returns 400 and **persists nothing** (no character, control, or participation).
+  Optional `class.subclassId` is subject to the same trusted subclass validation as
+  standalone create when present on the draft.
 - On success, runs campaign eligibility on the **finalized** sheet before the
   assignment transaction (`resolveCharacterCampaignEligibility`).
 
