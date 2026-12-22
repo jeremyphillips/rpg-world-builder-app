@@ -64,11 +64,6 @@ export type BuilderCatalogSelectionChildState =
       supplement?: ReactNode
     }
 
-export type BuilderCatalogSubclassExploreModel = {
-  unlockLevel: number
-  discoveryOptions: BuilderCatalogSelectionOptionModel[]
-}
-
 export type BuilderCatalogSelectionConfig = {
   stepId: 'class' | 'species'
   parentCopy: BuilderCatalogSelectionParentCopy
@@ -77,8 +72,6 @@ export type BuilderCatalogSelectionConfig = {
   /** Shown under the parent name in parent comparison (class + subclass name). */
   parentComparisonSubtitle?: string
   child: BuilderCatalogSelectionChildState
-  /** Pre-unlock subclass discovery (class step only). */
-  subclassExplore?: BuilderCatalogSubclassExploreModel
   unsupportedNotice?: ReactNode
   /** Main-owned Class/Species feat-source disclosure, shown after a committed parent. */
   parentSupplement?: ReactNode
@@ -90,5 +83,3 @@ export type BuilderCatalogSelectionConfig = {
 export type BuilderCatalogSelectionDetailsTarget =
   | { surface: 'parent'; optionId: string }
   | { surface: 'child'; optionId: string }
-  | { surface: 'explore-subclasses' }
-  | { surface: 'explore-subclass-detail'; optionId: string }

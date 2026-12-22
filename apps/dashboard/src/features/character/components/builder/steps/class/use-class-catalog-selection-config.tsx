@@ -31,6 +31,7 @@ import type {
 } from '../shared/catalog-selection/builder-catalog-selection.types'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
+import { ClassSubclassExploreSurfaces } from './class-subclass-explore-surfaces'
 
 const subclassSentence = getClassSubclassSentenceForm(1)
 
@@ -179,7 +180,7 @@ export function useClassCatalogSelectionConfig({
     [applyGraphChange],
   )
 
-  const subclassExplore = useMemo((): BuilderCatalogSelectionConfig['subclassExplore'] => {
+  const subclassExploreSupplement = useMemo(() => {
     if (!availability || !committedClass || availability.unlockLevel === undefined) {
       return undefined
     }
@@ -211,7 +212,9 @@ export function useClassCatalogSelectionConfig({
         },
       }
     })
-    return { unlockLevel, discoveryOptions }
+    return (
+      <ClassSubclassExploreSurfaces unlockLevel={unlockLevel} discoveryOptions={discoveryOptions} />
+    )
   }, [availability, committedClass, draft.class.level])
 
   const storedSubclassId = draft.class.subclassId
@@ -240,15 +243,24 @@ export function useClassCatalogSelectionConfig({
   ])
 
   const child = useMemo((): BuilderCatalogSelectionConfig['child'] => {
+    const withExploreSupplement = <
+      T extends Extract<BuilderCatalogSelectionConfig['child'], { kind: 'region' }>,
+    >(
+      region: T,
+    ): T => {
+      if (!subclassExploreSupplement) return region
+      return { ...region, supplement: subclassExploreSupplement }
+    }
+
     const repairOnlyRegion =
       invalidCommittedChild != null
-        ? {
+        ? withExploreSupplement({
             kind: 'region' as const,
             copy: childCopy,
             options: [] as BuilderCatalogSelectionOptionModel[],
             committedOptionId: storedSubclassId,
             invalidCommittedChild,
-          }
+          })
         : undefined
 
     if (!availability || !committedClass || availability.unlockLevel === undefined) {
@@ -261,7 +273,7 @@ export function useClassCatalogSelectionConfig({
     const belowUnlock = draft.class.level < availability.unlockLevel
 
     if (availability.subclassListLookupFailed) {
-      return {
+      return withExploreSupplement({
         kind: 'region',
         copy: childCopy,
         options: childOptions,
@@ -275,30 +287,30 @@ export function useClassCatalogSelectionConfig({
           ),
           onRetry: onCatalogRefetch,
         },
-      }
+      })
     }
 
     if (belowUnlock) {
-      return {
+      return withExploreSupplement({
         kind: 'region',
         copy: childCopy,
         options: [],
         committedOptionId: storedSubclassId,
         invalidCommittedChild,
-      }
+      })
     }
 
     if (childOptions.length === 0 && !storedSubclassId) {
       return { kind: 'hidden' }
     }
 
-    return {
+    return withExploreSupplement({
       kind: 'region',
       copy: childCopy,
       options: childOptions,
       committedOptionId: storedSubclassId,
       invalidCommittedChild,
-    }
+    })
   }, [
     availability,
     childCopy,
@@ -308,6 +320,7 @@ export function useClassCatalogSelectionConfig({
     invalidCommittedChild,
     onCatalogRefetch,
     storedSubclassId,
+    subclassExploreSupplement,
   ])
 
   return {
@@ -317,7 +330,6 @@ export function useClassCatalogSelectionConfig({
     committedParentId,
     parentComparisonSubtitle,
     child,
-    subclassExplore,
     onSelectParent,
     onSelectChild,
     onClearChild,
