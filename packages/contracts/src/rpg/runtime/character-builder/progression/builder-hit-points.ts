@@ -21,6 +21,8 @@ export const DEFAULT_BUILDER_HIT_POINT_SOURCE: HitPointValueSource = {
 export type ResolveBuilderMaxHitPointsOptions = {
   source?: HitPointValueSource
   levelZeroRules?: ResolvedCampaignLevelZeroNpcsPatch
+  /** When set, uses effective Constitution rather than the draft base score. */
+  constitutionScore?: number
 }
 
 /** Mechanical max HP for preview and finalize — does not initialize current/temporary. */
@@ -35,7 +37,7 @@ export function resolveBuilderMaxHitPoints(
     return Math.max(1, source.value)
   }
 
-  const conScore = draft.abilities.scores?.con
+  const conScore = options.constitutionScore ?? draft.abilities.scores?.con
   const constitutionModifier = typeof conScore === 'number' ? abilityModifier(conScore) : 0
 
   if (draft.class.level === 0 && options.levelZeroRules) {

@@ -1,9 +1,13 @@
-import type {
-  CharacterBuildCatalogIndex,
-  CharacterBuildPreview,
-  CharacterBuilderDraft,
-  ChoiceSet,
-  ChoiceSetStatus,
+import { useMemo } from 'react'
+
+import {
+  resolveBuilderAbilityScoreBreakdown,
+  type CharacterBuildCatalogIndex,
+  type CharacterBuildContext,
+  type CharacterBuildPreview,
+  type CharacterBuilderDraft,
+  type ChoiceSet,
+  type ChoiceSetStatus,
 } from '@rpg/contracts'
 import { ActionIcon, PreviewRail, type PreviewRailLayout } from '@rpg/ui'
 import { ContentPreviewRailMedia } from '@/features/content'
@@ -34,6 +38,7 @@ export type CharacterBuilderPreviewRailViewProps = {
   projection: BuilderPreviewRailProjection
   preview: CharacterBuildPreview
   draft: CharacterBuilderDraft
+  context: CharacterBuildContext
   catalogIndex: CharacterBuildCatalogIndex
   resolvedChoiceSets: readonly ChoiceSet[]
   choiceSetStatuses: readonly ChoiceSetStatus[]
@@ -50,6 +55,7 @@ function CharacterBuilderPreviewSectionBody({
   catalogIndex,
   resolvedChoiceSets,
   choiceSetStatuses,
+  context,
 }: {
   sectionId: string
   projection: BuilderPreviewRailProjection
@@ -58,14 +64,25 @@ function CharacterBuilderPreviewSectionBody({
   catalogIndex: CharacterBuildCatalogIndex
   resolvedChoiceSets: readonly ChoiceSet[]
   choiceSetStatuses: readonly ChoiceSetStatus[]
+  context: CharacterBuildContext
 }) {
+  const abilityBreakdown = useMemo(
+    () => resolveBuilderAbilityScoreBreakdown(draft, catalogIndex, context),
+    [catalogIndex, context, draft],
+  )
+
   switch (sectionId) {
     case 'narrative':
       return <CharacterBuilderPreviewNarrativeBody narrative={getBuilderDraftNarrative(draft)} />
     case 'combat':
       return <CharacterBuilderPreviewCombatBody preview={preview} />
     case 'abilities':
-      return <CharacterBuilderPreviewAbilitiesBody preview={preview} />
+      return (
+        <CharacterBuilderPreviewAbilitiesBody
+          preview={preview}
+          abilityBreakdown={abilityBreakdown}
+        />
+      )
     case 'proficiencies':
       return (
         <CharacterBuilderPreviewProficienciesBody
@@ -104,6 +121,7 @@ export function CharacterBuilderPreviewRailView({
   projection,
   preview,
   draft,
+  context,
   catalogIndex,
   resolvedChoiceSets,
   choiceSetStatuses,
@@ -153,6 +171,7 @@ export function CharacterBuilderPreviewRailView({
                   projection={projection}
                   preview={preview}
                   draft={draft}
+                  context={context}
                   catalogIndex={catalogIndex}
                   resolvedChoiceSets={resolvedChoiceSets}
                   choiceSetStatuses={choiceSetStatuses}

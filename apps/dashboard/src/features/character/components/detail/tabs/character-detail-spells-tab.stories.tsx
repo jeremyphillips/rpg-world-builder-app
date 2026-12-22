@@ -49,6 +49,7 @@ const cards = buildCharacterSheetSpellCards(
     ],
   },
   catalogIndex,
+  1,
 )
 
 const meta = {

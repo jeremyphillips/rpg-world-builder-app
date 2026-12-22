@@ -72,6 +72,7 @@ describe('CharacterBuilderPreviewRail', () => {
       projection,
       preview,
       draft,
+      context,
       catalogIndex,
       resolvedChoiceSets,
       choiceSetStatuses: resolutionChoiceSetStatuses(resolution),

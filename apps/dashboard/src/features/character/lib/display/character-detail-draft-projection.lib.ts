@@ -1,8 +1,11 @@
 import {
   assembleCharacterProficiencies,
+  assembleCharacterFeats,
   assembleClassSpellcasting,
+  assembleFeatGrantedSpells,
   assembleGrantedSpells,
   characterWealthFromGrant,
+  resolveBuilderAbilityScoreBreakdown,
   EMPTY_CHARACTER_EQUIPMENT,
   getCharacterBuilderTotalLevel,
   mergeCharacterSpellEntries,
@@ -92,8 +95,11 @@ function resolveDraftSpells(
   }
 
   return mergeCharacterSpellEntries(
-    assembleClassSpellcasting(draft, context, choiceSets),
-    assembleGrantedSpells(draft, catalogIndex, characterClass),
+    mergeCharacterSpellEntries(
+      assembleClassSpellcasting(draft, context, choiceSets),
+      assembleGrantedSpells(draft, catalogIndex, characterClass),
+    ),
+    assembleFeatGrantedSpells(draft, choiceSets, catalogIndex, context),
   )
 }
 
@@ -157,6 +163,7 @@ function buildDetailSourceFromDraft(
   const characterClass = classId ? catalogIndex.classes.get(classId) : undefined
   const { equipment, wealth } = resolveDraftEquipment(draft, context, resolution)
   const species = resolveDraftDetailSpecies(draft)
+  const abilityBreakdown = resolveBuilderAbilityScoreBreakdown(draft, catalogIndex, context)
 
   return {
     id: DETAIL_PREVIEW_PLACEHOLDER_ID,
@@ -165,12 +172,18 @@ function buildDetailSourceFromDraft(
     ...(draft.identity.gender ? { gender: draft.identity.gender } : {}),
     ...(species ? { species } : {}),
     classes: resolveDraftDetailClassEntries(draft),
-    ...(draft.abilities.scores ? { abilityScores: draft.abilities.scores } : {}),
+    ...(Object.keys(abilityBreakdown.effective).length > 0
+      ? {
+          abilityScores: abilityBreakdown.effective,
+          abilityScoreBase: abilityBreakdown.base,
+          abilityScoreBonuses: abilityBreakdown.bonusByAbility,
+        }
+      : {}),
     proficiencies: resolveDraftDetailProficiencies(draft, args, characterClass),
     spells: resolveDraftSpells(draft, context, catalogIndex, resolvedChoiceSets),
     equipment,
     wealth,
-    feats: [],
+    feats: assembleCharacterFeats(draft, catalogIndex, context),
     ...(draft.identity.narrative ? { narrative: draft.identity.narrative } : {}),
     ...(draft.identity.alignment ? { alignment: draft.identity.alignment } : {}),
   }

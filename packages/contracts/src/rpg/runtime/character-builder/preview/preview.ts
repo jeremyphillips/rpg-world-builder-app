@@ -17,6 +17,8 @@ import {
   type CharacterBuildResolution,
 } from '../resolution/resolve-character-build'
 import { choiceSetStatusById } from '../resolution/choice-set-status'
+import { resolveBuilderAbilityScoreBreakdown } from '../abilities/resolve-builder-ability-score-breakdown'
+import { indexCharacterBuildCatalog } from '../context'
 
 // ---------------------------------------------------------------------------
 // CharacterBuildPreview — builder right-panel model. Pure function of resolution.
@@ -127,11 +129,13 @@ function deriveProfileFromResolution(
   const isLevelZeroNpc = draft.class.level === 0 && rules.levelZeroNpcs.enabled
 
   if (resolution.loadout.status !== 'ready') {
+    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+    const abilityBreakdown = resolveBuilderAbilityScoreBreakdown(draft, catalogIndex, context)
     return deriveCharacterProfile({
       level: getCharacterBuilderTotalLevel(draft),
       proficiencyBonusOverride: isLevelZeroNpc ? rules.levelZeroNpcs.proficiencyBonus : undefined,
       armorClassRules: rules.armorClass,
-      abilityScores: draft.abilities.scores,
+      abilityScores: abilityBreakdown.effective,
       characterClass: undefined,
       proficiencies: EMPTY_PROFICIENCIES,
       skillProficiencies: [],
@@ -144,12 +148,17 @@ function deriveProfileFromResolution(
     equipment: loadout.equipment,
     catalog: loadout.catalogIndex.equipment,
   })
+  const abilityBreakdown = resolveBuilderAbilityScoreBreakdown(
+    loadout.effectiveDraft,
+    loadout.catalogIndex,
+    context,
+  )
 
   return deriveCharacterProfile({
     level: getCharacterBuilderTotalLevel(loadout.effectiveDraft),
     proficiencyBonusOverride: isLevelZeroNpc ? rules.levelZeroNpcs.proficiencyBonus : undefined,
     armorClassRules: rules.armorClass,
-    abilityScores: loadout.effectiveDraft.abilities.scores,
+    abilityScores: abilityBreakdown.effective,
     characterClass: loadout.characterClass,
     proficiencies: loadout.proficiencies,
     skillProficiencies: Array.from(loadout.catalogIndex.skillProficiencies.values()),

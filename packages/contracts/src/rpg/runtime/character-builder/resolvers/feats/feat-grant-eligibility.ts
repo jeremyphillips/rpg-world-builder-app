@@ -20,10 +20,8 @@ import {
   parseGrantOccurrenceKey,
   type GrantOccurrenceKey,
 } from '../../../creature/grants/occurrences'
-import {
-  activeGrantOccurrenceStoresFeatPick,
-  resolveFeatSelectionChoiceSetId,
-} from '../grants/feat-selection-choice-set-id'
+import { resolveFeatSelectionChoiceSetId } from '../grants/feat-selection-choice-set-id'
+import { resolveOrderedFeatPicks } from './resolve-ordered-feat-picks'
 
 export function resolveFeatContentId(
   slugOrId: string,
@@ -191,22 +189,13 @@ export function buildEligibleFeatChoiceOptions(
 
   const { draft } = input
 
-  const orderedPicks = sortFeatGrantOccurrences(
-    input.orderedFeatOccurrences.filter((row) =>
-      activeGrantOccurrenceStoresFeatPick(input.draft, row),
-    ),
+  const orderedPicks = resolveOrderedFeatPicks(
+    draft,
     input.catalogIndex,
+    input.orderedFeatOccurrences,
   )
-    .filter((row) => row.key !== (input.excludeOccurrenceKey ?? input.occurrence.key))
-    .map((occurrence) => {
-      const choiceSetId = resolveFeatSelectionChoiceSetId(draft, occurrence, input.catalogIndex)
-      if (!choiceSetId) return undefined
-      const featId = (draft.choiceSelections[choiceSetId] ?? [])
-        .map((id) => resolveFeatContentId(id, input.catalogIndex))
-        .find((id): id is string => id !== undefined)
-      return featId ? { occurrenceKey: occurrence.key, featId } : undefined
-    })
-    .filter((pick): pick is NonNullable<typeof pick> => pick !== undefined)
+    .filter((pick) => pick.occurrenceKey !== (input.excludeOccurrenceKey ?? input.occurrence.key))
+    .map((pick) => ({ occurrenceKey: pick.occurrenceKey, featId: pick.featId }))
   const effectiveScores = resolveEffectiveAbilityScores({
     draft,
     featConfigurations: draft.featConfigurations ?? {},

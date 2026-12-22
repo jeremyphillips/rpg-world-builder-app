@@ -12,6 +12,7 @@ import { whenClassProgressionApplicable } from './when-class-progression-applica
 import { isBuilderLevelZeroClassless } from '../../progression/character-level-policy'
 import { resolveNpcTemplateRoleChoices } from '../../npc/resolve-npc-template-role-choices'
 import { resolveFeatCreationSpellChoices } from '../feats/resolve-feat-creation-spell-choices'
+import { resolveFeatCreationProficiencyChoices } from '../feats/resolve-feat-creation-proficiency-choices'
 
 /**
  * Ordered registry of choice-source resolvers. `resolveAvailableChoices` iterates
@@ -33,4 +34,5 @@ export const CHOICE_SOURCE_RESOLVERS: readonly ChoiceSourceResolver[] = [
   whenClassProgressionApplicable(resolveStartingEquipmentChoices),
   whenClassProgressionApplicable(resolveSpellcastingChoices),
   resolveFeatCreationSpellChoices,
+  resolveFeatCreationProficiencyChoices,
 ]

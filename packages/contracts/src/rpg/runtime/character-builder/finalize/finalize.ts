@@ -33,6 +33,9 @@ import { mapCreateInputZodIssueMessage } from './finalize-zod-issue-messages'
 import { validateCharacterBuild } from '../validate/validate-character-build'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationResult } from '../validate/types'
+import { resolveBuilderAbilityScoreBreakdown } from '../abilities/resolve-builder-ability-score-breakdown'
+import { assembleCharacterFeats } from '../assembly/assemble-character-feats'
+import { assembleFeatGrantedSpells } from '../assembly/assemble-feat-granted-spells'
 
 // ---------------------------------------------------------------------------
 // Finalization — assembles CreateCharacterInput after finalSubmit validation.
@@ -238,6 +241,29 @@ function requireCompleteAbilityScores(draft: CharacterBuilderDraft): Record<Abil
   return complete
 }
 
+function requireEffectiveAbilityScores(
+  breakdown: ReturnType<typeof resolveBuilderAbilityScoreBreakdown>,
+  draft: CharacterBuilderDraft,
+): Record<Ability, number> {
+  requireCompleteAbilityScores(draft)
+  const complete = {} as Record<Ability, number>
+  for (const ability of ABILITY_IDS) {
+    const score = breakdown.effective[ability] ?? draft.abilities.scores?.[ability]
+    if (typeof score !== 'number') {
+      throw new CharacterBuildFinalizationError([
+        {
+          code: 'abilities_incomplete',
+          message: formatFieldMessage(characterBuilderValidationMessages.abilitiesIncomplete()),
+          path: 'abilities.scores',
+          stepId: 'abilities',
+        },
+      ])
+    }
+    complete[ability] = score
+  }
+  return complete
+}
+
 function assertPcFinalizationContext(context: CharacterBuildContext): void {
   if (context.characterKind === 'npc') {
     throw new CharacterBuildFinalizationError([
@@ -296,20 +322,31 @@ export function assembleCharacterBuildSheet(
   } = loadoutResult.loadout
   const classId = effectiveDraft.class.classId
   const speciesId = effectiveDraft.species.speciesId!
-  const abilityScores = requireCompleteAbilityScores(effectiveDraft)
+  const abilityBreakdown = resolveBuilderAbilityScoreBreakdown(
+    effectiveDraft,
+    catalogIndex,
+    context,
+  )
+  const abilityScores = requireEffectiveAbilityScores(abilityBreakdown, effectiveDraft)
   const levelZeroRules = context.characterCreationRules.levelZeroNpcs
 
   const maxHp = resolveBuilderMaxHitPoints(effectiveDraft, characterClass, {
     source: DEFAULT_BUILDER_HIT_POINT_SOURCE,
     levelZeroRules: isClasslessLevelZero ? levelZeroRules : undefined,
+    constitutionScore: abilityScores.con,
   })
 
   const spells = isClasslessLevelZero
     ? []
     : mergeCharacterSpellEntries(
-        assembleClassSpellcasting(effectiveDraft, context, choiceSets),
-        assembleGrantedSpells(effectiveDraft, catalogIndex, characterClass!),
+        mergeCharacterSpellEntries(
+          assembleClassSpellcasting(effectiveDraft, context, choiceSets),
+          assembleGrantedSpells(effectiveDraft, catalogIndex, characterClass!),
+        ),
+        assembleFeatGrantedSpells(effectiveDraft, choiceSets, catalogIndex, context),
       )
+
+  const feats = assembleCharacterFeats(effectiveDraft, catalogIndex, context)
 
   return {
     name: effectiveDraft.identity.name!.trim(),
@@ -345,7 +382,7 @@ export function assembleCharacterBuildSheet(
     equipment,
     wealth,
     narrative: effectiveDraft.identity.narrative,
-    feats: [],
+    feats,
   }
 }
 

@@ -4,6 +4,7 @@ import {
   spellCollectionKindSchema,
   type SpellCollectionKind,
 } from '../../../vocab/spell/spell-collection-kind'
+import { abilitySchema } from '../../../vocab/ability'
 import { restLimitedUseSchema } from '../../../primitives/limited-use'
 import {
   characterSelectionSourcesSchema,
@@ -47,6 +48,8 @@ export const characterSpellEntrySchema = z.object({
   sources: characterSelectionSourcesSchema,
   access: characterSpellAccessSchema,
   collections: z.array(characterSpellCollectionMembershipSchema).optional(),
+  /** Overrides class spellcasting ability for this row (for example Magic Initiate). */
+  castingAbility: abilitySchema.optional(),
   castingEntitlements: z.array(characterSpellCastingEntitlementSchema).optional(),
   notes: z.string().optional(),
 })

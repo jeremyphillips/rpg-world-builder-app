@@ -20,6 +20,7 @@ import { BUILDER_STEP_FORM_IDS } from '../../../../lib/steps/builder-step-form-i
 import { BuilderFormContinueRegistration } from '../../builder-form-continue-registration'
 import { AbilitiesDraftSync } from './abilities-draft-sync'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
+import { FeatAbilityScoreAdjustments } from './feat-ability-score-adjustments'
 import { FixedScoresAssignment } from './assignment/fixed-scores-assignment'
 import { ManualAbilitiesAssignment } from './assignment/manual-abilities-assignment'
 
@@ -133,6 +134,9 @@ export function AbilitiesStep({
 
   return (
     <BuilderStepFrame stepId="abilities" validationIssues={validationIssues}>
+      <div className="mb-6">
+        <FeatAbilityScoreAdjustments context={context} draft={draft} />
+      </div>
       <Form
         id={BUILDER_STEP_FORM_IDS.abilities}
         schema={abilitiesFormSchema}

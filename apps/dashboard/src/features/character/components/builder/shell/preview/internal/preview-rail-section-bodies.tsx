@@ -1,6 +1,7 @@
 import {
   ABILITY_IDS,
   getProficiencyDomainCompactLabel,
+  type BuilderAbilityScoreBreakdown,
   type CharacterBuildCatalogIndex,
   type CharacterBuildPreview,
   type CharacterBuilderDraft,
@@ -19,6 +20,7 @@ import {
 import { sumProficiencyPreviewRemainingCount } from '../../../../../lib/builder-preview/preview-proficiency-choice-status.lib'
 import {
   formatDerivedArmorClass,
+  formatAbilityScoreAdjustmentFooter,
   formatPreviewAbilityCell,
   formatPreviewOptionalNumber,
   formatPreviewSpellsSubsection,
@@ -129,19 +131,25 @@ export function CharacterBuilderPreviewCombatBody({ preview }: { preview: Charac
 
 export function CharacterBuilderPreviewAbilitiesBody({
   preview,
+  abilityBreakdown,
 }: {
   preview: CharacterBuildPreview
+  abilityBreakdown?: BuilderAbilityScoreBreakdown
 }) {
   return (
     <CharacterBuilderPreviewSectionContent>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
         {ABILITY_IDS.map((ability) => {
           const entry = preview.abilityScores[ability]
+          const footer = formatAbilityScoreAdjustmentFooter(
+            abilityBreakdown?.base[ability],
+            abilityBreakdown?.bonusByAbility[ability] ?? 0,
+          )
           return (
             <div key={ability} className="dash-builder-stat dash-builder-stat--compact">
               <dt className="text-style-caption">{ability.toUpperCase()}</dt>
               <dd className="text-style-label">
-                {formatPreviewAbilityCell(entry?.score, entry?.modifier)}
+                {formatPreviewAbilityCell(entry?.score, entry?.modifier, footer)}
               </dd>
             </div>
           )

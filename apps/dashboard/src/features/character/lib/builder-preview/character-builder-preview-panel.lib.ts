@@ -44,11 +44,21 @@ export function formatPreviewSignedNumber(value: number | undefined): string {
 export function formatPreviewAbilityCell(
   score: number | undefined,
   modifier: number | undefined,
+  adjustmentFooter?: string,
 ): string {
   if (score === undefined) return '—'
   if (modifier === undefined) return String(score)
   const modLabel = modifier >= 0 ? `+${modifier}` : String(modifier)
-  return `${score} (${modLabel})`
+  const core = `${score} (${modLabel})`
+  return adjustmentFooter ? `${core} · ${adjustmentFooter}` : core
+}
+
+export function formatAbilityScoreAdjustmentFooter(
+  base: number | undefined,
+  bonus: number,
+): string | undefined {
+  if (bonus <= 0 || base === undefined) return undefined
+  return `Base ${base} (+${bonus})`
 }
 
 export type ResolveProficienciesSectionHintArgs = {

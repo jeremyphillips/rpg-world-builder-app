@@ -66,6 +66,7 @@ function buildSpellCards() {
       ],
     },
     catalogIndex,
+    1,
   )
 }
 

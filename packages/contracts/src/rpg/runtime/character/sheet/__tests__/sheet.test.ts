@@ -173,7 +173,7 @@ const baseCharacter = {
         },
       ],
       choices: {
-        fightingStyle: 'defense',
+        kind: 'simple',
       },
     },
   ],

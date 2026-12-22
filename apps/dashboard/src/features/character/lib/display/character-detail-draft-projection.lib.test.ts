@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
-import { createEmptyCharacterBuilderDraft, resolveCharacterBuild } from '@rpg/contracts'
+import {
+  collectActiveCharacterGrants,
+  createEmptyCharacterBuilderDraft,
+  indexCharacterBuildCatalog,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
+} from '@rpg/contracts'
+
+import { loadSeedClasses } from '@rpg/catalog/classes'
+import { loadSeedFeats } from '@rpg/catalog/feats'
+import { loadSeedSpecies } from '@rpg/catalog/species'
+import { loadSeedSpells } from '@rpg/catalog/spells'
 
 import {
   createPopulatedStandaloneBuilderContextFixture,
@@ -81,5 +92,84 @@ describe('character detail draft projection', () => {
 
     expect(projected.viewModel.identity.name).toBe('Scout')
     expect(projected.viewModel.speciesTraits.items.length).toBeGreaterThan(0)
+  })
+
+  it('lists Blessed Warrior cantrips under Fighting Style without a fake feat row', () => {
+    const context = createPopulatedStandaloneBuilderContextFixture({
+      catalog: {
+        species: loadSeedSpecies('srd-cc-5.2.1'),
+        classes: loadSeedClasses('srd-cc-5.2.1'),
+        subclasses: [],
+        spells: loadSeedSpells('srd-cc-5.2.1'),
+        equipment: [],
+        skillProficiencies: [],
+        organizations: [],
+        feats: loadSeedFeats('srd-cc-5.2.1'),
+        languages: [],
+      },
+    })
+    const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+    const paladin = catalogIndex.classes.get('srd-cc-5.2.1:paladin')
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: paladin?.id, level: 2 },
+      abilities: {
+        method: 'manual' as const,
+        scores: { str: 15, dex: 12, con: 14, int: 10, wis: 13, cha: 11 },
+      },
+    }
+    const cohort = collectActiveCharacterGrants({
+      draft,
+      catalogIndex,
+      characterClass: paladin,
+      buildContext: context,
+    })
+    const fightingStyleOccurrence = cohort.find(
+      (row) =>
+        row.grant.kind === 'exclusiveGrantChoice' && row.sources[0]?.grantId === 'fighting-style',
+    )
+    expect(fightingStyleOccurrence).toBeDefined()
+
+    const branchConfiguredDraft = {
+      ...draft,
+      featConfigurations: {
+        [fightingStyleOccurrence!.key]: {
+          kind: 'exclusiveBranch' as const,
+          optionId: 'blessed-warrior',
+        },
+      },
+    }
+    const branchResolution = resolveCharacterBuild(branchConfiguredDraft, context)
+    const cantripChoiceSet = resolutionChoiceSets(branchResolution)!.find(
+      (set) => set.choiceType === 'cantrip' && set.id.includes('blessed-warrior'),
+    )
+    expect(cantripChoiceSet).toBeDefined()
+
+    const withCantrips = {
+      ...branchConfiguredDraft,
+      choiceSelections: {
+        [cantripChoiceSet!.id]: cantripChoiceSet!.options
+          .slice(0, cantripChoiceSet!.max)
+          .map((option) => option.id),
+      },
+    }
+    const resolution = resolveCharacterBuild(withCantrips, context)
+    const { viewModel } = projectCharacterDraftDetailSource({
+      draft: withCantrips,
+      context,
+      catalogIndex,
+      resolution,
+      xpProgression: { entries: [] },
+    })
+
+    const fightingStyle = viewModel.classFeatures.items.find(
+      (item) => item.label === 'Fighting Style',
+    )
+    expect(fightingStyle?.detail).toMatch(/Blessed Warrior cantrips:/i)
+    expect(
+      viewModel.feats.items.some(
+        (item) => item.detail === 'blessed-warrior' || item.label === 'Blessed Warrior',
+      ),
+    ).toBe(false)
   })
 })

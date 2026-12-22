@@ -170,7 +170,7 @@ describe('character-sheet-catalog', () => {
       ],
     }
 
-    const [card] = buildCharacterSheetSpellCards(character, catalogIndexWithSpell)
+    const [card] = buildCharacterSheetSpellCards(character, catalogIndexWithSpell, 1)
     expect(card?.status).toBe('resolved')
     expect(toSpellCatalogHeaderModel(card!).footerLabels).toContain('Prepared')
   })

@@ -25,6 +25,8 @@ export type CharacterDetailSource = {
   species?: { id: string; heritageId?: string }
   classes: readonly CharacterDetailSourceClassEntry[]
   abilityScores?: Partial<Record<Ability, number>>
+  abilityScoreBase?: Partial<Record<Ability, number>>
+  abilityScoreBonuses?: Partial<Record<Ability, number>>
   hitPoints?: {
     current?: number
     base?: number

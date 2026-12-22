@@ -23,6 +23,10 @@ import {
   type Spell,
   type EquipmentCatalogScope,
   getCantripLevelLabel,
+  proficiencyBonus,
+  resolveSaveDc,
+  spellAttackBonus,
+  type Ability,
 } from '@rpg/contracts'
 
 import type { CatalogMetadataLine } from '@/features/content'
@@ -84,6 +88,7 @@ export type CharacterSheetEquipmentCardMissing = Extract<
 
 type CharacterSheetSpellCardExtra = {
   prepared: boolean
+  spellcastingFooter?: string
 }
 
 export type CharacterSheetSpellCard = CharacterSheetCatalogCard<
@@ -199,9 +204,34 @@ function buildEquipmentCards(
   return cards
 }
 
+type SpellCardCharacterInput = Pick<Character, 'spells'> & {
+  abilityScores?: Partial<Record<Ability, number>>
+}
+
+function resolveFeatSpellcastingFooter(
+  entry: CharacterSpellEntry,
+  abilityScores: Partial<Record<Ability, number>> | undefined,
+  level: number,
+): string | undefined {
+  if (!entry.castingAbility || !abilityScores) return undefined
+  const score = abilityScores[entry.castingAbility]
+  if (score === undefined) return undefined
+  const prof = proficiencyBonus(level)
+  const dcResult = resolveSaveDc(
+    { kind: 'caster' },
+    { spellcastingAbilityScore: score, proficiencyBonus: prof },
+  )
+  const dc = dcResult?.status === 'resolved' ? dcResult.value : undefined
+  if (dc === undefined) return undefined
+  const attack = spellAttackBonus(score, prof)
+  const attackLabel = attack >= 0 ? `+${attack}` : String(attack)
+  return `DC ${dc} · ${attackLabel} to hit`
+}
+
 function buildSpellCards(
-  character: Pick<Character, 'spells'>,
+  character: SpellCardCharacterInput,
   catalogIndex: CharacterBuildCatalogIndex,
+  level: number,
 ): CharacterSheetSpellCard[] {
   const spellCatalog = createSpellCatalogContext({
     status: 'ready',
@@ -218,6 +248,7 @@ function buildSpellCards(
       displayName,
       referenceId: entry.spellId,
       prepared: characterSpellIsPrepared(entry),
+      spellcastingFooter: resolveFeatSpellcastingFooter(entry, character.abilityScores, level),
       sources,
     }
 
@@ -239,10 +270,11 @@ export function buildCharacterSheetEquipmentCards(
 }
 
 export function buildCharacterSheetSpellCards(
-  character: Pick<Character, 'spells'>,
+  character: SpellCardCharacterInput,
   catalogIndex: CharacterBuildCatalogIndex,
+  level: number,
 ): CharacterSheetSpellCard[] {
-  return buildSpellCards(character, catalogIndex)
+  return buildSpellCards(character, catalogIndex, level)
 }
 
 function mapEquipmentCompactSummaryToMetadataLines(
@@ -303,9 +335,11 @@ function mapSpellCompactSummaryToMetadataLines(spell: Spell): readonly CatalogMe
 }
 
 export function toSpellCatalogHeaderModel(card: CharacterSheetSpellCard): SpellCatalogHeaderModel {
-  const footerLabels = [card.sources[0]?.label, card.prepared ? 'Prepared' : undefined].filter(
-    (label): label is string => Boolean(label),
-  )
+  const footerLabels = [
+    card.sources[0]?.label,
+    card.status === 'resolved' ? card.spellcastingFooter : undefined,
+    card.prepared ? 'Prepared' : undefined,
+  ].filter((label): label is string => Boolean(label))
   const availability = catalogHeaderAvailability(card.status, 'spell')
 
   return {

@@ -65,6 +65,7 @@ export function CharacterDetailAbilitiesRow({
                   ability={abilityId}
                   value={Number.isFinite(displayScore) ? displayScore : null}
                   size="md"
+                  footer={ability.footer}
                 />
               )}
             </div>

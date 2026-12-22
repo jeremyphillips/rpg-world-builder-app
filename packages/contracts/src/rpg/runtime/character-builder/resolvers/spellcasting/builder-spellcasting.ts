@@ -13,6 +13,7 @@ import {
 } from '../../../class-spellcasting/resolve-class-spellcasting'
 import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
+import { resolveConfiguredMagicInitiateCastingAbility } from '../feats/resolve-magic-initiate-casting-ability'
 
 // ---------------------------------------------------------------------------
 // Spellcasting profile — structural facts for the Spells step and choice sources.
@@ -90,19 +91,26 @@ export function resolveFeatSupplementalSpellcastingProfile(
   const characterClass = catalogIndex.classes.get(classId)
   if (!characterClass) return null
 
+  const magicInitiateAbility = resolveConfiguredMagicInitiateCastingAbility(
+    draft,
+    catalogIndex,
+    context,
+  )
   const spellcasting =
     characterClass.spellcasting ??
     ({
       slotProgressionId: `${classId}:feat-supplemental`,
-      ability: 'int' as const,
+      ability: magicInitiateAbility ?? ('int' as const),
     } satisfies Spellcasting)
   const resolved = resolveClassSpellcasting(characterClass, context.spellcastingProgression)
   if (!resolved && characterClass.spellcasting) return null
 
+  const ability = magicInitiateAbility ?? spellcasting.ability
+
   return {
     classId: characterClass.id,
     className: characterClass.name,
-    ability: spellcasting.ability,
+    ability,
     classLevel: draft.class.level,
     spellcasting,
     resolved: resolved ?? {
@@ -145,4 +153,18 @@ export function resolveSpellcastingProfile(
   }
 
   return buildProfile(characterClass, classLevel, context)
+}
+
+/**
+ * Spellcasting profile for the mounted Spells step: class progression when active,
+ * otherwise feat-supplemental structural facts (for example Magic Initiate on a non-caster).
+ */
+export function resolveSpellsStepSpellcastingProfile(
+  draft: CharacterBuilderDraft,
+  context: CharacterBuildContext,
+): BuilderSpellcastingProfile | null {
+  return (
+    resolveSpellcastingProfile(draft, context) ??
+    resolveFeatSupplementalSpellcastingProfile(draft, context)
+  )
 }
