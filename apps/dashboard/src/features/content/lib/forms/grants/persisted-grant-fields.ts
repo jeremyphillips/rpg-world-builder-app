@@ -18,7 +18,6 @@ import {
   TOOL_CATEGORY_ENTRIES,
   WEAPON_CATEGORY_ENTRIES,
   FEAT_CATEGORY_ENTRIES,
-  MAX_CHARACTER_LEVEL,
   MOVEMENT_MODE_ENTRIES,
   MOVEMENT_BONUS_FEET,
   MOVEMENT_SPEED_FEET,
@@ -56,6 +55,7 @@ import {
   SPELL_MINIMUM_REST_OPTIONS,
   SPELL_USE_COUNT_KIND_OPTIONS,
 } from '../mechanics/effects/limited-use/limited-use-form.lib'
+import { effectiveMaxFromCtx } from '../../form-options/content-campaign-rules'
 import type { ContentFormCtx } from '../registry/content-form-registry'
 import { grantFromPersistedFormValue } from './persisted-grant-form-schema'
 import { GrantRowActionsSlot } from './components/form/slots/grant-row-actions.slot'
@@ -721,18 +721,21 @@ function grantRows(ctx: ContentFormCtx): ArrayConfig {
   }
 }
 
-function nextGrantGroupUnlock(groups: GrantGroup[]): { level: number } | undefined {
+function nextGrantGroupUnlock(
+  groups: GrantGroup[],
+  maxLevel: number,
+): { level: number } | undefined {
   if (!groups.some((group) => group.unlock === undefined)) return undefined
   const levels = new Set(groups.map((group) => group.unlock?.level))
-  const level = Array.from({ length: MAX_CHARACTER_LEVEL }, (_, index) => index + 1).find(
+  const level = Array.from({ length: maxLevel }, (_, index) => index + 1).find(
     (candidate) => !levels.has(candidate),
   )
   return level === undefined ? undefined : { level }
 }
 
-function grantGroupMenuItems(rows: unknown[]) {
+function grantGroupMenuItems(rows: unknown[], maxLevel: number) {
   const groups = rows as GrantGroup[]
-  const unlock = nextGrantGroupUnlock(groups)
+  const unlock = nextGrantGroupUnlock(groups, maxLevel)
   const full = !unlock && groups.some((group) => group.unlock === undefined)
   return [
     {
@@ -759,7 +762,8 @@ function grantGroupMenuItems(rows: unknown[]) {
 }
 
 /** Direct controls for the persisted grant-group envelope and its atomic rows. */
-export function persistedGrantGroupField(ctx: ContentFormCtx): ArrayConfig {
+export function persistedGrantGroupField(ctx: ContentFormCtx = {}): ArrayConfig {
+  const maxLevel = effectiveMaxFromCtx(ctx)
   return {
     kind: 'array',
     name: 'grantGroups',
@@ -770,8 +774,8 @@ export function persistedGrantGroupField(ctx: ContentFormCtx): ArrayConfig {
       menu: {
         enableSearch: false,
         groups: [],
-        items: grantGroupMenuItems([]),
-        resolveItems: (_watched, rows) => grantGroupMenuItems(rows),
+        items: grantGroupMenuItems([], maxLevel),
+        resolveItems: (_watched, rows) => grantGroupMenuItems(rows, maxLevel),
       },
     },
     item: {
@@ -797,7 +801,7 @@ export function persistedGrantGroupField(ctx: ContentFormCtx): ArrayConfig {
             name: 'unlock.level',
             label: 'Unlock level',
             min: 1,
-            max: MAX_CHARACTER_LEVEL,
+            max: maxLevel,
           },
         ],
       },

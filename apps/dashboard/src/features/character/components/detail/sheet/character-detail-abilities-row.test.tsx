@@ -48,4 +48,25 @@ describe('CharacterDetailAbilitiesRow', () => {
 
     expect(screen.getAllByRole('button', { name: /Increase/i }).length).toBeGreaterThan(0)
   })
+
+  it('shows PATCH feedback on the affected ability card', () => {
+    render(
+      <CharacterDetailAbilitiesRow
+        abilities={viewModel.abilities}
+        abilityScoreEditor={{
+          abilityScores: makePcCharacter().abilityScores,
+          onCommit: vi.fn(),
+          isAbilityPending: () => false,
+          getCommitError: (ability) =>
+            ability === 'str' ? 'Could not update ability score.' : undefined,
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Could not update ability score.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Strength score' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    )
+  })
 })

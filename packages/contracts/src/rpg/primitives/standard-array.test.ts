@@ -44,6 +44,14 @@ describe('standardArraySchema', () => {
     const result = standardArraySchema.safeParse([15, 14, 13, 12, 10, 0])
     expect(result.success).toBe(false)
   })
+
+  it('rejects scores above the character maximum with one compact range message', () => {
+    const result = standardArraySchema.safeParse([15, 14, 13, 12, 10, 31])
+    expect(result.success).toBe(false)
+    if (result.success) return
+    expect(result.error.issues).toHaveLength(1)
+    expect(formatFieldMessage(result.error.issues[0]?.message ?? '')).toBe('Must be 1–20.')
+  })
 })
 
 describe('abilityScoreOrderSchema', () => {

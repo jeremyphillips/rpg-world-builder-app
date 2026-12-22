@@ -4,7 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 import { FormProvider, useForm } from 'react-hook-form'
 import { describe, expect, it } from 'vitest'
-import { makeResolver } from '@rpg/ui/form'
+import {
+  FieldCommitSchedulerProvider,
+  FormUiProvider,
+  createMemoizedFormEvaluator,
+  makeResolver,
+} from '@rpg/ui/form'
 
 import { GRAPPLER } from '../fixtures'
 import { createFeatFormSchema } from '../lib/feat-form-fields'
@@ -32,6 +37,13 @@ function EditorShell({
   prerequisiteEditor?: PrerequisiteEditorValue
   onReady?: (trigger: () => Promise<boolean>) => void
 }) {
+  const resolverFields = [
+    { type: 'text', name: 'name', label: 'Name', required: true },
+    { type: 'select', name: 'category', label: 'Category', options: [], required: true },
+    ...prerequisiteEditorResolverFields(),
+    { type: 'switch', name: 'repeatableAllowed', label: 'Repeatable' },
+  ] as const
+  const schema = createFeatFormSchema()
   const form = useForm({
     defaultValues: {
       name: 'Test Feat',
@@ -39,13 +51,9 @@ function EditorShell({
       prerequisiteEditor,
       repeatableAllowed: false,
     },
-    resolver: makeResolver(createFeatFormSchema(), [
-      { type: 'text', name: 'name', label: 'Name', required: true },
-      { type: 'select', name: 'category', label: 'Category', options: [], required: true },
-      ...prerequisiteEditorResolverFields(),
-      { type: 'switch', name: 'repeatableAllowed', label: 'Repeatable' },
-    ]),
+    resolver: makeResolver(schema, [...resolverFields]),
   })
+  const evaluateFormProgressive = createMemoizedFormEvaluator(schema, [...resolverFields])
 
   useEffect(() => {
     onReady?.(() => form.trigger())
@@ -53,9 +61,16 @@ function EditorShell({
 
   return (
     <FormProvider {...form}>
-      <FormSectionProvider density="compact">
-        <RequirementEditor name="prerequisiteEditor" />
-      </FormSectionProvider>
+      <FormUiProvider
+        fields={[...resolverFields]}
+        evaluateFormProgressive={evaluateFormProgressive}
+      >
+        <FieldCommitSchedulerProvider>
+          <FormSectionProvider density="compact">
+            <RequirementEditor name="prerequisiteEditor" />
+          </FormSectionProvider>
+        </FieldCommitSchedulerProvider>
+      </FormUiProvider>
     </FormProvider>
   )
 }

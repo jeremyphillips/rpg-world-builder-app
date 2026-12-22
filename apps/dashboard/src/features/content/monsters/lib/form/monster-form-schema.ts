@@ -7,11 +7,14 @@ import {
   monsterBodySchema,
   refineMonsterBody,
   type ContentValidationIntent,
+  type GrantGroups,
   type MonsterBody,
 } from '@rpg/contracts'
 import { z } from 'zod'
 
 import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-registry'
+import { effectiveMaxFromCtx } from '../../../lib/form-options/content-campaign-rules'
+import { refinePersistedGrantGroupUnlockLevels } from '../../../lib/forms/grants/persisted-grant-form-schema'
 import {
   refineMovementAlternativeForm,
   refineMovementRows,
@@ -91,6 +94,18 @@ export function resolveMonsterFormSchema(
           'Resolve stored weapon proficiencies by choosing a weapon proficiency mode.',
           ['weaponProficiencyMode'],
         )
+      }
+      const maxLevel = effectiveMaxFromCtx(ctx)
+      if (Array.isArray(input.traits)) {
+        for (const [index, trait] of input.traits.entries()) {
+          if (!isRecord(trait) || !Array.isArray(trait.grantGroups)) continue
+          refinePersistedGrantGroupUnlockLevels(
+            trait.grantGroups as GrantGroups,
+            refinementCtx,
+            maxLevel,
+            ['traits', index, 'grantGroups'],
+          )
+        }
       }
     })
     .pipe(

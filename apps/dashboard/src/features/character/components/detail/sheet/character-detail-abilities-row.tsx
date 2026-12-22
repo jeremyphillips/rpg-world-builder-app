@@ -1,6 +1,6 @@
 import { ABILITY_SCORE_MIN, CHARACTER_ABILITY_SCORE_MAX, type Ability } from '@rpg/contracts'
 
-import { Panel } from '@rpg/ui'
+import { Panel, Text } from '@rpg/ui'
 
 import { AbilityScoreCard, AbilityScoreNumeric } from '@/components/ability-score'
 
@@ -14,6 +14,7 @@ export type CharacterDetailAbilityScoreEditor = {
   abilityScores: Partial<Record<Ability, number>>
   onCommit: (ability: Ability, score: number) => Promise<void>
   isAbilityPending: (ability: Ability) => boolean
+  getCommitError?: (ability: Ability) => string | undefined
 }
 
 export type CharacterDetailAbilitiesRowProps = {
@@ -34,6 +35,7 @@ export function CharacterDetailAbilitiesRow({
           const editorScore = abilityScoreEditor?.abilityScores[abilityId]
           const displayScore =
             typeof editorScore === 'number' ? editorScore : Number.parseInt(ability.score, 10)
+          const commitError = abilityScoreEditor?.getCommitError?.(abilityId)
 
           return (
             <div key={ability.id} className={characterDetailStatTileCompactWidthClasses}>
@@ -45,6 +47,14 @@ export function CharacterDetailAbilitiesRow({
                   max={CHARACTER_ABILITY_SCORE_MAX}
                   size="md"
                   disabled={abilityScoreEditor.isAbilityPending(abilityId)}
+                  invalid={Boolean(commitError)}
+                  footer={
+                    commitError ? (
+                      <Text variant="caption" className="text-center text-destructive" role="alert">
+                        {commitError}
+                      </Text>
+                    ) : undefined
+                  }
                   onCommit={(value) => {
                     if (value === null) return
                     void abilityScoreEditor.onCommit(abilityId, value)

@@ -183,7 +183,7 @@ export function validateAbilities(
       issues.push(
         validationIssue(
           'ability_score_out_of_range',
-          abilityValidationMessages.characterScoreOutOfRange({
+          abilityValidationMessages.scoreOutOfRange({
             min: ABILITY_SCORE_MIN,
             max: CHARACTER_ABILITY_SCORE_MAX,
           }),

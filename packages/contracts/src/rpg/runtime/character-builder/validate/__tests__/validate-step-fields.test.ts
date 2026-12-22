@@ -114,7 +114,7 @@ describe('validate-step-fields', () => {
     )
 
     expect(outOfRange[0]?.message).toBe(
-      formatFieldMessage(abilityValidationMessages.characterScoreOutOfRange({ min: 1, max: 20 })),
+      formatFieldMessage(abilityValidationMessages.scoreOutOfRange({ min: 1, max: 20 })),
     )
   })
 

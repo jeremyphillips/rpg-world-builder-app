@@ -6,10 +6,11 @@ import {
   defineMessage,
   fieldValidationMessages,
   isGrantGroupsEligible,
+  MAX_CHARACTER_LEVEL,
   type GrantGroups,
 } from '@rpg/contracts'
 
-import { persistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
+import { createPersistedGrantGroupsFormSchema } from '../../lib/forms/grants/persisted-grant-form-schema'
 
 /** Species trait row validation messages (tier 3 form overrides). */
 export const speciesTraitValidationMessages = {
@@ -20,7 +21,10 @@ export const speciesTraitValidationMessages = {
   ),
 }
 
-function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
+function traitRowObjectSchema<Kind extends z.ZodType>(
+  kindSchema: Kind,
+  maxLevel: number = MAX_CHARACTER_LEVEL,
+) {
   return z.object({
     id: z.string().min(1).optional(),
     kind: kindSchema,
@@ -48,7 +52,7 @@ function traitRowObjectSchema<Kind extends z.ZodType>(kindSchema: Kind) {
       })
       .optional(),
     resolution: z.record(z.string(), z.unknown()).optional(),
-    grantGroups: persistedGrantGroupsFormSchema,
+    grantGroups: createPersistedGrantGroupsFormSchema(maxLevel),
   })
 }
 
@@ -83,13 +87,18 @@ export function refinePublishedTraitRow(
   }
 }
 
-export const traitRowDraftFormSchema = traitRowObjectSchema(
-  contentTraitKindSchema.default('custom'),
-).extend({
-  available: z.boolean().default(true),
-})
+export function createTraitRowDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return traitRowObjectSchema(contentTraitKindSchema.default('custom'), maxLevel).extend({
+    available: z.boolean().default(true),
+  })
+}
 
-export const traitRowFormSchema = traitRowDraftFormSchema.superRefine(refinePublishedTraitRow)
+export function createTraitRowFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return createTraitRowDraftFormSchema(maxLevel).superRefine(refinePublishedTraitRow)
+}
+
+export const traitRowDraftFormSchema = createTraitRowDraftFormSchema()
+export const traitRowFormSchema = createTraitRowFormSchema()
 
 const heritageCampaignAccessFormSchema = z.object({
   available: z.boolean().default(true),
@@ -97,8 +106,11 @@ const heritageCampaignAccessFormSchema = z.object({
   participantIds: z.array(z.string()).default([]),
 })
 
-export function heritageOptionRowObjectSchema() {
-  return traitRowObjectSchema(contentTraitKindSchema.exclude(['save']).default('custom')).extend({
+export function heritageOptionRowObjectSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
+  return traitRowObjectSchema(
+    contentTraitKindSchema.exclude(['save']).default('custom'),
+    maxLevel,
+  ).extend({
     campaignAccess: heritageCampaignAccessFormSchema.default(
       heritageCampaignAccessFormSchema.parse({}),
     ),
