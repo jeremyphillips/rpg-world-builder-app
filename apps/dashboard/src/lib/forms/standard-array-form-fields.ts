@@ -39,7 +39,7 @@ export function standardArrayFormFields(options: StandardArrayFormFieldOptions =
       label: `${label} score ${index + 1}`,
       labelVisibility: 'srOnly' as const,
       digits: 2,
-      width: 'auto' as const,
+      width: 'xs' as const,
       required: true,
       min: ABILITY_SCORE_MIN,
       max: CHARACTER_ABILITY_SCORE_MAX,

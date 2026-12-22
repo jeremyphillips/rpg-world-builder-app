@@ -52,6 +52,12 @@ describe('standardArrayFormFields', () => {
         (field) => 'labelVisibility' in field && field.labelVisibility === 'srOnly',
       ),
     ).toBe(true)
+    expect(
+      item.fields.every((field) => {
+        const numberField = expectNumberField(field)
+        return numberField.digits === 2 && numberField.width === 'xs'
+      }),
+    ).toBe(true)
   })
 
   it('projects contract ability score bounds onto each score input', () => {
