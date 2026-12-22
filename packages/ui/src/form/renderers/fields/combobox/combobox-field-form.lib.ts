@@ -11,6 +11,14 @@ import {
 
 export { COMBOBOX_DIMENSION_SELECT_ALL_VALUE }
 
+function resolveComboboxOptionMetadata(
+  option: Pick<FieldOption, 'description' | 'trailing'>,
+): string | undefined {
+  const annotation = option.trailing?.text
+  if (annotation) return annotation
+  return option.description
+}
+
 /** Maps form-layer options to combobox panel options. */
 export function toComboboxFieldOptions(options: FieldOption[]): ComboboxFieldOption[] {
   return options.map(
@@ -21,16 +29,21 @@ export function toComboboxFieldOptions(options: FieldOption[]): ComboboxFieldOpt
       disabledReason,
       search,
       aliases,
+      trailing,
+      trailingScope: _trailingScope,
       ...option
-    }) => ({
-      ...option,
-      ...(disabledReason !== undefined ? { disabledReason } : {}),
-      ...(description !== undefined ? { metadata: description } : {}),
-      ...(classification !== undefined ? { classification } : {}),
-      ...(filterValues !== undefined ? { filterValues } : {}),
-      ...(aliases !== undefined ? { aliases } : {}),
-      ...(search !== undefined ? { search } : {}),
-    }),
+    }) => {
+      const metadata = resolveComboboxOptionMetadata({ description, trailing })
+      return {
+        ...option,
+        ...(disabledReason !== undefined ? { disabledReason } : {}),
+        ...(metadata !== undefined ? { metadata } : {}),
+        ...(classification !== undefined ? { classification } : {}),
+        ...(filterValues !== undefined ? { filterValues } : {}),
+        ...(aliases !== undefined ? { aliases } : {}),
+        ...(search !== undefined ? { search } : {}),
+      }
+    },
   )
 }
 

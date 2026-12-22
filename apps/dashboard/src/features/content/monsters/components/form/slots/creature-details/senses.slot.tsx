@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import { getSenseLabel, nounFromTerm, SENSE_SET_ID, SENSE_TERM, type SenseId } from '@rpg/contracts'
 import { ComboboxField, JoinedPairFieldForm } from '@rpg/ui'
+import { toComboboxFieldOptions } from '@rpg/ui/form'
 
 import { buildLabelDescriptionActiveVocabulary, useVocabularySet } from '@/features/vocabulary'
 
@@ -170,7 +171,7 @@ export function MonsterCreatureDetailsSensesSlot({ ctx }: { ctx: ContentFormCtx 
           id="monster-add-sense"
           label={MONSTER_ADD_SENSE_LABEL}
           labelVisibility="srOnly"
-          options={senseOptionsWithRecommendation}
+          options={toComboboxFieldOptions(senseOptionsWithRecommendation)}
           recommendation={senseRecommendation}
           multiple={false}
           enableSearch={false}

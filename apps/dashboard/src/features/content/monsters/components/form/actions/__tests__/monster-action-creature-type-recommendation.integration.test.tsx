@@ -66,6 +66,8 @@ describe('Monster action creature type recommendations', () => {
     await waitFor(() => {
       expect(screen.getByRole('menu')).toBeInTheDocument()
     })
+    expect(screen.getByRole('menuitem', { name: /Fire Breath/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Back to all options' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
 
     await waitFor(() => {

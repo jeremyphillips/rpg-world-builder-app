@@ -37,6 +37,34 @@ describe('monster creature type recommendations', () => {
     })
   })
 
+  it('decorates combobox-add options with recommendation trailing copy', () => {
+    const choice = resolveMonsterCreatureTypeChoiceRecommendation({
+      ctx,
+      creatureTypeId: 'dragon',
+      field: 'skillRefs',
+    })
+    const { options } = resolveMonsterCreatureTypeComboboxAddRecommendation({
+      options: [
+        {
+          value: 'perception',
+          label: 'Perception',
+          description: 'Wisdom (Perception) check.',
+        },
+        { value: 'stealth', label: 'Stealth', description: 'Make a Dexterity (Stealth) check.' },
+      ],
+      selectedIds: [],
+      choice,
+      configuredIds: ['perception', 'stealth'],
+      creatureTypeLabel: 'Dragon',
+      onAdd: () => undefined,
+    })
+
+    expect(options.find((option) => option.value === 'perception')?.trailing).toEqual({
+      text: 'Recommended for Dragon',
+      variant: 'quiet',
+    })
+  })
+
   it('uses inline single-add layout for one configured skill', () => {
     const onAdd = vi.fn()
     const choice = {

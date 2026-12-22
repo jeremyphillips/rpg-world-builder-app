@@ -123,8 +123,13 @@ function showRestoreForArray(
   current: readonly string[],
   seed: readonly string[] | undefined,
   isSystemEntry: boolean,
+  seedDefaultsLoading: boolean,
 ): boolean {
-  if (!isSystemEntry || !seed) return false
+  if (!isSystemEntry) return false
+  if (seedDefaultsLoading) {
+    return current.length > 0
+  }
+  if (!seed) return false
   return !setsEqual(current, seed)
 }
 
@@ -228,6 +233,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
           rec.alignments,
           seed?.monsterRecommendations.alignments,
           ctx.isSystemEntry,
+          ctx.seedDefaultsLoading,
         ),
         restoreDisabled: alignmentRestore.disabled,
       }),
@@ -256,6 +262,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
           rec.sizeIds,
           seed?.monsterRecommendations.sizeIds,
           ctx.isSystemEntry,
+          ctx.seedDefaultsLoading,
         ),
         restoreDisabled: sizeRestore.disabled,
         showRetry: ctx.sizeError,
@@ -290,6 +297,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
           rec.senseIds,
           seed?.monsterRecommendations.senseIds,
           ctx.isSystemEntry,
+          ctx.seedDefaultsLoading,
         ),
         restoreDisabled: senseRestore.disabled,
         showRetry: ctx.senseError,
@@ -325,6 +333,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
           rec.skillRefs,
           seed?.monsterRecommendations.skillRefs,
           ctx.isSystemEntry,
+          ctx.seedDefaultsLoading,
         ),
         restoreDisabled: skillRestore.disabled,
         showRetry: ctx.skillError,
@@ -348,6 +357,7 @@ export function buildCreatureTypeMonsterRecommendationFields(
           ctx.currentValues.languageAffinities,
           seed?.languageAffinities,
           ctx.isSystemEntry,
+          ctx.seedDefaultsLoading,
         ),
         restoreDisabled: languageRestore.disabled,
         showRetry: ctx.seedDefaultsError,
@@ -367,8 +377,10 @@ export function buildCreatureTypeMonsterRecommendationFields(
         showClear: rec.breathWeaponRecommended,
         showRestore:
           ctx.isSystemEntry &&
-          seed != null &&
-          rec.breathWeaponRecommended !== seed.monsterRecommendations.breathWeaponRecommended,
+          (ctx.seedDefaultsLoading
+            ? rec.breathWeaponRecommended
+            : seed != null &&
+              rec.breathWeaponRecommended !== seed.monsterRecommendations.breathWeaponRecommended),
         restoreDisabled: breathRestoreDisabled,
         showRetry: ctx.seedDefaultsError,
         onRetry: ctx.retrySeedDefaults,

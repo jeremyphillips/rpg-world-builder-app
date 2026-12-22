@@ -382,9 +382,7 @@ describe('VocabularyEntrySheet creature type recommendations', () => {
     const { rerender } = renderWithProviders(<VocabularyEntrySheet {...sheetProps} />)
 
     expect(screen.getByRole('dialog', { name: 'Edit Dragon' })).toBeInTheDocument()
-    expect(
-      screen.queryByRole('button', { name: 'Restore defaults for senses' }),
-    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore defaults for senses' })).toBeDisabled()
 
     mockRulesetLookup = resolvedRulesetLookup
     rerender(<VocabularyEntrySheet {...sheetProps} />)
@@ -485,6 +483,143 @@ describe('VocabularyEntrySheet creature type recommendations', () => {
     expect(result).toMatchObject({
       kind: 'patch',
       patch: { monsterRecommendations: { senseIds: [] } },
+    })
+  })
+
+  it('shows try again with an accessible name when sense options fail to load', async () => {
+    const user = userEvent.setup()
+    const refetchSenses = vi.fn()
+    mockCreatureTypeVocabularyQueries()
+    useSenseVocabularyMock.mockReturnValue({
+      vocabulary: undefined,
+      isPending: false,
+      isError: true,
+      refetch: refetchSenses,
+    } as ReturnType<typeof useSenseVocabulary>)
+
+    renderWithProviders(
+      <VocabularyEntrySheet
+        open
+        onOpenChange={vi.fn()}
+        mode="edit"
+        campaignId="camp_1"
+        setId="creature-types"
+        createHeadline="New creature type"
+        entry={dragonEntry}
+        isPending={false}
+        onResult={vi.fn()}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Try loading senses again' })).toBeInTheDocument()
+    })
+    await user.click(screen.getByRole('button', { name: 'Try loading senses again' }))
+    expect(refetchSenses).toHaveBeenCalled()
+  })
+
+  it('disables restore defaults while seed defaults are loading', async () => {
+    mockRulesetLookup = { status: 'unresolved', reason: 'loading' }
+    mockCreatureTypeVocabularyQueries()
+
+    renderWithProviders(
+      <VocabularyEntrySheet
+        open
+        onOpenChange={vi.fn()}
+        mode="edit"
+        campaignId="camp_1"
+        setId="creature-types"
+        createHeadline="New creature type"
+        entry={{
+          ...dragonEntry,
+          monsterRecommendations: {
+            ...dragonEntry.monsterRecommendations,
+            senseIds: ['darkvision'],
+          },
+        }}
+        isPending={false}
+        onResult={vi.fn()}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole('button', { name: 'Restore defaults for senses' }),
+      ).toBeInTheDocument()
+    })
+    expect(screen.getByRole('button', { name: 'Restore defaults for senses' })).toBeDisabled()
+  })
+
+  it('submits create with all six monster recommendation fields populated', async () => {
+    const user = userEvent.setup()
+    const onResult = vi.fn().mockResolvedValue(undefined)
+    mockCreatureTypeVocabularyQueries()
+
+    renderWithProviders(
+      <VocabularyEntrySheet
+        open
+        onOpenChange={vi.fn()}
+        mode="create"
+        campaignId="camp_1"
+        setId="creature-types"
+        createHeadline="New creature type"
+        isPending={false}
+        onResult={onResult}
+      />,
+    )
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Lurker')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Lawful Good' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Medium' }))
+
+    await user.click(screen.getByRole('combobox', { name: 'Senses' }))
+    await user.click(await screen.findByRole('option', { name: 'Darkvision' }))
+
+    await user.click(screen.getByRole('combobox', { name: 'Skills' }))
+    await user.click(await screen.findByRole('option', { name: 'Perception' }))
+
+    await user.click(screen.getByRole('combobox', { name: 'Languages' }))
+    await user.click(await screen.findByRole('option', { name: 'Common' }))
+
+    await user.click(screen.getByRole('checkbox', { name: 'Breath Weapon' }))
+
+    await user.click(screen.getByRole('button', { name: 'Create' }))
+
+    await waitFor(() => expect(onResult).toHaveBeenCalled())
+    expect(onResult.mock.calls[0]?.[0]).toMatchObject({
+      kind: 'create',
+      values: {
+        label: 'Lurker',
+        languageAffinities: ['common'],
+        monsterRecommendations: {
+          alignments: ['lg'],
+          sizeIds: ['medium'],
+          senseIds: ['darkvision'],
+          skillRefs: ['perception'],
+          actionFamilies: [{ definitionId: 'save', familyId: 'breath-weapon' }],
+        },
+      },
+    })
+  })
+
+  it('uses compact presentation density in the creature-type drawer', async () => {
+    mockCreatureTypeVocabularyQueries()
+    renderWithProviders(
+      <VocabularyEntrySheet
+        open
+        onOpenChange={vi.fn()}
+        mode="create"
+        campaignId="camp_1"
+        setId="creature-types"
+        createHeadline="New creature type"
+        isPending={false}
+        onResult={vi.fn()}
+      />,
+    )
+
+    await waitFor(() => {
+      expect(document.querySelector('[data-field-presentation-size="sm"]')).toBeInTheDocument()
     })
   })
 
