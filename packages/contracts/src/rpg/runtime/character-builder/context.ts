@@ -60,6 +60,7 @@ export type CharacterBuildCatalogIndex = {
   skillProficiencies: ReadonlyMap<string, SkillProficiency>
   organizations: ReadonlyMap<string, Organization>
   featsBySlug: ReadonlyMap<string, Feat>
+  featsById: ReadonlyMap<string, Feat>
   languages: readonly CharacterBuildLanguageOption[]
 }
 
@@ -88,6 +89,7 @@ export function indexCharacterBuildCatalog(
     skillProficiencies: byId(catalog.skillProficiencies),
     organizations: byId(catalog.organizations),
     featsBySlug: bySlug(catalog.feats),
+    featsById: byId(catalog.feats),
     languages: catalog.languages,
   }
 }

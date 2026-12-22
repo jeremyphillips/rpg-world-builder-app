@@ -1,119 +1,167 @@
 import type { CharacterClass } from '../../../../content/classes/class'
-import { resolveTraitDisplayName } from '../../../../content/naming/resolve-trait-display-name'
-import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
-import type { ChoiceSet, ChoiceSourceType, ChoiceSetOwnerKind } from '../../choice-set'
-import type { CharacterBuildCatalogIndex } from '../../context'
+import type { ChoiceSet } from '../../choice-set'
+import type {
+  ExclusiveGrantOption,
+  ExclusiveGrantSpellPickOption,
+} from '../../../../content/lib/grants'
+import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
+import { buildChoiceSetId } from '../../choice-set'
+import type { Spell } from '../../../../content/spell'
+import { sortFeatGrantOccurrences } from '../feats/feat-grant-eligibility'
 import {
   collectActiveCharacterGrants,
   type ActiveGrantOccurrence,
   type ActiveBuilderGrantContext,
 } from './collect-active-character-grants'
-import { contentGrantToChoiceSets, type GrantChoiceSetContext } from './grant-choice-sets'
+import { contentGrantToChoiceSets, type GrantChoiceSetBuildContext } from './grant-choice-sets'
+import {
+  choiceSetContextForActiveOccurrence,
+  slotForActiveGrantOccurrence,
+} from './active-grant-choice-set-context'
+export { choiceSetContextForActiveOccurrence } from './active-grant-choice-set-context'
 
-function sourceTypeForOccurrence(occurrence: ActiveGrantOccurrence): ChoiceSourceType {
-  const kind = occurrence.sources[0]?.kind
-  if (kind === 'classFeature' || kind === 'subclassFeature') return 'class'
-  if (kind === 'heritageOption' || kind === 'speciesTrait') return 'species'
-  return 'species'
+export type ActiveGrantChoiceSetOptions = {
+  draft: CharacterBuilderDraft
+  characterClass?: CharacterClass
+  buildContext?: CharacterBuildContext
 }
 
-function slotForOccurrence(occurrence: ActiveGrantOccurrence): string {
-  const source = occurrence.sources[0]
-  if (!source) return `occ:${occurrence.key}`
-
-  if (source.kind === 'classFeature' || source.kind === 'subclassFeature') {
-    return `feature:${source.grantId}:grant:${occurrence.grant.id}`
-  }
-
-  if (source.kind === 'heritageOption') {
-    return `trait:heritage:${source.grantId}:grant:${occurrence.grant.id}`
-  }
-
-  return `trait:${source.grantId}:grant:${occurrence.grant.id}`
+function exclusiveOptionLabel(option: ExclusiveGrantOption): string {
+  if (option.kind === 'featChoice') return 'Fighting Style feat'
+  return 'Alternate cantrips'
 }
 
-function provenanceForOccurrence(
+function spellListClassSlug(
+  option: ExclusiveGrantSpellPickOption,
+  characterClass: CharacterClass | undefined,
+): string | undefined {
+  if (option.list.kind === 'owningClassSpellList') return characterClass?.slug
+  return option.list.classSlug
+}
+
+function spellPickOptions(
+  option: ExclusiveGrantSpellPickOption,
+  catalogIndex: CharacterBuildCatalogIndex,
+  characterClass: CharacterClass | undefined,
+): ChoiceSet['options'] {
+  const classSlug = spellListClassSlug(option, characterClass)
+  if (!classSlug) return []
+
+  return [...catalogIndex.spells.values()]
+    .filter(
+      (spell: Spell) => spell.classIds.includes(classSlug) && spell.level === option.spellLevel,
+    )
+    .sort((left, right) => left.name.localeCompare(right.name))
+    .map((spell) => ({ id: spell.id, label: spell.name }))
+}
+
+function resolveExclusiveGrantChoiceSets(
   occurrence: ActiveGrantOccurrence,
   catalogIndex: CharacterBuildCatalogIndex,
-): GrantChoiceSetContext['provenance'] {
-  const source = occurrence.sources[0]
-  if (!source) return undefined
+  options: ActiveGrantChoiceSetOptions,
+  buildBase: Omit<GrantChoiceSetBuildContext, 'occurrence'>,
+): ChoiceSet[] {
+  const grant = occurrence.grant
+  if (grant.kind !== 'exclusiveGrantChoice') return []
 
-  if (source.kind === 'classFeature' && source.grantId && source.sourceId) {
-    const characterClass = catalogIndex.classes.get(source.sourceId)
-    const feature = characterClass?.features.find((row) => row.id === source.grantId)
-    return {
-      ownerKind: 'class',
-      ownerLabel: characterClass?.name ?? source.sourceId,
-      featureLabel: feature?.name ?? source.grantId,
-    }
+  const branchConfiguration = options.draft.featConfigurations?.[occurrence.key]
+  const selectedOptionId =
+    branchConfiguration?.kind === 'exclusiveBranch' ? branchConfiguration.optionId : undefined
+
+  if (!selectedOptionId) {
+    const ctx = choiceSetContextForActiveOccurrence(occurrence, catalogIndex)
+    return [
+      {
+        id: buildChoiceSetId(ctx.sourceType, ctx.sourceId, ctx.slot),
+        sourceType: ctx.sourceType,
+        sourceId: ctx.sourceId,
+        choiceType: 'feat',
+        min: 1,
+        max: 1,
+        options: grant.options.map((option) => ({
+          id: option.id,
+          label: exclusiveOptionLabel(option),
+        })),
+        required: false,
+        provenance: ctx.provenance,
+        label: 'Choose branch',
+      },
+    ]
   }
 
-  if (source.kind === 'subclassFeature' && source.grantId && source.sourceId) {
-    const subclass = catalogIndex.subclasses.get(source.sourceId)
-    const feature = subclass?.features.find((row) => row.id === source.grantId)
-    return {
-      ownerKind: 'subclass',
-      ownerLabel: subclass?.name ?? source.sourceId,
-      featureLabel: feature?.name ?? source.grantId,
-    }
+  const selected = grant.options.find((option) => option.id === selectedOptionId)
+  if (!selected) return []
+
+  const branchSlot = `${slotForActiveGrantOccurrence(occurrence)}:option:${selected.id}`
+  const branchCtx = choiceSetContextForActiveOccurrence(occurrence, catalogIndex, branchSlot)
+
+  if (selected.kind === 'featChoice') {
+    return contentGrantToChoiceSets(selected, branchCtx, catalogIndex, {
+      ...buildBase,
+      occurrence,
+    })
   }
 
-  if (!source.sourceId) return undefined
-
-  const species = catalogIndex.species.get(source.sourceId)
-  if (source.kind === 'heritageOption' && source.grantId) {
-    const option = species?.heritage?.options.find((row) => row.id === source.grantId)
-    const traitName = option
-      ? resolvedDisplayNameName(resolveTraitDisplayName(option))
-      : source.grantId
-    return {
-      ownerKind: 'heritage' satisfies ChoiceSetOwnerKind,
-      ownerLabel: traitName,
-      featureLabel: traitName,
-    }
-  }
-
-  const trait = source.grantId
-    ? species?.traits.find((row) => row.id === source.grantId)
-    : undefined
-  return {
-    ownerKind: 'species',
-    ownerLabel: species?.name ?? source.sourceId,
-    featureLabel: trait ? resolvedDisplayNameName(resolveTraitDisplayName(trait)) : source.grantId,
-  }
-}
-
-export function choiceSetContextForActiveOccurrence(
-  occurrence: ActiveGrantOccurrence,
-  catalogIndex: CharacterBuildCatalogIndex,
-): GrantChoiceSetContext {
-  const source = occurrence.sources[0]
-  return {
-    sourceType: sourceTypeForOccurrence(occurrence),
-    sourceId: source?.sourceId ?? 'unknown',
-    slot: slotForOccurrence(occurrence),
-    provenance: provenanceForOccurrence(occurrence, catalogIndex),
-  }
+  const spellOptions = spellPickOptions(selected, catalogIndex, options.characterClass)
+  return [
+    {
+      id: buildChoiceSetId(branchCtx.sourceType, branchCtx.sourceId, branchCtx.slot),
+      sourceType: branchCtx.sourceType,
+      sourceId: branchCtx.sourceId,
+      choiceType: 'cantrip',
+      min: selected.choose,
+      max: selected.choose,
+      options: spellOptions,
+      required: false,
+      provenance: branchCtx.provenance,
+      label: 'Choose cantrips',
+    },
+  ]
 }
 
 /** Derives grant ChoiceSets from the active cohort (choices, preview, validation). */
 export function resolveChoiceSetsFromActiveCohort(
   cohort: readonly ActiveGrantOccurrence[],
   catalogIndex: CharacterBuildCatalogIndex,
+  options?: ActiveGrantChoiceSetOptions,
 ): ChoiceSet[] {
-  return cohort.flatMap((occurrence) =>
-    contentGrantToChoiceSets(
+  const featOccurrences = cohort.filter(
+    (row) => row.grant.kind === 'featChoice' || row.grant.kind === 'exclusiveGrantChoice',
+  )
+  const orderedFeatOccurrences = sortFeatGrantOccurrences(featOccurrences, catalogIndex)
+
+  const buildBase = options
+    ? {
+        draft: options.draft,
+        orderedFeatOccurrences,
+        characterClass: options.characterClass,
+        buildContext: options.buildContext,
+      }
+    : undefined
+
+  return cohort.flatMap((occurrence) => {
+    if (occurrence.grant.kind === 'exclusiveGrantChoice') {
+      if (!options || !buildBase) return []
+      return resolveExclusiveGrantChoiceSets(occurrence, catalogIndex, options, buildBase)
+    }
+
+    return contentGrantToChoiceSets(
       occurrence.grant,
       choiceSetContextForActiveOccurrence(occurrence, catalogIndex),
       catalogIndex,
-    ),
-  )
+      buildBase ? { ...buildBase, occurrence } : undefined,
+    )
+  })
 }
 
 export function resolveActiveGrantChoiceSets(input: ActiveBuilderGrantContext): ChoiceSet[] {
-  return resolveChoiceSetsFromActiveCohort(collectActiveCharacterGrants(input), input.catalogIndex)
+  const cohort = collectActiveCharacterGrants(input)
+  return resolveChoiceSetsFromActiveCohort(cohort, input.catalogIndex, {
+    draft: input.draft,
+    characterClass: input.characterClass,
+    buildContext: input.buildContext,
+  })
 }
 
 export function resolveActiveGrantChoiceSetsForDraft(

@@ -113,7 +113,11 @@ describe('contentGrantToChoiceSets — proficiency pools', () => {
 })
 
 describe('contentGrantToChoiceSets — featChoice', () => {
-  const alert = { slug: 'alert', name: 'Alert' } as Feat
+  const alert = {
+    id: 'srd-cc-5.2.1:alert',
+    slug: 'alert',
+    name: 'Alert',
+  } as Feat
   const catalogIndex = indexCharacterBuildCatalog({
     ...builderTestCatalog,
     feats: [alert],
@@ -140,7 +144,7 @@ describe('contentGrantToChoiceSets — featChoice', () => {
       choiceType: 'feat',
       min: 1,
       max: 1,
-      options: [{ id: 'alert', label: 'Alert' }],
+      options: [{ id: 'srd-cc-5.2.1:alert', label: 'Alert' }],
     })
   })
 })

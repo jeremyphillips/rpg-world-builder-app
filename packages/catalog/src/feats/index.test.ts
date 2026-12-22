@@ -47,6 +47,16 @@ describe('SRD 5.2.1 feat seed', () => {
     ])
   })
 
+  it('stores structured creation metadata on builder-active feats', () => {
+    expect(featBySlug('skilled').creation).toEqual({ kind: 'skilled', proficiencyChoices: 3 })
+    expect(featBySlug('magic-initiate').repeatable.constraint).toEqual({
+      kind: 'distinctSpellList',
+    })
+    expect(featBySlug('grappler').creation?.kind).toBe('grappler')
+    expect(featBySlug('ability-score-improvement').creation?.kind).toBe('abilityScoreImprovement')
+    expect(featBySlug('boon-of-spell-recall').creation?.kind).toBe('epicBoon')
+  })
+
   describe('prerequisite trees', () => {
     it('omits prerequisites on origin feats without requirements', () => {
       for (const slug of ['alert', 'magic-initiate', 'savage-attacker', 'skilled']) {
@@ -68,9 +78,12 @@ describe('SRD 5.2.1 feat seed', () => {
       )
     })
 
-    it('omits prerequisites on fighting-style feats (eligibility from featChoice grants)', () => {
+    it('requires the Fighting Style feature on fighting-style feats', () => {
       for (const slug of ['archery', 'defense', 'great-weapon-fighting', 'two-weapon-fighting']) {
-        expect(featBySlug(slug).prerequisite).toBeUndefined()
+        expect(featBySlug(slug).prerequisite).toEqual({
+          kind: 'feature',
+          featureId: 'fighting-style',
+        })
       }
     })
 

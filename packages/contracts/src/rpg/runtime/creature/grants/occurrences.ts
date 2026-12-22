@@ -1,5 +1,11 @@
 import { isBodyRowAvailable } from '../../../content/lib/campaign-access/body-row-availability'
-import type { ContentGrant } from '../../../content/lib/grants'
+import {
+  isClassFeatureKind,
+  type ClassBodyFeature,
+  type ClassFeature,
+} from '../../../content/classes/class'
+import { resolveClassFeatureGrantGroups } from '../../../content/classes/features/resolve-class-feature-grant-groups'
+import type { ContentGrant, GrantGroup, GrantUnlock } from '../../../content/lib/grants'
 import { resolveGrantGroupsFromContent } from '../../../content/lib/grants'
 import {
   readCreatureTraitTemplateConfig,
@@ -26,6 +32,7 @@ export type GrantOccurrenceIdentity = {
   ownerId: string
   assignmentId: string
   grantRowId: string
+  pickIndex?: number
 }
 
 export type GrantOccurrenceKey = string & { readonly __brand: 'GrantOccurrenceKey' }
@@ -33,19 +40,48 @@ export type GrantOccurrenceKey = string & { readonly __brand: 'GrantOccurrenceKe
 const OCCURRENCE_KEY_SEP = '\u001f'
 
 export function serializeGrantOccurrenceKey(identity: GrantOccurrenceIdentity): GrantOccurrenceKey {
-  const raw = [identity.host, identity.ownerId, identity.assignmentId, identity.grantRowId].join(
-    OCCURRENCE_KEY_SEP,
-  )
+  const segments = [identity.host, identity.ownerId, identity.assignmentId, identity.grantRowId]
+  if (identity.pickIndex !== undefined) {
+    segments.push(String(identity.pickIndex))
+  }
+  const raw = segments.join(OCCURRENCE_KEY_SEP)
   return raw as GrantOccurrenceKey
 }
 
+export function serializeGrantOccurrencePickKey(
+  identity: GrantOccurrenceIdentity,
+  pickIndex?: number,
+): string {
+  return serializeGrantOccurrenceKey(
+    pickIndex !== undefined ? { ...identity, pickIndex } : identity,
+  )
+}
+
+function resolveGrantGroupsForTrait(
+  trait: CreatureTraitRow,
+  parentUnlock?: GrantUnlock,
+): GrantGroup[] {
+  if (isClassFeatureKind(trait.kind)) {
+    return resolveClassFeatureGrantGroups(trait as ClassFeature | ClassBodyFeature).map(
+      (group) => ({
+        ...group,
+        grants: [...group.grants],
+      }),
+    )
+  }
+  return resolveGrantGroupsFromContent(trait, parentUnlock)
+}
+
 export function parseGrantOccurrenceKey(key: GrantOccurrenceKey): GrantOccurrenceIdentity {
-  const [host, ownerId, assignmentId, grantRowId] = key.split(OCCURRENCE_KEY_SEP)
+  const [host, ownerId, assignmentId, grantRowId, pickIndexRaw] = key.split(OCCURRENCE_KEY_SEP)
+  const pickIndex =
+    pickIndexRaw !== undefined && pickIndexRaw.length > 0 ? Number(pickIndexRaw) : undefined
   return {
     host: host as GrantOccurrenceHost,
     ownerId: ownerId ?? '',
     assignmentId: assignmentId ?? '',
     grantRowId: grantRowId ?? '',
+    ...(pickIndex !== undefined && Number.isInteger(pickIndex) ? { pickIndex } : {}),
   }
 }
 
@@ -79,6 +115,11 @@ export type GrantExpansionAssignment<TSource> = {
 export type GrantExpansionFilter = {
   /** When set, drop occurrences whose unlock level exceeds this character level. */
   characterLevel?: number
+  /**
+   * When set, species and heritage traits use this level cap instead of
+   * `characterLevel` (level 0 builds that retain species traits).
+   */
+  speciesTraitsMaxCharacterLevel?: number
   /** When true (default), skip trait rows marked unavailable. */
   respectRowAvailability?: boolean
 }
@@ -128,7 +169,7 @@ function grantsFromTrait<TSource>(
     })
   }
 
-  return resolveGrantGroupsFromContent(trait).flatMap((group) => {
+  return resolveGrantGroupsForTrait(trait).flatMap((group) => {
     const unlockLevel = group.unlock?.level ?? parentLevel
     return group.grants.map((grant) => {
       const identity: GrantOccurrenceIdentity = {
@@ -159,7 +200,12 @@ export function expandGrantOccurrences<TSource>(
     if (respectAvailability && !isBodyRowAvailable(assignment.trait)) continue
 
     for (const pending of grantsFromTrait(assignment)) {
-      if (filter.characterLevel !== undefined && pending.unlock.level > filter.characterLevel) {
+      const levelCap =
+        (assignment.host === 'speciesTrait' || assignment.host === 'heritageOption') &&
+        filter.speciesTraitsMaxCharacterLevel !== undefined
+          ? filter.speciesTraitsMaxCharacterLevel
+          : filter.characterLevel
+      if (levelCap !== undefined && pending.unlock.level > levelCap) {
         continue
       }
       const key = serializeGrantOccurrenceKey(pending.identity)

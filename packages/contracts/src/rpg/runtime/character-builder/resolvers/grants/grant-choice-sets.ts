@@ -22,7 +22,15 @@ import type {
   ChoiceType,
 } from '../../choice-set'
 import { buildChoiceSetId } from '../../choice-set'
-import type { CharacterBuildCatalogIndex } from '../../context'
+import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
+import type { CharacterBuilderDraft } from '../../draft/draft'
+import type { CharacterClass } from '../../../../content/classes/class'
+import {
+  buildEligibleFeatChoiceOptions,
+  resolveFeatContentId,
+  type FeatChoiceEligibilityInput,
+} from '../feats/feat-grant-eligibility'
+import type { ActiveGrantOccurrence } from './collect-active-character-grants'
 
 export type GrantChoiceSetContext = {
   sourceType: ChoiceSourceType
@@ -100,16 +108,37 @@ function equipmentPoolOptions(
   return [{ id: pool.source, label: formatEquipmentPoolLabel(pool) }]
 }
 
+export type GrantChoiceSetBuildContext = {
+  draft: CharacterBuilderDraft
+  occurrence: ActiveGrantOccurrence
+  orderedFeatOccurrences: readonly ActiveGrantOccurrence[]
+  characterClass?: CharacterClass
+  buildContext?: CharacterBuildContext
+}
+
 function featChoiceSet(
   grant: Extract<ContentGrant, { kind: 'featChoice' }>,
   ctx: GrantChoiceSetContext,
   catalogIndex: CharacterBuildCatalogIndex,
+  build?: GrantChoiceSetBuildContext,
 ): ChoiceSet {
-  const options = (grant.recommendedFeatIds ?? []).flatMap((slug) => {
-    const feat = catalogIndex.featsBySlug.get(slug)
-    if (!feat?.name) return []
-    return [{ id: slug, label: feat.name }]
-  })
+  const options = build
+    ? buildEligibleFeatChoiceOptions({
+        draft: build.draft,
+        catalogIndex,
+        occurrence: build.occurrence,
+        grant,
+        characterClass: build.characterClass,
+        buildContext: build.buildContext,
+        orderedFeatOccurrences: build.orderedFeatOccurrences,
+      } satisfies FeatChoiceEligibilityInput)
+    : (grant.recommendedFeatIds ?? []).flatMap((slug) => {
+        const id = resolveFeatContentId(slug, catalogIndex)
+        if (!id) return []
+        const feat = catalogIndex.featsById.get(id)
+        if (!feat?.name) return []
+        return [{ id, label: feat.name }]
+      })
   const categoryLabel = getFeatCategoryLabel(grant.category)
 
   return buildGrantChoiceSet(
@@ -290,6 +319,7 @@ type GrantChoiceSetConverter<K extends ContentGrant['kind']> = (
   grant: Extract<ContentGrant, { kind: K }>,
   ctx: GrantChoiceSetContext,
   catalogIndex: CharacterBuildCatalogIndex,
+  build?: GrantChoiceSetBuildContext,
 ) => ChoiceSet[]
 
 /** Every persisted grant kind declares how it participates in builder choices. */
@@ -307,7 +337,8 @@ const GRANT_CHOICE_SET_CONVERTERS: GrantChoiceSetConverters = {
   spells: null,
   rollAdjustment: null,
   saveOutcomeOverride: null,
-  featChoice: (grant, ctx, catalogIndex) => [featChoiceSet(grant, ctx, catalogIndex)],
+  exclusiveGrantChoice: null,
+  featChoice: (grant, ctx, catalogIndex, build) => [featChoiceSet(grant, ctx, catalogIndex, build)],
   languageChoice: (grant, ctx, catalogIndex) => [languageChoiceSet(grant, ctx, catalogIndex)],
   skillProficiency: (grant, ctx, catalogIndex) =>
     toChoiceSets(skillProficiencyChoiceSet(grant, ctx, catalogIndex)),
@@ -326,9 +357,10 @@ export function contentGrantToChoiceSets(
   grant: ContentGrant,
   ctx: GrantChoiceSetContext,
   catalogIndex: CharacterBuildCatalogIndex,
+  build?: GrantChoiceSetBuildContext,
 ): ChoiceSet[] {
   const converter = GRANT_CHOICE_SET_CONVERTERS[grant.kind] as GrantChoiceSetConverter<
     typeof grant.kind
   > | null
-  return converter ? converter(grant, ctx, catalogIndex) : []
+  return converter ? converter(grant, ctx, catalogIndex, build) : []
 }

@@ -15,6 +15,7 @@ import { characterRelationshipDraftEdgesSchema } from '../../character-relations
 import { contentMediaSchema } from '../../../primitives/media/content-media'
 import { npcTemplateIdSchema } from '../../../vocab/npc/npc-template'
 import { classPackageChoiceSchema } from '../equipment/starting/class-package-choice'
+import { featPickConfigurationSchema } from './feat-pick-configuration'
 
 // ---------------------------------------------------------------------------
 // CharacterBuilderDraft — the temporary workflow object. Allowed to represent
@@ -53,11 +54,7 @@ export type CharacterBuilderDraftClass = z.infer<typeof characterBuilderDraftCla
 
 export const characterBuilderDraftAbilitiesSchema = z.object({
   method: abilityGenerationMethodSchema.optional(),
-  /**
-   * Final scores per ability, however generated. When method is
-   * 'standard-array', finalSubmit validation enforces the exact multiset.
-   * Bounds are validation-phase concerns — partial typing must not drop drafts.
-   */
+  /** Base ability assignment before feat increases are applied at evaluation time. */
   scores: z.partialRecord(abilitySchema, z.number().int()).optional(),
 })
 
@@ -185,6 +182,11 @@ export const characterBuilderDraftSchema = z.object({
    */
   choiceSelections: z.record(z.string(), z.array(z.string().min(1))),
   /**
+   * Local feat pick configuration keyed by grant occurrence pick key
+   * (see grant occurrence serialization).
+   */
+  featConfigurations: z.record(z.string(), featPickConfigurationSchema).optional(),
+  /**
    * Selected NPC role. Absent means no template was chosen.
    * The Commoner resolver fallback never writes this field.
    */
@@ -214,7 +216,7 @@ export function createEmptyCharacterBuilderDraft(): CharacterBuilderDraft {
 // rehydration drops mismatched or unparseable state instead of migrating.
 // ---------------------------------------------------------------------------
 
-export const CHARACTER_BUILDER_DRAFT_VERSION = 9
+export const CHARACTER_BUILDER_DRAFT_VERSION = 10
 
 export const persistedCharacterBuilderStateSchema = z.object({
   version: z.literal(CHARACTER_BUILDER_DRAFT_VERSION),

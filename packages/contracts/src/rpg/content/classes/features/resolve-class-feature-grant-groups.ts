@@ -25,7 +25,7 @@ export function resolveClassFeatureGrantGroups(
     case 'custom':
       return feature.grantGroups ?? []
     case 'asi':
-      return [DEFAULT_ASI_FEAT_CHOICE_GROUP]
+      return [{ grants: [...DEFAULT_ASI_FEAT_CHOICE_GROUP.grants] }]
     case 'spellcasting':
     case 'subclass-choice':
       return []

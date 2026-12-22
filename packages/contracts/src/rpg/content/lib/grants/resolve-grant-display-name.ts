@@ -20,6 +20,7 @@ const PUBLISHED_GRANT_LABELS = {
   armorTraining: () => 'Grant',
   languageChoice: () => 'Grant',
   featChoice: () => 'Grant',
+  exclusiveGrantChoice: () => 'Grant',
   equipment: () => 'Grant',
   spells: () => 'Grant',
   rollAdjustment: () => 'Grant',

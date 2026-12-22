@@ -14,6 +14,7 @@ const emptyCatalogIndex = {
   skillProficiencies: new Map(),
   organizations: new Map(),
   featsBySlug: new Map(),
+  featsById: new Map(),
   languages: [],
 } satisfies CharacterBuildCatalogIndex
 
