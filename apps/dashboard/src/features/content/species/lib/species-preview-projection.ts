@@ -3,6 +3,7 @@ import {
   DEFAULT_SYSTEM_RULESET_ID,
   SPECIES_CLASS_POLICY_MODES_REQUIRING_IDS,
   SPECIES_CONTENT_TYPE_TERM,
+  SPECIES_HERITAGE_TERM,
   getSpeciesHeritageLabel,
   createSpellCatalogContext,
   createEquipmentCatalogContext,
@@ -219,7 +220,7 @@ function buildHeritageSection(values: SpeciesFormValues): ContentPreviewSection 
 
   const heritage = values.heritage!
   const optionCount = heritage.options?.length ?? 0
-  const heritageName = heritage.name?.trim() || 'Unnamed heritage'
+  const heritageName = heritage.name?.trim() || contentPreviewUnnamedName(SPECIES_HERITAGE_TERM)
 
   return {
     derivedKind: 'ready',

@@ -15,7 +15,10 @@ import type { ResolvedCharacterCreationRules } from '../../character-builder/con
 import { LANGUAGE_GRANTS_SOURCE_ID } from './languages'
 import type { CharacterSelectionSource, CharacterSelectionSourceKind } from './selection-sources'
 import { getNpcTemplateLabel } from '../../../vocab/npc/npc-template'
-import { getSpeciesHeritageLabel } from '../../../vocab/species/heritage'
+import {
+  getSpeciesHeritageLabel,
+  getSpeciesHeritageSentenceForm,
+} from '../../../vocab/species/heritage'
 import type { VocabularyTerm } from '../../../vocab/types'
 import type { ChoiceSetOwnerKind, ChoiceSetProvenance } from '../../character-builder/choice-set'
 import { joinInlineMetadata } from '../../../primitives/inline-metadata'
@@ -82,7 +85,7 @@ export type SelectionSourceProvenance = {
 
 const STATIC_SELECTION_SOURCE_LABELS: Partial<Record<CharacterSelectionSourceKind, string>> = {
   speciesTrait: `Granted by ${getContentTypeTerm('species').label}`,
-  heritageOption: 'Granted by Heritage',
+  heritageOption: `Granted by ${getSpeciesHeritageLabel()}`,
   feat: `Granted by ${getContentTypeTerm('feats').label}`,
   manual: 'Added manually',
   startingGold: 'Purchased with starting gold',
@@ -331,7 +334,7 @@ export function formatChoiceSetProvenanceParentContext(
     case 'species':
       return `${provenance.ownerLabel} ${getContentTypeSentenceForm('species')} trait`
     case 'heritage':
-      return `${provenance.ownerLabel} heritage`
+      return `${provenance.ownerLabel} ${getSpeciesHeritageSentenceForm(1)}`
     case 'class':
       return `${provenance.ownerLabel} ${getContentTypeSentenceForm('classes')}`
     case 'subclass':

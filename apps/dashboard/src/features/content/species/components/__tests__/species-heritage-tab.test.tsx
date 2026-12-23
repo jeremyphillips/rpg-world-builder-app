@@ -13,9 +13,31 @@ import type { ContentFormCtx } from '../../../lib/forms/registry/content-form-re
 import type { HeritageForm } from '../../../species/lib/species-heritage-form-fields'
 import type * as SpeciesApi from '../../../species/api/species-api'
 import { fetchSpeciesHeritageRemovalAvailability } from '../../../species/api/species-api'
-import { masterDetailUnnamedItemTitle } from '../../../lib/master-detail/master-detail-constants'
-import { HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN } from '../../lib/species-heritage-form-labels'
+import {
+  masterDetailEmptyListLabel,
+  masterDetailItemNounLabel,
+  masterDetailUnnamedItemTitle,
+} from '../../../lib/master-detail/master-detail-constants'
+import {
+  ADD_HERITAGE_OPTION_LABEL,
+  HERITAGE_EMPTY_DESCRIPTION,
+  HERITAGE_EMPTY_TITLE,
+  HERITAGE_GROUP_OVERFLOW_LABEL,
+  HERITAGE_OPTIONS_LIST_TITLE,
+  HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN,
+  REMOVE_HERITAGE_GROUP_ACTION,
+  SET_UP_HERITAGE_LABEL,
+  formatHeritageRemovalConfirmHeadline,
+} from '../../lib/species-heritage-form-labels'
 import { SpeciesHeritageTab } from '../species-heritage-tab'
+
+const heritageOptionNounLabel = masterDetailItemNounLabel(HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN)
+const deleteHeritageOptionActionLabel = `Delete ${heritageOptionNounLabel}`
+const duplicateHeritageOptionActionLabel = `Duplicate ${heritageOptionNounLabel}`
+const deleteHeritageOptionDialogHeadline = `Delete ${heritageOptionNounLabel}?`
+const heritageOptionsEmptyListLabel = masterDetailEmptyListLabel(
+  HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN,
+)
 
 vi.mock('@rpg/ui/form', async (importOriginal) => {
   const { stubUiFormItems } = await import('@/test/mocks/ui-form')
@@ -77,26 +99,22 @@ function TabShell({
 
 async function deleteOptionViaOverflow(user: ReturnType<typeof userEvent.setup>, title: string) {
   await user.click(screen.getByRole('button', { name: new RegExp(`Actions for ${title}`, 'i') }))
-  await user.click(screen.getByRole('menuitem', { name: /Delete heritage option/i }))
+  await user.click(screen.getByRole('menuitem', { name: deleteHeritageOptionActionLabel }))
 }
 
 async function removeHeritageGroupViaOverflow(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: /Heritage group actions/i }))
-  await user.click(screen.getByRole('menuitem', { name: /Remove heritage group/i }))
+  await user.click(screen.getByRole('button', { name: HERITAGE_GROUP_OVERFLOW_LABEL }))
+  await user.click(screen.getByRole('menuitem', { name: REMOVE_HERITAGE_GROUP_ACTION }))
 }
 
 describe('SpeciesHeritageTab', () => {
   it('shows the empty state when there is no heritage', () => {
     render(<TabShell />)
-    expect(screen.getByText(/No heritage group yet/i)).toBeInTheDocument()
-    expect(
-      screen.getByText(
-        /Create a set of heritage choices players can select during character creation/i,
-      ),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Set up heritage/i })).toBeInTheDocument()
+    expect(screen.getByText(HERITAGE_EMPTY_TITLE)).toBeInTheDocument()
+    expect(screen.getByText(HERITAGE_EMPTY_DESCRIPTION)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: SET_UP_HERITAGE_LABEL })).toBeInTheDocument()
     const panel = screen
-      .getByRole('button', { name: /Set up heritage/i })
+      .getByRole('button', { name: SET_UP_HERITAGE_LABEL })
       .closest('.ui-inset-panel')
     expect(panel).toHaveClass('ui-inset-panel--dashed')
     expect(panel).not.toHaveClass('ui-card')
@@ -106,7 +124,7 @@ describe('SpeciesHeritageTab', () => {
     const user = userEvent.setup()
     render(<TabShell />)
 
-    await user.click(screen.getByRole('button', { name: /Set up heritage/i }))
+    await user.click(screen.getByRole('button', { name: SET_UP_HERITAGE_LABEL }))
 
     await waitFor(() => {
       expect(screen.getByTestId('detail-heritage')).toHaveTextContent('heritage')
@@ -120,16 +138,19 @@ describe('SpeciesHeritageTab', () => {
   it('renders heritage scalar fields and options list when pre-filled', () => {
     render(<TabShell heritage={draconicHeritageForm} />)
     const groupFields = screen.getByTestId('detail-heritage')
-    const options = screen.getByRole('navigation', { name: 'Heritage options' })
+    const options = screen.getByRole('navigation', { name: HERITAGE_OPTIONS_LIST_TITLE })
     expect(groupFields).toHaveTextContent('heritage')
     expect(
       groupFields.compareDocumentPosition(options) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Add option/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: ADD_HERITAGE_OPTION_LABEL })).toBeInTheDocument()
     expect(
-      within(screen.getByRole('navigation', { name: 'Heritage options' })).getByRole('button', {
-        name: /Breath Weapon/i,
-      }),
+      within(screen.getByRole('navigation', { name: HERITAGE_OPTIONS_LIST_TITLE })).getByRole(
+        'button',
+        {
+          name: /Breath Weapon/i,
+        },
+      ),
     ).toBeInTheDocument()
   })
 
@@ -138,12 +159,12 @@ describe('SpeciesHeritageTab', () => {
     render(<TabShell heritage={draconicHeritageForm} entityCatalogLayer="homebrew" />)
 
     await deleteOptionViaOverflow(user, 'Breath Weapon')
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Delete heritage option?')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(deleteHeritageOptionDialogHeadline)
 
     await user.click(screen.getByRole('button', { name: /^Delete$/ }))
 
     await waitFor(() => {
-      expect(screen.getByText(/No heritage options added\./i)).toBeInTheDocument()
+      expect(screen.getByText(heritageOptionsEmptyListLabel)).toBeInTheDocument()
     })
   })
 
@@ -160,12 +181,14 @@ describe('SpeciesHeritageTab', () => {
 
     expect(screen.queryByText(/^System$/)).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Actions for Breath Weapon/i }))
-    expect(screen.getByRole('menuitem', { name: /Duplicate heritage option/i })).toBeInTheDocument()
     expect(
-      screen.queryByRole('menuitem', { name: /Delete heritage option/i }),
+      screen.getByRole('menuitem', { name: duplicateHeritageOptionActionLabel }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByRole('menuitem', { name: deleteHeritageOptionActionLabel }),
     ).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('button', { name: /Heritage group actions/i }),
+      screen.queryByRole('button', { name: HERITAGE_GROUP_OVERFLOW_LABEL }),
     ).not.toBeInTheDocument()
   })
 
@@ -173,7 +196,7 @@ describe('SpeciesHeritageTab', () => {
     const user = userEvent.setup()
     render(<TabShell heritage={draconicHeritageForm} entityCatalogLayer="system" />)
 
-    await user.click(screen.getByRole('button', { name: /Add option/i }))
+    await user.click(screen.getByRole('button', { name: ADD_HERITAGE_OPTION_LABEL }))
 
     const unnamedOptionTitle = masterDetailUnnamedItemTitle(HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN)
     expect(
@@ -188,12 +211,14 @@ describe('SpeciesHeritageTab', () => {
 
     await removeHeritageGroupViaOverflow(user)
     expect(mockFetchHeritageRemovalAvailability).toHaveBeenCalledWith('camp-1', 'species-1')
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Remove heritage group?')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(
+      formatHeritageRemovalConfirmHeadline(draconicHeritageForm.name),
+    )
 
     await user.click(screen.getByRole('button', { name: /^Remove$/ }))
 
     await waitFor(() => {
-      expect(screen.getByText(/No heritage group yet/i)).toBeInTheDocument()
+      expect(screen.getByText(HERITAGE_EMPTY_TITLE)).toBeInTheDocument()
     })
   })
 
@@ -227,7 +252,7 @@ describe('SpeciesHeritageTab', () => {
     const user = userEvent.setup()
     render(<TabShell heritage={draconicHeritageForm} />)
 
-    await user.click(screen.getByRole('button', { name: /Add option/i }))
+    await user.click(screen.getByRole('button', { name: ADD_HERITAGE_OPTION_LABEL }))
 
     expect(screen.getByTestId('detail-heritage-options-1')).toHaveTextContent('heritage.options.1')
     expect(
@@ -239,7 +264,7 @@ describe('SpeciesHeritageTab', () => {
     const user = userEvent.setup()
     render(<TabShell heritage={draconicHeritageForm} />)
 
-    await user.click(screen.getByRole('button', { name: /Add option/i }))
+    await user.click(screen.getByRole('button', { name: ADD_HERITAGE_OPTION_LABEL }))
 
     const unnamedOptionTitle = masterDetailUnnamedItemTitle(HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN)
     await waitFor(() => {

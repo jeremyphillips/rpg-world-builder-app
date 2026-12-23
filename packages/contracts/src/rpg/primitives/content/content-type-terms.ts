@@ -6,6 +6,7 @@
  */
 import { type ContentTypeKey } from './content-type-keys'
 import { SKILL_PROFICIENCY_SENTENCE } from '../../vocab/proficiency-sentence'
+import { getSpeciesHeritageSentenceForm } from '../../vocab/species/heritage'
 import { getTermSentenceForm, type VocabularyTerm } from '../../vocab/types'
 
 export const CONTENT_TYPE_TERMS = {
@@ -27,7 +28,7 @@ export const CONTENT_TYPE_TERMS = {
   },
   species: {
     label: 'Species',
-    description: 'Playable character species with traits and heritage options.',
+    description: `Playable character species with traits and ${getSpeciesHeritageSentenceForm(1)} options.`,
     sentence: {
       singular: 'species',
       plural: 'species',

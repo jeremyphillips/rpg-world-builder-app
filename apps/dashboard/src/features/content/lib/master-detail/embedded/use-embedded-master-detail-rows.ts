@@ -1,12 +1,4 @@
-import {
-  startTransition,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 import type { FormItem } from '@rpg/ui/form'
 
@@ -30,7 +22,10 @@ import { buildSpellcastingStagedAvailabilityFormItems } from '../availability/ma
 import { useMasterDetailRowValidation } from '../master-detail-row-validation'
 import type { MasterDetailItemNounTerm } from '../master-detail-item-noun'
 import type { UseMasterDetailArrayResult } from '../field-array/use-master-detail-array'
-import type { MasterDetailEditorIdentity } from '../metadata/master-detail-editor-identity.types'
+import {
+  masterDetailEditorIdentitiesEqual,
+  type MasterDetailEditorIdentity,
+} from '../metadata/master-detail-editor-identity.types'
 import { resolveEmbeddedListDisplay } from './resolve-embedded-list-display'
 import type { MasterDetailRowTitleConfig } from '../metadata/master-detail-row-title'
 
@@ -248,11 +243,12 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     [liveRows, selectedRow?.formIndex, selectedRowNamePrefix],
   )
 
-  const [selectedIdentity, setSelectedIdentity] = useState<MasterDetailEditorIdentity | undefined>()
+  const [syncedSelectedIdentity, setSyncedSelectedIdentity] = useState<
+    MasterDetailEditorIdentity | undefined
+  >(undefined)
 
   useEffect(() => {
     if (!selectedRow || !selectedRowNamePrefix) {
-      startTransition(() => setSelectedIdentity(undefined))
       return
     }
     const row = liveRows[selectedRow.formIndex]
@@ -285,7 +281,12 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
       readEmbeddedRowField,
     })
 
-    startTransition(() => setSelectedIdentity(nextIdentity))
+    setSyncedSelectedIdentity((prev) => {
+      if (prev && masterDetailEditorIdentitiesEqual(prev, nextIdentity)) {
+        return prev
+      }
+      return nextIdentity
+    })
   }, [
     access,
     formCtx,
@@ -303,6 +304,8 @@ export function useEmbeddedMasterDetailRows<TRow = Record<string, unknown>>({
     setValue,
     showRowBadges,
   ])
+
+  const selectedIdentity = selectedRow && selectedRowNamePrefix ? syncedSelectedIdentity : undefined
 
   const availabilityDialogHost = useMemo(() => {
     if (

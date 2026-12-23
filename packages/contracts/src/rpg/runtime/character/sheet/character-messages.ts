@@ -1,4 +1,5 @@
 import { defineMessage } from '../../../../validation/define-message'
+import { getSpeciesHeritageSentenceForm } from '../../../vocab/species/heritage'
 
 /** `Choose either {optionA} or {optionB}.` — local until a second domain needs it. */
 const exclusiveEitherCopy = (optionA: string, optionB: string) =>
@@ -29,11 +30,10 @@ export const characterValidationMessages = {
     'validation.character.selectionSourceIdRequired',
     () => 'Choose a source, or set the source kind to manual.',
   ),
-  grantDerivedSourceKind: defineMessage(
-    'validation.character.grantDerivedSourceKind',
-    () =>
-      'Grant-derived sources must come from a species trait, heritage option, class feature, or subclass feature.',
-  ),
+  grantDerivedSourceKind: defineMessage('validation.character.grantDerivedSourceKind', () => {
+    const heritage = getSpeciesHeritageSentenceForm(1)
+    return `Grant-derived sources must come from a species trait, ${heritage} option, class feature, or subclass feature.`
+  }),
   grantDerivedGrantIdRequired: defineMessage(
     'validation.character.grantDerivedGrantIdRequired',
     () => 'Grant-derived sources require the owning trait or feature id.',
