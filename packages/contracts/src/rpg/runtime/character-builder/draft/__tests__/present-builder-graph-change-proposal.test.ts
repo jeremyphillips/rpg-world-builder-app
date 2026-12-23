@@ -140,9 +140,9 @@ describe('presentBuilderGraphChangeProposal', () => {
     const style = resolution.choices.choiceSets.find(
       (set) => set.provenance?.ownerKind === 'subclass',
     )!
-    expect(style.options).toContainEqual({ id: 'defense', label: 'Defense' })
+    expect(style.options).toContainEqual({ id: 'srd-cc-5.2.1:defense', label: 'Defense' })
     const result = applyBuilderGraphChange(
-      { ...draft, choiceSelections: { [style.id]: ['defense'] } },
+      { ...draft, choiceSelections: { [style.id]: ['srd-cc-5.2.1:defense'] } },
       context,
       clear,
     )

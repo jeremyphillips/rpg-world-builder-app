@@ -1,6 +1,7 @@
 import {
   buildCharacterPreviewFromResolution,
   createEmptyCharacterBuilderDraft,
+  finalizePcCharacterBuild,
   resolutionChoiceSets,
   resolveCharacterBuild,
   type CharacterBuildContext,
@@ -10,7 +11,7 @@ import {
   type ChoiceSet,
 } from '@rpg/contracts'
 
-import { pickSkillProficiency } from '@/test/fixtures/pick'
+import { pickFeat, pickSkillProficiency } from '@/test/fixtures/pick'
 import { makeCharacterBuildCatalog } from '@/test/fixtures/factories/additional/character-build-catalog'
 import { storedFighterClassStored } from '@/test/fixtures/factories/additional/class-stored'
 
@@ -37,9 +38,10 @@ export function createStandaloneFinalSubmitFixture(): {
         },
       ],
       skillProficiencies: [pickSkillProficiency('athletics'), pickSkillProficiency('acrobatics')],
+      feats: [pickFeat('defense')],
     }),
   })
-  const draft = {
+  const seedDraft = {
     ...createEmptyCharacterBuilderDraft(),
     identity: { name: 'Verna', alignment: 'ng' as const, gender: 'female' as const },
     species: { speciesId: 'srd-cc-5.2.1:dwarf' },
@@ -56,6 +58,17 @@ export function createStandaloneFinalSubmitFixture(): {
       'ruleset:srd-cc-5.2.1:origin-languages': ['elvish', 'dwarvish'],
     },
   }
+  const choiceSelections: Record<string, string[]> = { ...seedDraft.choiceSelections }
+  const resolutionForFill = resolveCharacterBuild(seedDraft, context)
+  for (const choiceSet of resolutionChoiceSets(resolutionForFill) ?? []) {
+    if (choiceSet.min <= 0) continue
+    if (choiceSelections[choiceSet.id]?.length) continue
+    choiceSelections[choiceSet.id] = choiceSet.options
+      .slice(0, choiceSet.min)
+      .map((option) => option.id)
+  }
+  const draft = { ...seedDraft, choiceSelections }
+  finalizePcCharacterBuild(draft, context)
   const resolution = resolveCharacterBuild(draft, context)
   return { context, draft, resolution }
 }

@@ -292,16 +292,6 @@ export function presentBuilderGraphChangeProposal(
       : []
   const choiceSetsById = new Map(choiceSets.map((choiceSet) => [choiceSet.id, choiceSet]))
 
-  const structuralGroup: BuilderGraphChangeLossGroup | null =
-    proposal.structuralLosses.length > 0
-      ? {
-          categoryLabel: formatFieldMessage(
-            characterBuilderGraphChangeMessages.lossCategorySubclass(),
-          ),
-          lines: proposal.structuralLosses.map((loss) => loss.label),
-        }
-      : null
-
   const removalGroups = groupChoiceSetRemovals(proposal, choiceSetsById, catalogIndex)
   const configurationLossGroups =
     proposal.change.type === 'setFeatSelection' || proposal.change.type === 'setFeatConfiguration'
@@ -310,11 +300,7 @@ export function presentBuilderGraphChangeProposal(
           change: proposal.change,
         })
       : []
-  const lossGroups = [
-    ...(structuralGroup ? [structuralGroup] : []),
-    ...configurationLossGroups,
-    ...removalGroups,
-  ]
+  const lossGroups = [...configurationLossGroups, ...removalGroups]
 
   return {
     description: formatFieldMessage(

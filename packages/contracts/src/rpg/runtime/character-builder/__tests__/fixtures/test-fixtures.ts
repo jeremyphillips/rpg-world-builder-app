@@ -145,6 +145,21 @@ export const dwarfSpecies = {
   traits: [],
 } as const satisfies Species
 
+export const defenseFightingStyleFeat = {
+  id: 'srd-cc-5.2.1:defense',
+  slug: 'defense',
+  rulesetId: 'srd-cc-5.2.1',
+  catalogLayer: 'system',
+  status: 'published',
+  campaignId: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  name: 'Defense',
+  category: 'fighting-style',
+  repeatable: { allowed: false },
+  description: 'Armor training.',
+} as const
+
 export const championSubclass = {
   id: 'srd-cc-5.2.1:champion',
   slug: 'champion',
@@ -189,7 +204,7 @@ export const builderTestCatalog: CharacterBuildCatalog = {
   equipment: [],
   skillProficiencies: [athleticsSkill, acrobaticsSkill],
   organizations: [],
-  feats: [],
+  feats: [defenseFightingStyleFeat],
   languages: [...builderTestLanguages],
 }
 
