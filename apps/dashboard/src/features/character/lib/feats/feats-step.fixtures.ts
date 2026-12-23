@@ -181,23 +181,32 @@ export function createFeatsStepRepeatedAsiFixture(): {
   const resolution = resolveCharacterBuild(draft, context)
   const choiceSets = resolutionChoiceSets(resolution) ?? []
   const occurrences = featOccurrencesForDraft(draft, context, catalogIndex)
-  const level4 = occurrences.find((row) => row.sources.some((source) => source.level === 4))
+  const level4 = occurrences.find(
+    (row) =>
+      row.grant.kind === 'featChoice' &&
+      row.unlockLevel === 4 &&
+      row.sources[0]?.kind === 'classFeature',
+  )
+  const level4GrantId = level4?.sources[0]?.grantId
   const level4ChoiceSet = choiceSets.find(
-    (set) => set.metadata?.level === 4 && set.choiceType === 'feat',
+    (set) =>
+      set.choiceType === 'feat' &&
+      level4GrantId !== undefined &&
+      set.id.includes(`feature:${level4GrantId}:grant:`),
   )
 
   if (!level4 || !level4ChoiceSet) return { resolution }
 
-  const draftWithOneAsi = {
+  const draftWithOneAsi: CharacterBuilderDraft = {
     ...draft,
     choiceSelections: {
       [level4ChoiceSet.id]: [`${SRD_RULESET}:ability-score-improvement`],
     },
     featConfigurations: {
       [level4.key]: {
-        kind: 'abilityScoreImprovement' as const,
-        mode: 'plus2' as const,
-        abilities: ['str'] as const,
+        kind: 'abilityScoreImprovement',
+        mode: 'plus2',
+        abilities: ['str'],
       },
     },
   }

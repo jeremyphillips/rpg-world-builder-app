@@ -13,6 +13,7 @@ import {
   resolveCharacterBuild,
   resolveFeatPickerItems,
   resolveFeatPickerPoolHasIneligible,
+  type BuilderGraphChange,
   type BuilderGraphProposal,
   type CharacterBuildResolution,
 } from '@rpg/contracts'
@@ -345,7 +346,6 @@ describe('FeatsStep', () => {
     const { context, draft, catalogIndex } = createHumanFighterResolution()
     const occurrence = resolveOriginOccurrence(draft, catalogIndex, context)
     const magicInitiateId = 'srd-cc-5.2.1:magic-initiate'
-    const skilledId = 'srd-cc-5.2.1:skilled'
     const choiceSetId = `species:srd-cc-5.2.1:human:trait:versatile:grant:origin-feat`
     const draftWithMagicInitiate = {
       ...draft,
@@ -364,13 +364,19 @@ describe('FeatsStep', () => {
     if (resolutionWithMagicInitiate.catalog === 'unavailable')
       throw new Error('catalog unavailable')
 
-    const applyGraphChange = vi.fn((change) => {
+    const applyGraphChange = vi.fn((change: BuilderGraphChange): BuilderSessionGraphResult => {
       const result = applyBuilderGraphChange(draftWithMagicInitiate, context, change)
       if (result.status === 'proposal') {
         return { kind: 'proposal', proposal: result.proposal }
       }
       if (result.status === 'committed') {
         return { kind: 'committed', draft: result.draft }
+      }
+      if (result.status === 'resolution_unavailable') {
+        return { kind: 'resolution_unavailable' }
+      }
+      if (result.status === 'reconciliation_failed') {
+        return { kind: 'reconciliation_failed' }
       }
       return { kind: 'unchanged' }
     })
@@ -405,7 +411,8 @@ describe('FeatsStep', () => {
     expect(replaceChange).toMatchObject({ type: 'setFeatSelection', occurrenceKey: occurrence.key })
     const graphResult = applyBuilderGraphChange(draftWithMagicInitiate, context, replaceChange!)
     expect(graphResult.status).toBe('proposal')
-    const presentation = presentBuilderGraphChangeProposal(graphResult.proposal!)
+    if (graphResult.status !== 'proposal') return
+    const presentation = presentBuilderGraphChangeProposal(graphResult.proposal)
     const confirmationDialog = await waitFor(() => {
       const dialogs = screen.getAllByRole('dialog')
       const graphDialog = dialogs.find((dialog) =>
