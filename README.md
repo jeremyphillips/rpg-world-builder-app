@@ -165,7 +165,7 @@ export MONGODB_URI='mongodb://127.0.0.1:27017/rpg?replicaSet=rs0'
 ### 4. Run the dev servers
 
 ```bash
-pnpm dev        # runs the dev proxy + all app dev servers (via turbo)
+pnpm dev        # dev proxy + four app servers via turbo (Storybook separate)
 ```
 
 Then open the proxy URL (default `http://localhost:8080`).
@@ -182,16 +182,19 @@ Then open the proxy URL (default `http://localhost:8080`).
 | Var             | Default                 | Purpose           |
 | --------------- | ----------------------- | ----------------- |
 | `PROXY_PORT`    | `8080`                  | single dev origin |
-| `PUBLIC_URL`    | `http://localhost:3000` | Next public app   |
-| `DASHBOARD_URL` | `http://localhost:5173` | Vite dashboard    |
-| `BENCH_URL`     | `http://localhost:5174` | Vite Dev Bench    |
-| `API_URL`       | `http://localhost:5001` | Express API       |
+| `PUBLIC_URL`    | `http://127.0.0.1:3000` | Next public app   |
+| `DASHBOARD_URL` | `http://127.0.0.1:5173` | Vite dashboard    |
+| `BENCH_URL`     | `http://127.0.0.1:5174` | Vite Dev Bench    |
+| `API_URL`       | `http://127.0.0.1:5001` | Express API       |
+
+Listen ports (`PUBLIC_PORT`, `DASHBOARD_PORT`, `BENCH_PORT`, `PORT`, Storybook
+ports) are documented in [docs/environment.md](docs/environment.md#dev-app-listen-ports).
 
 ## Scripts
 
 | Script              | Description                                                |
 | ------------------- | ---------------------------------------------------------- |
-| `pnpm dev`          | Dev proxy + all workspace dev servers                      |
+| `pnpm dev`          | Dev proxy + four app dev servers (not Storybook)           |
 | `pnpm dev:proxy`    | Just the single-origin dev reverse proxy                   |
 | `pnpm build`        | Build production workspaces (turbo; excludes `@rpg/bench`) |
 | `pnpm build:bench`  | Build `@rpg/bench` only                                    |

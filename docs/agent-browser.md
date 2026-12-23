@@ -5,8 +5,47 @@ This is **dev-only** tooling — not loaded by any app at runtime.
 
 ## Dev origin
 
-Run `pnpm dev` and use the **proxy** URL (default `http://localhost:8080`), not
+Run `pnpm dev` and use the **proxy** URL (default `http://127.0.0.1:8080`), not
 the Vite or Next dev ports directly. Cookies and CSRF must stay same-origin.
+
+| Env var                        | Meaning                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `PROXY_PORT`                   | Single browser origin (`:8080` default) — open this in Playwright and manual checks                    |
+| `PORT`                         | Express API listen port only (`:5001` default) — **not** the URL agents should browse                  |
+| `BENCH_URL`                    | Upstream for `/bench` on the proxy (default `http://127.0.0.1:5174`; must match the slot's bench Vite) |
+| `FORM_VALIDATION_PROXY_ORIGIN` | Override proxy origin for dashboard form-validation browser tests                                      |
+| `DEV_AGENT_ENV_FILE`           | Credentials file when the worktree is not the repo that owns root `.env.local`                         |
+
+Full port tables: [environment.md](./environment.md#dev-app-listen-ports).
+
+### Isolated worktree slots
+
+When a worktree must serve different code than the human-owned primary on
+`127.0.0.1:8080`, start a **detached** slot — do not rely on Cursor background
+shells for a durable stack (window reloads can kill them).
+
+```bash
+pnpm dev:slot inspect
+pnpm dev:slot start --cwd /path/to/worktree   # picks a free slot index >= 1
+pnpm dev:slot stop --slot 1                     # stops only that helper-owned slot
+```
+
+The helper aligns `PROXY_PORT`, `PORT`, Vite/Next ports, and sets `BENCH_URL` plus
+other upstream `*_URL` values so `/bench` on the slot origin does not proxy to the
+primary checkout. Reuse a healthy matching stack when the code under test is already
+served there; start a slot only when the checkout must differ.
+
+Pin browser tests with `FORM_VALIDATION_PROXY_ORIGIN=http://127.0.0.1:8082` (example)
+and point `DEV_AGENT_ENV_FILE` at the checkout that holds `DEV_AGENT_*` if needed.
+
+### Agent investigation rules (timeouts / wrong origin)
+
+When diagnosing slow or flaky local browser work:
+
+1. **Bound evidence reads** — sample recent terminal output; do not glob whole agent-transcript trees or read multi‑megabyte logs end-to-end.
+2. **Never treat an interrupted command as pass or fail** — window reloads and killed shells are inconclusive; re-check listeners and `GET /api/health` + `GET /app/` on the intended origin.
+3. **Do not start a long-lived `pnpm dev` as a Cursor-owned background shell** — use the human primary stack, or `pnpm dev:slot` for detached isolation.
+4. **Readiness** — `/login` or CSRF alone can succeed while the dashboard Vite is still down; require `/api/health` and `/app/` on the **proxy** origin before long UI walks.
 
 | Route     | App                                               |
 | --------- | ------------------------------------------------- |
@@ -38,7 +77,7 @@ DEV_AGENT_PASSWORD=your-long-password
 Use plain values — no trailing `\n` unless that character is literally part of
 the password.
 
-Create the user once via `http://localhost:8080/signup` (or register through
+Create the user once via `http://127.0.0.1:8080/signup` (or register through
 the API in dev). Reuse the same account across agent runs. API integration tests
 use ephemeral users via `apps/api/src/test/auth-agent.ts`; that is separate
 from your long-lived local Mongo user.
@@ -54,11 +93,10 @@ pnpm --filter @rpg/dashboard exec vitest run \
   --testTimeout=180000 --hookTimeout=120000
 ```
 
-The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin. Without `pnpm dev` on `:8080` or `DEV_AGENT_*`, the file’s `describe` is omitted and those two tests do not run in the full monsters node slice (441 passed + 2 skipped vs 443 when the harness is up).
+The test seeds session cookies through `/api/auth/csrf` + `/api/auth/login`, then drives Swarm edit on the proxy origin. The shared harness probes **`/api/health`** and **`/app/`** (short timeout) before opening Playwright; without a ready stack or `DEV_AGENT_*`, the `describe` is omitted or fails fast instead of timing out on CSRF-only checks.
 
 For an isolated worktree proxy, set `FORM_VALIDATION_PROXY_ORIGIN` to that
-proxy origin. Set `DEV_AGENT_ENV_FILE` to the original checkout’s credentials
-file when the worktree has its own dashboard server.
+slot's origin (for example `http://127.0.0.1:8082`). Set `DEV_AGENT_ENV_FILE` to the checkout that holds `DEV_AGENT_*` when the worktree does not share root `.env.local`.
 
 ## Spell resolution save (proxy browser)
 
@@ -74,7 +112,7 @@ The test opens Sacred Flame (`srd-cc-5.2.1:sacred-flame`) on the campaign spell 
 
 ## Login flow (browser)
 
-1. Open `http://localhost:8080/login`.
+1. Open `http://127.0.0.1:8080/login`.
 2. Submit `DEV_AGENT_EMAIL` and `DEV_AGENT_PASSWORD` from `.env.local`.
 3. Expect redirect to `/app/` when the session is valid.
 

@@ -1,6 +1,17 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "ui": "tui",
+  "globalPassThroughEnv": [
+    "PORT",
+    "PROXY_PORT",
+    "PUBLIC_PORT",
+    "DASHBOARD_PORT",
+    "BENCH_PORT",
+    "PUBLIC_URL",
+    "DASHBOARD_URL",
+    "BENCH_URL",
+    "API_URL"
+  ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],

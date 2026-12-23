@@ -89,10 +89,10 @@ flowchart LR
 
 | Path     | App                             | Dev upstream            |
 | -------- | ------------------------------- | ----------------------- |
-| `/`      | Next public app                 | `http://localhost:3000` |
-| `/app`   | Vite dashboard (code-split SPA) | `http://localhost:5173` |
-| `/bench` | Vite Dev Bench SPA              | `http://localhost:5174` |
-| `/api`   | Express API                     | `http://localhost:5001` |
+| `/`      | Next public app                 | `http://127.0.0.1:3000` |
+| `/app`   | Vite dashboard (code-split SPA) | `http://127.0.0.1:5173` |
+| `/bench` | Vite Dev Bench SPA              | `http://127.0.0.1:5174` |
+| `/api`   | Express API                     | `http://127.0.0.1:5001` |
 
 In dev this routing is provided by
 [`tools/proxy/dev-proxy.mjs`](../tools/proxy/dev-proxy.mjs) (listens on `:8080`);

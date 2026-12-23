@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "concurrently -k -n proxy,apps -c blue,green \"pnpm dev:proxy\" \"turbo run dev\"",
     "dev:proxy": "node tools/proxy/dev-proxy.mjs",
+    "dev:slot": "node tools/dev/dev-slot.mjs",
     "build": "turbo run build --filter='!@rpg/bench'",
     "build:bench": "turbo run build --filter='@rpg/bench'",
     "build:ci": "turbo run build --filter='...[origin/main]' --filter='!@rpg/bench'",

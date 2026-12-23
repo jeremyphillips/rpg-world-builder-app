@@ -37,6 +37,9 @@ export function createStorybookMainConfig(
       viteConfig.plugins ??= []
       viteConfig.plugins.push(tailwindcss())
       enableCssDevSourcemap(viteConfig)
+      viteConfig.server ??= {}
+      viteConfig.server.strictPort = true
+      viteConfig.server.host = '127.0.0.1'
 
       if (!options.viteFinal) {
         return viteConfig

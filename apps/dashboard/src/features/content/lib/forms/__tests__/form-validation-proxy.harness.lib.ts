@@ -1,6 +1,7 @@
 /**
  * Shared dev-proxy harness for content form browser validation tests.
- * Requires `pnpm dev` on the proxy origin and root `.env.local` (`DEV_AGENT_*`).
+ * Requires `pnpm dev` (or an isolated slot) on the proxy origin with
+ * `/api/health` and `/app/` ready, plus root `.env.local` (`DEV_AGENT_*`).
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -36,12 +37,37 @@ export function loadDevAgentCreds(): DevAgentCreds | null {
   return { email, password }
 }
 
+/** Short readiness window — full browser walks use separate long timeouts. */
+export const FORM_VALIDATION_PROXY_PROBE_TIMEOUT_MS = 5_000
+
+const FORM_VALIDATION_PROXY_READINESS_PATHS = ['/api/health', '/app/'] as const
+
+async function fetchReadinessPath(
+  url: string,
+  timeoutMs: number,
+): Promise<{ ok: boolean; status: number }> {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, { signal: controller.signal, redirect: 'follow' })
+    const status = res.status
+    return { ok: status >= 200 && status < 400, status }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 export async function probeFormValidationProxy(
   origin = FORM_VALIDATION_PROXY_ORIGIN,
+  options?: { timeoutMs?: number },
 ): Promise<boolean> {
+  const timeoutMs = options?.timeoutMs ?? FORM_VALIDATION_PROXY_PROBE_TIMEOUT_MS
   try {
-    const res = await fetch(`${origin}/api/auth/csrf`)
-    return res.ok
+    for (const path of FORM_VALIDATION_PROXY_READINESS_PATHS) {
+      const { ok } = await fetchReadinessPath(`${origin}${path}`, timeoutMs)
+      if (!ok) return false
+    }
+    return true
   } catch {
     return false
   }
