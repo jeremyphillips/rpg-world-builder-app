@@ -168,14 +168,15 @@ has no canvas; contrast runs in Storybook's addon-a11y instead).
 ## Performance rules
 
 - **Agents (default):** run explicit Vitest file paths (`vitest run --bail=0 <paths>`)
-  plus targeted typecheck/lint when relevant. Do not run pre-commit, `gate:pre-push`,
-  root `pnpm build`, or full coverage unless the user asks for a commit or push/PR
-  checkpoint ([AGENTS.md](../../../AGENTS.md) **Agent validation**).
+  and run typecheck/lint when TS/JS changed before a commit checkpoint. Do not run
+  pre-commit, `gate:pre-push`, root `pnpm build`, or full coverage unless the user asks
+  for a commit or push/PR checkpoint ([AGENTS.md](../../../AGENTS.md) **Agent validation**).
 - **Optional diagnostic:** `pnpm test:affected:collect` gathers failures across the
   affected package graph when warranted; not required to finish a task or before push.
   Inventory: `.tmp/test-affected-collect.log`.
 - **Pre-push** runs `pnpm test:affected:gate` (collect-all affected package tests) via
-  `pnpm gate:pre-push`. Pre-commit does **not** run the full affected dashboard suite.
+  `pnpm gate:pre-push`. Pre-commit runs staged ESLint and conditional `typecheck:affected`
+  only—it does **not** run the full affected dashboard test suite, `lint:affected`, or coverage.
 - During work, use explicit Vitest paths or `pnpm test:affected:local` (fail-fast,
   `TURBO_CONCURRENCY=2`). Shared Vitest config caps `maxWorkers` at 4. API integration
   stays at 2, and serial projects stay serial. Do not set `VITEST_MAX_WORKERS`; Vitest

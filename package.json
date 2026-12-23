@@ -28,6 +28,7 @@
     "typecheck:affected": "turbo run typecheck --filter='...[HEAD]'",
     "typecheck:ci": "turbo run typecheck --filter='...[origin/main]'",
     "gate:ci:quality": "turbo run typecheck lint --filter='...[origin/main]'",
+    "gate:pre-commit:quality": "node tools/hooks/pre-commit-quality-gate.mjs",
     "gate:fallow-dupes": "fallow dupes --production --format human",
     "gate:fallow-health": "bash tools/hooks/fallow-health-gate.sh",
     "gate:fallow-health:coverage": "bash tools/hooks/fallow-health-gate.sh --coverage ./coverage/coverage-final.json",
