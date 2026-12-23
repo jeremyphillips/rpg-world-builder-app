@@ -162,6 +162,53 @@ export const featChoiceGrantSchema = z
 
 export type FeatChoiceGrant = z.infer<typeof featChoiceGrantSchema>
 
+// --- Exclusive grant branches (e.g. Fighting Style feat vs cantrip path) ------
+
+export const exclusiveGrantFeatOptionSchema = featChoiceGrantSchema.extend({
+  id: grantRowIdSchema,
+  kind: z.literal('featChoice'),
+})
+
+export type ExclusiveGrantFeatOption = z.infer<typeof exclusiveGrantFeatOptionSchema>
+
+export const exclusiveGrantSpellPickListSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('classSpellList'), classSlug: z.string().min(1) }),
+  z.object({ kind: z.literal('owningClassSpellList') }),
+])
+
+export const exclusiveGrantSpellPickOptionSchema = z.object({
+  id: grantRowIdSchema,
+  kind: z.literal('spellPick'),
+  choose: z.literal(2),
+  spellLevel: z.literal(0),
+  list: exclusiveGrantSpellPickListSchema,
+  ability: abilitySchema,
+  attribution: z.literal('class'),
+})
+
+export type ExclusiveGrantSpellPickOption = z.infer<typeof exclusiveGrantSpellPickOptionSchema>
+
+export const exclusiveGrantOptionSchema = z.discriminatedUnion('kind', [
+  exclusiveGrantFeatOptionSchema,
+  exclusiveGrantSpellPickOptionSchema,
+])
+
+export type ExclusiveGrantOption = z.infer<typeof exclusiveGrantOptionSchema>
+
+const exclusiveGrantChoiceContentGrantSchema = z.object({
+  id: grantRowIdSchema,
+  kind: z.literal('exclusiveGrantChoice'),
+  options: z.array(exclusiveGrantOptionSchema).min(2),
+})
+
+export type ExclusiveGrantChoiceGrant = z.infer<typeof exclusiveGrantChoiceContentGrantSchema>
+
+export function formatExclusiveGrantChoiceGrantSentence(
+  _grant?: ExclusiveGrantChoiceGrant,
+): string {
+  return 'Character chooses one exclusive branch.'
+}
+
 export function formatFeatChoiceGrantSentence(grant: FeatChoiceGrant): string {
   const featForm = getFeatCategorySentenceForm(grant.category, grant.choose)
   return `Character chooses ${grant.choose} ${featForm}.`
@@ -456,6 +503,7 @@ export const contentGrantSchema = z.discriminatedUnion('kind', [
   languagesContentGrantSchema,
   languageChoiceContentGrantSchema,
   featChoiceContentGrantSchema,
+  exclusiveGrantChoiceContentGrantSchema,
   equipmentContentGrantSchema,
   spellsContentGrantSchema,
   rollAdjustmentContentGrantSchema,

@@ -118,7 +118,7 @@ implemented.
 
 ## Step readiness (BENCH-120)
 
-Advanced steps (Equipment, Spells, Proficiencies) use a **derived readiness**
+Advanced steps (Feats, Equipment, Spells, Proficiencies) use a **derived readiness**
 layer from contracts instead of ad-hoc empty/blocked branches in each step view.
 
 | Layer         | Module                                                             | Role                                                                  |

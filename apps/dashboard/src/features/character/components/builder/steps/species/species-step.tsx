@@ -38,6 +38,8 @@ import { BuilderDependentChoiceSection } from '../../fields/dependent-choice-sec
 import { OptionCardImage } from '../../../option-card-image/option-card-image'
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
+import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
+import { BuilderFeatsSourceDisclosure } from '../feats/builder-feats-source-disclosure'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
 import { BuilderStepFrame } from '../shared/builder-step-frame'
 
@@ -52,7 +54,9 @@ const SELECTED_SPECIES_LABEL = formatFieldMessage(
 )
 
 export type SpeciesStepProps = BuilderStepResolvedProps &
-  Pick<BuilderStepSessionMutations, 'applyGraphChange'>
+  Pick<BuilderStepSessionMutations, 'applyGraphChange'> & {
+    onNavigateToStep?: CharacterBuilderNavigateToStep
+  }
 
 function resolveSelectedHeritageOptionId(
   draft: CharacterBuilderDraft,
@@ -64,7 +68,12 @@ function resolveSelectedHeritageOptionId(
 }
 
 // fallow-ignore-next-line complexity
-export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: SpeciesStepProps) {
+export function SpeciesStep({
+  resolution,
+  validationIssues,
+  applyGraphChange,
+  onNavigateToStep = () => {},
+}: SpeciesStepProps) {
   const { draft, context } = resolution
   const [detailsSpeciesId, setDetailsSpeciesId] = useState<string | null>(null)
   const [heritagePanelExpanded, setHeritagePanelExpanded] = useState(false)
@@ -280,6 +289,14 @@ export function SpeciesStep({ resolution, validationIssues, applyGraphChange }: 
         options={options}
         idPrefix="character-builder-species"
       />
+
+      {selectedSpeciesId ? (
+        <BuilderFeatsSourceDisclosure
+          resolution={resolution}
+          groupId="origin"
+          onNavigateToStep={onNavigateToStep}
+        />
+      ) : null}
 
       {detailsContent ? (
         <BuilderOptionDetailsSheet

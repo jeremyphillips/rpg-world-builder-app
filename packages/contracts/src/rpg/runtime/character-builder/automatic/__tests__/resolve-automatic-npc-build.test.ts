@@ -22,6 +22,7 @@ import {
 
 import type { AutomaticNpcBuildSeed } from '../automatic-npc-build-seed'
 import { resolveAutomaticNpcBuild } from '../resolve-automatic-npc-build'
+import { resolveAutomaticChoiceSelections } from '../resolve-automatic-choice-selections'
 
 const RULESET = 'srd-cc-5.2.1' as const
 
@@ -234,6 +235,26 @@ describe('resolveAutomaticNpcBuild', () => {
       result.draft.choiceSelections[buildChoiceSetId('species', elfSpecies.id, 'heritage')],
     ).toBeUndefined()
     expect(result.draft.species).toEqual({ speciesId: elfSpecies.id, heritageId: undefined })
+  })
+
+  it('does not auto-select feat choice sets when resolving automatic selections', () => {
+    const context = automaticTestContext()
+    const build = resolveAutomaticNpcBuild({
+      seed: fighterSeed({ speciesId: featChoiceSpecies.id }),
+      context,
+    })
+    expect(build.ok).toBe(true)
+    if (!build.ok) return
+
+    const auto = resolveAutomaticChoiceSelections({ draft: build.draft, context })
+    expect(auto.ok).toBe(true)
+    if (!auto.ok) return
+
+    const featSets = auto.resolvedChoiceSets.filter((set) => set.choiceType === 'feat')
+    expect(featSets.length).toBeGreaterThan(0)
+    for (const choiceSet of featSets) {
+      expect(auto.draft.choiceSelections[choiceSet.id]).toBeUndefined()
+    }
   })
 
   it('never selects optional choice sets', () => {

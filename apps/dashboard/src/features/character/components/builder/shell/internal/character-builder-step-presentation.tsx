@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builder'
 
 import { AbilitiesStep } from '../../steps/abilities/abilities-step'
+import { FeatsStep } from '../../steps/feats/feats-step'
 import { ClassStep } from '../../steps/class/class-step'
 import { ConnectionsStep } from '../../steps/connections/connections-step'
 import { EquipmentStep } from '../../steps/equipment/equipment-step'
@@ -53,6 +54,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
+        onNavigateToStep={props.onNavigateToStep}
       />
     ),
     continue: 'direct',
@@ -66,6 +68,7 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         graphChangeProposalOpen={props.graphChangeProposalOpen}
         onCatalogRefetch={props.onCatalogRefetch}
         onStepComplete={props.onStepComplete}
+        onNavigateToStep={props.onNavigateToStep}
       />
     ),
     continue: 'direct',
@@ -79,6 +82,20 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         applyFieldPatch={props.applyFieldPatch}
         onStepComplete={(patch) => props.onStepComplete(patch)}
         onFormContinueValidationFailed={props.onFormContinueValidationFailed}
+      />
+    ),
+    continue: 'form',
+  },
+  feats: {
+    render: (props) => (
+      <FeatsStep
+        resolution={props.resolution}
+        validationIssues={props.validationIssues}
+        applyGraphChange={props.applyGraphChange}
+        onNavigateToStep={props.onNavigateToStep}
+        onStepComplete={props.onStepComplete}
+        featsOccurrenceKey={props.featsOccurrenceKey}
+        onFeatsOccurrenceFocusConsumed={props.onFeatsOccurrenceFocusConsumed}
       />
     ),
     continue: 'form',

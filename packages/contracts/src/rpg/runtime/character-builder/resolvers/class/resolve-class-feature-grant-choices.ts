@@ -4,6 +4,6 @@ import { resolveClassFeatureGrantChoiceSets } from './resolve-class-feature-gran
 /** Exposes L1 class feature grant choices as builder ChoiceSets. */
 export const resolveClassFeatureGrantChoices: ChoiceSourceResolver = (
   draft,
-  _context,
+  context,
   catalogIndex,
-) => resolveClassFeatureGrantChoiceSets(draft, catalogIndex)
+) => resolveClassFeatureGrantChoiceSets(draft, catalogIndex, context)

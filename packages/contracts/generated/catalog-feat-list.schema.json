@@ -251,10 +251,13 @@
         "type": "object",
         "properties": {
           "allowed": {
-            "$ref": "#/definitions/__schema11"
+            "$ref": "#/definitions/__schema12"
           },
           "notes": {
-            "$ref": "#/definitions/__schema12"
+            "$ref": "#/definitions/__schema13"
+          },
+          "constraint": {
+            "$ref": "#/definitions/__schema14"
           }
         },
         "required": [
@@ -269,7 +272,7 @@
             "minItems": 1,
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema13"
+              "$ref": "#/definitions/__schema15"
             },
             "overlay": {
               "kind": "identity",
@@ -283,6 +286,196 @@
           "sections"
         ],
         "additionalProperties": false
+      },
+      "creation": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "skilled",
+                "description": "skilled"
+              },
+              "proficiencyChoices": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "kind",
+              "proficiencyChoices"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "magicInitiate",
+                "description": "magicInitiate"
+              },
+              "cantripCount": {
+                "type": "number",
+                "const": 2
+              },
+              "level1SpellCount": {
+                "type": "number",
+                "const": 1
+              },
+              "spellLists": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "cleric",
+                    "druid",
+                    "wizard"
+                  ],
+                  "description": "cleric | druid | wizard"
+                },
+                "overlay": {
+                  "kind": "value-list",
+                  "ordered": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "cantripCount",
+              "level1SpellCount",
+              "spellLists"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "grappler",
+                "description": "grappler"
+              },
+              "abilityIncrease": {
+                "type": "number",
+                "const": 1
+              },
+              "abilityScoreCap": {
+                "type": "number",
+                "const": 20
+              },
+              "abilities": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "str",
+                    "dex"
+                  ],
+                  "description": "str | dex"
+                },
+                "overlay": {
+                  "kind": "value-list",
+                  "ordered": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "abilityIncrease",
+              "abilityScoreCap",
+              "abilities"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "abilityScoreImprovement",
+                "description": "abilityScoreImprovement"
+              },
+              "modes": {
+                "minItems": 2,
+                "maxItems": 2,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "plus2",
+                    "split"
+                  ],
+                  "description": "plus2 | split"
+                },
+                "overlay": {
+                  "kind": "value-list",
+                  "ordered": false
+                }
+              },
+              "abilityScoreCap": {
+                "type": "number",
+                "const": 20
+              }
+            },
+            "required": [
+              "kind",
+              "modes",
+              "abilityScoreCap"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "epicBoon",
+                "description": "epicBoon"
+              },
+              "abilityIncrease": {
+                "type": "number",
+                "const": 1
+              },
+              "abilityScoreCap": {
+                "type": "number",
+                "const": 30
+              },
+              "targetAbilities": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "str",
+                    "dex",
+                    "con",
+                    "int",
+                    "wis",
+                    "cha"
+                  ],
+                  "description": "str | dex | con | int | wis | cha"
+                },
+                "overlay": {
+                  "kind": "value-list",
+                  "ordered": false
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "abilityIncrease",
+              "abilityScoreCap",
+              "targetAbilities"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "required": [
@@ -629,12 +822,38 @@
       ]
     },
     "__schema11": {
-      "type": "boolean"
+      "type": "string",
+      "enum": [
+        "str",
+        "dex",
+        "con",
+        "int",
+        "wis",
+        "cha"
+      ],
+      "description": "str | dex | con | int | wis | cha"
     },
     "__schema12": {
-      "type": "string"
+      "type": "boolean"
     },
     "__schema13": {
+      "type": "string"
+    },
+    "__schema14": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "distinctSpellList",
+          "description": "distinctSpellList"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "__schema15": {
       "type": "object",
       "properties": {
         "id": {
@@ -654,6 +873,31 @@
         "name"
       ],
       "additionalProperties": false
+    },
+    "__schema16": {
+      "type": "string",
+      "enum": [
+        "cleric",
+        "druid",
+        "wizard"
+      ],
+      "description": "cleric | druid | wizard"
+    },
+    "__schema17": {
+      "type": "string",
+      "enum": [
+        "str",
+        "dex"
+      ],
+      "description": "str | dex"
+    },
+    "__schema18": {
+      "type": "string",
+      "enum": [
+        "plus2",
+        "split"
+      ],
+      "description": "plus2 | split"
     }
   }
 }

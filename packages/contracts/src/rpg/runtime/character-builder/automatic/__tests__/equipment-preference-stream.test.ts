@@ -72,6 +72,7 @@ function catalogIndex(): CharacterBuildCatalogIndex {
     skillProficiencies: new Map(),
     organizations: new Map(),
     featsBySlug: new Map(),
+    featsById: new Map(),
     languages: [],
   }
 }

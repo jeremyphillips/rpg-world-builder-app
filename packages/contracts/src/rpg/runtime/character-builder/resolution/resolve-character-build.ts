@@ -7,7 +7,12 @@ import {
   type CharacterBuildLoadout,
   type CharacterBuildLoadoutFailure,
 } from '../assembly/resolve-character-build-loadout'
+import { applyChoiceSetCompletenessPolicy } from './apply-choice-set-completeness-policy'
 import { resolveChoiceSetStatuses, type ChoiceSetStatus } from './choice-set-status'
+import {
+  DEFAULT_CHARACTER_BUILD_COMPLETENESS,
+  type CharacterBuildCompleteness,
+} from '../build-completeness'
 
 const CATALOG_COLLECTION_KEYS = [
   'species',
@@ -64,10 +69,16 @@ export function resolutionChoiceSetStatuses(
  * Single mechanical resolution for preview, validation, advisories, prune, and finalize.
  * Holds draft and context references only — not a second editable draft.
  */
+export type ResolveCharacterBuildOptions = {
+  completeness?: CharacterBuildCompleteness
+}
+
 export function resolveCharacterBuild(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
+  options: ResolveCharacterBuildOptions = {},
 ): CharacterBuildResolution {
+  const completeness = options.completeness ?? DEFAULT_CHARACTER_BUILD_COMPLETENESS
   if (!isCharacterBuildCatalogIndexed(context.catalog)) {
     return {
       draft,
@@ -78,7 +89,10 @@ export function resolveCharacterBuild(
     }
   }
 
-  const choiceSets = resolveAvailableChoices(draft, context)
+  const choiceSets = applyChoiceSetCompletenessPolicy(
+    resolveAvailableChoices(draft, context),
+    completeness,
+  )
   const statuses = resolveChoiceSetStatuses(choiceSets, draft.choiceSelections)
 
   const choices = {

@@ -18,6 +18,12 @@ import {
   resolveBuilderGraphPresentationReferences,
   resolveBuilderStructuralIdentityLosses,
 } from './resolve-builder-graph-structural-losses'
+import {
+  applySetAbilityScoresEdit,
+  applySetFeatConfigurationEdit,
+  applySetFeatSelectionEdit,
+} from './apply-feat-graph-edits'
+import { resolveFeatGraphConfigurationLossGroups } from './resolve-feat-graph-configuration-losses'
 
 export type { BuilderGraphChange } from './builder-graph-proposal.types'
 export type {
@@ -123,6 +129,12 @@ function applyStructuralGraphEdit(
           level: change.level,
         },
       })
+    case 'setFeatSelection':
+      return draft
+    case 'setFeatConfiguration':
+      return applySetFeatConfigurationEdit(draft, change.occurrenceKey, change.configuration)
+    case 'setAbilityScores':
+      return applySetAbilityScoresEdit(draft, change.scores)
   }
 }
 
@@ -131,6 +143,10 @@ function reconcileGraphChangeDraft(
   change: BuilderGraphChange,
   context: CharacterBuildContext,
 ): CharacterBuilderDraft {
+  if (change.type === 'setFeatSelection') {
+    return applySetFeatSelectionEdit(draft, context, change.occurrenceKey, change.featId)
+  }
+
   let structuralDraft = applyStructuralGraphEdit(draft, change)
 
   if (change.type === 'setLevel') {
@@ -194,7 +210,19 @@ function reconcileUntilStable(args: {
         nextDraft,
         context: args.context,
       })
-      if (allRemoved.length === 0 && structuralLosses.length === 0) {
+      const configurationLossGroups =
+        args.change.type === 'setFeatSelection' || args.change.type === 'setFeatConfiguration'
+          ? resolveFeatGraphConfigurationLossGroups({
+              baseDraft: args.baseDraft,
+              change: args.change,
+            })
+          : []
+
+      if (
+        allRemoved.length === 0 &&
+        structuralLosses.length === 0 &&
+        configurationLossGroups.length === 0
+      ) {
         return {
           status: 'committed',
           draft: nextDraft,
@@ -237,7 +265,11 @@ export function applyBuilderGraphChange(
   }
 
   const candidateDraft = reconcileGraphChangeDraft(draft, change, context)
-  if (candidateDraft === draft && change.type !== 'setHeritage') {
+  if (
+    candidateDraft === draft &&
+    change.type !== 'setHeritage' &&
+    change.type !== 'setFeatConfiguration'
+  ) {
     const unchangedResolution = resolveCharacterBuild(draft, context)
     return {
       status: 'committed',

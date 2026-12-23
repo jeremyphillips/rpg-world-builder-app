@@ -6,9 +6,13 @@ import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../conte
 import { indexCharacterBuildCatalog } from '../context'
 import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
 import type { CharacterBuilderDraft } from '../draft/draft'
-import { resolveSpellcastingProfile } from '../resolvers/spellcasting/builder-spellcasting'
+import {
+  resolveSpellcastingProfile,
+  resolveSpellsStepSpellcastingProfile,
+} from '../resolvers/spellcasting/builder-spellcasting'
 import type { CharacterBuilderStepId } from '../../../character-builder/step-ids'
 import { getChoiceSetStepId } from '../steps'
+import { validateFeatChoiceSets } from './validate-feat-choice-sets'
 
 import { validationIssue } from './issue'
 import type { CharacterBuildValidationIssue } from './types'
@@ -19,7 +23,6 @@ const PROFICIENCY_CHOICE_TYPES = new Set<ChoiceSet['choiceType']>([
   'toolProficiency',
   'armorTraining',
   'language',
-  'feat',
 ])
 
 function isSpellChoiceType(choiceType: ChoiceSet['choiceType']): boolean {
@@ -220,7 +223,9 @@ export function validateSpellChoiceSets(
   context: CharacterBuildContext,
 ): CharacterBuildValidationIssue[] {
   const issues: CharacterBuildValidationIssue[] = []
-  const profile = resolveSpellcastingProfile(draft, context)
+  const profile =
+    resolveSpellsStepSpellcastingProfile(draft, context) ??
+    resolveSpellcastingProfile(draft, context)
   const playableIndex = indexPlayableBuilderCatalog(context)
 
   for (const choiceSet of choiceSets) {
@@ -284,6 +289,10 @@ export function validateChoiceSetsForStep(
 
   if (stepId === 'spells') {
     return [...validateSpellChoiceSets(draft, filtered, catalogIndex, context)]
+  }
+
+  if (stepId === 'feats') {
+    return validateFeatChoiceSets(draft, context, choiceSets)
   }
 
   if (stepId === 'proficiencies') {

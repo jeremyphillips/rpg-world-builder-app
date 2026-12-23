@@ -11,6 +11,7 @@ import { cloneEquipmentDraftChannel } from '../equipment/starting/equipment-draf
 import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import type { RecommendationSourceRef } from '../recommendation'
 import { getChoiceSetStepId } from '../steps'
+import type { CharacterBuildCompleteness } from '../build-completeness'
 import { validationIssue } from '../validate/issue'
 import type { CharacterBuildValidationIssue } from '../validate/types'
 import {
@@ -95,8 +96,10 @@ function findUnsatisfiedRequiredChoiceSet(
   draft: CharacterBuilderDraft,
   choiceSets: readonly ChoiceSet[],
   pinnedChoiceSetIds: ReadonlySet<string> | undefined,
+  completeness: CharacterBuildCompleteness,
 ): ChoiceSet | undefined {
   return choiceSets.find((choiceSet) => {
+    if (completeness === 'quickNpc' && choiceSet.choiceType === 'feat') return false
     if (!choiceSet.required) return false
     if (pinnedChoiceSetIds?.has(choiceSet.id)) return false
     if (isEquipmentSkipped(draft) && getChoiceSetStepId(choiceSet) === 'equipment') return false
@@ -160,7 +163,7 @@ export function resolveAutomaticChoiceSelections({
   }
 
   for (let iteration = 0; iteration < AUTOMATIC_BUILD_ITERATION_CEILING; iteration += 1) {
-    const candidateResolution = resolveCharacterBuild(draft, context)
+    const candidateResolution = resolveCharacterBuild(draft, context, { completeness: 'quickNpc' })
     if (candidateResolution.choices.status !== 'ready') {
       return {
         ok: false,
@@ -175,7 +178,12 @@ export function resolveAutomaticChoiceSelections({
     const choiceSets = candidateResolution.choices.choiceSets
     draft = dedupeAndDropStaleSelections(draft, choiceSets)
     draft = stripIllegalChoiceSelections(draft, choiceSets)
-    const target = findUnsatisfiedRequiredChoiceSet(draft, choiceSets, pinnedChoiceSetIds)
+    const target = findUnsatisfiedRequiredChoiceSet(
+      draft,
+      choiceSets,
+      pinnedChoiceSetIds,
+      'quickNpc',
+    )
 
     if (!target) {
       return {

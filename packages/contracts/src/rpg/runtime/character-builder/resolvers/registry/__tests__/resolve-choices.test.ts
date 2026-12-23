@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createEmptyCharacterBuilderDraft } from '../../../draft/draft'
 import type { CharacterBuilderDraft } from '../../../draft/draft'
 import { builderTestContext, fighterClass } from '../../../__tests__/fixtures/test-fixtures'
+import { applyChoiceSetCompletenessPolicy } from '../../../resolution/apply-choice-set-completeness-policy'
 import { resolveAvailableChoices } from '../resolve-choices'
 
 function draftWith(overrides: Partial<CharacterBuilderDraft>): CharacterBuilderDraft {
@@ -94,7 +95,7 @@ describe('resolveAvailableChoices', () => {
     })
   })
 
-  it('emits deferred feat ChoiceSets as optional advisory picks', () => {
+  it('emits feat ChoiceSets from grants before the full completeness policy marks them required', () => {
     const human = {
       ...builderTestContext.catalog.species[0]!,
       id: 'srd-cc-5.2.1:human',
@@ -143,6 +144,12 @@ describe('resolveAvailableChoices', () => {
       min: 1,
       max: 1,
     })
+
+    const requiredUnderFullBuilder = applyChoiceSetCompletenessPolicy(
+      resolveAvailableChoices(draft, context),
+      'full',
+    ).find((choiceSet) => choiceSet.id.endsWith(':trait:versatile:grant:feat-choice-1'))
+    expect(requiredUnderFullBuilder).toMatchObject({ choiceType: 'feat', required: true })
   })
 
   it('keeps ChoiceSet ids unique across fixture drafts', () => {

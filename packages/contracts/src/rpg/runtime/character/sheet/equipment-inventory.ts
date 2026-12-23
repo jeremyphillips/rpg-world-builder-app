@@ -18,6 +18,7 @@ import {
 } from '../../creature/combat/armor-class'
 import type { MagicPropertyDefinitionProvider } from '../../../content/equipment/instance/magic-property'
 import { characterSelectionSourcesSchema } from './selection-sources'
+import { featPickConfigurationSchema } from '../../character-builder/draft/feat-pick-configuration'
 
 // ---------------------------------------------------------------------------
 // Equipment, wealth, and feats
@@ -167,8 +168,10 @@ export type CharacterWealth = CoinWealth
 
 export const characterFeatEntrySchema = z.object({
   featId: z.string().min(1),
+  /** Stable occurrence identity for repeated feats and detail rows. */
+  occurrenceKey: z.string().min(1).optional(),
   sources: characterSelectionSourcesSchema,
-  choices: z.record(z.string(), z.unknown()).optional(),
+  choices: featPickConfigurationSchema.optional(),
   notes: z.string().optional(),
 })
 

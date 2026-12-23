@@ -6,6 +6,7 @@ import { formatChoiceSetProvenanceParentContext } from '../../character/sheet/fo
 import { resolveCharacterBuild } from '../resolution/resolve-character-build'
 import type { BuilderGraphProposal } from './apply-builder-graph-change'
 import type { BuilderSelectionRemoval } from './prune-invalid-builder-selections'
+import { resolveFeatGraphConfigurationLossGroups } from './resolve-feat-graph-configuration-losses'
 
 export type BuilderGraphChangeLossGroup = {
   categoryLabel: string
@@ -199,6 +200,60 @@ function resolveActionLabels(
         ),
       }
     }
+    case 'setFeatSelection': {
+      const committedFeatName =
+        presentation.committedFeatName ??
+        formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
+      const proposedFeatName =
+        presentation.proposedFeatName ??
+        formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
+      return {
+        headline: formatFieldMessage(
+          change.featId === undefined
+            ? characterBuilderGraphChangeMessages.removeFeatHeadline({
+                featName: committedFeatName,
+              })
+            : characterBuilderGraphChangeMessages.replaceFeatHeadline({
+                committedFeatName,
+                proposedFeatName,
+              }),
+        ),
+        confirmLabel: formatFieldMessage(
+          change.featId === undefined
+            ? characterBuilderGraphChangeMessages.removeFeatLabel()
+            : characterBuilderGraphChangeMessages.replaceFeatLabel(),
+        ),
+        cancelLabel: formatFieldMessage(
+          characterBuilderGraphChangeMessages.keepFeatLabel({
+            featName: committedFeatName,
+          }),
+        ),
+      }
+    }
+    case 'setFeatConfiguration': {
+      return {
+        headline: formatFieldMessage(
+          characterBuilderGraphChangeMessages.changeFeatBranchHeadline(),
+        ),
+        confirmLabel: formatFieldMessage(
+          characterBuilderGraphChangeMessages.changeFeatBranchLabel(),
+        ),
+        cancelLabel: formatFieldMessage(characterBuilderGraphChangeMessages.keepFeatBranchLabel()),
+      }
+    }
+    case 'setAbilityScores': {
+      return {
+        headline: formatFieldMessage(
+          characterBuilderGraphChangeMessages.changeAbilityScoresHeadline(),
+        ),
+        confirmLabel: formatFieldMessage(
+          characterBuilderGraphChangeMessages.changeAbilityScoresLabel(),
+        ),
+        cancelLabel: formatFieldMessage(
+          characterBuilderGraphChangeMessages.keepAbilityScoresLabel(),
+        ),
+      }
+    }
     case 'setSubclass': {
       const committedSubclassName =
         presentation.committedSubclassName ??
@@ -259,7 +314,18 @@ export function presentBuilderGraphChangeProposal(
       : null
 
   const removalGroups = groupChoiceSetRemovals(proposal, choiceSetsById, catalogIndex)
-  const lossGroups = structuralGroup ? [structuralGroup, ...removalGroups] : removalGroups
+  const configurationLossGroups =
+    proposal.change.type === 'setFeatSelection' || proposal.change.type === 'setFeatConfiguration'
+      ? resolveFeatGraphConfigurationLossGroups({
+          baseDraft: proposal.baseDraft,
+          change: proposal.change,
+        })
+      : []
+  const lossGroups = [
+    ...(structuralGroup ? [structuralGroup] : []),
+    ...configurationLossGroups,
+    ...removalGroups,
+  ]
 
   return {
     ...resolveActionLabels(proposal),

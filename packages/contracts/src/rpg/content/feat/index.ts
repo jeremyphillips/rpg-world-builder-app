@@ -14,6 +14,7 @@ import { draftAuthoredContentBodySchema } from '../lib/envelope/draft-authored-c
 import { contentBodyBaseSchema, contentMetaSchema } from '../lib/envelope'
 import { contentStoredOverlayPatchSchema } from '../lib/system-overlay/patch-document'
 import { requirementExpressionSchema } from './requirement-expression'
+import { featCreationSchema, featRepeatableConstraintSchema } from './feat-creation'
 import { featValidationMessages } from './feat-messages'
 
 // ---------------------------------------------------------------------------
@@ -27,11 +28,18 @@ export const featRepeatableSchema = z
     allowed: z.boolean(),
     /** Rich-text HTML repeat constraints. Only when `allowed` is true. */
     notes: z.string().optional(),
+    /** Structured repeat rules enforced at the contracts boundary. */
+    constraint: featRepeatableConstraintSchema.optional(),
   })
   .superRefine((val, ctx) => {
     if (!val.allowed && val.notes !== undefined) {
       addCustomRefinementIssue(ctx, featValidationMessages.repeatableNotesOnlyWhenAllowed(), [
         'notes',
+      ])
+    }
+    if (!val.allowed && val.constraint !== undefined) {
+      addCustomRefinementIssue(ctx, featValidationMessages.repeatableConstraintOnlyWhenAllowed(), [
+        'constraint',
       ])
     }
   })
@@ -57,6 +65,8 @@ export const featBodySchema = contentBodyBaseSchema.extend({
   prerequisite: requirementExpressionSchema.optional(),
   repeatable: featRepeatableSchema.default({ allowed: false }),
   benefit: featBenefitSchema.optional(),
+  /** Builder-active effects for feat configuration and downstream specialist steps. */
+  creation: featCreationSchema.optional(),
 })
 
 export type FeatBody = z.infer<typeof featBodySchema>
@@ -69,6 +79,7 @@ export const featBodyDraftSchema = draftAuthoredContentBodySchema(
   prerequisite: requirementExpressionSchema.optional(),
   repeatable: featRepeatableSchema.default({ allowed: false }),
   benefit: featBenefitSchema.optional(),
+  creation: featCreationSchema.optional(),
 })
 
 export type FeatBodyDraft = z.infer<typeof featBodyDraftSchema>
@@ -102,4 +113,5 @@ export type FeatPatch = z.infer<typeof featPatchSchema>
 
 export * from './feat-benefit-display'
 export * from './feat-benefit-section-id'
+export * from './feat-creation'
 export * from './requirement-expression'

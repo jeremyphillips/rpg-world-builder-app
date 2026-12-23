@@ -29,6 +29,8 @@ export type CharacterBuilderStepContentProps = {
   onNavigateToStep: CharacterBuilderNavigateToStep
   equipmentPickerFocus?: EquipmentPickerFocusIntent
   onEquipmentPickerFocusConsumed?: () => void
+  featsOccurrenceKey?: string
+  onFeatsOccurrenceFocusConsumed?: () => void
 } & BuilderStepSessionMutations
 
 export function CharacterBuilderStepContent(props: CharacterBuilderStepContentProps) {

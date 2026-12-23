@@ -372,6 +372,7 @@ function formatScopedEquipmentProficiency(
 const GRANT_ITEM_MAPPERS = {
   languageChoice: null,
   featChoice: null,
+  exclusiveGrantChoice: null,
   sense: (grant, vocabulary, idPrefix, level) =>
     createSupportedGrantItems(
       idPrefix,

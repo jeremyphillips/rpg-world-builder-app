@@ -3,6 +3,7 @@ import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { resolveEquipmentStepReadiness } from '../equipment/step/resolve-equipment-step-readiness'
 import { resolveProficienciesStepReadiness } from '../resolvers/proficiency/resolve-proficiencies-step-readiness'
+import { resolveFeatsStepReadiness } from '../resolvers/feats/resolve-feats-step-readiness'
 import { resolveSpellsStepReadiness } from '../resolvers/spellcasting/resolve-spells-step-readiness'
 import {
   BUILDER_STEP_READINESS_STEP_IDS,
@@ -48,6 +49,8 @@ export function resolveBuilderStepReadiness(
   resolvedChoiceSets: readonly ChoiceSet[],
 ): BuilderStepReadinessState {
   switch (stepId) {
+    case 'feats':
+      return resolveFeatsStepReadiness(draft, context, resolvedChoiceSets)
     case 'equipment':
       return resolveEquipmentStepReadiness(draft, resolvedChoiceSets, context)
     case 'spells':

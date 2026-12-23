@@ -7,6 +7,7 @@ import type {
   BuilderGraphPresentationReferences,
   BuilderStructuralIdentityLoss,
 } from './builder-graph-proposal.types'
+import { resolveFeatLabelAtOccurrence, resolveFeatLabelByContentId } from './apply-feat-graph-edits'
 
 function missingCatalogContentLabel(): string {
   return formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
@@ -106,6 +107,15 @@ export function resolveBuilderGraphPresentationReferences(args: {
 
   if (change.type === 'setSubclass' && change.subclassId) {
     presentation.proposedSubclassName = resolveSubclassLabel(change.subclassId, context)
+  }
+
+  if (change.type === 'setFeatSelection') {
+    presentation.committedFeatName = resolveFeatLabelAtOccurrence(
+      baseDraft,
+      context,
+      change.occurrenceKey,
+    )
+    presentation.proposedFeatName = resolveFeatLabelByContentId(change.featId, context)
   }
 
   return presentation

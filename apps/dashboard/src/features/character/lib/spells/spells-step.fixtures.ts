@@ -1,16 +1,30 @@
 import {
+  collectActiveCharacterGrants,
+  createEmptyCharacterBuilderDraft,
+  indexCharacterBuildCatalog,
+  resolutionChoiceSets,
+  resolveCharacterBuild,
   SPELLCASTING_GRANTING_FEATURE_ID,
   spellcastingGrantingFeatureDefaultName,
   type CharacterBuildContext,
+  type CharacterBuildResolution,
   type Spell,
   type StandaloneBuildContext,
 } from '@rpg/contracts'
+
+import { loadSeedClasses } from '@rpg/catalog/classes'
+import { loadSeedFeats } from '@rpg/catalog/feats'
+import { loadSeedSpecies } from '@rpg/catalog/species'
+import { loadSeedSpells } from '@rpg/catalog/spells'
 
 import { pickSkillProficiency, pickSpecies } from '@/test/fixtures/pick'
 import { makeClassStored } from '@/test/fixtures/factories/additional/class-stored'
 import { makeSpell } from '@/test/fixtures/factories/spell'
 
+import { createPopulatedStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
 import { createStandaloneBuilderContextFixture } from '../fixtures/character-builder-fixtures'
+
+const SRD_RULESET = 'srd-cc-5.2.1'
 
 export const spellsStepFighterClass = makeClassStored({
   slug: 'fighter',
@@ -128,4 +142,68 @@ export function createSpellsStepContextFixture(
     },
     ...overrides,
   })
+}
+
+/** Human fighter with configured Magic Initiate — supplemental Spells step for a non-caster. */
+export function createSpellsStepMagicInitiateFighterFixture(): {
+  context: CharacterBuildContext
+  resolution: CharacterBuildResolution
+} {
+  const context = createPopulatedStandaloneBuilderContextFixture({
+    catalog: {
+      species: loadSeedSpecies(SRD_RULESET),
+      classes: loadSeedClasses(SRD_RULESET),
+      subclasses: [],
+      spells: loadSeedSpells(SRD_RULESET),
+      equipment: [],
+      skillProficiencies: [],
+      organizations: [],
+      feats: loadSeedFeats(SRD_RULESET),
+      languages: [],
+    },
+  })
+  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+  const human = catalogIndex.species.get(`${SRD_RULESET}:human`)
+  const fighter = catalogIndex.classes.get(`${SRD_RULESET}:fighter`)
+  const draft = {
+    ...createEmptyCharacterBuilderDraft(),
+    species: { speciesId: human?.id },
+    class: { classId: fighter?.id, level: 1 },
+    abilities: {
+      method: 'manual' as const,
+      scores: { str: 10, dex: 10, con: 10, int: 16, wis: 10, cha: 10 },
+    },
+  }
+  const resolution = resolveCharacterBuild(draft, context)
+  const choiceSets = resolutionChoiceSets(resolution) ?? []
+  const originChoiceSet = choiceSets.find((set) => set.label?.toLowerCase().includes('origin'))
+  const originOccurrence = collectActiveCharacterGrants({
+    draft,
+    catalogIndex,
+    characterClass: fighter,
+    buildContext: context,
+  }).find((row) => row.grant.kind === 'featChoice' && row.sources[0]?.grantId === 'versatile')
+
+  if (!originChoiceSet || !originOccurrence) {
+    return { context, resolution }
+  }
+
+  const configuredDraft = {
+    ...draft,
+    choiceSelections: {
+      [originChoiceSet.id]: [`${SRD_RULESET}:magic-initiate`],
+    },
+    featConfigurations: {
+      [originOccurrence.key]: {
+        kind: 'magicInitiate' as const,
+        list: 'wizard' as const,
+        castingAbility: 'int' as const,
+      },
+    },
+  }
+
+  return {
+    context,
+    resolution: resolveCharacterBuild(configuredDraft, context),
+  }
 }

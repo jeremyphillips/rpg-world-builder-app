@@ -139,4 +139,49 @@ export const characterBuilderGraphChangeMessages = {
     'validation.characterBuilder.graphChange.missingContentLabel',
     () => 'Unavailable content',
   ),
+  replaceFeatHeadline: defineMessage<{ committedFeatName: string; proposedFeatName: string }>(
+    'validation.characterBuilder.graphChange.replaceFeatHeadline',
+    ({ committedFeatName, proposedFeatName }) =>
+      `Replace ${committedFeatName} with ${proposedFeatName}?`,
+  ),
+  removeFeatHeadline: defineMessage<{ featName: string }>(
+    'validation.characterBuilder.graphChange.removeFeatHeadline',
+    ({ featName }) => `Remove ${featName}?`,
+  ),
+  keepFeatLabel: defineMessage<{ featName: string }>(
+    'validation.characterBuilder.graphChange.keepFeatLabel',
+    ({ featName }) => `Keep ${featName}`,
+  ),
+  replaceFeatLabel: defineMessage(
+    'validation.characterBuilder.graphChange.replaceFeatLabel',
+    () => 'Replace feat',
+  ),
+  removeFeatLabel: defineMessage(
+    'validation.characterBuilder.graphChange.removeFeatLabel',
+    () => 'Remove feat',
+  ),
+  changeAbilityScoresHeadline: defineMessage(
+    'validation.characterBuilder.graphChange.changeAbilityScoresHeadline',
+    () => 'Change ability scores?',
+  ),
+  keepAbilityScoresLabel: defineMessage(
+    'validation.characterBuilder.graphChange.keepAbilityScoresLabel',
+    () => 'Keep current scores',
+  ),
+  changeAbilityScoresLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeAbilityScoresLabel',
+    () => 'Change ability scores',
+  ),
+  changeFeatBranchHeadline: defineMessage(
+    'validation.characterBuilder.graphChange.changeFeatBranchHeadline',
+    () => 'Change fighting style path?',
+  ),
+  keepFeatBranchLabel: defineMessage(
+    'validation.characterBuilder.graphChange.keepFeatBranchLabel',
+    () => 'Keep current path',
+  ),
+  changeFeatBranchLabel: defineMessage(
+    'validation.characterBuilder.graphChange.changeFeatBranchLabel',
+    () => 'Change path',
+  ),
 }

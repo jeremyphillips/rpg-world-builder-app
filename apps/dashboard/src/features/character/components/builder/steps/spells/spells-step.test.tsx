@@ -15,6 +15,7 @@ import { resolveCharacterBuildPreviewFixture } from '@/test/fixtures/character-b
 import { BUILDER_STEP_CHOOSE_CLASS_PROMPT_ACTION_LABEL } from '../../../../lib/builder/builder-step-choose-class-prompt.lib'
 import {
   createSpellsStepContextFixture,
+  createSpellsStepMagicInitiateFighterFixture,
   spellsStepWizardCantrips,
   spellsStepWizardClass,
 } from '../../../../lib/spells/spells-step.fixtures'
@@ -58,6 +59,29 @@ describe('SpellsStep', () => {
     )
 
     expect(onNavigateToStep).toHaveBeenCalledWith('class')
+  })
+
+  it('renders Magic Initiate cantrip and level-1 choices for a configured non-caster', () => {
+    const { resolution } = createSpellsStepMagicInitiateFighterFixture()
+
+    render(
+      <SpellsStep
+        resolution={resolution}
+        validationIssues={[]}
+        applyChoiceSelection={() => undefined}
+        onNavigateToStep={vi.fn()}
+      />,
+    )
+
+    expect(screen.queryByText(fighterNonCasterMessage)).not.toBeInTheDocument()
+    expect(screen.getByText('Spellcasting ability')).toBeInTheDocument()
+    expect(screen.getByText('Intelligence')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add cantrip' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '1st-Level Spells' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add spell' })).toBeInTheDocument()
+    expect(screen.getByText('0 / 2 chosen')).toBeInTheDocument()
+    expect(screen.getByText('0 / 1 chosen')).toBeInTheDocument()
+    expect(screen.queryByText('Prepared spells')).not.toBeInTheDocument()
   })
 
   it('shows not-applicable copy for non-caster classes', () => {

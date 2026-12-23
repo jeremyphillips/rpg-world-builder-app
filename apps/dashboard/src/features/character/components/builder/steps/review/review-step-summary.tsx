@@ -20,6 +20,7 @@ import {
   formatReviewAlignment,
   resolveCatalogEntryName,
 } from '../../../../lib/builder-preview/review-step-display'
+import { ReviewAbilityScoresSummary } from './review-ability-scores-summary'
 
 export type ReviewStepSummaryProps = {
   context: CharacterBuildContext
@@ -82,6 +83,8 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
           ))}
         </div>
       ) : null}
+
+      <ReviewAbilityScoresSummary context={context} draft={draft} />
 
       {preview ? (
         <div className="space-y-2">

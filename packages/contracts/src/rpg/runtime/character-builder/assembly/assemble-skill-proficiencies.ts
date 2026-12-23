@@ -4,6 +4,7 @@ import type { ChoiceSet } from '../choice-set'
 import type { CharacterBuildCatalogIndex } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { assembleGrantSkillProficiencyEntries } from './assemble-grant-proficiencies'
+import { isSkilledFeatProficiencyChoiceSet } from './assemble-feat-skilled-proficiencies'
 import { selectionSourceFromChoiceSet } from './selection-source-from-choice-set'
 
 // ---------------------------------------------------------------------------
@@ -34,6 +35,7 @@ function selectedSkillProficiencies(
 
   for (const choiceSet of choiceSets) {
     if (choiceSet.choiceType !== 'skillProficiency') continue
+    if (isSkilledFeatProficiencyChoiceSet(choiceSet)) continue
 
     const selections = draft.choiceSelections[choiceSet.id] ?? []
     for (const optionId of selections) {

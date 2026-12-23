@@ -5,7 +5,7 @@ import {
   resolutionChoiceSets,
   resolveBuilderStepReadiness,
   resolveSpellStepModel,
-  resolveSpellcastingProfile,
+  resolveSpellsStepSpellcastingProfile,
 } from '@rpg/contracts'
 
 import { choiceSetsForSpellsStep } from '../lib/spells/spells-step.lib'
@@ -20,7 +20,10 @@ export function useSpellsStep({ resolution, applyChoiceSelection }: SpellsStepPr
   const [pickerInitialSpellLevel, setPickerInitialSpellLevel] = useState<number | undefined>()
   const [activeSpellLevel, setActiveSpellLevel] = useState(1)
 
-  const profile = useMemo(() => resolveSpellcastingProfile(draft, context), [context, draft])
+  const profile = useMemo(
+    () => resolveSpellsStepSpellcastingProfile(draft, context),
+    [context, draft],
+  )
   const choiceSets = useMemo(
     () => choiceSetsForSpellsStep(resolvedChoiceSets),
     [resolvedChoiceSets],

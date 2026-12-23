@@ -234,6 +234,59 @@ describe('presentBuilderGraphChangeProposal', () => {
     })
   })
 
+  it('uses feat names in replace feat headline', () => {
+    const baseDraft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighterClass.id, level: 1 },
+      species: { speciesId: 'srd-cc-5.2.1:human' },
+    }
+    const humanFeatId = 'srd-cc-5.2.1:alert'
+    const skilledFeatId = 'srd-cc-5.2.1:skilled'
+    const occurrenceKey = 'species:srd-cc-5.2.1:human:trait:versatile:grant:feat-choice:0'
+    const draftWithFeat = {
+      ...baseDraft,
+      choiceSelections: {
+        'species:srd-cc-5.2.1:human:trait:versatile:grant:feat-choice': [humanFeatId],
+      },
+      featConfigurations: {
+        [occurrenceKey]: { kind: 'simple' as const },
+      },
+    }
+
+    const result = applyBuilderGraphChange(draftWithFeat, builderTestContext, {
+      type: 'setFeatSelection',
+      occurrenceKey,
+      featId: skilledFeatId,
+    })
+
+    if (result.status === 'committed') {
+      const presentation = presentBuilderGraphChangeProposal({
+        baseDraft: draftWithFeat,
+        nextDraft: result.draft,
+        context: builderTestContext,
+        change: {
+          type: 'setFeatSelection',
+          occurrenceKey,
+          featId: skilledFeatId,
+        },
+        removed: [],
+        structuralLosses: [],
+        presentation: {
+          committedFeatName: 'Alert',
+          proposedFeatName: 'Skilled',
+        },
+        resolution: result.resolution,
+      })
+      expect(presentation.headline).toContain('Alert')
+      expect(presentation.headline).toContain('Skilled')
+      return
+    }
+
+    if (result.status !== 'proposal') return
+    const presentation = presentBuilderGraphChangeProposal(result.proposal)
+    expect(presentation.headline).not.toContain('Unavailable content')
+  })
+
   it('commits immediately when a graph edit has no consequential loss', () => {
     const draft = {
       ...createEmptyCharacterBuilderDraft(),

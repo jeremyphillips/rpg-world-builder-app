@@ -499,6 +499,11 @@ function grantBindings(ctx: ContentFormCtx) {
         { type: 'text', name: 'condition', label: 'Condition' },
       ],
     },
+    exclusiveGrantChoice: {
+      label: 'Exclusive grant choice',
+      defaults: { options: [] },
+      fields: [],
+    },
     featChoice: {
       label: `${getContentTypeTerm('feats').label} choice`,
       defaults: { category: 'origin', choose: 1 },

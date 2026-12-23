@@ -17,7 +17,7 @@ export function finalizeNpcCharacterBuild(
   draft: CharacterBuilderDraft,
   context: CharacterBuildContext,
 ): CreateNpcRequestInput {
-  const sheet = assembleCharacterBuildSheet(draft, context)
+  const sheet = assembleCharacterBuildSheet(draft, context, { completeness: 'quickNpc' })
   const parsed = createNpcRequestInputSchema.safeParse({
     ...sheet,
     relationshipEdges: draft.relationshipEdges,

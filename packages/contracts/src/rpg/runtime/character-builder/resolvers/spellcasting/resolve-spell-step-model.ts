@@ -2,7 +2,13 @@ import type { CharacterClass } from '../../../../content/classes/class'
 import { formatSpellLevel } from '../../../../content/spell/levels'
 import { CLASS_SPELLCASTING_CHOICE_SUFFIXES } from '../../../../content/classes/spellcasting'
 import { formatGrantCardSelectionSourceLabel } from '../../../character/sheet/format-selection-source-label'
-import type { CharacterBuildPreview } from '../../preview/preview'
+import type {
+  CharacterBuildPreview,
+  CharacterBuildPreviewSpellcasting,
+} from '../../preview/preview'
+import { isSpellcastingActiveAtLevel } from '../../../../content/classes/spellcasting/class-spellcasting-ownership'
+import { resolveSaveDc, spellAttackBonus } from '../../../character/derive'
+import { resolveBuilderAbilityScoreBreakdown } from '../../abilities/resolve-builder-ability-score-breakdown'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildContext } from '../../context'
 import { indexCharacterBuildCatalog } from '../../context'
@@ -72,7 +78,7 @@ export type SpellStepModel = {
 export type ResolveSpellStepModelArgs = {
   draft: CharacterBuilderDraft
   context: CharacterBuildContext
-  preview: Pick<CharacterBuildPreview, 'spellcasting'> | null
+  preview: Pick<CharacterBuildPreview, 'spellcasting' | 'proficiencyBonus'> | null
   profile: BuilderSpellcastingProfile
   choiceSets: readonly ChoiceSet[]
 }
@@ -117,11 +123,50 @@ function buildGrantedCantripRows(
   return buildGrantedSpellRows(draft, catalogIndex, characterClass, 0)
 }
 
-function buildSummaryRows(
+function resolveSpellStepPreviewSpellcasting(
+  draft: CharacterBuilderDraft,
+  context: CharacterBuildContext,
   profile: BuilderSpellcastingProfile,
-  preview: Pick<CharacterBuildPreview, 'spellcasting'> | null,
+  preview: Pick<CharacterBuildPreview, 'spellcasting' | 'proficiencyBonus'> | null,
+): CharacterBuildPreviewSpellcasting | null {
+  const catalogIndex = indexCharacterBuildCatalog(context.catalog)
+  const characterClass = catalogIndex.classes.get(profile.classId)
+  const classSpellcastingActive =
+    characterClass &&
+    isSpellcastingActiveAtLevel(characterClass, draft.class.level, { runtime: true })
+
+  if (classSpellcastingActive && preview?.spellcasting) {
+    return preview.spellcasting
+  }
+
+  const profBonus = preview?.proficiencyBonus
+  const abilityScore = resolveBuilderAbilityScoreBreakdown(draft, catalogIndex, context).effective[
+    profile.ability
+  ]
+  if (typeof abilityScore !== 'number' || typeof profBonus !== 'number') {
+    return null
+  }
+
+  const saveDcResult = resolveSaveDc(
+    { kind: 'caster' },
+    { spellcastingAbilityScore: abilityScore, proficiencyBonus: profBonus },
+  )
+
+  return {
+    ability: profile.ability,
+    saveDc: saveDcResult?.status === 'resolved' ? saveDcResult.value : undefined,
+    attackBonus: spellAttackBonus(abilityScore, profBonus),
+    slots: [],
+  }
+}
+
+function buildSummaryRows(
+  draft: CharacterBuilderDraft,
+  context: CharacterBuildContext,
+  profile: BuilderSpellcastingProfile,
+  preview: Pick<CharacterBuildPreview, 'spellcasting' | 'proficiencyBonus'> | null,
 ): BuilderFactSummaryRow[] {
-  const spellcasting = preview?.spellcasting
+  const spellcasting = resolveSpellStepPreviewSpellcasting(draft, context, profile, preview)
   const pending = SPELLS_STEP_PENDING_ABILITY_LABEL
 
   return [
@@ -291,7 +336,7 @@ export function resolveSpellStepModel({
   )
 
   return {
-    summaryRows: buildSummaryRows(profile, preview),
+    summaryRows: buildSummaryRows(draft, context, profile, preview),
     cantripsSection,
     acquisitionHeader,
     levelTabs,

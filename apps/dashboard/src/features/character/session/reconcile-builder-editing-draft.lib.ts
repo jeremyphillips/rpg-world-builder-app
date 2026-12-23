@@ -3,6 +3,7 @@ import {
   applyBuilderGraphChange,
   resolveCharacterLevelConstraints,
   resolveEffectiveBuilderSteps,
+  resolveSurvivingBuilderStepId,
   type BuilderGraphProposal,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -26,7 +27,7 @@ function reconcileBuilderStepId(
   if (effectiveSteps.some(({ id }) => id === requestedStepId)) {
     return null
   }
-  const fallbackStepId = effectiveSteps[0]?.id
+  const fallbackStepId = resolveSurvivingBuilderStepId(requestedStepId, effectiveSteps)
   if (!fallbackStepId || fallbackStepId === draft.currentStepId) {
     return null
   }

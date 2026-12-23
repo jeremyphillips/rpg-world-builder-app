@@ -122,6 +122,7 @@ function CharacterBuilderPreviewRailBody({
         projection={projection}
         preview={preview}
         draft={draft}
+        context={context}
         catalogIndex={catalogIndex}
         resolvedChoiceSets={effectiveChoiceSets}
         choiceSetStatuses={effectiveChoiceSetStatuses}

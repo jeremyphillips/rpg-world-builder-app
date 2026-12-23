@@ -236,11 +236,29 @@
         {
           "grants": [
             {
-              "id": "fighting-style-feat",
-              "kind": "featChoice",
-              "category": "fighting-style",
-              "choose": 1,
-              "recommendedFeatIds": ["defense"]
+              "id": "fighting-style-exclusive",
+              "kind": "exclusiveGrantChoice",
+              "options": [
+                {
+                  "id": "fighting-style-feat",
+                  "kind": "featChoice",
+                  "category": "fighting-style",
+                  "choose": 1,
+                  "recommendedFeatIds": ["defense"]
+                },
+                {
+                  "id": "blessed-warrior",
+                  "kind": "spellPick",
+                  "choose": 2,
+                  "spellLevel": 0,
+                  "list": {
+                    "kind": "classSpellList",
+                    "classSlug": "cleric"
+                  },
+                  "ability": "cha",
+                  "attribution": "class"
+                }
+              ]
             }
           ]
         }

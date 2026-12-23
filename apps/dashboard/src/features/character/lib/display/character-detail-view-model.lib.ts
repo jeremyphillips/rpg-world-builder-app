@@ -293,6 +293,50 @@ function buildProficienciesSection(
   }
 }
 
+const EXCLUSIVE_BRANCH_CLASS_FEATURE_LABELS: Record<string, string> = {
+  'blessed-warrior': 'Blessed Warrior',
+  'druidic-warrior': 'Druidic Warrior',
+}
+
+function appendExclusiveBranchCantripBenefits(
+  items: CharacterDetailListItem[],
+  source: CharacterDetailSource,
+  catalogIndex: CharacterBuildCatalogIndex,
+): CharacterDetailListItem[] {
+  const benefitsByFeature = new Map<string, { branchLabel: string; spellNames: string[] }>()
+
+  for (const entry of source.spells) {
+    for (const src of entry.sources ?? []) {
+      const grantId = src.grantId
+      if (!grantId?.includes(':option:')) continue
+      const optionMatch = grantId.match(/:option:([^:]+)/)
+      const featureMatch = grantId.match(/feature:([^:]+):/)
+      if (!optionMatch || !featureMatch) continue
+      const optionId = optionMatch[1]!
+      if (optionId !== 'blessed-warrior' && optionId !== 'druidic-warrior') continue
+
+      const featureId = featureMatch[1]!
+      const branchLabel = EXCLUSIVE_BRANCH_CLASS_FEATURE_LABELS[optionId] ?? optionId
+      const spellName = catalogIndex.spells.get(entry.spellId)?.name ?? entry.spellId
+      const bucket = benefitsByFeature.get(featureId) ?? { branchLabel, spellNames: [] }
+      bucket.spellNames.push(spellName)
+      benefitsByFeature.set(featureId, bucket)
+    }
+  }
+
+  if (benefitsByFeature.size === 0) return items
+
+  return items.map((item) => {
+    const benefit = benefitsByFeature.get(item.id)
+    if (!benefit || benefit.spellNames.length === 0) return item
+    const cantripLine = `${benefit.branchLabel} cantrips: ${benefit.spellNames.join(', ')}`
+    return {
+      ...item,
+      detail: item.detail ? `${item.detail} · ${cantripLine}` : cantripLine,
+    }
+  })
+}
+
 function buildClassFeaturesSection(
   source: CharacterDetailSource,
   catalogIndex: CharacterBuildCatalogIndex,
@@ -330,7 +374,7 @@ function buildClassFeaturesSection(
 
   return {
     title: CHARACTER_SECTION_LABELS.classFeatures,
-    items,
+    items: appendExclusiveBranchCantripBenefits(items, source, catalogIndex),
     emptyText: CHARACTER_EMPTY_SECTION_TEXT.classFeatures,
   }
 }
@@ -379,12 +423,44 @@ function buildSpeciesTraitsSection(
   }
 }
 
-function buildFeatsSection(source: CharacterDetailSource): CharacterDetailListSection {
-  const items = source.feats.map((entry) => ({
-    id: entry.featId,
-    label: formatContentReferenceLabel(entry.featId),
-    detail: entry.notes,
-  }))
+function formatFeatConfigurationDetail(
+  entry: CharacterDetailSource['feats'][number],
+): string | undefined {
+  if (entry.notes) return entry.notes
+  const configuration = entry.choices
+  if (!configuration) return undefined
+  if (configuration.kind === 'abilityScoreImprovement') {
+    const amounts =
+      configuration.mode === 'plus2'
+        ? `${configuration.abilities[0]} +2`
+        : configuration.abilities.map((ability) => `${ability} +1`).join(', ')
+    return amounts
+  }
+  if (configuration.kind === 'magicInitiate') {
+    return `${configuration.list} / ${configuration.castingAbility}`
+  }
+  if (configuration.kind === 'grappler' || configuration.kind === 'epicBoon') {
+    return configuration.ability
+  }
+  if (configuration.kind === 'exclusiveBranch') {
+    return configuration.optionId
+  }
+  return undefined
+}
+
+function buildFeatsSection(
+  source: CharacterDetailSource,
+  catalogIndex: CharacterBuildCatalogIndex,
+): CharacterDetailListSection {
+  const items = source.feats.map((entry, index) => {
+    const featName =
+      catalogIndex.featsById.get(entry.featId)?.name ?? formatContentReferenceLabel(entry.featId)
+    return {
+      id: entry.occurrenceKey ?? `${entry.featId}:${index}`,
+      label: featName,
+      detail: formatFeatConfigurationDetail(entry),
+    }
+  })
 
   return {
     title: CHARACTER_SECTION_LABELS.feats,
@@ -528,11 +604,15 @@ function buildAbilities(
 
   return ABILITY_IDS.map((ability) => {
     const entry = profile.abilityScores[ability]
+    const base = source.abilityScoreBase?.[ability]
+    const bonus = source.abilityScoreBonuses?.[ability] ?? 0
+    const footer = bonus > 0 && base !== undefined ? `Base ${base} (+${bonus})` : undefined
     return {
       id: ability,
       label: ABILITY_ENTRIES[ability].label,
       score: formatPreviewOptionalNumber(entry?.score),
       modifier: formatPreviewSignedNumber(entry?.modifier),
+      footer,
     }
   })
 }
@@ -597,7 +677,11 @@ export function buildCharacterDetailViewModel({
     actions: buildActionRows(source, catalogIndex, level),
     savingThrows: buildSavingThrowSection(source, catalogIndex, rules),
     proficiencies: buildProficienciesSection(source, catalogIndex, rules),
-    spells: buildCharacterSheetSpellCards({ spells: [...source.spells] }, catalogIndex),
+    spells: buildCharacterSheetSpellCards(
+      { spells: [...source.spells], abilityScores: source.abilityScores },
+      catalogIndex,
+      level,
+    ),
     equipment: buildCharacterSheetEquipmentCards(
       source,
       catalogIndex,
@@ -611,7 +695,7 @@ export function buildCharacterDetailViewModel({
     },
     classFeatures: buildClassFeaturesSection(source, catalogIndex),
     speciesTraits: buildSpeciesTraitsSection(source, catalogIndex),
-    feats: buildFeatsSection(source),
+    feats: buildFeatsSection(source, catalogIndex),
     connections: {
       title: CHARACTER_SECTION_LABELS.connections,
       items: [...organizationItems, ...locationItems],

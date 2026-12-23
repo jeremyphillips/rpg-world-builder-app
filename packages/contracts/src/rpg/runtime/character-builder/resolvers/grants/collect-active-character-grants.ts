@@ -192,6 +192,10 @@ export function collectActiveCharacterGrants(input: ActiveBuilderGrantContext): 
     input.buildContext,
   )
 
+  const retainSpeciesTraits =
+    input.draft.class.level === 0 &&
+    input.buildContext?.characterCreationRules.levelZeroNpcs.retainSpeciesTraits === true
+
   const occurrences = expandGrantOccurrences(
     bindings.map((binding) => ({
       trait: binding.trait,
@@ -202,7 +206,10 @@ export function collectActiveCharacterGrants(input: ActiveBuilderGrantContext): 
       parentLevel: binding.parentLevel,
       unlockAxis: binding.unlockAxis,
     })),
-    { characterLevel: input.draft.class.level },
+    {
+      characterLevel: input.draft.class.level,
+      ...(retainSpeciesTraits ? { speciesTraitsMaxCharacterLevel: 1 } : {}),
+    },
   )
 
   return occurrences.map((occurrence) => ({

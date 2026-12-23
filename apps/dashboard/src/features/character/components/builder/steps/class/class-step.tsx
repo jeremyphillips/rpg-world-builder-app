@@ -26,6 +26,8 @@ import { BuilderStepFrame } from '../shared/builder-step-frame'
 import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
 import { BuilderClassCommittedSummary } from './builder-class-committed-summary'
 import { ClassSubclassSection } from './class-subclass-section'
+import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
+import { BuilderFeatsSourceDisclosure } from '../feats/builder-feats-source-disclosure'
 
 const SELECT_CLASS_ACTION_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.selectClass(),
@@ -145,6 +147,7 @@ export type ClassStepProps = BuilderStepResolvedProps &
     graphChangeProposalOpen: boolean
     onCatalogRefetch?: () => void
     onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
+    onNavigateToStep?: CharacterBuilderNavigateToStep
   }
 
 // fallow-ignore-next-line complexity
@@ -155,6 +158,7 @@ export function ClassStep({
   graphChangeProposalOpen,
   onCatalogRefetch,
   onStepComplete,
+  onNavigateToStep = () => {},
 }: ClassStepProps) {
   const { draft, context } = resolution
   const committedClassId = draft.class.classId
@@ -406,6 +410,14 @@ export function ClassStep({
             setPendingSubclassId(undefined)
             setPendingClassId(committedClassId)
           }}
+        />
+      ) : null}
+
+      {committedClass ? (
+        <BuilderFeatsSourceDisclosure
+          resolution={resolution}
+          groupId="fighting-style"
+          onNavigateToStep={onNavigateToStep}
         />
       ) : null}
 

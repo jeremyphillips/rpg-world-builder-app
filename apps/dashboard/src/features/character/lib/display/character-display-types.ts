@@ -44,6 +44,7 @@ export type CharacterAbilityTile = {
   label: string
   score: string
   modifier: string
+  footer?: string
 }
 
 export type CharacterHitPointsViewModel = {

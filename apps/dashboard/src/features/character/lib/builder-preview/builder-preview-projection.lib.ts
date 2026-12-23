@@ -89,6 +89,7 @@ const STEP_TO_PREVIEW_SECTION = {
   species: 'combat',
   class: 'combat',
   abilities: 'abilities',
+  feats: 'combat',
   proficiencies: 'proficiencies',
   equipment: 'equipment',
   spells: 'spells',

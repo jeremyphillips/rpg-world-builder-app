@@ -27,5 +27,13 @@ export function resolveSpeciesTraitGrantChoiceSets(
     return kind === 'speciesTrait' || kind === 'heritageOption'
   })
 
-  return resolveChoiceSetsFromActiveCohort(speciesOccurrences, catalogIndex)
+  const characterClass = draft.class.classId
+    ? catalogIndex.classes.get(draft.class.classId)
+    : undefined
+
+  return resolveChoiceSetsFromActiveCohort(speciesOccurrences, catalogIndex, {
+    draft,
+    characterClass,
+    buildContext: context,
+  })
 }

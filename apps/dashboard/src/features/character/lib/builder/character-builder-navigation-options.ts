@@ -3,6 +3,7 @@ import type { CharacterBuilderStepId } from '@rpg/contracts/rpg/character-builde
 
 export type CharacterBuilderNavigateToStepOptions = {
   equipmentPickerFocus?: EquipmentPickerFocusIntent
+  featsOccurrenceKey?: string
 }
 
 export type CharacterBuilderNavigateToStep = (

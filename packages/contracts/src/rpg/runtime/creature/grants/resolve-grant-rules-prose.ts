@@ -15,6 +15,7 @@ import {
 import {
   contentGrantSchema,
   formatDamageTypeGrantSentence,
+  formatExclusiveGrantChoiceGrantSentence,
   formatFeatChoiceGrantSentence,
   formatLanguageChoiceGrantSentence,
   formatLanguageGrantSentence,
@@ -70,6 +71,7 @@ const GRANT_PROSE_FORMATTERS = {
   equipment: ({ grant }, _voice, name) => formatEquipmentGrantSentence(grant, name),
   languageChoice: formatLanguageChoiceGrantSentence,
   featChoice: formatFeatChoiceGrantSentence,
+  exclusiveGrantChoice: formatExclusiveGrantChoiceGrantSentence,
   rollAdjustment: formatCreatureRollAdjustmentSentence,
   saveOutcomeOverride: ({ limitedUse }) =>
     `Character succeeds on a failed saving throw instead (${formatCreatureSaveOutcomeOverrideNotation(limitedUse)}).`,

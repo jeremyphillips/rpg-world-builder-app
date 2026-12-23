@@ -1,5 +1,6 @@
 import {
   resolveEffectiveBuilderSteps,
+  resolveSurvivingBuilderStepId,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
   type CharacterBuildResolution,
@@ -45,9 +46,7 @@ function resolveActiveBuilderStepId(
 ): CharacterBuilderStepId {
   const effectiveSteps = resolveEffectiveBuilderSteps(context, draft)
   const requestedStepId = resolveCurrentStepId(draft.currentStepId)
-  return effectiveSteps.some(({ id }) => id === requestedStepId)
-    ? requestedStepId
-    : effectiveSteps[0]!.id
+  return resolveSurvivingBuilderStepId(requestedStepId, effectiveSteps) ?? effectiveSteps[0]!.id
 }
 
 function validationStateEquals(

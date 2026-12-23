@@ -197,7 +197,7 @@ replace `validateCharacterBuild` or `isBuilderStepComplete`.
 
 ```typescript
 resolveBuilderStepReadiness(
-  stepId: 'proficiencies' | 'equipment' | 'spells',
+  stepId: 'feats' | 'proficiencies' | 'equipment' | 'spells',
   draft,
   context,
   resolvedChoiceSets,
@@ -304,21 +304,21 @@ const groups = resolveGrantGroupsFromContent(content, parentUnlock)
 const grants = getUnlockedGrantsAtLevel(groups, level, parentLevel)
 ```
 
-Resolvers never read a parallel `grants` bag; they walk `grantGroups` through the helpers above.
+Class and subclass feature occurrences call `resolveClassFeatureGrantGroups` during expansion so `kind: 'asi'` rows emit feat grants without stored `grantGroups`. Resolvers never read a parallel `grants` bag; they walk `grantGroups` through the helpers above (or the class-feature grant projection during cohort collection).
 
 ### Level-1 seed choice shapes (BENCH-086 inventory)
 
-| Shape key                   | Resolver                                                                         |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| `heritage`                  | `resolveSpeciesHeritageChoices`                                                  |
-| `classSkills:choose:from`   | `resolveClassSkillChoices`                                                       |
-| `classTools:choose:pool`    | `resolveClassToolChoices` (legacy `from[]` normalized to explicit pool on parse) |
-| `featChoice:origin`         | `resolveSpeciesTraitGrantChoices` (`required: false` — MVP defers feat UI)       |
-| `featChoice:fighting-style` | `resolveClassFeatureGrantChoices` (`required: false`)                            |
-| `starting-equipment`        | `resolveStartingEquipmentChoices`                                                |
-| `equipment:filtered:tool`   | `resolveStartingEquipmentChoices` (nested package pick)                          |
-| `grant:proficiency_choice`  | No nested ChoiceSet — `resolveProficiencyLinkedEquipmentGrant` at assembly time  |
-| `damageType:heritage`       | Not a top-level ChoiceSet — applied when heritage option is selected             |
+| Shape key                   | Resolver                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------ |
+| `heritage`                  | `resolveSpeciesHeritageChoices`                                                                  |
+| `classSkills:choose:from`   | `resolveClassSkillChoices`                                                                       |
+| `classTools:choose:pool`    | `resolveClassToolChoices` (legacy `from[]` normalized to explicit pool on parse)                 |
+| `featChoice:origin`         | `resolveSpeciesTraitGrantChoices` (`feat` → **Feats** step; `required` from completeness policy) |
+| `featChoice:fighting-style` | `resolveClassFeatureGrantChoices` (`feat` → **Feats** step; `required` from completeness policy) |
+| `starting-equipment`        | `resolveStartingEquipmentChoices`                                                                |
+| `equipment:filtered:tool`   | `resolveStartingEquipmentChoices` (nested package pick)                                          |
+| `grant:proficiency_choice`  | No nested ChoiceSet — `resolveProficiencyLinkedEquipmentGrant` at assembly time                  |
+| `damageType:heritage`       | Not a top-level ChoiceSet — applied when heritage option is selected                             |
 
 ## Builder orchestration (`character-builder/assembly/`)
 
@@ -377,18 +377,18 @@ Import via `runtime/creature/` modules or the `creature/index.ts` barrel.
 
 ## Deferred / folded resolvers
 
-| Resolver                                  | Disposition                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `resolveSpellPickerItems`                 | `resolvers/spellcasting/resolve-spell-picker-items.ts`                          | **Implemented** (BENCH-105) — spell picker row state + `compactSummary` (built once in resolver)                                                                                              |
-| `resolveProficiencyStepModel`             | `resolvers/proficiency/resolve-proficiency-step-model.ts`                       | **Implemented** — proficiencies step view model (`fixedGrants`, interactive `sections`, prerequisite flags)                                                                                   |
-| `resolveProficiencyPickerItems`           | `resolvers/proficiency/resolve-proficiency-picker-items.ts`                     | **Implemented** (BENCH-115) — proficiency picker row state; skill rows include `compactSummary`                                                                                               |
-| `deriveEquipmentRecommendations`          | `equipment/picker/derive-equipment-recommendations.ts`                          | **Implemented** — tiered recommendations; supersedes BENCH-095 boolean recommendation                                                                                                         |
-| `isToolProficient`                        | `runtime/creature/proficiency/proficiencies.ts`                                 | Creature-level tool proficiency predicate (`toolId` slug/id or `toolCategory` match)                                                                                                          |
-| `deriveRecommendedLanguageIds`            | `resolvers/proficiency/derive-recommended-language-ids.ts`                      | **Implemented** — species `languageAffinities ∩` ChoiceSet options; never expands pool                                                                                                        |
-| `resolveEquipmentPickerItems`             | `equipment/picker/resolve-equipment-picker-items.ts`                            | **Implemented** (BENCH-095) — picker row state (`purchaseAvailability` / `isWithinRemainingBudget`) + search text; browse order in [content-ranking.md](character-builder/content-ranking.md) |
-| `resolveStartingEquipmentOptionSummaries` | `equipment/starting/resolve-starting-equipment-option-summaries.ts`             | **Implemented** (BENCH-095) — starting package card summaries                                                                                                                                 |
-| `resolveAvailableFeats`                   | Deferred — no full feat catalog in `CharacterBuildCatalog` yet                  |
-| Campaign allow/deny filtering             | **`resolvePlayableBuilderContent`** — playable(playActor) over campaign catalog |
+| Resolver                                  | Disposition                                                                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `resolveSpellPickerItems`                 | `resolvers/spellcasting/resolve-spell-picker-items.ts`                                                                                             | **Implemented** (BENCH-105) — spell picker row state + `compactSummary` (built once in resolver)                                                                                              |
+| `resolveProficiencyStepModel`             | `resolvers/proficiency/resolve-proficiency-step-model.ts`                                                                                          | **Implemented** — proficiencies step view model (`fixedGrants`, interactive `sections`, prerequisite flags)                                                                                   |
+| `resolveProficiencyPickerItems`           | `resolvers/proficiency/resolve-proficiency-picker-items.ts`                                                                                        | **Implemented** (BENCH-115) — proficiency picker row state; skill rows include `compactSummary`                                                                                               |
+| `deriveEquipmentRecommendations`          | `equipment/picker/derive-equipment-recommendations.ts`                                                                                             | **Implemented** — tiered recommendations; supersedes BENCH-095 boolean recommendation                                                                                                         |
+| `isToolProficient`                        | `runtime/creature/proficiency/proficiencies.ts`                                                                                                    | Creature-level tool proficiency predicate (`toolId` slug/id or `toolCategory` match)                                                                                                          |
+| `deriveRecommendedLanguageIds`            | `resolvers/proficiency/derive-recommended-language-ids.ts`                                                                                         | **Implemented** — species `languageAffinities ∩` ChoiceSet options; never expands pool                                                                                                        |
+| `resolveEquipmentPickerItems`             | `equipment/picker/resolve-equipment-picker-items.ts`                                                                                               | **Implemented** (BENCH-095) — picker row state (`purchaseAvailability` / `isWithinRemainingBudget`) + search text; browse order in [content-ranking.md](character-builder/content-ranking.md) |
+| `resolveStartingEquipmentOptionSummaries` | `equipment/starting/resolve-starting-equipment-option-summaries.ts`                                                                                | **Implemented** (BENCH-095) — starting package card summaries                                                                                                                                 |
+| `resolveAvailableFeats`                   | Deferred — feat ChoiceSets flow through grant cohort adapters (`active-grant-choice-sets.ts`) using `CharacterBuildCatalog.feats` and `featsById`. |
+| Campaign allow/deny filtering             | **`resolvePlayableBuilderContent`** — playable(playActor) over campaign catalog                                                                    |
 
 ### Proficiencies step model
 

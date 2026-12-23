@@ -6,6 +6,7 @@ import {
   formatCharacterBuilderDraftRestoreRejectionMessage,
   indexCharacterBuildCatalog,
   resolveEffectiveBuilderSteps,
+  resolveSurvivingBuilderStepId,
   type BuilderGraphChange,
   type CharacterBuildContext,
   type CharacterBuilderDraft,
@@ -111,6 +112,7 @@ export function CharacterBuilderShell({
   const [pendingEquipmentPickerFocus, setPendingEquipmentPickerFocus] = useState<
     EquipmentPickerFocusIntent | undefined
   >()
+  const [pendingFeatsOccurrenceKey, setPendingFeatsOccurrenceKey] = useState<string | undefined>()
 
   const builderSessionRef = useRef<ReturnType<typeof useBuilderSession> | null>(null)
 
@@ -195,9 +197,8 @@ export function CharacterBuilderShell({
     [context, safeDraft],
   )
   const requestedStepId = resolveCurrentStepId(safeDraft.currentStepId)
-  const currentStepId = effectiveSteps.some(({ id }) => id === requestedStepId)
-    ? requestedStepId
-    : effectiveSteps[0]!.id
+  const currentStepId =
+    resolveSurvivingBuilderStepId(requestedStepId, effectiveSteps) ?? effectiveSteps[0]!.id
 
   const stepFooterChrome = useSyncExternalStore(
     subscribeBuilderStepFooterChrome,
@@ -255,6 +256,10 @@ export function CharacterBuilderShell({
     setPendingEquipmentPickerFocus(undefined)
   }, [])
 
+  const handleFeatsOccurrenceFocusConsumed = useCallback(() => {
+    setPendingFeatsOccurrenceKey(undefined)
+  }, [])
+
   if (catalog === 'loading') {
     return (
       <div className="flex flex-1 items-center justify-center py-16">
@@ -300,6 +305,9 @@ export function CharacterBuilderShell({
   ) => {
     if (options?.equipmentPickerFocus) {
       setPendingEquipmentPickerFocus(options.equipmentPickerFocus)
+    }
+    if (options?.featsOccurrenceKey) {
+      setPendingFeatsOccurrenceKey(options.featsOccurrenceKey)
     }
 
     builderActions.navigateToBuilderStep(stepId)
@@ -484,6 +492,8 @@ export function CharacterBuilderShell({
                   onNavigateToStep={navigateToStep}
                   equipmentPickerFocus={pendingEquipmentPickerFocus}
                   onEquipmentPickerFocusConsumed={handleEquipmentPickerFocusConsumed}
+                  featsOccurrenceKey={pendingFeatsOccurrenceKey}
+                  onFeatsOccurrenceFocusConsumed={handleFeatsOccurrenceFocusConsumed}
                 />
               </>
             }
