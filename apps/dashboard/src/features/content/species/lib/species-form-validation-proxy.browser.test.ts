@@ -3,36 +3,17 @@
  * and symbolic DC preview when scores are absent. Requires `pnpm dev` on :8080 and
  * root `.env.local` (`DEV_AGENT_*`). See docs/agent-browser.md.
  */
-import { existsSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
-
 import { TABBED_FORM_SECTIONS_ARIA_LABEL } from '@rpg/ui/form'
 import { launchHeadlessChromium } from '@rpg/ui/test-utils'
 import type { Browser, Page } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  FORM_VALIDATION_PROXY_ORIGIN,
+  loadDevAgentCreds,
+  probeFormValidationProxy,
+} from '../../lib/forms/__tests__/form-validation-proxy.harness.lib'
 import { ELF } from '../fixtures'
-
-const PROXY_ORIGIN = process.env.FORM_VALIDATION_PROXY_ORIGIN ?? 'http://127.0.0.1:8080'
-
-function loadDevAgentCreds(): { email: string; password: string } | null {
-  const envPath = join(process.cwd(), '../..', '.env.local')
-  if (!existsSync(envPath)) return null
-  const text = readFileSync(envPath, 'utf8')
-  const email = text.match(/^DEV_AGENT_EMAIL=(.+)$/m)?.[1]?.trim()
-  const password = text.match(/^DEV_AGENT_PASSWORD=(.+)$/m)?.[1]?.trim()
-  if (!email || !password) return null
-  return { email, password }
-}
-
-async function probeProxy(): Promise<boolean> {
-  try {
-    const res = await fetch(`${PROXY_ORIGIN}/login`, { method: 'GET' })
-    return res.ok
-  } catch {
-    return false
-  }
-}
 
 const creds = loadDevAgentCreds()
 
@@ -41,10 +22,10 @@ describe.runIf(Boolean(creds))('species form validation proxy browser', () => {
   let page: Page
 
   beforeAll(async () => {
-    const proxyUp = await probeProxy()
+    const proxyUp = await probeFormValidationProxy()
     if (!proxyUp) {
       throw new Error(
-        `Dev proxy not reachable at ${PROXY_ORIGIN}. Run pnpm dev and use the proxy origin (docs/agent-browser.md).`,
+        `Dev stack not ready at ${FORM_VALIDATION_PROXY_ORIGIN} (need GET /api/health and GET /app/). Run pnpm dev or an isolated slot via pnpm dev:slot; see docs/agent-browser.md.`,
       )
     }
     browser = await launchHeadlessChromium()
@@ -56,24 +37,27 @@ describe.runIf(Boolean(creds))('species form validation proxy browser', () => {
   }, 120_000)
 
   async function seedAgentSession() {
-    const csrfResponse = await page.request.get(`${PROXY_ORIGIN}/api/auth/csrf`)
+    const csrfResponse = await page.request.get(`${FORM_VALIDATION_PROXY_ORIGIN}/api/auth/csrf`)
     expect(csrfResponse.ok()).toBe(true)
     const csrfBody = (await csrfResponse.json()) as { csrfToken?: string }
     const csrfToken = csrfBody.csrfToken
     expect(csrfToken).toBeTruthy()
 
-    const loginResponse = await page.request.post(`${PROXY_ORIGIN}/api/auth/login`, {
-      headers: {
-        'content-type': 'application/json',
-        'x-csrf-token': csrfToken!,
+    const loginResponse = await page.request.post(
+      `${FORM_VALIDATION_PROXY_ORIGIN}/api/auth/login`,
+      {
+        headers: {
+          'content-type': 'application/json',
+          'x-csrf-token': csrfToken!,
+        },
+        data: { email: creds!.email, password: creds!.password },
       },
-      data: { email: creds!.email, password: creds!.password },
-    })
+    )
     expect(loginResponse.ok()).toBe(true)
   }
 
   async function openElfSpeciesEdit(): Promise<void> {
-    const meResponse = await page.request.get(`${PROXY_ORIGIN}/api/auth/me`)
+    const meResponse = await page.request.get(`${FORM_VALIDATION_PROXY_ORIGIN}/api/auth/me`)
     expect(meResponse.ok()).toBe(true)
     const meBody = (await meResponse.json()) as {
       user?: { lastSelectedCampaignId?: string }
@@ -81,7 +65,7 @@ describe.runIf(Boolean(creds))('species form validation proxy browser', () => {
     const campaignId = meBody.user?.lastSelectedCampaignId
     expect(campaignId, 'agent user needs lastSelectedCampaignId').toBeTruthy()
 
-    const editUrl = `${PROXY_ORIGIN}/app/campaigns/${campaignId}/species/${encodeURIComponent(ELF.id)}/edit`
+    const editUrl = `${FORM_VALIDATION_PROXY_ORIGIN}/app/campaigns/${campaignId}/species/${encodeURIComponent(ELF.id)}/edit`
     await page.goto(editUrl, { waitUntil: 'networkidle', timeout: 90_000 })
   }
 

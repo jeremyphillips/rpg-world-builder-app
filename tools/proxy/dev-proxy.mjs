@@ -13,14 +13,26 @@
 import http from 'node:http'
 import httpProxy from 'http-proxy'
 
-const PROXY_PORT = Number(process.env.PROXY_PORT ?? 8080)
+import { parseDevPort } from '../dev/parse-dev-port.mjs'
 
+const PROXY_PORT = parseDevPort(process.env.PROXY_PORT, 8080)
+
+const apiPort = parseDevPort(process.env.PORT, 5001)
+const publicPort = parseDevPort(process.env.PUBLIC_PORT, 3000)
+const dashboardPort = parseDevPort(process.env.DASHBOARD_PORT, 5173)
+const benchPort = parseDevPort(process.env.BENCH_PORT, 5174)
+
+// Upstreams use 127.0.0.1 to match Vite `host: '127.0.0.1'` (not IPv6-only `::1`).
 const TARGETS = {
-  api: process.env.API_URL ?? 'http://localhost:5001',
-  dashboard: process.env.DASHBOARD_URL ?? 'http://localhost:5173',
-  bench: process.env.BENCH_URL ?? 'http://localhost:5174',
-  public: process.env.PUBLIC_URL ?? 'http://localhost:3000',
+  api: process.env.API_URL ?? `http://127.0.0.1:${apiPort}`,
+  dashboard: process.env.DASHBOARD_URL ?? `http://127.0.0.1:${dashboardPort}`,
+  bench: process.env.BENCH_URL ?? `http://127.0.0.1:${benchPort}`,
+  public: process.env.PUBLIC_URL ?? `http://127.0.0.1:${publicPort}`,
 }
+
+const LOG_REQUESTS = ['1', 'true', 'yes'].includes(
+  String(process.env.DEV_PROXY_REQUEST_LOG ?? '').toLowerCase(),
+)
 
 const proxy = httpProxy.createProxyServer({
   changeOrigin: true,
@@ -68,7 +80,17 @@ const server = http.createServer((req, res) => {
     res.end()
     return
   }
-  proxy.web(req, res, { target: resolveTarget(req.url) })
+  const target = resolveTarget(req.url)
+  if (LOG_REQUESTS) {
+    const started = Date.now()
+    res.on('finish', () => {
+      const durationMs = Date.now() - started
+      const method = req.method ?? 'GET'
+      const path = req.url ?? '/'
+      console.log(`[dev-proxy] ${method} ${path} -> ${target} ${res.statusCode} ${durationMs}ms`)
+    })
+  }
+  proxy.web(req, res, { target })
 })
 
 server.on('upgrade', (req, socket, head) => {

@@ -64,17 +64,60 @@ docker compose -f docker-compose.mongo-rs.yml up -d
 export MONGODB_URI='mongodb://127.0.0.1:27017/rpg?replicaSet=rs0'
 ```
 
+## Dev app listen ports
+
+Override these when running isolated slots via [`pnpm dev:slot`](../package.json)
+(`node tools/dev/dev-slot.mjs`) so each process binds a free port without editing
+package scripts. Defaults match a normal `pnpm dev` checkout.
+
+**Naming:** `PROXY_PORT` is what you open in the browser (the single dev origin).
+`PORT` is the **Express API** listen port only. Isolated worktrees often need
+`PORT=8082`-style mistakes avoided — shift `PROXY_PORT` (and the slot helper's
+aligned port set), not `PORT` alone.
+
+| Variable                   | Default | App / surface                             |
+| -------------------------- | ------- | ----------------------------------------- |
+| `PROXY_PORT`               | `8080`  | Single-origin dev proxy                   |
+| `PUBLIC_PORT`              | `3000`  | `@rpg/public` (`next dev` / `start`)      |
+| `DASHBOARD_PORT`           | `5173`  | `@rpg/dashboard` Vite                     |
+| `BENCH_PORT`               | `5174`  | `@rpg/bench` Vite                         |
+| `PORT`                     | `5001`  | `@rpg/api` Express (see table above)      |
+| `STORYBOOK_UI_PORT`        | `6006`  | `@rpg/ui` Storybook (`pnpm storybook:ui`) |
+| `STORYBOOK_DASHBOARD_PORT` | `6007`  | `@rpg/dashboard` Storybook                |
+
+Vite dev servers and Storybook set `strictPort: true` and bind **`127.0.0.1`**
+(IPv4 loopback). The API exits on `EADDRINUSE` instead of leaving `tsx watch`
+running. Use `127.0.0.1` in probe URLs and dev-proxy upstream defaults — not
+`[::1]` — so harnesses and the proxy agree with the bound family.
+
 ## Dev proxy variables
 
 The single-origin dev proxy ([`tools/proxy/dev-proxy.mjs`](../tools/proxy/dev-proxy.mjs))
-is configurable via env (all optional):
+is configurable via env (all optional). When a `*_URL` var is unset, upstream
+targets are built from the listen-port vars above using `http://127.0.0.1:<port>`.
 
-| Variable        | Default                 | Purpose           |
-| --------------- | ----------------------- | ----------------- |
-| `PROXY_PORT`    | `8080`                  | single dev origin |
-| `PUBLIC_URL`    | `http://localhost:3000` | Next public app   |
-| `DASHBOARD_URL` | `http://localhost:5173` | Vite dashboard    |
-| `API_URL`       | `http://localhost:5001` | Express API       |
+| Variable                | Default (from ports)             | Purpose                                                                     |
+| ----------------------- | -------------------------------- | --------------------------------------------------------------------------- |
+| `PROXY_PORT`            | `8080`                           | Single dev origin                                                           |
+| `PUBLIC_URL`            | `http://127.0.0.1:3000`          | Next public app                                                             |
+| `DASHBOARD_URL`         | `http://127.0.0.1:5173`          | Vite dashboard                                                              |
+| `BENCH_URL`             | `http://127.0.0.1:5174`          | Vite Dev Bench                                                              |
+| `API_URL`               | `http://127.0.0.1:5001`          | Express API                                                                 |
+| `DEV_PROXY_REQUEST_LOG` | off (`1`/`true`/`yes` to enable) | Log each proxied HTTP request: method, path, upstream URL, status, duration |
+
+When `BENCH_URL` is unset, the proxy derives bench upstream from `BENCH_PORT`.
+For worktree slots, pin **`BENCH_URL`** to that slot's bench Vite (the detached
+slot helper sets `BENCH_URL` and sibling `*_URL` vars automatically).
+
+### Agent browser tests
+
+| Variable                       | Purpose                                                                                                                             |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `FORM_VALIDATION_PROXY_ORIGIN` | Proxy origin for dashboard form-validation browser tests (default `http://127.0.0.1:8080`)                                          |
+| `DEV_AGENT_ENV_FILE`           | Path to `.env.local` with `DEV_AGENT_*` when the worktree uses a different credentials file than the default repo-root `.env.local` |
+
+Readiness probes for those tests require **`GET /api/health`** and **`GET /app/`**
+on the proxy origin (short timeout). A lone CSRF or `/login` 200 is not enough.
 
 ## Frontend configuration
 

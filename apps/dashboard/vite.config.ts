@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { visualizer } from 'rollup-plugin-visualizer'
 
+import { parseDevPort } from '../../tools/dev/parse-dev-port.mjs'
+
 const analyze = process.env.ANALYZE === 'true'
+const dashboardPort = parseDevPort(process.env.DASHBOARD_PORT, 5173)
 
 /** Stable vendor splits for long-cache headers and clearer analyzer output. */
 function manualChunks(id: string): string | undefined {
@@ -47,7 +50,10 @@ export default defineConfig({
       }),
   ].filter(Boolean),
   server: {
-    port: 5173,
+    port: dashboardPort,
+    strictPort: true,
+    // IPv4 loopback so `curl http://127.0.0.1:<port>/app/` and dev-proxy upstreams match.
+    host: '127.0.0.1',
   },
   resolve: {
     alias: {

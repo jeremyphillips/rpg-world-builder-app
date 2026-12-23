@@ -20,11 +20,19 @@ pnpm dev
 ```
 
 This runs the dev proxy **and** all four app dev servers concurrently (via
-Turbo). Open the single proxy origin:
+Turbo: `@rpg/api`, `@rpg/public`, `@rpg/dashboard`, `@rpg/bench`). It does **not**
+start UI or dashboard Storybook (`:6006` / `:6007`) — use the [Storybook](#storybook)
+commands when you need them. Skipping Storybook on the default path avoids an extra
+boot and keeps dashboard Vite’s `node_modules/.vite` pre-bundle cache across ordinary
+app restarts (cache clears run only on explicit Storybook starts). Open the single
+proxy origin:
 
 ```
-http://localhost:8080
+http://127.0.0.1:8080
 ```
+
+(`PROXY_PORT`, default `8080`, is the **browser origin**. `PORT` is only the API listen
+port — see [environment.md](./environment.md#dev-app-listen-ports).)
 
 | Route     | Lands on                                                      |
 | --------- | ------------------------------------------------------------- |
@@ -36,12 +44,29 @@ http://localhost:8080
 ### Why go through the proxy?
 
 The apps call the API with **relative** paths and rely on same-origin cookies.
-Visiting an app's own dev port directly (e.g. `http://localhost:3000`) makes
+Visiting an app's own dev port directly (e.g. `http://127.0.0.1:3000`) makes
 `/api/...` resolve against that port and **404** — and the dashboard's bare
-`http://localhost:5173/app` (or bench's `http://localhost:5174/bench/`) will
+`http://127.0.0.1:5173/app` (or bench's `http://127.0.0.1:5174/bench/`) will
 show Vite's base-mismatch hint if you omit the trailing slash on the proxy path.
-Always use the proxy origin (`:8080`), and note the dashboard lives at `/app/`
-and Dev Bench at `/bench/` (trailing slash).
+Always use the proxy origin (`PROXY_PORT`, default `:8080`), and note the dashboard lives at `/app/`
+and Dev Bench at `/bench/` (trailing slash). Vite and the dev proxy target **`127.0.0.1`**
+(IPv4); use that family in probes and docs, not a mismatched loopback host.
+
+### Isolated worktree slot (`pnpm dev:slot`)
+
+For a second checkout that must serve its own code, use the detached slot helper
+(documented in [agent-browser.md](./agent-browser.md#isolated-worktree-slots)) instead of hand-wiring ports:
+
+```bash
+pnpm dev:slot inspect
+pnpm dev:slot start --cwd /path/to/worktree
+pnpm dev:slot stop --slot 1
+```
+
+Slot `0` is the human-owned primary (`127.0.0.1:8080`). Slots `>= 1` shift
+`PROXY_PORT`, `PORT`, Vite ports, and Next together and set **`BENCH_URL`** (and
+other `*_URL` upstreams) so `/bench` on the slot origin hits that slot's bench,
+not the primary checkout's.
 
 ## Per-workspace scripts
 
@@ -130,12 +155,13 @@ pnpm analyze     # fallow code-health report
 
 ## Troubleshooting
 
-| Symptom                                          | Cause / fix                                                     |
-| ------------------------------------------------ | --------------------------------------------------------------- |
-| "Could not establish a session token." on a form | Loaded an app on its own port — use `http://localhost:8080`.    |
-| Vite "public base URL of /app/" hint             | Visit `/app/` (trailing slash); the proxy 302s bare `/app`.     |
-| Vite "public base URL of /bench/" hint           | Visit `/bench/` (trailing slash); the proxy 302s bare `/bench`. |
-| Dev Bench API 404 when testing UI                | Use `http://localhost:8080/bench/`, not bare `:5174`.           |
-| Dev Bench API 404 in production                  | Expected unless `DEV_BENCH_ENABLED=true` on the API.            |
-| API exits on boot with an env error              | Fill in `apps/api/.env` (or set `JWT_SECRET` in production).    |
-| API can't connect to Mongo                       | Start MongoDB; check `MONGODB_URI`. See root README.            |
+| Symptom                                          | Cause / fix                                                          |
+| ------------------------------------------------ | -------------------------------------------------------------------- |
+| "Could not establish a session token." on a form | Loaded an app on its own port — use `http://127.0.0.1:8080` (proxy). |
+| Vite "public base URL of /app/" hint             | Visit `/app/` (trailing slash); the proxy 302s bare `/app`.          |
+| Vite "public base URL of /bench/" hint           | Visit `/bench/` (trailing slash); the proxy 302s bare `/bench`.      |
+| Dev Bench API 404 when testing UI                | Use `http://127.0.0.1:8080/bench/`, not bare `:5174`.                |
+| Proxy `/bench` shows another checkout's UI       | Set `BENCH_URL` (slot helper does this); see environment.md.         |
+| Dev Bench API 404 in production                  | Expected unless `DEV_BENCH_ENABLED=true` on the API.                 |
+| API exits on boot with an env error              | Fill in `apps/api/.env` (or set `JWT_SECRET` in production).         |
+| API can't connect to Mongo                       | Start MongoDB; check `MONGODB_URI`. See root README.                 |
