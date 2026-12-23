@@ -7,7 +7,7 @@ vi.mock('@/features/vocabulary', async (importOriginal) => ({
 }))
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { itAxe } from '@rpg/ui/test-utils'
+import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import {
   characterBuilderStepSelectionMessages,
@@ -27,9 +27,23 @@ import { heritageChoiceKey } from '@rpg/contracts'
 
 import { pickSpecies } from '@/test/fixtures/pick'
 
+import type { BuilderStepSessionMutations } from '../../../../../../session/builder-step-session-mutations.types'
+
 import { BuilderCatalogSelectionStep } from '../builder-catalog-selection-step'
 import { useClassCatalogSelectionConfig } from '../../../class/use-class-catalog-selection-config'
 import { useSpeciesCatalogSelectionConfig } from '../../../species/use-species-catalog-selection-config'
+
+type BuilderSessionGraphResult = ReturnType<BuilderStepSessionMutations['applyGraphChange']>
+
+function unchangedGraphChange(): BuilderSessionGraphResult {
+  return { kind: 'unchanged' }
+}
+
+function mockApplyGraphChange(
+  implementation: BuilderStepSessionMutations['applyGraphChange'] = () => unchangedGraphChange(),
+) {
+  return vi.fn(implementation) as BuilderStepSessionMutations['applyGraphChange']
+}
 
 const fighter = pickClass('fighter')
 const STALE = formatFieldMessage(characterBuilderStepSelectionMessages.staleOptionsChanged())
@@ -40,7 +54,7 @@ function renderClassCatalogStep(
     graphChangeProposalOpen?: boolean
     graphChangeFeedback?: { kind: 'reconciliation_failed' } | null
     onDismissGraphChangeFeedback?: () => void
-    applyGraphChange?: ReturnType<typeof vi.fn>
+    applyGraphChange?: BuilderStepSessionMutations['applyGraphChange']
   } = {},
 ) {
   const context = createStandaloneBuilderContextFixture({
@@ -51,17 +65,18 @@ function renderClassCatalogStep(
   if (resolution.catalog === 'unavailable') {
     throw new Error('catalog unavailable')
   }
+  const applyGraphChange = options.applyGraphChange ?? mockApplyGraphChange()
 
   function Harness() {
     const config = useClassCatalogSelectionConfig({
       resolution,
-      applyGraphChange: options.applyGraphChange ?? vi.fn(() => ({ kind: 'unchanged' as const })),
+      applyGraphChange,
     })
     return (
       <BuilderCatalogSelectionStep
         resolution={resolution}
         validationIssues={[]}
-        applyGraphChange={options.applyGraphChange ?? vi.fn(() => ({ kind: 'unchanged' as const }))}
+        applyGraphChange={applyGraphChange}
         graphChangeProposalOpen={options.graphChangeProposalOpen ?? false}
         graphChangeFeedback={options.graphChangeFeedback ?? null}
         onDismissGraphChangeFeedback={options.onDismissGraphChangeFeedback}
@@ -102,7 +117,7 @@ describe('BuilderCatalogSelectionStep', () => {
 
   it('closes comparison only after a successful child select', async () => {
     const user = userEvent.setup()
-    const applyGraphChange = vi.fn(() => ({ kind: 'unchanged' as const }))
+    const applyGraphChange = mockApplyGraphChange()
     const subclasses = pickSubclassesForClass('fighter')
     const champion = subclasses.find((entry) => entry.slug === 'champion') ?? subclasses[0]!
     const battleMaster = {
@@ -183,16 +198,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useClassCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -236,16 +253,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useClassCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -272,16 +291,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useSpeciesCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -315,16 +336,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useClassCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -353,16 +376,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useSpeciesCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -397,16 +422,18 @@ describe('BuilderCatalogSelectionStep', () => {
     const resolution = resolveCharacterBuild(draft, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
+    const applyGraphChange = mockApplyGraphChange()
+
     function Harness() {
       const config = useSpeciesCatalogSelectionConfig({
         resolution,
-        applyGraphChange: vi.fn(() => ({ kind: 'unchanged' as const })),
+        applyGraphChange,
       })
       return (
         <BuilderCatalogSelectionStep
           resolution={resolution}
           validationIssues={[]}
-          applyGraphChange={vi.fn()}
+          applyGraphChange={applyGraphChange}
           graphChangeProposalOpen={false}
           config={config}
         />
@@ -431,6 +458,6 @@ describe('BuilderCatalogSelectionStep', () => {
 
   itAxe('browse grid has no axe violations', async () => {
     const { container } = renderClassCatalogStep()
-    return container
+    await expectNoAxeViolations(container)
   })
 })

@@ -166,6 +166,7 @@ export {
   type CharacterDetailViewModel,
   type CharacterCardViewModel,
   type CharacterEntitySummaryVm,
+  type DashboardCharacterSummaryOptions,
 } from './lib/display/character-display'
 export {
   buildCharacterPickerOptionEntitySummary,

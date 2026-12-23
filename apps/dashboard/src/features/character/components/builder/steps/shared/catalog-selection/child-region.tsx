@@ -1,6 +1,6 @@
 import type { RefObject, ReactNode } from 'react'
 
-import { Alert, Button, Text } from '@rpg/ui'
+import { Alert, Button } from '@rpg/ui'
 
 import { EntityCard } from '@/features/content'
 
@@ -26,16 +26,14 @@ function ChildRegionHeading({
   headingRef: RefObject<HTMLHeadingElement | null>
 }) {
   return (
-    <Text
-      as="h3"
+    <h3
       id="builder-child-heading"
       ref={headingRef}
       tabIndex={-1}
-      variant="body"
-      className="font-body-emphasis"
+      className="text-style-body font-body-emphasis"
     >
       {heading}
-    </Text>
+    </h3>
   )
 }
 

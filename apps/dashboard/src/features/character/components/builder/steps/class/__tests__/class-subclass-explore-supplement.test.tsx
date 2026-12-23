@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { itAxe } from '@rpg/ui/test-utils'
+import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
 import { ClassSubclassExploreSupplement } from '../class-subclass-explore-supplement'
 
@@ -21,6 +21,6 @@ describe('ClassSubclassExploreSupplement', () => {
     const { container } = render(
       <ClassSubclassExploreSupplement unlockLevel={3} onExplore={() => undefined} />,
     )
-    return container
+    await expectNoAxeViolations(container)
   })
 })

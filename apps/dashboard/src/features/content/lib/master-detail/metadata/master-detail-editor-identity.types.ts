@@ -50,7 +50,9 @@ function masterDetailAvailabilityCapabilitiesEqual(
   b: MasterDetailAvailabilityCapability,
 ): boolean {
   if (a.kind !== b.kind) return false
-  if (a.kind === 'unsupported' && b.kind === 'unsupported') return true
+  if (a.kind === 'unsupported' || b.kind === 'unsupported') {
+    return a.kind === 'unsupported' && b.kind === 'unsupported'
+  }
 
   const presentationA = a.presentation
   const presentationB = b.presentation

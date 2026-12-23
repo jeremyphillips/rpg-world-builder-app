@@ -37,11 +37,11 @@ import {
   formatSpeciesCardOption,
 } from '../../../../lib/builder/builder-option-display.lib'
 import { buildBuilderSpeciesVocabulary } from '../../../../lib/builder/builder-species-option-display.lib'
-import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 
 import type {
   BuilderCatalogSelectionConfig,
+  BuilderCatalogSelectionConfigHookInput,
   BuilderCatalogSelectionOptionModel,
 } from '../shared/catalog-selection/builder-catalog-selection.types'
 
@@ -68,8 +68,10 @@ function resolveAdapterStoredHeritageOptionId(
 export function useSpeciesCatalogSelectionConfig({
   resolution,
   applyGraphChange,
-}: BuilderStepResolvedProps &
-  Pick<BuilderStepSessionMutations, 'applyGraphChange'>): BuilderCatalogSelectionConfig {
+}: Pick<
+  BuilderCatalogSelectionConfigHookInput,
+  'resolution' | 'applyGraphChange'
+>): BuilderCatalogSelectionConfig {
   const { draft, context } = resolution
   const resolvedChoiceSets = useMemo(() => resolutionChoiceSets(resolution) ?? [], [resolution])
   const campaignId =
@@ -159,8 +161,7 @@ export function useSpeciesCatalogSelectionConfig({
         id: entry.id,
         entity: {
           heading: card.label,
-          description: card.description,
-          supportingMetadata: card.summaryLines,
+          ...(card.summaryItems.length > 0 ? { supportingMetadata: card.summaryItems } : {}),
         },
         leadMedia: display ? <OptionCardImage display={display} /> : undefined,
         sheet: {
@@ -218,16 +219,17 @@ export function useSpeciesCatalogSelectionConfig({
     const heritageItems =
       detailVm.sections.find((section) => section.id === 'heritage')?.items ?? []
 
-    return heritageChoiceSet.options
-      .map((playable) => {
-        const card = cardOptions.find((row) => row.value === playable.id)
-        const detail = heritageItems.find((item) => item.id === playable.id)
-        if (!card) return null
-        return {
+    return heritageChoiceSet.options.flatMap((playable): BuilderCatalogSelectionOptionModel[] => {
+      const card = cardOptions.find((row) => row.value === playable.id)
+      const detail = heritageItems.find((item) => item.id === playable.id)
+      if (!card) return []
+      const summaryLine = card.summaryLines?.join(' ')
+      return [
+        {
           id: playable.id,
           entity: {
             heading: card.label,
-            description: card.summaryLines?.join(' '),
+            ...(summaryLine ? { description: summaryLine } : {}),
           },
           sheet: {
             title: detail?.title ?? card.label,
@@ -250,9 +252,9 @@ export function useSpeciesCatalogSelectionConfig({
               : undefined,
             selectLabel: childSelectLabel,
           },
-        } satisfies BuilderCatalogSelectionOptionModel
-      })
-      .filter((row): row is BuilderCatalogSelectionOptionModel => row != null)
+        },
+      ]
+    })
   }, [
     childSelectLabel,
     context.catalog.languages,

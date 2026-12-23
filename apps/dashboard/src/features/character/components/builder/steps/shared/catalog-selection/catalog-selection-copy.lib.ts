@@ -11,6 +11,9 @@ export const SELECTED_STATUS = formatFieldMessage(
 export const CANCEL_LABEL = formatFieldMessage(
   characterBuilderStepSelectionMessages.cancelComparison(),
 )
+export const SELECTION_FALLBACK = formatFieldMessage(
+  characterBuilderStepSelectionMessages.selectionFallbackName(),
+)
 
 export function formatDetailsForName(name: string): string {
   return formatFieldMessage(characterBuilderStepSelectionMessages.detailsForName({ name }))

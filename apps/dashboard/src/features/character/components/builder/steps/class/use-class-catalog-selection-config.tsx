@@ -23,10 +23,9 @@ import {
   formatSubclassCardDescription,
 } from '../../../../lib/builder/builder-subclass-option-display.lib'
 import { formatCatalogInvalidChildRepairCopy } from '../../../../lib/builder/format-catalog-invalid-child-repair.lib'
-import type { BuilderStepResolvedProps } from '../../../../lib/builder/builder-step-props.types'
-import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import type {
   BuilderCatalogSelectionConfig,
+  BuilderCatalogSelectionConfigHookInput,
   BuilderCatalogSelectionOptionModel,
 } from '../shared/catalog-selection/builder-catalog-selection.types'
 import { BuilderOptionSheetHeroImage } from '../shared/builder-option-sheet-hero-image'
@@ -39,10 +38,7 @@ export function useClassCatalogSelectionConfig({
   resolution,
   applyGraphChange,
   onCatalogRefetch,
-}: BuilderStepResolvedProps &
-  Pick<BuilderStepSessionMutations, 'applyGraphChange'> & {
-    onCatalogRefetch?: () => void
-  }): BuilderCatalogSelectionConfig {
+}: BuilderCatalogSelectionConfigHookInput): BuilderCatalogSelectionConfig {
   const { draft, context } = resolution
   const committedParentId = draft.class.classId
   const classes = useMemo(() => resolvePlayableBuilderContent(context).classes, [context])

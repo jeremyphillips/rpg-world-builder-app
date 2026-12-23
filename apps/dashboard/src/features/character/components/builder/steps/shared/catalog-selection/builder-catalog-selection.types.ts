@@ -3,9 +3,18 @@ import type { ReactNode } from 'react'
 import type { EntitySummaryModel } from '@/features/content'
 import type { BuilderOptionDetailsSection } from '@rpg/ui'
 
+import type { CharacterBuildResolution } from '@rpg/contracts'
+
 import type { BuilderStepSessionMutations } from '../../../../../session/builder-step-session-mutations.types'
 
 type BuilderSessionGraphResult = ReturnType<BuilderStepSessionMutations['applyGraphChange']>
+
+/** Resolution and session writes consumed by class/species catalog-selection config hooks. */
+export type BuilderCatalogSelectionConfigHookInput = {
+  resolution: CharacterBuildResolution
+  applyGraphChange: BuilderStepSessionMutations['applyGraphChange']
+  onCatalogRefetch?: () => void
+}
 
 type CatalogSelectionEntity = Pick<
   EntitySummaryModel,

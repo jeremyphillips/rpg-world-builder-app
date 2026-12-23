@@ -72,26 +72,25 @@ function elfWithHighElfLanguageHeritage() {
     ...elf,
     heritage: {
       ...elf.heritage!,
-      options: elf.heritage!.options.map((option) =>
-        option.id === 'high-elf'
-          ? {
-              ...option,
-              grantGroups: [
-                ...(option.grantGroups ?? []),
+      options: elf.heritage!.options.map((option) => {
+        if (option.id !== 'high-elf' || option.kind !== 'custom') return option
+        return {
+          ...option,
+          grantGroups: [
+            ...(option.grantGroups ?? []),
+            {
+              grants: [
                 {
-                  grants: [
-                    {
-                      id: 'bonus-language',
-                      kind: 'languageChoice' as const,
-                      choose: 1,
-                      from: ['elvish', 'dwarvish'],
-                    },
-                  ],
+                  id: 'bonus-language',
+                  kind: 'languageChoice' as const,
+                  choose: 1,
+                  from: ['elvish', 'dwarvish'],
                 },
               ],
-            }
-          : option,
-      ),
+            },
+          ],
+        }
+      }),
     },
   }
 }
@@ -150,7 +149,7 @@ function defaultCatalog(): CharacterBuildCatalog {
 
 function renderBuilderShell(
   seed: ReturnType<typeof createEmptyCharacterBuilderDraft>,
-  route: 'class' | 'species',
+  _route: 'class' | 'species',
   options: { catalog?: CharacterBuildCatalog; onCatalogRefetch?: () => void } = {},
 ) {
   resetCharacterBuilderStoreCache()
