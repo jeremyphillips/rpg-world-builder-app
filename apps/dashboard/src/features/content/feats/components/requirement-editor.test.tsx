@@ -9,6 +9,7 @@ import {
   FormUiProvider,
   createMemoizedFormEvaluator,
   makeResolver,
+  type FormItem,
 } from '@rpg/ui/form'
 
 import { GRAPPLER } from '../fixtures'
@@ -37,12 +38,12 @@ function EditorShell({
   prerequisiteEditor?: PrerequisiteEditorValue
   onReady?: (trigger: () => Promise<boolean>) => void
 }) {
-  const resolverFields = [
+  const resolverFields: FormItem[] = [
     { type: 'text', name: 'name', label: 'Name', required: true },
     { type: 'select', name: 'category', label: 'Category', options: [], required: true },
     ...prerequisiteEditorResolverFields(),
     { type: 'switch', name: 'repeatableAllowed', label: 'Repeatable' },
-  ] as const
+  ]
   const schema = createFeatFormSchema()
   const form = useForm({
     defaultValues: {

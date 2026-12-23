@@ -29,6 +29,8 @@ Update importers when renaming an export.
 Default to [focused validation](docs/agent-validation.md#default-normal-tasks).
 Run repository hooks only at user-requested checkpoints. Defer pre-commit,
 `pnpm gate:pre-push`, root `pnpm build`, and `pnpm coverage` during ordinary work.
+Before a commit checkpoint, run typecheck/lint when TS/JS changed; pre-commit enforces
+staged package ESLint and conditional `typecheck:affected` (`...[HEAD]`).
 [Checkpoint details](docs/agent-validation.md#checkpoints-user-requested).
 
 Do not weaken, drop, skip, or retry tests to obtain a pass. Run the approved

@@ -1,4 +1,5 @@
 pnpm lint-staged
 bash tools/hooks/regenerate-json-schemas.sh
+pnpm gate:pre-commit:quality
 pnpm gate:fallow-health
 pnpm gate:fallow-dupes

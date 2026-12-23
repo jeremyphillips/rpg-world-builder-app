@@ -1,17 +1,20 @@
 # Agent validation and repository gates
 
-Guidance for Cursor agents and **implementation plans**. Hooks and scripts are
-unchanged; this doc defines **when agents invoke them** and **how to verify approved
-work**. Mandatory rules: [AGENTS.md](../AGENTS.md) **Quality gate** and **Approved work**.
+Guidance for Cursor agents and **implementation plans**. This doc defines **when
+agents invoke** repository hooks and scripts and **how to verify approved work**;
+hook implementations live under [`.husky/`](../.husky/) and
+[`tools/hooks/`](../tools/hooks/). Mandatory rules: [AGENTS.md](../AGENTS.md) **Quality
+gate** and **Approved work**.
 
 ## Default (normal tasks)
 
 ```text
-focused behavioral tests → targeted typecheck/lint as relevant → broader affected checks only if warranted
+focused behavioral tests → typecheck/lint when TS/JS changed → broader affected checks only if warranted
 ```
 
 - Use `pnpm --filter <pkg> exec vitest run --bail=0 <paths>`. For `@rpg/api`, choose `--project api:unit` or `--project api:integration` so unit tests do not boot Mongo.
-- `pnpm typecheck:affected`, `pnpm lint:affected`, or package-scoped checks when useful.
+- When TS/JS changes are in scope, run package-scoped typecheck/lint or `pnpm typecheck:affected` / staged-file ESLint paths before requesting a commit checkpoint—not only when convenient.
+- `pnpm lint:affected` and `pnpm test:affected:local` remain optional during work when the affected graph warrants broader checks.
 - `pnpm test:affected:local` (fail-fast) when the affected graph warrants it during work.
 - `pnpm test:affected:collect` is **optional** diagnostic (`.tmp/test-affected-collect.log`).
   It is **not** a mandatory step before push or before `test:affected:gate`.
@@ -31,12 +34,19 @@ frontmatter `todos` when a plan applied.
 | Push / PR / full validation | Pre-commit once, then `pnpm gate:pre-push` once (or `git push`)                                           |
 
 The [hooks](../.husky/) and root [package scripts](../package.json) must stay in sync.
-Pre-commit runs lint-staged, regenerates JSON schemas when contracts Zod inputs change,
-then runs Fallow health and duplication. Pre-push runs affected quality, collect-all
-affected tests since `origin/main`, coverage, Fallow coverage health, and build.
-Run `pnpm test:affected:gate` separately only to debug the push gate. CI
-mirrors the push checks with affected scope for typecheck, lint, and build. The root
-build excludes the bench. Use `pnpm build:bench` when its production bundle is needed.
+Pre-commit runs lint-staged (Prettier only), regenerates JSON schemas when contracts Zod
+inputs change, then `pnpm gate:pre-commit:quality` (staged package ESLint on working-tree
+paths plus `pnpm typecheck:affected` when staged files can affect types), then Fallow health
+and duplication. A commit checkpoint means that hook sequence—including typecheck/lint when
+triggered—actually ran. Pre-push runs `gate:ci:quality`, collect-all affected tests since
+`origin/main`, coverage, Fallow coverage health, and build. Run `pnpm test:affected:gate`
+separately only to debug the push gate. CI mirrors the push checks with affected scope for
+typecheck, lint, and build. The root build excludes the bench. Use `pnpm build:bench` when
+its production bundle is needed.
+
+Dirty working trees use `*:affected` with `...[HEAD]` (commit gate). After commit, push and
+CI use `...[origin/main]`. See [tools/hooks/README.md](../tools/hooks/README.md) for staged
+ESLint semantics.
 
 ## Plan execution
 
