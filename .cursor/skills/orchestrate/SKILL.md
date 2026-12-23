@@ -26,8 +26,9 @@ implementation.
 Synthesize worker evidence into one project-level account using
 [Operator communication](../../../docs/agent-validation.md#operator-communication).
 Report the behavior, relationship between findings, and current verification and
-acceptance. Keep assignment returns in Workflow state. On escalation, request an
-outcome using [Decision authority](../../../docs/agent-validation.md#decision-authority).
+acceptance. Record current assignment outcomes in Workflow state and prune
+superseded returns. On escalation, request an outcome using
+[Decision authority](../../../docs/agent-validation.md#decision-authority).
 
 ## Classification
 
@@ -62,7 +63,8 @@ outcome using [Decision authority](../../../docs/agent-validation.md#decision-au
 6. Record the review verdict and the identity it covers. Recheck the tree, requirements,
    standards and behavioral evidence before closing the active gate. Record a
    disposition for every confirmed finding in the existing plan and reconcile stale
-   plan evidence with the current command, outcome, and tree. If remediation changes
+   plan evidence with the current command, outcome, and tree. Keep the current
+   finding disposition; do not retain closed finding narratives. If remediation changes
    the reviewed final tree, repeat initiative acceptance on the new candidate.
    Update the plan todos from evidence.
 7. After a slice is verified and recorded, return to step 2 for the next eligible
@@ -137,7 +139,7 @@ Then checkpoint, set the outcome from the latest evidence, report, and continue 
 
 ## Checkpoints and recovery
 
-Workflow state in the plan is the only record. Record repository/worktree provenance, immutable initiative base, and session start tree separately from dispatch pre-trees. Templates are in [reference.md](reference.md). Record criterion outcomes with their verification evidence. Frontmatter todos are the only task-progress inventory. The slice log is one line per completed slice.
+Workflow state in the plan is the only workflow record, and it holds current operational facts only. Record repository/worktree provenance, immutable initiative base, and session start tree separately from dispatch pre-trees. Templates and retention rules are in [reference.md](reference.md). Record criterion outcomes with their verification evidence. Frontmatter todos are the only task-progress inventory. The slice log is one line per completed slice. Keep one current verification-evidence section in the plan body and update it in place. Do not store session handoff prompts, worktree essays, or dated evidence diaries in the plan. `/orchestrate resume <plan>` reads frontmatter, the approved body, and current Workflow state. If the owner asks for a copy-paste resume prompt, write it in chat only.
 
 Write the **minimal active assignment** in `## Workflow state` before launch, and clear it when the outcome is recorded:
 
@@ -158,7 +160,7 @@ These fields are not stored in the checkpoint; use authoritative sources on reco
 | Start time | Timestamp on that hook line |
 | Assignment-progress status | The active-assignment block is present, or it is `none` |
 
-After return, record the model observation, handoff summary, post-tree, and diff scope. After verification, record outcomes and clear the active assignment.
+After return, record the model observation, post-tree, and diff scope in the current assignment or outcome fields. Do not append the worker handoff summary. After verification, record outcomes, clear the active assignment, and drop superseded return narratives. Before resume and after slice closeout, prune Workflow state to the current snapshot.
 
 **Dispatch correlation.** The worker prompt begins with `Dispatch: <full id>`. The checkpoint, the model-check argument, and the hook `dispatchId` are that same full string. Correlation uses the **full id only**; the six-character suffix is not a correlation key. Details: [reference.md](reference.md) § Dispatch ID.
 

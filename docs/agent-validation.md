@@ -84,8 +84,9 @@ result are not interchangeable.
 success does not mark verification done. An execution result of `failed`,
 `errored`, or `not run` cannot support a `verified` outcome.
 
-Multi-session: leave enough state in the summary and plan frontmatter so a new session
-can resume without reconstructing scope only at the end.
+Multi-session: leave current recovery state in frontmatter todos, the approved
+plan body, and Workflow state so a new session can resume from the plan. Do not
+store a copy-paste session prompt or a second progress diary in the plan.
 
 ### Completion semantics
 
@@ -158,7 +159,7 @@ Direct work uses its applicable behavioral boundary without independent dispatch
   It serves as initiative review only at that full boundary with current behavioral evidence.
 - Review findings that defeat approved criteria or architectural constraints block acceptance
   at any severity. Resolve them under the authorized budget. Report merge readiness separately.
-  Keep review identity and verdict in Workflow state and use the criterion outcomes for behavior.
+  Keep the current review identity and verdict in Workflow state and use the criterion outcomes for behavior.
   A stale, missing, or aborted review cannot close the gate.
 
 ### Review finding closeout
@@ -326,6 +327,9 @@ implementation, review remediation, verification, and completion.
 - A second `.cursor/plans/*.plan.md` is allowed only for a **genuinely separate**
   initiative or an **explicit** operator-approved scope split.
 - Investigation docs and architecture references inform work; they do not own task progress.
+- Editing that plan does not require keeping an execution diary. Update current
+  evidence and Workflow state in place. Do not append superseded returns, resume
+  prompts, or a new dated verification heading for each re-run.
 
 When superseding a mistaken duplicate plan, mark it **superseded** in `overview`, set
 related todos to `completed` with a one-line merge pointer, and keep `isProject: false`.
@@ -338,12 +342,12 @@ reality before reporting plan complete.
 
 Supporting sections (not parallel task lists):
 
-| Section                      | Role                                                |
-| ---------------------------- | --------------------------------------------------- |
-| Body § scope                 | Requirements, decisions, boundaries                 |
-| Refinement / brief crosswalk | Historical mapping — optional                       |
-| § verification evidence      | Commands, test paths, evidence **commit** / tree    |
-| `## Workflow state`          | Multi-agent dispatches, slice log, assignments only |
+| Section                      | Role                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| Body § scope                 | Requirements, decisions, boundaries                                    |
+| Refinement / brief crosswalk | Historical mapping — optional                                          |
+| § verification evidence      | One current record of commands, test paths, evidence **commit** / tree |
+| `## Workflow state`          | Current multi-agent snapshot, slice log, open assignment only          |
 
 Do **not** maintain a separate completion gate matrix, G1–Gn inventory, or second todo
 system that can disagree with frontmatter.
@@ -365,7 +369,9 @@ trace (e.g. display-only branch) are **not required**; mark the todo `completed`
 explanation — do not label them `verified (waived)`.
 
 Record verification against the **git commit** that contains the tested changes when
-possible, not only a pre-commit working tree.
+possible, not only a pre-commit working tree. Replace superseded evidence in that
+section. A later re-run updates the current record; it does not add another dated
+execution heading.
 
 In-chat TodoWrite is for the current thread only; plan frontmatter is the cross-session
 record.
@@ -419,7 +425,8 @@ milestones when hooks belong in the schedule.
 - Body: product objective, expected behavior, architecture and ownership, phases with
   observable completion, criteria and verification, decisions and risks, then technical
   references. Use the decision request for open choices. Lead todo text with behavior.
-  Short plans omit empty sections. Record executed evidence without a second gate inventory.
+  Short plans omit empty sections. Record executed evidence in one current section
+  without a second gate inventory or a stored resume prompt.
 
 ## Evidence identity
 
@@ -496,6 +503,8 @@ before launching further writes, and sweep staleness. Recover missing objects fr
 their recorded source where possible. Otherwise recapture and reverify affected
 evidence. If the original initiative base cannot be recovered, cumulative review stays
 open until its boundary is established. Never substitute a session or assignment base.
+Resume from the current plan record. Historical assignment returns are not required
+in the plan once the current outcome is recorded.
 
 ### Protected-work check
 

@@ -110,6 +110,11 @@ withhold later findings. Dispatch this method by file path.
 
 ## Handoff
 
+Worker return packet. Workers send this to the orchestrator. It is not a plan
+heading, resume prompt, or Workflow-state diary. After the outcome is recorded,
+keep current fields only: dispatch id, kind, criterion, post-tree, model-check
+result, and outcome. Do not paste this packet into the plan after every return.
+
 ```markdown
 Dispatch: <id>
 Kind: <kind>
@@ -123,7 +128,12 @@ Model observation: <filled by the orchestrator after return>
 
 ## Workflow state
 
-Place this section in the plan. It is the only workflow record.
+Place this section in the plan. It is the only workflow record, and it is a
+current snapshot. Update fields in place. After a return is scored, drop `Last`
+or `Prior` return narratives, repeated resume notes, and superseded review rows.
+Keep the current review identity for each still-needed gate, still-open findings,
+binding decisions, and one slice-log line per completed slice. Raw returns and
+command logs stay under `.tmp/agent-workflow/`.
 
 ```markdown
 ## Workflow state
@@ -138,7 +148,7 @@ Place this section in the plan. It is the only workflow record.
 - Premium authorizations:
 - Original initiative base tree:
 - Repository/worktree and session start tree:
-- Review evidence by full dispatch ID: <mode, original base, target tree, scope, dependency paths, substantive input sources and digest, verdict and currency>
+- Review evidence by full dispatch ID: <current still-needed gates only; mode, original base, target tree, scope, dependency paths, substantive input sources and digest, verdict and currency>
 - Protected paths and hashes:
 - Active assignment: none
 - Open findings:
@@ -180,14 +190,15 @@ defines the requirements; these headings are copyable prompts.
   recommendation.
 
 Use the PR-review skill's findings and acceptance table for review returns. Add
-reviewed inputs and dependency paths in Workflow state. The handoff above is worker
-bookkeeping.
+reviewed inputs and dependency paths in Workflow state for the current verdict.
+The handoff above is worker bookkeeping and is not copied into the plan.
 
 ## Usage
 
 - New work: `/orchestrate <objective>` in a Composer chat.
 - Existing approved plan: `/orchestrate execute <plan>`.
-- Resume: `/orchestrate resume <plan>`.
+- Resume: `/orchestrate resume <plan>`. The orchestrator reads the plan. Do not
+  require or store a separate session handoff prompt.
 - The orchestrator dispatches scoped behavioral verification and applicable independent acceptance review. The owner may still invoke `/pr-review` directly.
 - Architectural escalation uses `verifier` kind `assess`.
 - Premium models are used only with a recorded user authorization.
