@@ -82,24 +82,26 @@ export function CommittedEntityRow({
   })()
 
   return (
-    <EntityCard
-      entity={{
-        ...option.entity,
-        media: option.leadMedia,
-      }}
-      density="compact"
-      headingInline={
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-label={formatDetailsForName(String(option.entity.heading))}
-          onClick={onDetails}
-        >
-          {DETAILS_LABEL}
-        </Button>
-      }
-      trailing={trailing}
-    />
+    <div className="dash-builder-committed-entity-row min-w-0">
+      <EntityCard
+        entity={{
+          ...option.entity,
+          media: option.leadMedia,
+        }}
+        density="compact"
+        headingInline={
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            aria-label={formatDetailsForName(String(option.entity.heading))}
+            onClick={onDetails}
+          >
+            {DETAILS_LABEL}
+          </Button>
+        }
+        trailing={trailing}
+      />
+    </div>
   )
 }
