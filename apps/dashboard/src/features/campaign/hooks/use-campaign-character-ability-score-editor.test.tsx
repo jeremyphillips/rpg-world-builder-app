@@ -66,7 +66,7 @@ describe('useCampaignCharacterAbilityScoreEditor', () => {
 
     await waitFor(() => {
       expect(result.current?.abilityScores.str).toBe(10)
-      expect(result.current?.getCommitError('str')).toBe('Could not update ability score.')
+      expect(result.current?.getCommitError?.('str')).toBe('Could not update ability score.')
     })
     expect(patchCampaignCharacterAbilityScore).toHaveBeenCalledTimes(1)
   })
@@ -90,13 +90,13 @@ describe('useCampaignCharacterAbilityScoreEditor', () => {
     })
 
     await waitFor(() => {
-      expect(result.current?.getCommitError('str')).toBe('Rejected for character 1')
+      expect(result.current?.getCommitError?.('str')).toBe('Rejected for character 1')
     })
 
     rerender({ characterId: 'character-2' })
 
     await waitFor(() => {
-      expect(result.current?.getCommitError('str')).toBeUndefined()
+      expect(result.current?.getCommitError?.('str')).toBeUndefined()
     })
   })
 })

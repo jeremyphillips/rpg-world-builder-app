@@ -6,7 +6,7 @@ import {
   levelValidationMessages,
   type ContentGrant,
 } from '@rpg/contracts'
-import { TabbedForm } from '@rpg/ui/form'
+import { TabbedForm, type FormItem } from '@rpg/ui/form'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, it, vi } from 'vitest'
@@ -253,13 +253,13 @@ const extendedCampaignCtx = makeContentFormCtx({ campaignRules: { maxCharacterLe
 function grantGroupFieldUnlockMax(ctx: typeof extendedCampaignCtx): number {
   const field = persistedGrantGroupField(ctx)
   const unlockGroup = field.fields.find(
-    (item) => 'kind' in item && item.kind === 'group' && item.name === 'unlock',
+    (item: FormItem) => 'kind' in item && item.kind === 'group' && item.name === 'unlock',
   )
-  if (!unlockGroup || unlockGroup.kind !== 'group') {
+  if (!unlockGroup || !('kind' in unlockGroup) || unlockGroup.kind !== 'group') {
     throw new Error('Missing unlock group')
   }
   const levelField = unlockGroup.fields.find(
-    (item) => 'type' in item && item.type === 'number' && item.name === 'unlock.level',
+    (item: FormItem) => 'type' in item && item.type === 'number' && item.name === 'unlock.level',
   )
   if (!levelField || !('max' in levelField)) {
     throw new Error('Missing unlock level field')
@@ -269,7 +269,8 @@ function grantGroupFieldUnlockMax(ctx: typeof extendedCampaignCtx): number {
 
 it('suggests the next unlock above 20 when the campaign cap allows it', () => {
   const field = persistedGrantGroupField(extendedCampaignCtx)
-  const menu = field.addAction?.menu
+  const addAction = field.addAction
+  const menu = addAction ? addAction.menu : undefined
   if (!menu?.resolveItems) throw new Error('Missing grant group menu resolver')
   const occupied: { unlock?: { level: number }; grants: { id: string }[] }[] = [
     { grants: [{ id: 'default' }] },
