@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CSRF_HEADER } from '../../../lib/cookies'
 import { createTestCampaign, registerAndLoginTestUser } from '../../../test/auth-agent'
 import { registerCampaignMember } from '../../../test/helpers/campaign-membership'
+import { createPcRecord } from '../../character'
 import {
   seedCharacterParticipation,
   setMembershipControlledPcs,
@@ -89,17 +90,22 @@ describe('monsters campaign access (integration)', () => {
     const owner = await registerOwner('monsters-share-owner@example.com')
     const campaignId = await createTestCampaign(owner.agent, owner.csrfToken, 'Monsters Share')
 
-    const characterRes = await owner.agent
-      .post('/api/characters')
-      .set(CSRF_HEADER, owner.csrfToken)
-      .send({ ...minimalStandalonePcInput, name: 'Granted PC' })
-      .expect(201)
-    const pcCharacterId = characterRes.body.character.id as string
+    const player = await registerCampaignMember(getApp(), {
+      campaignId,
+      email: 'monsters-share-player@example.com',
+      campaignRole: 'pc',
+    })
+
+    const grantedPc = await createPcRecord(
+      { ...minimalStandalonePcInput, name: 'Granted PC' },
+      player.userId,
+    )
+    const pcCharacterId = grantedPc.id
 
     await seedCharacterParticipation({ campaignId, characterId: pcCharacterId })
     await setMembershipControlledPcs({
       campaignId,
-      userId: owner.userId,
+      userId: player.userId,
       controlledCharacterId: pcCharacterId,
     })
 
@@ -112,13 +118,6 @@ describe('monsters campaign access (integration)', () => {
         participantIds: [pcCharacterId],
       })
       .expect(200)
-
-    const player = await registerCampaignMember(getApp(), {
-      campaignId,
-      email: 'monsters-share-player@example.com',
-      campaignRole: 'pc',
-      controlledCharacterId: pcCharacterId,
-    })
 
     const playerList = await player.agent
       .get(`/api/campaigns/${campaignId}/content/monsters`)

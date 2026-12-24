@@ -63,7 +63,7 @@ describe('Monster action turn limit copy-only presence', () => {
     expect(screen.queryByRole('checkbox')).toBeNull()
     expect(formRef.current?.getValues('action.onceUntilNextTurn')).toBeUndefined()
 
-    await user.click(screen.getByRole('button', { name: /turn limit/i }))
+    await user.click(screen.getByRole('button', { name: 'Add turn limit' }))
 
     await waitFor(() => {
       expect(screen.getByText(MONSTER_TURN_LIMIT_OPTION_LABEL)).toBeTruthy()
@@ -100,7 +100,7 @@ describe('Monster action turn limit copy-only presence', () => {
     const user = userEvent.setup()
     const formRef = renderTurnLimit({ action: {} }, { showReset: true })
 
-    await user.click(screen.getByRole('button', { name: /turn limit/i }))
+    await user.click(screen.getByRole('button', { name: 'Add turn limit' }))
     await waitFor(() => expect(formRef.current?.getValues('action.onceUntilNextTurn')).toBe(true))
 
     await user.click(screen.getByRole('button', { name: 'Remove turn limit' }))

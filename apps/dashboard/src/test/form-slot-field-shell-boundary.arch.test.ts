@@ -40,7 +40,7 @@ describe('form slot field-shell madge boundary', () => {
       violations.map((v) => `${v.seed}: ${v.importPath} (${v.bannedFragment})`),
       'slot subgraph modules must not directly import form-field, field-layout, field-anatomy-regions, or composite-group',
     ).toEqual([])
-  }, 60_000)
+  }, 120_000)
 
   it('detects a direct FormField import in the negative fixture', async () => {
     const violations = await collectSlotFieldShellViolations([

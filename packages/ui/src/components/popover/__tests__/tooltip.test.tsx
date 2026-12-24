@@ -29,23 +29,21 @@ describe('InfoTooltip', () => {
     expect(await screen.findByRole('tooltip')).toHaveTextContent('A moral compass.')
   })
 
-  it('uses pointer cursor on interactive triggers', () => {
+  it('does not merge cursor utilities onto Button when using asChild', () => {
     render(
       <TooltipProvider>
         <Tooltip>
           <TooltipTrigger interactive asChild>
-            <span data-testid="interactive-trigger">
-              <Button variant="outline">Action</Button>
-            </span>
+            <Button variant="outline">Action</Button>
           </TooltipTrigger>
           <TooltipContent>Details</TooltipContent>
         </Tooltip>
       </TooltipProvider>,
     )
 
-    // Cursor utility stays on the asChild host; Button owns pointer via ui-button CSS.
-    expect(screen.getByTestId('interactive-trigger')).toHaveClass('cursor-pointer')
-    expect(screen.getByRole('button', { name: 'Action' })).toBeInTheDocument()
+    const button = screen.getByRole('button', { name: 'Action' })
+    expect(button).toBeInTheDocument()
+    expect(button.className).not.toContain('cursor-pointer')
   })
 })
 
@@ -95,9 +93,7 @@ describe('TooltipTrigger', () => {
     render(
       <TooltipProvider>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <span data-testid="passive-trigger">Status</span>
-          </TooltipTrigger>
+          <TooltipTrigger data-testid="passive-trigger">Status</TooltipTrigger>
           <TooltipContent>Details</TooltipContent>
         </Tooltip>
       </TooltipProvider>,

@@ -173,14 +173,18 @@ describe('ClassFeaturesTab', () => {
   it('renders stable availability counts on the list rail', () => {
     render(<TabShell features={[rage, { ...unarmored, id: 'f2', available: false }]} />)
 
-    expect(screen.getByText('1 available · 1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Show all campaign availability states' }),
+    ).toBeInTheDocument()
   })
 
-  it('renders broad availability and Change on the selected feature header', () => {
+  it('exposes campaign availability controls for an available feature row', async () => {
+    const user = userEvent.setup()
     render(<TabShell features={[rage]} />)
 
-    expect(screen.getAllByText('Available').length).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: 'Change' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Actions for Rage/i }))
+    expect(screen.getByRole('switch', { name: 'Available in campaign' })).toBeInTheDocument()
   })
 
   it('does not reorder level peers when selecting a feature at a different level', async () => {

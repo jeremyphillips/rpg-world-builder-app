@@ -15,6 +15,8 @@ export function monsterActionTurnLimitField(boundName = 'onceUntilNextTurn'): Fo
     optionalDisclosure: {
       intent: 'add',
       actionSubject: 'turn limit',
+      addLabel: 'Add turn limit',
+      labeled: true,
       removeLabel: 'Remove turn limit',
       openParticipation: 'copyOnly',
       absentValue: undefined,

@@ -58,23 +58,16 @@ describe('pill and badge surfaces', () => {
   })
 
   it('applies the surface-relative neutral border mix on each neutral appearance modifier', () => {
-    const sharedNeutralBorder = badgeCss.match(
-      /\.ui-badge--outline-neutral,\s*\n\s*\.ui-badge--soft-neutral,\s*\n\s*\.ui-badge--strong-neutral\s*\{[^}]+\}/,
-    )?.[0]
-    expect(sharedNeutralBorder).toBeDefined()
-    expectSurfaceRelativeNeutralBorderMix(sharedNeutralBorder!)
-    expect(sharedNeutralBorder).toContain('--ui-border-color:')
-
     for (const modifier of [
       'ui-badge--outline-neutral',
       'ui-badge--soft-neutral',
       'ui-badge--strong-neutral',
     ]) {
-      const block = badgeCss.match(new RegExp(`\\.${modifier}\\s*\\{[^}]+\\}`, 'g'))
-      const individualBlock = block?.find((candidate) =>
-        candidate.includes('--ui-pill-border: var(--ui-border-color)'),
-      )
-      expect(individualBlock, modifier).toBeDefined()
+      const block = badgeCss.match(new RegExp(`\\.${modifier}\\s*\\{[^}]+\\}`, 's'))?.[0]
+      expect(block, modifier).toBeDefined()
+      expectSurfaceRelativeNeutralBorderMix(block!)
+      expect(block).toContain('--ui-border-color:')
+      expect(block).toContain('--ui-pill-border: var(--ui-border-color)')
     }
   })
 
