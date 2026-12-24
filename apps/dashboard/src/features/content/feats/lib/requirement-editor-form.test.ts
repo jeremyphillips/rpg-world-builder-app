@@ -402,10 +402,9 @@ describe('prerequisiteEditorSchema', () => {
 })
 
 describe('normalization edge cases', () => {
-  it('maps unsupported feature leaves to empty editor state', () => {
+  it('round-trips a bare feature prerequisite leaf', () => {
     const tree: RequirementExpression = { kind: 'feature', featureId: 'fighting-style' }
-    expect(requirementExpressionToEditor(tree)).toEqual({ groups: [] })
-    expect(requirementEditorToExpression(requirementExpressionToEditor(tree))).toBeUndefined()
+    expect(requirementEditorToExpression(requirementExpressionToEditor(tree))).toEqual(tree)
   })
 
   it('round-trips a bare any group', () => {

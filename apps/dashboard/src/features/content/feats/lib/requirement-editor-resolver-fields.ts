@@ -50,6 +50,11 @@ export function prerequisiteEditorResolverFields(): FormItem[] {
               name: 'minimum',
               label: MINIMUM_SCORE_FIELD_LABEL,
             },
+            {
+              type: 'text',
+              name: 'featureId',
+              label: 'Feature id',
+            },
           ],
         }),
       ],

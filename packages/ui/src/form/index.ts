@@ -383,6 +383,7 @@ export {
   UNLABELED_ITEM_LABEL,
   type RawZodIssueLike,
 } from './config/field-error-map'
+export { prefixFormItems } from './config/prefix-form-items.lib'
 export {
   makeResolver,
   createValidateSilently,

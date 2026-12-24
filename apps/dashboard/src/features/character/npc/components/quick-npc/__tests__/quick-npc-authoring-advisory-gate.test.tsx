@@ -13,6 +13,8 @@ import {
   populatedBuilderCatalog,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import {
+  quickNpcBuilderCatalogFixture,
+  quickNpcMinimalFighterClass,
   quickNpcStandaloneCreateContext,
   quickNpcStandaloneSetupValues,
 } from '../../../lib/quick-npc/quick-npc-test-fixtures'
@@ -62,14 +64,7 @@ const greatswordAdvisory: CharacterBuildAdvisory = {
   },
 }
 
-const quickFighter = {
-  ...populatedBuilderCatalog.classes[0]!,
-  characterCreation: {
-    proficiencies: {
-      skills: { choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }] },
-    },
-  },
-}
+const quickFighter = quickNpcMinimalFighterClass
 
 function renderForm() {
   return renderWithProviders(
@@ -77,7 +72,7 @@ function renderForm() {
       <QuickNpcAuthoringForm
         campaignId="campaign-test-1"
         buildContext={createCampaignNpcBuilderContextFixture({
-          catalog: { ...populatedBuilderCatalog, classes: [quickFighter] },
+          catalog: quickNpcBuilderCatalogFixture,
         })}
         createContext={quickNpcStandaloneCreateContext()}
         setup={quickNpcStandaloneSetupValues({

@@ -10,7 +10,12 @@ import {
   type SubclassFeatureRowForm,
 } from '../class-feature-row-form-schema'
 import { CLASS_FEATURE_MASTER_DETAIL_ITEM_NOUN } from '../class-feature-form-labels'
+import { buildBodyCampaignAccessStagedFieldItems } from '../../../lib/campaign-access/body-campaign-access-form-fields'
 import { vocabularyFieldLabel } from '@/features/vocabulary'
+import {
+  resolveSubclassParentCampaignAccess,
+  SUBCLASS_CAMPAIGN_ACCESS_FIELD,
+} from './subclass-campaign-access.lib'
 
 export function createSubclassFormSchema() {
   return z.object({
@@ -66,5 +71,11 @@ export function buildSubclassFields(
       },
       fields: subclassFeatureItemFields(ctx, options),
     },
+    ...buildBodyCampaignAccessStagedFieldItems({
+      targetType: 'subclasses',
+      groupId: 'subclass-editor-campaign-access-resolver',
+      parentAccess: resolveSubclassParentCampaignAccess(),
+      namePrefix: SUBCLASS_CAMPAIGN_ACCESS_FIELD,
+    }),
   ]
 }

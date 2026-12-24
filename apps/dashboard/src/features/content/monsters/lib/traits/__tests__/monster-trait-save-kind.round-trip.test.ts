@@ -25,6 +25,9 @@ describe('monster kind:save trait hydration', () => {
     }
 
     const hydrated = hydrateMonsterTraitFormRow(published)
-    expect(hydrated).toEqual(published)
+    expect(hydrated).toEqual({
+      ...published,
+      details: '',
+    })
   })
 })

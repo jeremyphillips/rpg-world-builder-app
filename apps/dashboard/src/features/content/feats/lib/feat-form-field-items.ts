@@ -165,6 +165,15 @@ export function buildFeatFields(ctx: ContentFormCtx): FormItem[] {
           contentTypeOptions: ctx.options?.richTextContentTypeOptions,
           visibility: visibleWhenRepeatableNotes(),
         },
+        {
+          type: 'switch',
+          name: 'repeatableConstraintDistinctSpellList',
+          label: 'Distinct spell list constraint',
+          visibility: {
+            dependsOn: ['repeatableAllowed', 'repeatableConstraintDistinctSpellList'],
+            visibleWhen: () => false,
+          },
+        },
       ],
     },
   ]

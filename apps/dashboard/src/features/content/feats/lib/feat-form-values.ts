@@ -52,6 +52,8 @@ export function featToFormValues(entity: Feat): FeatFormValues {
     prerequisiteEditor: requirementExpressionToEditor(entity.prerequisite),
     repeatableAllowed: entity.repeatable.allowed,
     repeatableNotes: entity.repeatable.notes,
+    repeatableConstraintDistinctSpellList:
+      entity.repeatable.constraint?.kind === 'distinctSpellList' ? true : undefined,
     benefitSections:
       entity.benefit?.sections.map((section) => ({
         id: section.id,
@@ -72,6 +74,9 @@ export function buildFeatCreateInput(
     ? {
         allowed: true as const,
         notes: values.repeatableNotes?.trim() || undefined,
+        ...(values.repeatableConstraintDistinctSpellList
+          ? { constraint: { kind: 'distinctSpellList' as const } }
+          : {}),
       }
     : { allowed: false as const }
 

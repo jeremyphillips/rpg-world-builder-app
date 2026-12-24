@@ -465,7 +465,9 @@ describe('embedded content sub-forms validation', () => {
     const fields = buildSubclassFields(ctx)
     assertFieldPathsRegistered(fields)
     const subclassSchema = createSubclassFormSchema()
-    assertRegistryCoverage(subclassSchema, fields, { exemptPaths: SLUG_EXEMPT })
+    assertRegistryCoverage(subclassSchema, fields, {
+      exemptPaths: [...SLUG_EXEMPT, 'campaignAccess'],
+    })
     assertInvalidSubmitUsesRefinedMessages(subclassSchema, fields, {
       invalidValue: { name: '', features: [] },
     })

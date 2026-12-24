@@ -11,6 +11,8 @@ import {
 import { prepareQuickNpcAuthoringCreate } from './quick-npc-authoring-submit.lib'
 import { quickNpcAuthoringTabDefaultValues } from './quick-npc-form-fields'
 import {
+  quickNpcBuilderCatalogFixture,
+  quickNpcMinimalFighterClass,
   quickNpcStandaloneCreateContext,
   quickNpcStandaloneSetupValues,
 } from './quick-npc-test-fixtures'
@@ -23,23 +25,11 @@ vi.mock('@rpg/character-narrative-integrations', () => ({
   generateCharacterNarrative: generateCharacterNarrativeMock,
 }))
 
-const quickFighter = {
-  ...populatedBuilderCatalog.classes[0]!,
-  characterCreation: {
-    proficiencies: {
-      skills: {
-        choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }],
-      },
-    },
-  },
-}
+const quickFighter = quickNpcMinimalFighterClass
 
 function preparedFixture(alignment: 'ln' | 'cg' = 'ln') {
   const buildContext = createCampaignNpcBuilderContextFixture({
-    catalog: {
-      ...populatedBuilderCatalog,
-      classes: [quickFighter],
-    },
+    catalog: quickNpcBuilderCatalogFixture,
   })
 
   return prepareQuickNpcAuthoringCreate({

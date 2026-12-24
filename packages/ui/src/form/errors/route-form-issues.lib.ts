@@ -133,6 +133,15 @@ function findExactControlClaim(
   return buildClaim(path, claimKindForEntry(path, match.entry, context.slotPaths))
 }
 
+/** When a discriminated-object issue lands on the parent path, route to `.kind` if registered. */
+function findDiscriminatedKindChildClaim(
+  path: string,
+  context: RouteFormIssuesContext,
+): FormIssueClaim | undefined {
+  const kindPath = `${path}.kind`
+  return findExactControlClaim(kindPath, context)
+}
+
 function findAncestorControlClaim(
   path: string,
   context: RouteFormIssuesContext,
@@ -192,6 +201,7 @@ function routeSingleIssue(issue: FormIssue, context: RouteFormIssuesContext): Fo
 
   const claim =
     findExactControlClaim(enriched.path, context) ??
+    findDiscriminatedKindChildClaim(enriched.path, context) ??
     findSlotOwnershipClaim(enriched.path, context.slotOwnerships) ??
     findAncestorControlClaim(enriched.path, context) ??
     resolveFallbackClaim(enriched)
