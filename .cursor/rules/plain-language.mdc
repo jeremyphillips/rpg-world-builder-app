@@ -39,5 +39,10 @@ owns update shape when that policy applies.
 
 ## Before sending (human-facing prose)
 
-Can someone skim the first three lines and know the outcome and next step? If not,
-rewrite the opening—not a longer closing summary.
+Can someone skim the opening and know the outcome and next step?
+
+If work has to stop, use the [stopped handoff
+format](../../docs/agent-validation.md#stopped-handoffs). Open with **Why work
+stopped** and **What unblocks it**. Make any decision request answerable from the
+message alone. Put a well-supported recommendation up front and make it easy
+to approve.
