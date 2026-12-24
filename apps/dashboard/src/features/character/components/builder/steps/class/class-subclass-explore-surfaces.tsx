@@ -35,15 +35,33 @@ export function ClassSubclassExploreSurfaces({
   unlockLevel,
   discoveryOptions,
 }: ClassSubclassExploreSurfacesProps) {
-  const { sheetsEnabled, surfaceClearNonce } = useBuilderCatalogSelectionSurfaceCoordination()
+  const {
+    sheetsEnabled,
+    surfaceClearNonce,
+    captureExploreReturnFocus,
+    captureExplorePaneReturnFocus,
+    restoreExploreReturnFocus,
+    restoreExplorePaneReturnFocus,
+  } = useBuilderCatalogSelectionSurfaceCoordination()
   const suspendedRef = useRef<ClassSubclassExploreTarget | null>(null)
   const [openTarget, setOpenTarget] = useState<ClassSubclassExploreTarget | null>(null)
+  const [exploreSheetOpen, setExploreSheetOpen] = useState(false)
 
   useEffect(() => {
     suspendedRef.current = null
     // eslint-disable-next-line react-hooks/set-state-in-effect -- clear explore when shared shell resets surfaces
     setOpenTarget(null)
+    setExploreSheetOpen(false)
   }, [surfaceClearNonce])
+
+  useEffect(() => {
+    if (openTarget) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror explore target to sheet open state
+      setExploreSheetOpen(true)
+    } else {
+      setExploreSheetOpen(false)
+    }
+  }, [openTarget])
 
   useEffect(() => {
     if (!sheetsEnabled) {
@@ -63,6 +81,7 @@ export function ClassSubclassExploreSurfaces({
 
   const openExplore = useCallback(() => {
     if (discoveryOptions.length === 0) return
+    captureExploreReturnFocus()
     if (discoveryOptions.length === 1) {
       setOpenTarget({
         surface: 'explore-subclass-detail',
@@ -71,7 +90,20 @@ export function ClassSubclassExploreSurfaces({
       return
     }
     setOpenTarget({ surface: 'explore-subclasses' })
-  }, [discoveryOptions])
+  }, [captureExploreReturnFocus, discoveryOptions])
+
+  const handleExploreSheetCloseAutoFocus = useCallback(
+    (event: Event) => {
+      restoreExploreReturnFocus(event)
+      setOpenTarget(null)
+    },
+    [restoreExploreReturnFocus],
+  )
+
+  const backToSubclassList = useCallback(() => {
+    setOpenTarget({ surface: 'explore-subclasses' })
+    requestAnimationFrame(() => restoreExplorePaneReturnFocus())
+  }, [restoreExplorePaneReturnFocus])
 
   const exploreDetailOption = useMemo(() => {
     if (!openTarget || openTarget.surface !== 'explore-subclass-detail') return undefined
@@ -83,10 +115,15 @@ export function ClassSubclassExploreSurfaces({
       <ClassSubclassExploreSupplement unlockLevel={unlockLevel} onExplore={openExplore} />
       {openTarget ? (
         <BuilderOptionDetailsSheet
-          open={sheetsEnabled}
+          open={sheetsEnabled && exploreSheetOpen}
           onOpenChange={(open) => {
-            if (!open) setOpenTarget(null)
+            if (open) {
+              setExploreSheetOpen(true)
+              return
+            }
+            setExploreSheetOpen(false)
           }}
+          onCloseAutoFocus={handleExploreSheetCloseAutoFocus}
           title={
             openTarget.surface === 'explore-subclass-detail' && exploreDetailOption
               ? exploreDetailOption.sheet.title
@@ -116,12 +153,13 @@ export function ClassSubclassExploreSurfaces({
                             variant="outline"
                             size="sm"
                             aria-label={formatDetailsForName(String(row.entity.heading))}
-                            onClick={() =>
+                            onClick={() => {
+                              captureExplorePaneReturnFocus()
                               setOpenTarget({
                                 surface: 'explore-subclass-detail',
                                 optionId: row.id,
                               })
-                            }
+                            }}
                           >
                             {DETAILS_LABEL}
                           </Button>
@@ -135,11 +173,7 @@ export function ClassSubclassExploreSurfaces({
           primaryActionPlacement="footer"
           primaryAction={
             openTarget.surface === 'explore-subclass-detail' && discoveryOptions.length > 1 ? (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setOpenTarget({ surface: 'explore-subclasses' })}
-              >
+              <Button type="button" variant="outline" onClick={backToSubclassList}>
                 {BACK_TO_SUBCLASSES_LABEL}
               </Button>
             ) : undefined

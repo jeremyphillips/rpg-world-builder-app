@@ -1,16 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import type { BuilderCatalogSelectionDetailsTarget } from './builder-catalog-selection.types'
+import { useBuilderCatalogSelectionSurfaceCoordination } from './builder-catalog-selection-surface-coordination.context'
 
 export function useBuilderCatalogSelectionSurfaces(graphChangeProposalOpen: boolean) {
+  const { captureDetailsReturnFocus, restoreDetailsReturnFocus } =
+    useBuilderCatalogSelectionSurfaceCoordination()
   const suspendedRef = useRef<BuilderCatalogSelectionDetailsTarget | null>(null)
   const [openDetails, setOpenDetailsState] = useState<BuilderCatalogSelectionDetailsTarget | null>(
     null,
   )
 
-  const setOpenDetails = useCallback((target: BuilderCatalogSelectionDetailsTarget | null) => {
-    setOpenDetailsState(target)
-  }, [])
+  const setOpenDetails = useCallback(
+    (target: BuilderCatalogSelectionDetailsTarget | null) => {
+      if (target) {
+        captureDetailsReturnFocus()
+      }
+      setOpenDetailsState(target)
+    },
+    [captureDetailsReturnFocus],
+  )
 
   const suspendOpenSurfaces = useCallback(() => {
     setOpenDetailsState((current) => {
@@ -45,5 +54,6 @@ export function useBuilderCatalogSelectionSurfaces(graphChangeProposalOpen: bool
     openDetails,
     setOpenDetails,
     clearSuspendedSurfaces,
+    restoreDetailsReturnFocus,
   }
 }

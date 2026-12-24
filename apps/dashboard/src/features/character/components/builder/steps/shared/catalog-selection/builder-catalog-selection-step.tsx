@@ -40,14 +40,37 @@ export type BuilderCatalogSelectionStepProps = BuilderStepResolvedProps &
     config: BuilderCatalogSelectionConfig
   }
 
-export function BuilderCatalogSelectionStep({
+export function BuilderCatalogSelectionStep(props: BuilderCatalogSelectionStepProps) {
+  const [surfaceClearNonce, setSurfaceClearNonce] = useState(0)
+  const sheetsOpen = !props.graphChangeProposalOpen
+
+  const bumpSurfaceClear = useCallback(() => {
+    setSurfaceClearNonce((value) => value + 1)
+  }, [])
+
+  return (
+    <BuilderCatalogSelectionSurfaceCoordinationProvider
+      sheetsEnabled={sheetsOpen}
+      surfaceClearNonce={surfaceClearNonce}
+    >
+      <BuilderCatalogSelectionStepContent {...props} bumpSurfaceClear={bumpSurfaceClear} />
+    </BuilderCatalogSelectionSurfaceCoordinationProvider>
+  )
+}
+
+type BuilderCatalogSelectionStepContentProps = BuilderCatalogSelectionStepProps & {
+  bumpSurfaceClear: () => void
+}
+
+function BuilderCatalogSelectionStepContent({
   resolution,
   validationIssues,
   graphChangeProposalOpen,
   graphChangeFeedback,
   onDismissGraphChangeFeedback,
   config,
-}: BuilderCatalogSelectionStepProps) {
+  bumpSurfaceClear,
+}: BuilderCatalogSelectionStepContentProps) {
   const {
     stepId,
     parentCopy,
@@ -64,21 +87,18 @@ export function BuilderCatalogSelectionStep({
   const [feedback, setFeedback] = useState<string | null>(null)
   const [sessionStaleLatched, setSessionStaleLatched] = useState(false)
   const [announcement, setAnnouncement] = useState<string | null>(null)
-  const [surfaceClearNonce, setSurfaceClearNonce] = useState(0)
+  const [detailsSheetOpen, setDetailsSheetOpen] = useState(false)
 
   const childHeadingRef = useRef<HTMLHeadingElement>(null)
   const liveRegionId = useId()
 
-  const bumpSurfaceClear = useCallback(() => {
-    setSurfaceClearNonce((value) => value + 1)
-  }, [])
-
-  const { openDetails, setOpenDetails, clearSuspendedSurfaces } =
+  const { openDetails, setOpenDetails, clearSuspendedSurfaces, restoreDetailsReturnFocus } =
     useBuilderCatalogSelectionSurfaces(graphChangeProposalOpen)
 
   const clearAllSurfaces = useCallback(() => {
     clearSuspendedSurfaces()
     bumpSurfaceClear()
+    setDetailsSheetOpen(false)
   }, [bumpSurfaceClear, clearSuspendedSurfaces])
 
   const draftAtProposalRef = useRef(resolution.draft)
@@ -101,6 +121,13 @@ export function BuilderCatalogSelectionStep({
       onDismissGraphChangeFeedback?.()
     }
   }, [graphChangeFeedback, onDismissGraphChangeFeedback])
+
+  useEffect(() => {
+    if (openDetails) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- mirror details target to sheet open state
+      setDetailsSheetOpen(true)
+    }
+  }, [openDetails])
 
   const persistedSessionStaleFeedback = sessionStaleLatched ? STALE_FEEDBACK : null
 
@@ -135,6 +162,7 @@ export function BuilderCatalogSelectionStep({
       const result = config.onSelectParent(parentId)
       if (!handleGraphOutcome(result)) return
       setParentComparing(false)
+      setDetailsSheetOpen(false)
       setOpenDetails(null)
       clearAllSurfaces()
       const parentName =
@@ -149,6 +177,7 @@ export function BuilderCatalogSelectionStep({
       const result = config.onSelectChild(childId)
       if (!handleGraphOutcome(result)) return
       setChildComparing(false)
+      setDetailsSheetOpen(false)
       setOpenDetails(null)
       clearAllSurfaces()
       const name = findCatalogOption(childOptions, childId)?.entity.heading ?? SELECTION_FALLBACK
@@ -162,6 +191,7 @@ export function BuilderCatalogSelectionStep({
     const result = config.onClearChild()
     if (!handleGraphOutcome(result)) return
     setChildComparing(false)
+    setDetailsSheetOpen(false)
     setOpenDetails(null)
     bumpSurfaceClear()
     setAnnouncement(SELECTION_REMOVED)
@@ -188,6 +218,22 @@ export function BuilderCatalogSelectionStep({
 
   const sheetsOpen = !graphChangeProposalOpen
 
+  const handleDetailsSheetOpenChange = useCallback((open: boolean) => {
+    if (open) {
+      setDetailsSheetOpen(true)
+      return
+    }
+    setDetailsSheetOpen(false)
+  }, [])
+
+  const handleDetailsSheetCloseAutoFocus = useCallback(
+    (event: Event) => {
+      restoreDetailsReturnFocus(event)
+      setOpenDetails(null)
+    },
+    [restoreDetailsReturnFocus, setOpenDetails],
+  )
+
   if (parentOptions.length === 0) {
     return (
       <BuilderStepFrame stepId={stepId} validationIssues={validationIssues}>
@@ -199,119 +245,113 @@ export function BuilderCatalogSelectionStep({
   const parentAlternateCount = parentOptions.filter((row) => row.id !== committedParentId).length
 
   return (
-    <BuilderCatalogSelectionSurfaceCoordinationProvider
-      sheetsEnabled={sheetsOpen}
-      surfaceClearNonce={surfaceClearNonce}
+    <BuilderStepFrame
+      stepId={stepId}
+      validationIssues={validationIssues}
+      showStepDescription={!committedParentId}
     >
-      <BuilderStepFrame
-        stepId={stepId}
-        validationIssues={validationIssues}
-        showStepDescription={!committedParentId}
-      >
-        <div className="sr-only" aria-live="polite" id={liveRegionId}>
-          {announcement}
-        </div>
+      <div className="sr-only" aria-live="polite" id={liveRegionId}>
+        {announcement}
+      </div>
 
-        {(feedback ?? persistedSessionStaleFeedback) ? (
-          <Alert variant="warning" title={feedback ?? persistedSessionStaleFeedback ?? ''} />
-        ) : null}
+      {(feedback ?? persistedSessionStaleFeedback) ? (
+        <Alert variant="warning" title={feedback ?? persistedSessionStaleFeedback ?? ''} />
+      ) : null}
 
-        {showParentFocused && committedParent ? (
-          <CommittedEntityRow
-            option={committedParent}
-            changeLabel={parentCopy.parentChangeLabel}
-            removeLabel=""
-            removeOverflowLabel=""
-            showChange={parentAlternateCount > 0}
-            showRemoveDirect={false}
-            showRemoveOverflow={false}
-            onDetails={() => setOpenDetails({ surface: 'parent', optionId: committedParent.id })}
-            onChange={() => setParentComparing(true)}
-            onRemove={() => {}}
-          />
-        ) : null}
+      {showParentFocused && committedParent ? (
+        <CommittedEntityRow
+          option={committedParent}
+          changeLabel={parentCopy.parentChangeLabel}
+          removeLabel=""
+          removeOverflowLabel=""
+          showChange={parentAlternateCount > 0}
+          showRemoveDirect={false}
+          showRemoveOverflow={false}
+          onDetails={() => setOpenDetails({ surface: 'parent', optionId: committedParent.id })}
+          onChange={() => setParentComparing(true)}
+          onRemove={() => {}}
+        />
+      ) : null}
 
-        {committedParentId ? parentSupplement : null}
+      {committedParentId ? parentSupplement : null}
 
-        {showParentCompare && committedParent ? (
-          <section aria-labelledby="builder-parent-compare-heading" className="space-y-4">
-            <ParentCompareSection
-              committedParent={committedParent}
-              parentComparisonSubtitle={parentComparisonSubtitle}
-              parentCopy={parentCopy}
-              parentOptions={parentOptions}
-              committedParentId={committedParentId}
-              onCancel={() => setParentComparing(false)}
-              onDetails={(id) => setOpenDetails({ surface: 'parent', optionId: id })}
-              onSelect={commitParent}
-            />
-          </section>
-        ) : null}
-
-        {showParentBrowse ? (
-          <CatalogOptionGrid
-            options={parentOptions}
-            committedId={committedParentId}
-            comparison={false}
+      {showParentCompare && committedParent ? (
+        <section aria-labelledby="builder-parent-compare-heading" className="space-y-4">
+          <ParentCompareSection
+            committedParent={committedParent}
+            parentComparisonSubtitle={parentComparisonSubtitle}
+            parentCopy={parentCopy}
+            parentOptions={parentOptions}
+            committedParentId={committedParentId}
+            onCancel={() => setParentComparing(false)}
             onDetails={(id) => setOpenDetails({ surface: 'parent', optionId: id })}
             onSelect={commitParent}
           />
-        ) : null}
+        </section>
+      ) : null}
 
-        {childRegion && !showParentCompare ? (
-          <ChildRegion
-            child={childRegion}
-            childComparing={childComparing}
-            committedChild={committedChild}
-            childHeadingRef={childHeadingRef}
-            onEnterCompare={() => setChildComparing(true)}
-            onExitCompare={() => setChildComparing(false)}
-            onDetails={(id) => setOpenDetails({ surface: 'child', optionId: id })}
-            onSelect={commitChild}
-            onRemove={clearChild}
-          />
-        ) : null}
+      {showParentBrowse ? (
+        <CatalogOptionGrid
+          options={parentOptions}
+          committedId={committedParentId}
+          comparison={false}
+          onDetails={(id) => setOpenDetails({ surface: 'parent', optionId: id })}
+          onSelect={commitParent}
+        />
+      ) : null}
 
-        {unsupportedNotice}
+      {childRegion && !showParentCompare ? (
+        <ChildRegion
+          child={childRegion}
+          childComparing={childComparing}
+          committedChild={committedChild}
+          childHeadingRef={childHeadingRef}
+          onEnterCompare={() => setChildComparing(true)}
+          onExitCompare={() => setChildComparing(false)}
+          onDetails={(id) => setOpenDetails({ surface: 'child', optionId: id })}
+          onSelect={commitChild}
+          onRemove={clearChild}
+        />
+      ) : null}
 
-        {activeSheet ? (
-          <BuilderOptionDetailsSheet
-            open={sheetsOpen && activeSheetOptionId != null}
-            onOpenChange={(open) => {
-              if (!open) setOpenDetails(null)
-            }}
-            heroImage={activeSheet.heroImage}
-            title={activeSheet.title}
-            eyebrow={activeSheet.eyebrow}
-            descriptionHtml={activeSheet.descriptionHtml}
-            metadata={activeSheet.metadata}
-            sections={activeSheet.sections}
-            primaryActionPlacement="footer"
-            primaryAction={
-              activeSheet.readOnly ? undefined : isSheetSelected ? (
-                <Badge appearance="soft" tone="neutral">
-                  {SELECTED_STATUS}
-                </Badge>
-              ) : (
-                <Button
-                  type="button"
-                  variant="primary"
-                  onClick={() => {
-                    if (!activeSheetOptionId || !openDetails) return
-                    if (openDetails.surface === 'parent') {
-                      commitParent(activeSheetOptionId)
-                    } else {
-                      commitChild(activeSheetOptionId)
-                    }
-                  }}
-                >
-                  {activeSheet.selectLabel}
-                </Button>
-              )
-            }
-          />
-        ) : null}
-      </BuilderStepFrame>
-    </BuilderCatalogSelectionSurfaceCoordinationProvider>
+      {unsupportedNotice}
+
+      {openDetails && activeSheet ? (
+        <BuilderOptionDetailsSheet
+          open={sheetsOpen && detailsSheetOpen}
+          onOpenChange={handleDetailsSheetOpenChange}
+          onCloseAutoFocus={handleDetailsSheetCloseAutoFocus}
+          heroImage={activeSheet.heroImage}
+          title={activeSheet.title}
+          eyebrow={activeSheet.eyebrow}
+          descriptionHtml={activeSheet.descriptionHtml}
+          metadata={activeSheet.metadata}
+          sections={activeSheet.sections}
+          primaryActionPlacement="footer"
+          primaryAction={
+            activeSheet.readOnly ? undefined : isSheetSelected ? (
+              <Badge appearance="soft" tone="neutral">
+                {SELECTED_STATUS}
+              </Badge>
+            ) : (
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  if (!activeSheetOptionId || !openDetails) return
+                  if (openDetails.surface === 'parent') {
+                    commitParent(activeSheetOptionId)
+                  } else {
+                    commitChild(activeSheetOptionId)
+                  }
+                }}
+              >
+                {activeSheet.selectLabel}
+              </Button>
+            )
+          }
+        />
+      ) : null}
+    </BuilderStepFrame>
   )
 }

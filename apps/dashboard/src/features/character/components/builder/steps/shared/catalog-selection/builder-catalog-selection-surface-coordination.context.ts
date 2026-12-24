@@ -3,6 +3,27 @@ import { createContext, useContext } from 'react'
 export type BuilderCatalogSelectionSurfaceCoordination = {
   sheetsEnabled: boolean
   surfaceClearNonce: number
+  captureDetailsReturnFocus: () => void
+  restoreDetailsReturnFocus: (event: Event) => void
+  captureExploreReturnFocus: () => void
+  captureExplorePaneReturnFocus: () => void
+  restoreExploreReturnFocus: (event: Event) => void
+  restoreExplorePaneReturnFocus: () => void
+}
+
+const noopCapture = () => {}
+const noopRestoreEvent = (_event: Event) => {}
+const noopRestorePane = () => {}
+
+const defaultCoordination: BuilderCatalogSelectionSurfaceCoordination = {
+  sheetsEnabled: true,
+  surfaceClearNonce: 0,
+  captureDetailsReturnFocus: noopCapture,
+  restoreDetailsReturnFocus: noopRestoreEvent,
+  captureExploreReturnFocus: noopCapture,
+  captureExplorePaneReturnFocus: noopCapture,
+  restoreExploreReturnFocus: noopRestoreEvent,
+  restoreExplorePaneReturnFocus: noopRestorePane,
 }
 
 const BuilderCatalogSelectionSurfaceCoordinationContext =
@@ -11,7 +32,7 @@ const BuilderCatalogSelectionSurfaceCoordinationContext =
 export function useBuilderCatalogSelectionSurfaceCoordination(): BuilderCatalogSelectionSurfaceCoordination {
   const value = useContext(BuilderCatalogSelectionSurfaceCoordinationContext)
   if (!value) {
-    return { sheetsEnabled: true, surfaceClearNonce: 0 }
+    return defaultCoordination
   }
   return value
 }

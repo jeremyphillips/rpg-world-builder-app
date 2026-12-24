@@ -5,7 +5,7 @@ vi.mock('@/features/vocabulary', async (importOriginal) => ({
   useDamageTypeVocabulary: vi.fn(() => ({ vocabulary: undefined })),
   useSenseVocabulary: vi.fn(() => ({ vocabulary: undefined })),
 }))
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -89,6 +89,193 @@ function renderClassCatalogStep(
 }
 
 describe('BuilderCatalogSelectionStep', () => {
+  it('restores focus to the details trigger when the sheet is closed', async () => {
+    const user = userEvent.setup()
+    renderClassCatalogStep({
+      draft: {
+        ...createEmptyCharacterBuilderDraft(),
+        class: { classId: fighter.id, level: 1 },
+      },
+    })
+
+    const details = screen.getByRole('button', { name: 'Details for Fighter' })
+    await user.click(details)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(details).toHaveFocus()
+  })
+
+  it('restores focus to the details trigger when the sheet is closed with Escape', async () => {
+    const user = userEvent.setup()
+    renderClassCatalogStep({
+      draft: {
+        ...createEmptyCharacterBuilderDraft(),
+        class: { classId: fighter.id, level: 1 },
+      },
+    })
+
+    const details = screen.getByRole('button', { name: 'Details for Fighter' })
+    await user.click(details)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(details).toHaveFocus()
+  })
+
+  it('restores focus to the explore subclasses trigger when the explore sheet closes', async () => {
+    const user = userEvent.setup()
+    const baseSubclass = pickSubclassesForClass('fighter')[0]!
+    const altSubclass = {
+      ...baseSubclass,
+      id: `${baseSubclass.id}:alt`,
+      slug: `${baseSubclass.slug}-alt`,
+      name: 'Explore Alt Subclass',
+    }
+    const context = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...populatedBuilderCatalog,
+        classes: [fighter],
+        subclasses: [baseSubclass, altSubclass],
+      },
+    })
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 1 as const },
+    }
+    const resolution = resolveCharacterBuild(draft, context)
+    if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
+    const applyGraphChange = mockApplyGraphChange()
+
+    function Harness() {
+      const config = useClassCatalogSelectionConfig({
+        resolution,
+        applyGraphChange,
+      })
+      return (
+        <BuilderCatalogSelectionStep
+          resolution={resolution}
+          validationIssues={[]}
+          applyGraphChange={applyGraphChange}
+          graphChangeProposalOpen={false}
+          config={config}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    const explore = screen.getByRole('button', { name: 'Explore subclasses' })
+    await user.click(explore)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(explore).toHaveFocus()
+  })
+
+  it('restores focus to the explore subclasses trigger when the explore sheet closes with Escape', async () => {
+    const user = userEvent.setup()
+    const champion =
+      pickSubclassesForClass('fighter').find((entry) => entry.slug === 'champion') ??
+      pickSubclassesForClass('fighter')[0]!
+    const context = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...populatedBuilderCatalog,
+        classes: [fighter],
+        subclasses: [champion],
+      },
+    })
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 1 as const },
+    }
+    const resolution = resolveCharacterBuild(draft, context)
+    if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
+    const applyGraphChange = mockApplyGraphChange()
+
+    function Harness() {
+      const config = useClassCatalogSelectionConfig({
+        resolution,
+        applyGraphChange,
+      })
+      return (
+        <BuilderCatalogSelectionStep
+          resolution={resolution}
+          validationIssues={[]}
+          applyGraphChange={applyGraphChange}
+          graphChangeProposalOpen={false}
+          config={config}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    const explore = screen.getByRole('button', { name: 'Explore subclasses' })
+    await user.click(explore)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(explore).toHaveFocus()
+  })
+
+  it('returns to the explore subclasses trigger after inner detail when the list had multiple options', async () => {
+    const user = userEvent.setup()
+    const baseSubclass = pickSubclassesForClass('fighter')[0]!
+    const altSubclass = {
+      ...baseSubclass,
+      id: `${baseSubclass.id}:alt`,
+      slug: `${baseSubclass.slug}-alt`,
+      name: 'Explore Alt Subclass',
+    }
+    const context = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...populatedBuilderCatalog,
+        classes: [fighter],
+        subclasses: [baseSubclass, altSubclass],
+      },
+    })
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 1 as const },
+    }
+    const resolution = resolveCharacterBuild(draft, context)
+    if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
+    const applyGraphChange = mockApplyGraphChange()
+
+    function Harness() {
+      const config = useClassCatalogSelectionConfig({
+        resolution,
+        applyGraphChange,
+      })
+      return (
+        <BuilderCatalogSelectionStep
+          resolution={resolution}
+          validationIssues={[]}
+          applyGraphChange={applyGraphChange}
+          graphChangeProposalOpen={false}
+          config={config}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    const explore = screen.getByRole('button', { name: 'Explore subclasses' })
+    await user.click(explore)
+    const dialog = screen.getByRole('dialog')
+    const detailsButtons = within(dialog).getAllByRole('button', { name: /^Details for / })
+    const firstDetails = detailsButtons[0]!
+    await user.click(firstDetails)
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(explore).toHaveFocus()
+  })
+
   it('hides the step description after a parent is committed', () => {
     renderClassCatalogStep({
       draft: {
