@@ -89,6 +89,19 @@ Do not add `CatalogSelectedRow`, dual “option/selected” modes on `CatalogCar
 
 ---
 
+### Stacked browse options
+
+Use `CatalogCard layout="stacked"` for a grid of independent actions. Supply
+`entity`, a `detailsAction` for inspection and either a `selectAction` to commit
+or a `currentStatus` badge for the current option in comparison. Give each action
+a visible label and a matching name such as “Details for Fighter” or “Select Fighter”.
+Continue belongs to the step. Use static `EntityCard` for the committed summary.
+
+Pass resolved builder artwork through `leadMedia` as `OptionCardImage` (2:1).
+Omit it for absent art and text-only options. Leave inset media, row ids, radio
+controls, links, disclosure and trailing actions off stacked cards. Let grid items
+stretch so footers align. See **Dashboard / Character / Stacked Catalog Card**.
+
 ## Card vs row
 
 **Cards** own a standalone bordered (or framed) surface. **Rows** participate in lists, navigation groups, or collection hosts. Both can show entity identity; similar typography does not make them interchangeable. Pick the host that owns navigation, selection, and inset.

@@ -86,7 +86,8 @@ export function resolveMagicInitiateCastingAbilityForChoiceSet(
 
     const featChoiceSetId = resolveFeatSelectionChoiceSetId(draft, occurrence, catalogIndex)
     if (!featChoiceSetId) continue
-    const featId = resolveFeatContentId(draft.choiceSelections[featChoiceSetId]?.[0]!, catalogIndex)
+    const selectedIds = draft.choiceSelections[featChoiceSetId] ?? []
+    const featId = resolveFeatContentId(selectedIds[0]!, catalogIndex)
     const feat = featId ? catalogIndex.featsById.get(featId) : undefined
     if (feat?.creation?.kind !== 'magicInitiate') continue
 

@@ -38,6 +38,7 @@ export function buildConnectionsStepData(input: {
     input.campaignCharacters,
     input.campaignNpcs,
     catalogIndex,
+    { context: input.buildContext },
   )
   const locationsQueryStatus = resolveCharacterLocationsQueryStatus({
     campaignId,

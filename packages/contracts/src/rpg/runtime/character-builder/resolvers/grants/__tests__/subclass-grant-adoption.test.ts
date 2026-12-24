@@ -10,9 +10,14 @@ import { resolveChoiceSetsFromActiveCohort } from '../active-grant-choice-sets'
 import { assembleGrantedSpells } from '../../../assembly/assemble-granted-spells'
 import { finalizePcCharacterBuild } from '../../../finalize/finalize'
 import {
+  resolutionChoiceSets,
+  resolveCharacterBuild,
+} from '../../../resolution/resolve-character-build'
+import {
   builderTestCatalog,
   championSubclass,
   createCharacterBuildContext,
+  defenseFightingStyleFeat,
   dwarfSpecies,
 } from '../../../__tests__/fixtures/test-fixtures'
 import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../../../../primitives/proficiency/character-creation-proficiency-rules'
@@ -140,7 +145,7 @@ const languageSubclass = {
 }
 
 function fighterLevelSevenDraft(subclassId: string | undefined) {
-  return {
+  const draft = {
     ...createEmptyCharacterBuilderDraft(),
     identity: {
       name: 'Brakka',
@@ -163,6 +168,26 @@ function fighterLevelSevenDraft(subclassId: string | undefined) {
         'srd-cc-5.2.1:acrobatics',
       ],
       [`ruleset:srd-cc-5.2.1:${ORIGIN_LANGUAGES_CHOICE_ID}`]: ['elvish', 'dwarvish'],
+    },
+  }
+
+  if (!subclassId) return draft
+
+  const context = createCharacterBuildContext({ catalog: builderTestCatalog })
+  const resolution = resolveCharacterBuild(draft, context)
+  const championStyleChoice = (resolutionChoiceSets(resolution) ?? []).find(
+    (choiceSet) =>
+      choiceSet.choiceType === 'feat' &&
+      choiceSet.provenance?.ownerKind === 'subclass' &&
+      choiceSet.id.includes('additional-fighting-style'),
+  )
+  if (!championStyleChoice) return draft
+
+  return {
+    ...draft,
+    choiceSelections: {
+      ...draft.choiceSelections,
+      [championStyleChoice.id]: [defenseFightingStyleFeat.id],
     },
   }
 }

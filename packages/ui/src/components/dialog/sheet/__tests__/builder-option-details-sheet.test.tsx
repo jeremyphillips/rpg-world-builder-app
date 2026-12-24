@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -112,6 +113,28 @@ describe('BuilderOptionDetailsSheet', () => {
 
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('invokes onCloseAutoFocus when the sheet closes', async () => {
+    const user = userEvent.setup()
+    const onCloseAutoFocus = vi.fn()
+
+    function Harness() {
+      const [open, setOpen] = useState(true)
+      return (
+        <BuilderOptionDetailsSheet
+          {...baseProps}
+          open={open}
+          onOpenChange={setOpen}
+          onCloseAutoFocus={onCloseAutoFocus}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Close' }))
+    expect(onCloseAutoFocus).toHaveBeenCalled()
   })
 
   itAxe('has no axe accessibility violations when open', async () => {

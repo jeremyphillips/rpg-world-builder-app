@@ -1,7 +1,8 @@
-import type {
-  CharacterType,
-  ContentDeletionAvailability,
-  ContentUsageBlocker,
+import {
+  getSpeciesHeritageSentenceForm,
+  type CharacterType,
+  type ContentDeletionAvailability,
+  type ContentUsageBlocker,
 } from '@rpg/contracts'
 
 import { HttpError } from '../../../lib/http-error'
@@ -51,7 +52,11 @@ export async function getSpeciesHeritageRemovalAvailability(
   const { entity } = await resolveContentEntityForWrite(speciesWriteConfig, campaignId, speciesId)
 
   if (entity.catalogLayer !== 'homebrew') {
-    throw new HttpError(403, 'forbidden', 'System species heritage cannot be removed.')
+    throw new HttpError(
+      403,
+      'forbidden',
+      `System species ${getSpeciesHeritageSentenceForm(1)} cannot be removed.`,
+    )
   }
 
   const heritageOptionIds = entity.heritage?.options.map((option) => option.id) ?? []

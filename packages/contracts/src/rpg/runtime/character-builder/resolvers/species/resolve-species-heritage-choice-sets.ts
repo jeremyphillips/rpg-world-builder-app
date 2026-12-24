@@ -1,38 +1,53 @@
-import {
-  isEffectiveAvailable,
-  resolveDefaultSpeciesAccess,
-  resolveEffectiveCampaignAccess,
-} from '../../../../content/lib/campaign-access'
 import { resolveTraitDisplayName } from '../../../../content/naming/resolve-trait-display-name'
 import { resolvedDisplayNameName } from '../../../../primitives/identity/resolved-display-name'
-import type { Species, SpeciesHeritageOption } from '../../../../content/species'
-import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
+import type { Species } from '../../../../content/species'
+import { resolvePlayableBuilderSpecies } from '../../preview/resolve-playable-builder-content'
 import { buildChoiceSetId, type ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
 
+export function heritageChoiceKey(speciesId: string) {
+  return buildChoiceSetId('species', speciesId, 'heritage')
+}
+
+export function heritageSelectionKeys(draft: CharacterBuilderDraft) {
+  return Object.keys(draft.choiceSelections).filter(
+    (key) => key.startsWith('species:') && key.endsWith(':heritage'),
+  )
+}
+
+/** A stored choice is a projection, never an alternate source of identity. */
 export function resolveSelectedHeritageOptionId(
   draft: CharacterBuilderDraft,
   species: Species,
+  context?: CharacterBuildContext,
 ): string | undefined {
+  const id = draft.species.heritageId
+  if (!id || species.id !== draft.species.speciesId || species.heritage?.choose !== 1) return
+  const selected = draft.choiceSelections[heritageChoiceKey(species.id)]
+  if (selected?.length !== 1 || selected[0] !== id || heritageSelectionKeys(draft).length !== 1)
+    return
+  const active = context ? resolvePlayableBuilderSpecies(context, [species])[0] : species
+  if (!active?.heritage?.options.some((option) => option.id === id)) return
+  return id
+}
+
+/** Draft-stored heritage option id for repair UI — not proof of playability. */
+export function resolveStoredHeritageOptionId(
+  draft: CharacterBuilderDraft,
+  species: Species,
+): string | undefined {
+  if (species.id !== draft.species.speciesId || species.heritage?.choose !== 1) return
   if (draft.species.heritageId) return draft.species.heritageId
-
-  const heritageChoiceId = buildChoiceSetId('species', species.id, 'heritage')
-  return draft.choiceSelections[heritageChoiceId]?.[0]
+  const selected = draft.choiceSelections[heritageChoiceKey(species.id)]
+  return selected?.length === 1 ? selected[0] : undefined
 }
 
-type SpeciesWithAccess = Species & {
-  campaignAccess?: ReturnType<typeof resolveDefaultSpeciesAccess>
-}
-
-function isHeritageOptionPlayable(
-  speciesAccess: ReturnType<typeof resolveDefaultSpeciesAccess>,
-  option: SpeciesHeritageOption,
-  context: CharacterBuildContext,
+export function hasStoredHeritageSelection(
+  draft: CharacterBuilderDraft,
+  species: Species,
 ): boolean {
-  const effective = resolveEffectiveCampaignAccess(speciesAccess, option.campaignAccess)
-  if (!isEffectiveAvailable(effective)) return false
-  return isContentPlayableFor({ campaignAccess: effective }, context.playActor)
+  return resolveStoredHeritageOptionId(draft, species) !== undefined
 }
 
 /** Builds species heritage trait ChoiceSets when the species defines heritage options. */
@@ -44,19 +59,16 @@ export function resolveSpeciesHeritageChoiceSets(
   const speciesId = draft.species.speciesId
   if (!speciesId) return []
 
-  const species = catalogIndex.species.get(speciesId) as SpeciesWithAccess | undefined
+  const source = catalogIndex.species.get(speciesId)
+  if (!source?.heritage || source.heritage.choose !== 1) return []
+  const [species] = resolvePlayableBuilderSpecies(context, [source])
   if (!species?.heritage) return []
-
-  const speciesAccess = resolveDefaultSpeciesAccess(species.campaignAccess)
-  const visibleOptions = species.heritage.options.filter((option) =>
-    isHeritageOptionPlayable(speciesAccess, option, context),
-  )
-
+  const visibleOptions = species.heritage.options
   if (visibleOptions.length === 0) return []
 
   return [
     {
-      id: buildChoiceSetId('species', species.id, 'heritage'),
+      id: heritageChoiceKey(species.id),
       sourceType: 'species',
       sourceId: species.id,
       choiceType: 'trait',

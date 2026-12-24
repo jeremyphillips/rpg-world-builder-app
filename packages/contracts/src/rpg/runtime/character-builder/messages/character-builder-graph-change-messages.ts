@@ -1,4 +1,6 @@
 import { defineMessage } from '../../../../validation/define-message'
+import { getContentTypeSentenceForm } from '../../../primitives/content/content-type-terms'
+import { getClassSubclassKindLabel } from '../../../vocab/class/subclass'
 
 /** User-visible copy when a graph-owned draft change cannot be applied. */
 export const characterBuilderGraphChangeMessages = {
@@ -25,7 +27,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeClassHeadline: defineMessage<{ nextClassName: string }>(
     'validation.characterBuilder.graphChange.changeClassHeadline',
-    ({ nextClassName }) => `Change class to ${nextClassName}?`,
+    ({ nextClassName }) => `Change ${getContentTypeSentenceForm('classes')} to ${nextClassName}?`,
   ),
   keepClassLabel: defineMessage<{ className: string }>(
     'validation.characterBuilder.graphChange.keepClassLabel',
@@ -33,7 +35,7 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeClassLabel: defineMessage(
     'validation.characterBuilder.graphChange.changeClassLabel',
-    () => 'Change class',
+    () => `Change ${getContentTypeSentenceForm('classes')}`,
   ),
   changeLevelHeadline: defineMessage<{ nextLevel: number }>(
     'validation.characterBuilder.graphChange.changeLevelHeadline',
@@ -53,7 +55,8 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeSpeciesHeadline: defineMessage<{ nextSpeciesName: string }>(
     'validation.characterBuilder.graphChange.changeSpeciesHeadline',
-    ({ nextSpeciesName }) => `Change species to ${nextSpeciesName}?`,
+    ({ nextSpeciesName }) =>
+      `Change ${getContentTypeSentenceForm('species')} to ${nextSpeciesName}?`,
   ),
   keepCurrentSpeciesLabel: defineMessage<{ speciesName: string }>(
     'validation.characterBuilder.graphChange.keepCurrentSpeciesLabel',
@@ -61,43 +64,43 @@ export const characterBuilderGraphChangeMessages = {
   ),
   changeSpeciesLabel: defineMessage(
     'validation.characterBuilder.graphChange.changeSpeciesLabel',
-    () => 'Change species',
+    () => `Change ${getContentTypeSentenceForm('species')}`,
   ),
-  changeHeritageHeadline: defineMessage(
-    'validation.characterBuilder.graphChange.changeHeritageHeadline',
-    () => 'Change heritage?',
+  removeHeadline: defineMessage<{ target: string }>(
+    'validation.characterBuilder.graphChange.removeHeadline',
+    ({ target }) => `Remove ${target}?`,
   ),
-  keepCurrentHeritageLabel: defineMessage<{ heritageName: string }>(
-    'validation.characterBuilder.graphChange.keepCurrentHeritageLabel',
-    ({ heritageName }) => `Keep ${heritageName}`,
+  removeDescription: defineMessage<{ name?: string }>(
+    'validation.characterBuilder.graphChange.removeDescription',
+    ({ name }) =>
+      name
+        ? `Removing ${name} will also remove these selections.`
+        : 'These selections will also be removed.',
   ),
-  changeHeritageLabel: defineMessage(
-    'validation.characterBuilder.graphChange.changeHeritageLabel',
-    () => 'Change heritage',
+  removeLabel: defineMessage<{ kind: string }>(
+    'validation.characterBuilder.graphChange.removeLabel',
+    ({ kind }) => `Remove ${kind}`,
   ),
-  changeSubclassHeadline: defineMessage<{ nextSubclassName: string }>(
-    'validation.characterBuilder.graphChange.changeSubclassHeadline',
-    ({ nextSubclassName }) => `Change subclass to ${nextSubclassName}?`,
+  changeDependentHeadline: defineMessage<{ kind: string; name?: string }>(
+    'validation.characterBuilder.graphChange.changeDependentHeadline',
+    ({ kind, name }) => (name ? `Change ${kind} to ${name}?` : `Change ${kind}?`),
   ),
-  removeSubclassHeadline: defineMessage(
-    'validation.characterBuilder.graphChange.removeSubclassHeadline',
-    () => 'Remove subclass?',
+  changeDependentLabel: defineMessage<{ kind: string }>(
+    'validation.characterBuilder.graphChange.changeDependentLabel',
+    ({ kind }) => `Change ${kind}`,
   ),
-  keepSubclassLabel: defineMessage<{ subclassName: string }>(
-    'validation.characterBuilder.graphChange.keepSubclassLabel',
-    ({ subclassName }) => `Keep ${subclassName}`,
+  keepDependentLabel: defineMessage<{ name: string }>(
+    'validation.characterBuilder.graphChange.keepDependentLabel',
+    ({ name }) => `Keep ${name}`,
   ),
-  changeSubclassLabel: defineMessage(
-    'validation.characterBuilder.graphChange.changeSubclassLabel',
-    () => 'Change subclass',
-  ),
-  removeSubclassLabel: defineMessage(
-    'validation.characterBuilder.graphChange.removeSubclassLabel',
-    () => 'Remove subclass',
+  cancel: defineMessage('validation.characterBuilder.graphChange.cancel', () => 'Cancel'),
+  startingEquipment: defineMessage(
+    'validation.characterBuilder.graphChange.startingEquipment',
+    () => 'Starting equipment selection',
   ),
   lossCategorySubclass: defineMessage(
     'validation.characterBuilder.graphChange.lossCategorySubclass',
-    () => 'Subclass',
+    () => getClassSubclassKindLabel(),
   ),
   lossCategorySkills: defineMessage(
     'validation.characterBuilder.graphChange.lossCategorySkills',

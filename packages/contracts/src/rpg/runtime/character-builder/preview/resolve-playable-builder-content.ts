@@ -1,7 +1,12 @@
+import {
+  isEffectiveAvailable,
+  resolveDefaultSpeciesAccess,
+  resolveEffectiveCampaignAccess,
+} from '../../../content/lib/campaign-access'
 import { resolveAllowedCreatureTypesFromPolicy } from '../../../campaign/campaign-rules'
 import type { CharacterClass, ResolvedSubclass } from '../../../content/classes/class'
 import type { Equipment } from '../../../content/equipment'
-import type { Species } from '../../../content/species'
+import type { Species, SpeciesHeritageOption } from '../../../content/species'
 import type { Spell } from '../../../content/spell'
 import type { Organization } from '../../../content/organization/organization'
 import {
@@ -38,6 +43,20 @@ function filterPlayableCatalogItems<T extends ContentResolutionRow>(
   return items.filter((row) => isSelectableForCharacterPlay(row, context))
 }
 
+type SpeciesWithAccess = Species & {
+  campaignAccess?: ReturnType<typeof resolveDefaultSpeciesAccess>
+}
+
+function isHeritageOptionPlayable(
+  speciesAccess: ReturnType<typeof resolveDefaultSpeciesAccess>,
+  option: SpeciesHeritageOption,
+  context: CharacterBuildContext,
+): boolean {
+  const effective = resolveEffectiveCampaignAccess(speciesAccess, option.campaignAccess)
+  if (!isEffectiveAvailable(effective)) return false
+  return isContentPlayableFor({ campaignAccess: effective }, context.playActor)
+}
+
 function filterSpeciesByCreatureTypePolicy(
   species: readonly Species[],
   context: CharacterBuildContext,
@@ -57,13 +76,27 @@ function filterSpellsByClassSlugs(
   return spells.filter((spell) => spell.classIds.some((slug) => classSlugs.has(slug)))
 }
 
+export function resolvePlayableBuilderSpecies(
+  context: CharacterBuildContext,
+  candidates: readonly Species[] = context.catalog.species,
+): Species[] {
+  const species = filterSpeciesByCreatureTypePolicy(candidates, context)
+  return filterPlayableCatalogItems(species, context).map((entry) => {
+    if (!entry.heritage) return entry
+    const access = resolveDefaultSpeciesAccess((entry as SpeciesWithAccess).campaignAccess)
+    const options = entry.heritage.options.filter((option) =>
+      isHeritageOptionPlayable(access, option, context),
+    )
+    if (options.length === entry.heritage.options.length) return entry
+    return { ...entry, heritage: options.length ? { ...entry.heritage, options } : undefined }
+  })
+}
+
 /** Returns catalog options filtered for character-play pickers. */
 export function resolvePlayableBuilderContent(
   context: CharacterBuildContext,
 ): PlayableBuilderContent {
-  let species = filterSpeciesByCreatureTypePolicy(context.catalog.species, context)
-  species = filterPlayableCatalogItems(species, context)
-
+  const species = resolvePlayableBuilderSpecies(context)
   const classes = filterPlayableCatalogItems(context.catalog.classes, context)
   const classIds = new Set(classes.map((entry) => entry.id))
   const subclasses = filterPlayableCatalogItems(

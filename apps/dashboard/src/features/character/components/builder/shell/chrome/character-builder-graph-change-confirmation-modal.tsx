@@ -30,8 +30,8 @@ export function CharacterBuilderGraphChangeConfirmationModal({
                   {group.categoryLabel}
                 </Text>
                 <ul className="list-disc space-y-1 pl-5">
-                  {group.lines.map((line) => (
-                    <li key={line}>
+                  {group.lines.map((line, index) => (
+                    <li key={`${index}:${line}`}>
                       <Text as="span" variant="body">
                         {line}
                       </Text>
@@ -44,7 +44,12 @@ export function CharacterBuilderGraphChangeConfirmationModal({
         </Modal.Body>
         <Modal.Footer>
           <Modal.FooterActions>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button
+              data-dialog-initial-focus
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+            >
               {presentation.cancelLabel}
             </Button>
             <Button variant="primary" type="button" onClick={onConfirm}>

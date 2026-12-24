@@ -387,7 +387,10 @@ export function CharacterBuilderShell({
         />
       ) : null}
 
-      {graphChangeFeedbackAlert ? (
+      {graphChangeFeedbackAlert &&
+      graphChangeFeedback?.kind !== 'reconciliation_failed' &&
+      currentStepId !== 'class' &&
+      currentStepId !== 'species' ? (
         <Alert
           variant="destructive"
           title={graphChangeFeedbackAlert.title}
@@ -482,6 +485,8 @@ export function CharacterBuilderShell({
                   validationIssues={stepValidationIssues}
                   validationAlertHeading={validationAlertHeading}
                   graphChangeProposalOpen={graphProposal !== null}
+                  graphChangeFeedback={graphChangeFeedback}
+                  onDismissGraphChangeFeedback={builderActions.dismissGraphChangeFeedback}
                   onCatalogRefetch={onCatalogRefetch}
                   applyFieldPatch={builderActions.applyFieldPatch}
                   applyChoiceSelection={builderActions.applyChoiceSelection}
@@ -539,7 +544,17 @@ export function CharacterBuilderShell({
           if (!open) builderActions.dismissGraphProposal()
         }}
         onConfirm={() => {
-          builderActions.confirmGraphProposal()
+          const initiatingStepId = graphProposal
+            ? resolveCurrentStepId(graphProposal.baseDraft.currentStepId)
+            : null
+          const result = builderActions.confirmGraphProposal()
+          if (
+            (result.kind === 'stale' || result.kind === 'reconciliation_failed') &&
+            initiatingStepId &&
+            currentStepId !== initiatingStepId
+          ) {
+            builderActions.navigateToBuilderStep(initiatingStepId)
+          }
         }}
       />
     </CharacterBuildAdvisoriesProvider>

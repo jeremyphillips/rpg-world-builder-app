@@ -41,6 +41,7 @@ function CharacterDetailBody() {
     return buildCharacterDetailViewModel({
       source: toCharacterDetailSource(character),
       catalogIndex,
+      summaryContext: context,
       rules: context.characterCreationRules,
       equipmentReferenceScope: {
         rulesetId: character.rulesetId as SystemRulesetId,

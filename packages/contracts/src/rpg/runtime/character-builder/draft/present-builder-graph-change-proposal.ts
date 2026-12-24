@@ -1,4 +1,5 @@
 import { formatFieldMessage } from '../../../../validation/define-message'
+import { DEPENDENT_CHOICE_KINDS } from '../messages/character-builder-dependent-choice-messages'
 import type { ChoiceSet, ChoiceType } from '../choice-set'
 import { indexCharacterBuildCatalog } from '../context'
 import { characterBuilderGraphChangeMessages } from '../messages/character-builder-graph-change-messages'
@@ -109,17 +110,27 @@ function groupChoiceSetRemovals(
 ): BuilderGraphChangeLossGroup[] {
   const groups = new Map<string, string[]>()
   const seenLines = new Set<string>()
+  for (const loss of proposal.structuralLosses) {
+    const category =
+      loss.kind === 'heritage'
+        ? loss.group
+        : loss.kind === 'equipment'
+          ? categoryLabelForChoiceType('equipment')
+          : formatFieldMessage(characterBuilderGraphChangeMessages.lossCategorySubclass())
+    groups.set(category, [...(groups.get(category) ?? []), loss.label])
+  }
 
   for (const removal of proposal.removed) {
     const choiceSet = choiceSetsById.get(removal.choiceSetId)
     const category = categoryLabelForChoiceType(choiceSet?.choiceType)
     const lines = formatRemovalLine(removal, choiceSet, catalogIndex)
     const bucket = groups.get(category) ?? []
-    for (const line of lines) {
-      if (seenLines.has(line)) {
+    for (const [index, line] of lines.entries()) {
+      const occurrence = JSON.stringify([removal.choiceSetId, removal.removedOptionIds[index]])
+      if (seenLines.has(occurrence)) {
         continue
       }
-      seenLines.add(line)
+      seenLines.add(occurrence)
       bucket.push(line)
     }
     groups.set(category, bucket)
@@ -132,7 +143,7 @@ function groupChoiceSetRemovals(
 
 function resolveActionLabels(
   proposal: BuilderGraphProposal,
-): Pick<BuilderGraphChangePresentation, 'headline' | 'confirmLabel' | 'cancelLabel'> {
+): Omit<BuilderGraphChangePresentation, 'lossGroups' | 'description'> & { description?: string } {
   const { change, presentation } = proposal
 
   switch (change.type) {
@@ -185,18 +196,6 @@ function resolveActionLabels(
           characterBuilderGraphChangeMessages.keepCurrentSpeciesLabel({
             speciesName: committedSpeciesName,
           }),
-        ),
-      }
-    }
-    case 'setHeritage': {
-      const heritageName =
-        presentation.committedHeritageName ??
-        formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
-      return {
-        headline: formatFieldMessage(characterBuilderGraphChangeMessages.changeHeritageHeadline()),
-        confirmLabel: formatFieldMessage(characterBuilderGraphChangeMessages.changeHeritageLabel()),
-        cancelLabel: formatFieldMessage(
-          characterBuilderGraphChangeMessages.keepCurrentHeritageLabel({ heritageName }),
         ),
       }
     }
@@ -254,39 +253,29 @@ function resolveActionLabels(
         ),
       }
     }
+    case 'setHeritage':
     case 'setSubclass': {
-      const committedSubclassName =
-        presentation.committedSubclassName ??
-        formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
-      const isRemoval = change.subclassId === undefined || change.subclassId === ''
-      if (isRemoval) {
+      const messages = characterBuilderGraphChangeMessages
+      const heritage = change.type === 'setHeritage'
+      const kind = heritage
+        ? (presentation.heritageAction ?? DEPENDENT_CHOICE_KINDS.heritage)
+        : DEPENDENT_CHOICE_KINDS.subclass
+      const name = heritage
+        ? presentation.committedHeritageName
+        : presentation.committedSubclassName
+      const next = heritage ? presentation.proposedHeritageName : presentation.proposedSubclassName
+      const cancel = formatFieldMessage(messages.cancel())
+      if (!(heritage ? change.heritageId : change.subclassId))
         return {
-          headline: formatFieldMessage(
-            characterBuilderGraphChangeMessages.removeSubclassHeadline(),
-          ),
-          confirmLabel: formatFieldMessage(
-            characterBuilderGraphChangeMessages.removeSubclassLabel(),
-          ),
-          cancelLabel: formatFieldMessage(
-            characterBuilderGraphChangeMessages.keepSubclassLabel({
-              subclassName: committedSubclassName,
-            }),
-          ),
+          headline: formatFieldMessage(messages.removeHeadline({ target: name ?? kind })),
+          description: formatFieldMessage(messages.removeDescription({ name })),
+          confirmLabel: formatFieldMessage(messages.removeLabel({ kind })),
+          cancelLabel: cancel,
         }
-      }
-      const nextSubclassName =
-        presentation.proposedSubclassName ??
-        formatFieldMessage(characterBuilderGraphChangeMessages.missingContentLabel())
       return {
-        headline: formatFieldMessage(
-          characterBuilderGraphChangeMessages.changeSubclassHeadline({ nextSubclassName }),
-        ),
-        confirmLabel: formatFieldMessage(characterBuilderGraphChangeMessages.changeSubclassLabel()),
-        cancelLabel: formatFieldMessage(
-          characterBuilderGraphChangeMessages.keepSubclassLabel({
-            subclassName: committedSubclassName,
-          }),
-        ),
+        headline: formatFieldMessage(messages.changeDependentHeadline({ kind, name: next })),
+        confirmLabel: formatFieldMessage(messages.changeDependentLabel({ kind })),
+        cancelLabel: name ? formatFieldMessage(messages.keepDependentLabel({ name })) : cancel,
       }
     }
   }
@@ -303,16 +292,6 @@ export function presentBuilderGraphChangeProposal(
       : []
   const choiceSetsById = new Map(choiceSets.map((choiceSet) => [choiceSet.id, choiceSet]))
 
-  const structuralGroup: BuilderGraphChangeLossGroup | null =
-    proposal.structuralLosses.length > 0
-      ? {
-          categoryLabel: formatFieldMessage(
-            characterBuilderGraphChangeMessages.lossCategorySubclass(),
-          ),
-          lines: proposal.structuralLosses.map((loss) => loss.label),
-        }
-      : null
-
   const removalGroups = groupChoiceSetRemovals(proposal, choiceSetsById, catalogIndex)
   const configurationLossGroups =
     proposal.change.type === 'setFeatSelection' || proposal.change.type === 'setFeatConfiguration'
@@ -321,17 +300,13 @@ export function presentBuilderGraphChangeProposal(
           change: proposal.change,
         })
       : []
-  const lossGroups = [
-    ...(structuralGroup ? [structuralGroup] : []),
-    ...configurationLossGroups,
-    ...removalGroups,
-  ]
+  const lossGroups = [...configurationLossGroups, ...removalGroups]
 
   return {
-    ...resolveActionLabels(proposal),
     description: formatFieldMessage(
       characterBuilderGraphChangeMessages.changeConfirmationDescription(),
     ),
+    ...resolveActionLabels(proposal),
     lossGroups,
   }
 }

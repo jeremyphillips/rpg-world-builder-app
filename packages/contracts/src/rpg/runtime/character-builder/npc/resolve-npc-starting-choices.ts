@@ -6,7 +6,7 @@ import type { AutomaticNpcBuildPreferences } from '../automatic/automatic-npc-bu
 import { resolveAutomaticChoiceSelections } from '../automatic/resolve-automatic-choice-selections'
 import { seedAutomaticChoiceDraft } from '../automatic/resolve-automatic-npc-build'
 import type { ChoiceSet, ChoiceSetProvenance } from '../choice-set'
-import { buildChoiceSetId } from '../choice-set'
+import { heritageChoiceKey } from '../resolvers/species/resolve-species-heritage-choice-sets'
 import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 import { optionIdentitiesOverlap } from '../automatic/option-identity'
@@ -317,7 +317,7 @@ function withHeritageOption(
   heritageOptionId: string | undefined,
 ): CharacterBuilderDraft {
   if (!heritageOptionId) return draft
-  const choiceSetId = buildChoiceSetId('species', speciesId, 'heritage')
+  const choiceSetId = heritageChoiceKey(speciesId)
   return {
     ...draft,
     species: { ...draft.species, heritageId: heritageOptionId },

@@ -97,7 +97,12 @@ export function NpcsOverview() {
       actions={actions}
     >
       {catalogIndex ? (
-        <NpcsOverviewTable campaignId={campaignId} catalogIndex={catalogIndex} npcs={npcs} />
+        <NpcsOverviewTable
+          campaignId={campaignId}
+          catalogIndex={catalogIndex}
+          buildContext={context ?? undefined}
+          npcs={npcs}
+        />
       ) : null}
     </OverviewPageShell>
   )

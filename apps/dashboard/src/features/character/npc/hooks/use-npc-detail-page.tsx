@@ -5,7 +5,10 @@ import { resolveCampaignXpProgressionForRules } from '@/lib/campaign-xp-progress
 
 import { useCanManageCampaign } from '@/features/campaign'
 
-import { useCampaignBuildFoundation } from '../../hooks/use-campaign-build-context'
+import {
+  useCampaignBuildFoundation,
+  useCampaignNpcBuildContext,
+} from '../../hooks/use-campaign-build-context'
 import { useCharacterOrganizationReferences } from '../../hooks/use-character-organization-references'
 import { useCharacterLocationReferences } from '../../hooks/use-character-location-references'
 import { resolveCampaignDetailUnavailable } from '../../lib/campaign-context/resolve-campaign-detail-unavailable.lib'
@@ -24,6 +27,7 @@ function buildNpcDetailViewModel(input: {
   character: NonNullable<ReturnType<typeof useNpc>['data']>['character'] | undefined
   foundation: ReturnType<typeof useCampaignBuildFoundation>
   unavailable: ReturnType<typeof resolveCampaignDetailUnavailable>
+  summaryContext: ReturnType<typeof useCampaignNpcBuildContext>['context']
   organizationReferences: ReturnType<typeof useCharacterOrganizationReferences>['data']
   locationReferences: ReturnType<typeof useCharacterLocationReferences>['data']
 }) {
@@ -36,6 +40,7 @@ function buildNpcDetailViewModel(input: {
   return buildCharacterDetailViewModel({
     source: toCharacterDetailSource(character),
     catalogIndex: foundation.catalogIndex,
+    summaryContext: input.summaryContext ?? undefined,
     rules: foundation.rules.characterCreationRules,
     equipmentReferenceScope: {
       rulesetId: foundation.rulesetId,
@@ -79,6 +84,7 @@ export function useNpcDetailPage() {
   const foundation = useCampaignBuildFoundation(campaignId || undefined, {
     catalogScope: REFERENCE_CATALOG_SCOPE,
   })
+  const { context: summaryContext } = useCampaignNpcBuildContext(campaignId || undefined)
   const organizationReferencesQuery = useCharacterOrganizationReferences(campaignId, npcId)
   const locationReferencesQuery = useCharacterLocationReferences(campaignId, npcId)
   const character = npcQuery.data?.character
@@ -96,6 +102,7 @@ export function useNpcDetailPage() {
         character,
         foundation,
         unavailable,
+        summaryContext,
         organizationReferences: organizationReferencesQuery.data,
         locationReferences: locationReferencesQuery.data,
       }),
@@ -105,6 +112,7 @@ export function useNpcDetailPage() {
       foundation,
       locationReferencesQuery.data,
       organizationReferencesQuery.data,
+      summaryContext,
       unavailable,
     ],
   )

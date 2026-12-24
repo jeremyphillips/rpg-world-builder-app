@@ -141,6 +141,7 @@ export function useRelationshipPickerNestedCreate({
           subjectOrganizationId,
           locationId,
           catalogIndex: npcCatalogIndex,
+          buildContext: npcBuildContext,
           revalidateCreatedOrganization,
           revalidateCreatedLocation,
           revalidateCreatedNpc,
@@ -167,6 +168,7 @@ export function useRelationshipPickerNestedCreate({
     [
       campaignId,
       locationId,
+      npcBuildContext,
       npcCatalogIndex,
       onSelectCreatedLocation,
       onSelectCreatedNpc,

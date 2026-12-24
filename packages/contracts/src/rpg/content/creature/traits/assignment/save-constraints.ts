@@ -1,6 +1,7 @@
 import type { z } from 'zod'
 
 import { addCustomRefinementIssue } from '../../../../../lib/add-custom-refinement-issue'
+import { getSpeciesHeritageOptionsLabel } from '../../../../vocab/species/heritage'
 import { type savingThrowResolutionSchema } from '../../../lib/resolution/envelope/schema'
 import { refineSaveHostConstraints } from '../../../lib/resolution/envelope-save/save-host-constraints'
 
@@ -9,8 +10,7 @@ type SaveTraitLike = {
   resolution: z.infer<typeof savingThrowResolutionSchema>
 }
 
-export const HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE =
-  'Heritage options cannot use saving throw traits.'
+export const HERITAGE_SAVE_TRAIT_REJECTED_MESSAGE = `${getSpeciesHeritageOptionsLabel()} cannot use saving throw traits.`
 export const SPECIES_SAVE_DC_REFERENCE_MESSAGE =
   'Species save traits support fixed DC or ability references only.'
 

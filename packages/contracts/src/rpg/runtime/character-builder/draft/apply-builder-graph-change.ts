@@ -1,3 +1,11 @@
+import {
+  heritageChoiceKey,
+  heritageSelectionKeys,
+  resolveSelectedHeritageOptionId,
+} from '../resolvers/species/resolve-species-heritage-choice-sets'
+import { resolveBuilderSubclassAvailability } from '../resolvers/subclass/resolve-builder-subclass-availability'
+import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import type { CharacterBuildContext } from '../context'
 import { sanitizeClassForLevel } from '../progression/character-level-policy'
 import { clearSubclassIdWhenNotApplicable } from '../progression/subclass-draft-policy'
@@ -60,6 +68,13 @@ function countSelectedChoiceIds(draft: CharacterBuilderDraft): number {
   return Object.values(draft.choiceSelections).reduce((total, ids) => total + ids.length, 0)
 }
 
+function withoutHeritage(draft: CharacterBuilderDraft) {
+  const choiceSelections = { ...draft.choiceSelections }
+  for (const key of heritageSelectionKeys(draft)) delete choiceSelections[key]
+  const { heritageId: _removed, ...species } = draft.species
+  return { ...draft, species, choiceSelections }
+}
+
 function applyStructuralGraphEdit(
   draft: CharacterBuilderDraft,
   change: BuilderGraphChange,
@@ -70,27 +85,29 @@ function applyStructuralGraphEdit(
       if ((draft.species.speciesId ?? undefined) === nextSpeciesId) {
         return draft
       }
+      const cleared = withoutHeritage(draft)
+      return { ...cleared, species: { ...cleared.species, speciesId: nextSpeciesId } }
+    }
+    case 'setHeritage': {
+      const { heritageId, choiceSetId } = change
+      const keys = heritageSelectionKeys(draft)
+      if (
+        draft.species.heritageId === heritageId &&
+        (heritageId === undefined
+          ? keys.length === 0
+          : keys.length === 1 &&
+            draft.choiceSelections[choiceSetId]?.length === 1 &&
+            draft.choiceSelections[choiceSetId]?.[0] === heritageId)
+      )
+        return draft
+      const cleared = withoutHeritage(draft)
+      if (heritageId === undefined) return cleared
       return {
-        ...draft,
-        species: {
-          ...draft.species,
-          speciesId: nextSpeciesId,
-          heritageId: undefined,
-        },
+        ...cleared,
+        species: { ...cleared.species, heritageId },
+        choiceSelections: { ...cleared.choiceSelections, [choiceSetId]: [heritageId] },
       }
     }
-    case 'setHeritage':
-      return {
-        ...draft,
-        species: {
-          ...draft.species,
-          heritageId: change.heritageId,
-        },
-        choiceSelections: {
-          ...draft.choiceSelections,
-          [change.choiceSetId]: [change.heritageId],
-        },
-      }
     case 'setClass': {
       const nextClassId = change.classId || undefined
       if ((draft.class.classId ?? undefined) === nextClassId) {
@@ -149,15 +166,16 @@ function reconcileGraphChangeDraft(
 
   let structuralDraft = applyStructuralGraphEdit(draft, change)
 
+  if (structuralDraft === draft) return draft
   if (change.type === 'setLevel') {
     structuralDraft = clearSubclassIdWhenNotApplicable(structuralDraft, context)
   }
 
-  if (change.type !== 'setClass') {
+  if (draft.class.classId === structuralDraft.class.classId) {
     return structuralDraft
   }
 
-  const nextClassId = change.classId || undefined
+  const nextClassId = structuralDraft.class.classId
   return {
     ...structuralDraft,
     equipment: reconcileEquipmentForClassChange({
@@ -193,7 +211,14 @@ function reconcileUntilStable(args: {
     )
 
     if (removedSelections.length > 0) {
-      allRemoved.push(...removedSelections)
+      const pack = args.baseDraft.equipment?.classPackage
+      const automaticKey =
+        pack?.state === 'selected' && pack.intent === 'automatic' && args.baseDraft.class.classId
+          ? startingEquipmentChoiceSetId(args.baseDraft.class.classId)
+          : undefined
+      allRemoved.push(
+        ...removedSelections.filter((removal) => removal.choiceSetId !== automaticKey),
+      )
     }
 
     if (!changed) {
@@ -265,6 +290,25 @@ export function applyBuilderGraphChange(
   }
 
   const candidateDraft = reconcileGraphChangeDraft(draft, change, context)
+  if (change.type === 'setHeritage') {
+    const speciesId = draft.species.speciesId
+    if (!speciesId || change.choiceSetId !== heritageChoiceKey(speciesId))
+      return { status: 'reconciliation_failed', draft }
+    if (change.heritageId !== undefined) {
+      const species = indexPlayableBuilderCatalog(context).species.get(speciesId)
+      if (!species || !resolveSelectedHeritageOptionId(candidateDraft, species))
+        return { status: 'reconciliation_failed', draft }
+    }
+  }
+  if (change.type === 'setSubclass' && change.subclassId !== undefined) {
+    const available = resolveBuilderSubclassAvailability(draft, context)
+    if (
+      !available ||
+      available.subclassListLookupFailed ||
+      !available.selectableOptions.some((option) => option.id === change.subclassId)
+    )
+      return { status: 'reconciliation_failed', draft }
+  }
   if (
     candidateDraft === draft &&
     change.type !== 'setHeritage' &&

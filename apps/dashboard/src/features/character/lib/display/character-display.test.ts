@@ -11,6 +11,8 @@ import {
   formatCharacterSummaryFromCatalog,
   toCharacterDetailSource,
 } from './character-display'
+import { pickSpecies } from '@/features/content'
+
 import { makePcCharacter, makeCampaignNpcListItem } from '../fixtures/character-fixtures'
 
 const context = createPopulatedStandaloneBuilderContextFixture()
@@ -23,7 +25,7 @@ describe('formatCharacterSummaryFromCatalog', () => {
     )
   })
 
-  it('includes subclass labels when present', () => {
+  it('includes subclass labels when present and playable context is set', () => {
     const character = {
       ...makePcCharacter(),
       classes: [
@@ -35,9 +37,34 @@ describe('formatCharacterSummaryFromCatalog', () => {
       ],
     }
 
-    expect(formatCharacterSummaryFromCatalog(character, catalogIndex)).toBe(
+    expect(formatCharacterSummaryFromCatalog(character, catalogIndex, { context })).toBe(
       'Dwarf · Level 3 Fighter (Champion)',
     )
+  })
+
+  it('omits heritage and subclass names when play context is missing', () => {
+    const elf = pickSpecies('elf')
+    const scopedContext = {
+      ...context,
+      catalog: { ...context.catalog, species: [...context.catalog.species, elf] },
+    }
+    const scopedIndex = createStandaloneBuilderCatalogIndexFixture(scopedContext)
+    const character = {
+      ...makePcCharacter(),
+      species: { id: elf.id, heritageId: 'restricted-heritage' },
+      classes: [
+        {
+          classId: 'srd-cc-5.2.1:fighter',
+          subclassId: 'srd-cc-5.2.1:champion',
+          level: 3,
+        },
+      ],
+    }
+
+    const summary = formatCharacterSummaryFromCatalog(character, scopedIndex)
+
+    expect(summary).toBe('Elf · Level 3 Fighter')
+    expect(summary).not.toMatch(/restricted|champion/i)
   })
 
   it('formats multiclass summaries with class allocation', () => {
@@ -52,6 +79,34 @@ describe('formatCharacterSummaryFromCatalog', () => {
     expect(formatCharacterSummaryFromCatalog(character, catalogIndex)).toBe(
       'Dwarf · Level 4 · Fighter 3 / Rogue 1',
     )
+  })
+
+  it('omits unverified saved heritage and subclass names when playable context is set', () => {
+    const elf = pickSpecies('elf')
+    const scopedContext = {
+      ...context,
+      catalog: { ...context.catalog, species: [...context.catalog.species, elf] },
+    }
+    const scopedIndex = createStandaloneBuilderCatalogIndexFixture(scopedContext)
+    const phantomSubclassId = 'srd-cc-5.2.1:phantom-subclass'
+    const character = {
+      ...makePcCharacter(),
+      species: { id: elf.id, heritageId: 'restricted' },
+      classes: [
+        {
+          classId: 'srd-cc-5.2.1:fighter',
+          subclassId: phantomSubclassId,
+          level: 3,
+        },
+      ],
+    }
+
+    const summary = formatCharacterSummaryFromCatalog(character, scopedIndex, {
+      context: scopedContext,
+    })
+
+    expect(summary).toBe('Elf · Level 3 Fighter')
+    expect(summary).not.toMatch(/restricted|phantom/i)
   })
 
   it('does not append per-class level for single-class summaries', () => {

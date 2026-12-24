@@ -11,6 +11,8 @@ import {
 } from '@rpg/contracts'
 import { RichTextContent, type BuilderOptionDetailsSection } from '@rpg/ui'
 
+import { getContentTypeItemLabel } from '@/features/content'
+
 export const BUILDER_SUBCLASS_EYEBROW = formatFieldMessage(
   characterBuilderStepSelectionMessages.subclassOptionalHeading(),
 )
@@ -71,7 +73,7 @@ export function buildSubclassDetailsSheetContent(
     descriptionHtml: subclass.description,
     metadata: [
       {
-        label: 'Class',
+        label: getContentTypeItemLabel('classes'),
         value: parentClass.name,
       },
       ...(subclass.tagline?.trim() ? [{ label: 'Tagline', value: subclass.tagline.trim() }] : []),

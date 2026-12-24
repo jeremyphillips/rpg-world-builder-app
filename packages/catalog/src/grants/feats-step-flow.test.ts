@@ -1,28 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import {
+  collectActiveCharacterGrants,
   createEmptyCharacterBuilderDraft,
   indexCharacterBuildCatalog,
-  resolveCharacterCreationPatch,
-  resolveCharacterBuild,
-} from '@rpg/contracts'
-import type { CharacterBuildCatalog, CharacterBuildContext } from '@rpg/contracts'
-import {
-  collectActiveCharacterGrants,
-  type ActiveGrantOccurrence,
-} from '../../../contracts/src/rpg/runtime/character-builder/resolvers/grants/collect-active-character-grants'
-import {
   isEffectiveBuilderStep,
+  isFeatsBuilderStepApplicable,
+  resolveCharacterBuild,
+  resolveCharacterCreationPatch,
   resolveEffectiveBuilderSteps,
+  resolveSpellStepApplicability,
   resolveSurvivingBuilderStepId,
-} from '../../../contracts/src/rpg/runtime/character-builder/steps'
-import { isFeatsBuilderStepApplicable } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/feats/resolve-feats-step-applicability'
-import { resolveSpellStepApplicability } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-step-applicability'
-import { validateCharacterBuild } from '../../../contracts/src/rpg/runtime/character-builder/validate/validate-character-build'
+  validateCharacterBuild,
+  type ActiveGrantOccurrence,
+  type CharacterBuildCatalog,
+  type CharacterBuildContext,
+} from '@rpg/contracts'
 import {
   builderTestRules,
   createCharacterBuildContext,
   startingWealthSeed,
-} from '../../../contracts/src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures'
+} from '@rpg/contracts/character-builder/test-fixtures'
 
 import { loadSeedClasses } from '../classes'
 import { loadSeedFeats } from '../feats'

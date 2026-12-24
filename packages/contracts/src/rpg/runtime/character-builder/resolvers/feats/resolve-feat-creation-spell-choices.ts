@@ -3,7 +3,7 @@ import { buildChoiceSetId } from '../../choice-set'
 import type { ChoiceSet } from '../../choice-set'
 import type { CharacterBuildCatalogIndex } from '../../context'
 import type { z } from 'zod'
-import { magicInitiateSpellListSlugSchema } from '../../../../content/feat/feat-creation'
+import type { magicInitiateSpellListSlugSchema } from '../../../../content/feat/feat-creation'
 
 type MagicInitiateSpellListSlug = z.infer<typeof magicInitiateSpellListSlugSchema>
 import {

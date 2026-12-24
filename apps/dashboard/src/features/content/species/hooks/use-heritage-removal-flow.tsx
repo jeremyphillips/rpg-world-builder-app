@@ -5,7 +5,11 @@ import { getErrorMessage } from '@rpg/contracts'
 
 import { ContentDeletionBlockedDialog } from '../../lib/delete/content-deletion-blocked-dialog'
 import { fetchSpeciesHeritageRemovalAvailability } from '../api/species-api'
-import { HERITAGE_GROUP_NAME_FALLBACK } from '../lib/species-heritage-form-labels'
+import {
+  HERITAGE_GROUP_NAME_FALLBACK,
+  formatHeritageRemovalCheckErrorMessage,
+  formatHeritageRemovalConfirmHeadline,
+} from '../lib/species-heritage-form-labels'
 
 type UseHeritageRemovalFlowOptions = {
   campaignId?: string
@@ -48,11 +52,11 @@ export function useHeritageRemovalFlow({
       }
       setConfirmOpen(true)
     } catch (err) {
-      setRemoveError(getErrorMessage(err, 'Could not check whether heritage can be removed.'))
+      setRemoveError(getErrorMessage(err, formatHeritageRemovalCheckErrorMessage(heritageName)))
     } finally {
       setCheckingAvailability(false)
     }
-  }, [campaignId, checkingAvailability, speciesId])
+  }, [campaignId, checkingAvailability, heritageName, speciesId])
 
   const handleConfirmRemove = useCallback(() => {
     onRemoved()
@@ -64,7 +68,7 @@ export function useHeritageRemovalFlow({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        headline="Remove heritage group?"
+        headline={formatHeritageRemovalConfirmHeadline(heritageName)}
         description={
           <>
             Remove <strong>{displayName}</strong> and all of its options from this species?

@@ -1,5 +1,5 @@
 import {
-  buildChoiceSetId,
+  heritageChoiceKey,
   characterBuilderDependentChoiceMessages,
   formatFieldMessage,
   getChoiceSetStepId,
@@ -82,7 +82,7 @@ export function findSpeciesHeritageChoiceSet(
   choiceSets: readonly ChoiceSet[],
   speciesId: string,
 ): ChoiceSet | undefined {
-  const heritageChoiceSetId = buildChoiceSetId('species', speciesId, 'heritage')
+  const heritageChoiceSetId = heritageChoiceKey(speciesId)
 
   return choiceSets.find(
     (choiceSet) =>

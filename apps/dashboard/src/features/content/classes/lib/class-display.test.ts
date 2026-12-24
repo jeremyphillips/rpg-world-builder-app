@@ -56,9 +56,10 @@ describe('class-display', () => {
   )
 
   it('builds class card view model with ability summary and hit die', () => {
+    expect(buildClassCardViewModel(pickClass('wizard')).description).toBe('INT · d6 Hit Die')
     expect(buildClassCardViewModel(FIGHTER)).toEqual({
       label: 'Fighter',
-      description: 'STR or DEX · d10 Hit Die',
+      description: 'STR / DEX · d10 Hit Die',
     })
   })
 

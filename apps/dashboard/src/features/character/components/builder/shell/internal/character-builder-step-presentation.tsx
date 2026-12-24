@@ -54,6 +54,10 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         resolution={props.resolution}
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
+        graphChangeProposalOpen={props.graphChangeProposalOpen}
+        graphChangeFeedback={props.graphChangeFeedback}
+        onDismissGraphChangeFeedback={props.onDismissGraphChangeFeedback}
+        onCatalogRefetch={props.onCatalogRefetch}
         onNavigateToStep={props.onNavigateToStep}
       />
     ),
@@ -66,6 +70,8 @@ export const CHARACTER_BUILDER_STEP_PRESENTATION: Record<
         validationIssues={props.validationIssues}
         applyGraphChange={props.applyGraphChange}
         graphChangeProposalOpen={props.graphChangeProposalOpen}
+        graphChangeFeedback={props.graphChangeFeedback}
+        onDismissGraphChangeFeedback={props.onDismissGraphChangeFeedback}
         onCatalogRefetch={props.onCatalogRefetch}
         onStepComplete={props.onStepComplete}
         onNavigateToStep={props.onNavigateToStep}

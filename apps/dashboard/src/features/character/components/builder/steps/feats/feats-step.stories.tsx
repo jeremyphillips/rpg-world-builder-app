@@ -48,7 +48,7 @@ const meta = {
 
 export default meta
 
-type Story = StoryObj<typeof meta>
+type Story = StoryObj<typeof FeatsStep>
 
 export const Empty: Story = {
   render: () => renderFeatsStep(createFeatsStepEmptyFixture().resolution),

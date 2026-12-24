@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Species } from '../../../../content/species'
+import {
+  getSpeciesHeritageLabel,
+  getSpeciesHeritageSentenceForm,
+} from '../../../../vocab/species/heritage'
 import { LANGUAGE_GRANTS_SOURCE_ID } from '../languages'
 import {
   ORIGIN_PROVENANCE_LABEL,
@@ -163,8 +167,8 @@ describe('resolveSelectionSourceProvenance', () => {
     ).toEqual({
       sourceKind: 'heritageOption',
       ownerKind: 'heritage',
-      primaryLabel: 'Heritage',
-      ownerLabel: 'Heritage',
+      primaryLabel: getSpeciesHeritageLabel(),
+      ownerLabel: getSpeciesHeritageLabel(),
       parentContext: undefined,
     })
   })
@@ -292,7 +296,7 @@ describe('formatChoiceSetProvenanceParentContext', () => {
     ).toBe('Elf species trait')
     expect(
       formatChoiceSetProvenanceParentContext({ ownerKind: 'heritage', ownerLabel: 'High Elf' }),
-    ).toBe('High Elf heritage')
+    ).toBe(`High Elf ${getSpeciesHeritageSentenceForm(1)}`)
     expect(
       formatChoiceSetProvenanceParentContext({ ownerKind: 'npcTemplate', ownerLabel: 'Guard' }),
     ).toBe('Guard role')
@@ -442,6 +446,6 @@ describe('formatCompactSelectionSourceLabel', () => {
         [{ kind: 'heritageOption', sourceId: 'srd-cc-5.2.1:elf', grantId: 'high-elf' }],
         classesOnlyIndex,
       ),
-    ).toBe('Heritage')
+    ).toBe(getSpeciesHeritageLabel())
   })
 })

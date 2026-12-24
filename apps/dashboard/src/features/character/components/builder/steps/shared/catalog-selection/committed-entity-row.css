@@ -1,0 +1,37 @@
+@layer components {
+  .dash-builder-committed-entity-row {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
+  /* 20rem container (@xs) — builder step column at ≤320px viewport. */
+  @container (max-width: 20rem) {
+    .dash-builder-committed-entity-row .dash-entity-anatomy {
+      grid-template-columns: [leading] auto [media] auto [content] minmax(0, 1fr) [trailing] auto;
+      grid-template-rows:
+        [slack-start] 1fr
+        [band] minmax(var(--row-band-height), auto)
+        [band-actions] minmax(var(--row-band-height), auto)
+        [meta] auto
+        [status] auto
+        [slack-end] 1fr
+        [row-end];
+    }
+
+    .dash-builder-committed-entity-row
+      .dash-entity-anatomy
+      .ui-row-anatomy__cell--trailing[data-row-anatomy-slot='band'] {
+      grid-row: band-actions;
+      grid-column: content / trailing;
+      justify-self: end;
+      align-self: center;
+      margin-inline-start: 0;
+      margin-block-start: var(--ui-anatomy-row-gap, calc(var(--spacing) * 2));
+    }
+
+    .dash-builder-committed-entity-row [data-entity-item-slot='content'] .ui-inline-metadata {
+      flex-wrap: wrap;
+      row-gap: calc(var(--spacing) * 1);
+    }
+  }
+}

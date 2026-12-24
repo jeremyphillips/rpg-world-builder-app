@@ -24,3 +24,22 @@ export const HERITAGE_GROUP_DESCRIPTION = `Configure this set of ${heritage} cho
 export const HERITAGE_GROUP_OVERFLOW_LABEL = `${getSpeciesHeritageLabel()} group actions`
 export const REMOVE_HERITAGE_GROUP_ACTION = `Remove ${heritage} group`
 export const HERITAGE_NAME_HINT = `The name of this ${heritage} option group, e.g. “Draconic Ancestry” or “Elven Lineage.”`
+
+function heritageRemovalCheckSubject(heritageName?: string): string {
+  const trimmed = heritageName?.trim()
+  return trimmed ? trimmed : heritage
+}
+
+export function formatHeritageRemovalConfirmHeadline(heritageName?: string): string {
+  const trimmed = heritageName?.trim()
+  if (trimmed) return `Remove ${trimmed}?`
+  return `${REMOVE_HERITAGE_GROUP_ACTION}?`
+}
+
+export function formatHeritageRemovalCheckPendingMessage(heritageName?: string): string {
+  return `Checking whether ${heritageRemovalCheckSubject(heritageName)} can be removed…`
+}
+
+export function formatHeritageRemovalCheckErrorMessage(heritageName?: string): string {
+  return `Could not check whether ${heritageRemovalCheckSubject(heritageName)} can be removed.`
+}

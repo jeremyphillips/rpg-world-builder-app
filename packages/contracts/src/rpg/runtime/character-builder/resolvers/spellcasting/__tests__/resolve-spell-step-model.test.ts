@@ -261,6 +261,7 @@ describe('resolveSpellStepModel', () => {
     const draftL1 = draftWith({
       class: { classId: wizardClass.id, level: 1 },
       species: { speciesId: highElfSpecies.id, heritageId: 'high-elf' },
+      choiceSelections: { [`species:${highElfSpecies.id}:heritage`]: ['high-elf'] },
     })
     const profileL1 = resolveSpellcastingProfile(draftL1, context)!
     const choiceSetsL1 = resolveSpellcastingChoices(draftL1, context, indexedCatalog)
@@ -283,6 +284,7 @@ describe('resolveSpellStepModel', () => {
     const draftL3 = draftWith({
       class: { classId: wizardClass.id, level: 3 },
       species: { speciesId: highElfSpecies.id, heritageId: 'high-elf' },
+      choiceSelections: { [`species:${highElfSpecies.id}:heritage`]: ['high-elf'] },
     })
     const profileL3 = resolveSpellcastingProfile(draftL3, context)!
     const choiceSetsL3 = resolveSpellcastingChoices(draftL3, context, indexedCatalog)
@@ -304,6 +306,7 @@ describe('resolveSpellStepModel', () => {
     const draftL5 = draftWith({
       class: { classId: wizardClass.id, level: 5 },
       species: { speciesId: highElfSpecies.id, heritageId: 'high-elf' },
+      choiceSelections: { [`species:${highElfSpecies.id}:heritage`]: ['high-elf'] },
     })
     const profileL5 = resolveSpellcastingProfile(draftL5, context)!
     const choiceSetsL5 = resolveSpellcastingChoices(draftL5, context, indexedCatalog)

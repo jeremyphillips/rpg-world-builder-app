@@ -22,6 +22,8 @@ export type BuilderStepFrameProps = {
   stepId: CharacterBuilderStepId
   validationIssues?: readonly CharacterBuildValidationIssue[]
   validationHeading?: string
+  /** When false, hide the step metadata description (shared catalog selection after commit). */
+  showStepDescription?: boolean
   children: ReactNode
 }
 
@@ -29,6 +31,7 @@ export function BuilderStepFrame({
   stepId,
   validationIssues = [],
   validationHeading,
+  showStepDescription = true,
   children,
 }: BuilderStepFrameProps) {
   const step = BUILDER_STEPS.find((entry) => entry.id === stepId)
@@ -47,7 +50,7 @@ export function BuilderStepFrame({
         <Heading variant="section" as="h2" id="character-builder-step-heading">
           {step.label}
         </Heading>
-        <Text variant="muted">{step.description}</Text>
+        {showStepDescription ? <Text variant="muted">{step.description}</Text> : null}
       </div>
 
       <CharacterBuilderValidationAlert

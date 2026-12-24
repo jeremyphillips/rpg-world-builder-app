@@ -9,6 +9,7 @@ import type {
 } from '@rpg/contracts/rpg/character-builder'
 
 import type { CharacterBuilderNavigateToStep } from '../../../../lib/builder/character-builder-navigation-options'
+import type { BuilderSessionGraphChangeFeedback } from '../../../../session/builder-session.types'
 import type { BuilderStepSessionMutations } from '../../../../session/builder-step-session-mutations.types'
 import { CHARACTER_BUILDER_STEP_PRESENTATION } from './character-builder-step-presentation'
 
@@ -23,6 +24,8 @@ export type CharacterBuilderStepContentProps = {
   validationIssues: readonly CharacterBuildValidationIssue[]
   validationAlertHeading: string
   graphChangeProposalOpen: boolean
+  graphChangeFeedback: BuilderSessionGraphChangeFeedback | null
+  onDismissGraphChangeFeedback: () => void
   onCatalogRefetch?: () => void
   onStepComplete: (patch?: Partial<CharacterBuilderDraft>) => void
   onFormContinueValidationFailed: (patch: Partial<CharacterBuilderDraft>) => void

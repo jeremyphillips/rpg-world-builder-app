@@ -42,6 +42,7 @@ import {
   getPreviewLevelClassLine,
   getPreviewSpeciesLine,
 } from './preview-identity-summary'
+import { resolveBuilderHeritageSelectionDisplay } from './builder-identity-selection-display.lib'
 
 export type BuilderPreviewSectionPresentation = {
   id: CharacterBuilderPreviewSectionId
@@ -338,6 +339,7 @@ export type ProjectBuilderPreviewRailArgs = {
 }
 
 export function projectBuilderPreviewRail({
+  context,
   draft,
   catalogIndex,
   preview,
@@ -371,15 +373,22 @@ export function projectBuilderPreviewRail({
     resolvedChoiceSets,
   )
 
+  const heritageDisplay = resolveBuilderHeritageSelectionDisplay(draft, context, catalogIndex)
+
   return {
     identity: {
       name: getPreviewIdentityName(draft),
-      statusLine: getPreviewLevelClassLine(draft, catalogIndex),
+      statusLine: getPreviewLevelClassLine(draft, catalogIndex, context),
       facts: [
         {
           label: getContentTypeTerm('species').label,
-          value: getPreviewSpeciesLine(draft, catalogIndex),
+          value: getPreviewSpeciesLine(draft, context),
         },
+        ...(heritageDisplay.kind === 'verified'
+          ? [{ label: heritageDisplay.groupLabel, value: heritageDisplay.optionName }]
+          : heritageDisplay.kind === 'repair'
+            ? [{ label: heritageDisplay.groupLabel, value: heritageDisplay.title }]
+            : []),
         { label: 'Alignment', value: getPreviewAlignmentLine(draft) },
       ],
     },

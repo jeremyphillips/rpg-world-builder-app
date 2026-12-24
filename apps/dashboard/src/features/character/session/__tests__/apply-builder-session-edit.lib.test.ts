@@ -15,6 +15,7 @@ import {
 } from '../../lib/fixtures/character-builder-fixtures'
 import {
   applyBuilderSessionChoiceSelection,
+  confirmBuilderSessionGraphProposal,
   applyBuilderSessionEquipmentPatch,
   applyBuilderSessionFieldPatch,
   applyBuilderSessionGraphChange,
@@ -97,5 +98,27 @@ describe('applyBuilderSessionEquipmentPatch', () => {
 
     expect(next.equipment?.mode).toBe('gold')
     expect(next.touchedStepIds).toContain('equipment')
+  })
+})
+
+it('advances to the next surviving step only after confirming loss of the active class step', () => {
+  const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+  const draft = {
+    ...createEmptyCharacterBuilderDraft(),
+    currentStepId: 'class' as const,
+    class: {
+      classId: populatedBuilderCatalog.classes[0]!.id,
+      level: 3,
+      subclassId: 'srd-cc-5.2.1:champion',
+    },
+  }
+  const edit = applyBuilderSessionGraphChange(draft, context, { type: 'setLevel', level: 0 })
+  if (edit.kind !== 'proposal') throw Error(edit.kind)
+  expect(confirmBuilderSessionGraphProposal(edit.proposal, { ...draft }, context)).toEqual({
+    kind: 'stale',
+  })
+  expect(confirmBuilderSessionGraphProposal(edit.proposal, draft, context)).toMatchObject({
+    kind: 'committed',
+    draft: { currentStepId: 'abilities' },
   })
 })

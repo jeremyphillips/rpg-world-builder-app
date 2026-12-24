@@ -1,5 +1,14 @@
 import { formatFieldMessage } from '../../../../validation/define-message'
-import { indexCharacterBuildCatalog, type CharacterBuildContext } from '../context'
+import type { CharacterBuildContext } from '../context'
+import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-catalog'
+import { resolveBuilderSubclassAvailability } from '../resolvers/subclass/resolve-builder-subclass-availability'
+import { resolveBuilderHeritageLabels } from '../messages/character-builder-dependent-choice-messages'
+import {
+  heritageSelectionKeys,
+  resolveSpeciesHeritageChoiceSets,
+} from '../resolvers/species/resolve-species-heritage-choice-sets'
+import { indexCharacterBuildCatalog } from '../context'
+import { startingEquipmentChoiceSetId } from '../equipment/starting/resolve-starting-equipment-choice-sets'
 import { characterBuilderGraphChangeMessages } from '../messages/character-builder-graph-change-messages'
 import type { CharacterBuilderDraft } from './draft'
 import type { BuilderGraphChange } from './builder-graph-proposal.types'
@@ -18,39 +27,24 @@ function resolveSubclassLabel(subclassId: string, context: CharacterBuildContext
   return subclass?.name ?? missingCatalogContentLabel()
 }
 
-function resolveClassLabel(
-  classId: string | undefined,
-  context: CharacterBuildContext,
-): string | undefined {
-  if (!classId) return undefined
-  return indexCharacterBuildCatalog(context.catalog).classes.get(classId)?.name
+function subclassLabel(draft: CharacterBuilderDraft, context: CharacterBuildContext) {
+  const available = resolveBuilderSubclassAvailability(draft, context)
+  return available?.subclassListLookupFailed
+    ? undefined
+    : available?.selectableOptions.find((option) => option.id === draft.class.subclassId)?.name
 }
 
-function resolveSpeciesLabel(
-  speciesId: string | undefined,
-  context: CharacterBuildContext,
-): string | undefined {
-  if (!speciesId) return undefined
-  return indexCharacterBuildCatalog(context.catalog).species.get(speciesId)?.name
-}
-
-function subclassStructuralLossTrigger(
-  change: BuilderGraphChange,
-  previousSubclassId: string,
-  nextSubclassId: string | undefined,
-): boolean {
-  if (previousSubclassId === nextSubclassId) {
-    return false
-  }
-
-  switch (change.type) {
-    case 'setClass':
-    case 'setLevel':
-      return true
-    case 'setSubclass':
-      return change.subclassId === undefined || change.subclassId === ''
-    default:
-      return false
+function heritageLabels(draft: CharacterBuilderDraft, context: CharacterBuildContext) {
+  const id = draft.species.speciesId
+  const species = id && indexPlayableBuilderCatalog(context).species.get(id)
+  const [set] = resolveSpeciesHeritageChoiceSets(
+    draft,
+    indexCharacterBuildCatalog(context.catalog),
+    context,
+  )
+  return {
+    ...resolveBuilderHeritageLabels(set?.label ?? (species ? species.heritage?.name : undefined)),
+    name: set?.options.find((o) => o.id === draft.species.heritageId)?.label,
   }
 }
 
@@ -60,23 +54,62 @@ export function resolveBuilderStructuralIdentityLosses(args: {
   nextDraft: CharacterBuilderDraft
   context: CharacterBuildContext
 }): BuilderStructuralIdentityLoss[] {
-  const previousSubclassId = args.baseDraft.class.subclassId
-  if (!previousSubclassId) {
-    return []
-  }
-
-  const nextSubclassId = args.nextDraft.class.subclassId
-  if (!subclassStructuralLossTrigger(args.change, previousSubclassId, nextSubclassId)) {
-    return []
-  }
-
-  return [
-    {
+  const { baseDraft, nextDraft, change, context } = args
+  const losses: BuilderStructuralIdentityLoss[] = []
+  const subclassId = baseDraft.class.subclassId
+  if (
+    (change.type === 'setClass' || change.type === 'setLevel') &&
+    subclassId &&
+    subclassId !== nextDraft.class.subclassId
+  ) {
+    losses.push({
       kind: 'subclass',
-      subclassId: previousSubclassId,
-      label: resolveSubclassLabel(previousSubclassId, args.context),
-    },
-  ]
+      subclassId,
+      label: subclassLabel(baseDraft, context) ?? missingCatalogContentLabel(),
+    })
+  }
+  if (
+    change.type === 'setSpecies' &&
+    (baseDraft.species.heritageId ||
+      heritageSelectionKeys(baseDraft).some((key) => baseDraft.choiceSelections[key]?.length))
+  ) {
+    const { name, group } = heritageLabels(baseDraft, context)
+    losses.push({ kind: 'heritage', group, label: name ?? missingCatalogContentLabel() })
+  }
+  const equipment = baseDraft.equipment
+  if (
+    (change.type === 'setClass' || change.type === 'setLevel') &&
+    equipment &&
+    equipment !== nextDraft.equipment
+  ) {
+    const pack = equipment.classPackage
+    const key = startingEquipmentChoiceSetId(baseDraft.class.classId ?? '')
+    if (
+      !baseDraft.choiceSelections[key]?.length &&
+      (equipment.skipped ||
+        equipment.mode === 'gold' ||
+        pack?.state === 'declined' ||
+        (pack?.state === 'selected' && pack.intent === 'explicit'))
+    ) {
+      losses.push({
+        kind: 'equipment',
+        label: formatFieldMessage(characterBuilderGraphChangeMessages.startingEquipment()),
+      })
+    }
+    const catalog = indexPlayableBuilderCatalog(context)
+    for (const item of equipment.purchases) {
+      if (
+        nextDraft.equipment?.purchases.includes(item) ||
+        (item.sourceMode === 'startingGold' && item.origin === 'packageConversion')
+      )
+        continue
+      losses.push({
+        kind: 'equipment',
+        label: catalog.equipment.get(item.equipmentId)?.name ?? missingCatalogContentLabel(),
+      })
+    }
+  }
+  return losses
 }
 
 export function resolveBuilderGraphPresentationReferences(args: {
@@ -87,22 +120,25 @@ export function resolveBuilderGraphPresentationReferences(args: {
 }): BuilderGraphPresentationReferences {
   const { change, baseDraft, nextDraft, context } = args
 
+  const catalog = indexPlayableBuilderCatalog(context)
   const presentation: BuilderGraphPresentationReferences = {
-    committedClassName: resolveClassLabel(baseDraft.class.classId, context),
-    proposedClassName: resolveClassLabel(nextDraft.class.classId, context),
+    committedClassName: catalog.classes.get(baseDraft.class.classId ?? '')?.name,
+    proposedClassName: catalog.classes.get(nextDraft.class.classId ?? '')?.name,
     committedLevel: baseDraft.class.level,
     proposedLevel: nextDraft.class.level,
-    committedSpeciesName: resolveSpeciesLabel(baseDraft.species.speciesId, context),
-    proposedSpeciesName: resolveSpeciesLabel(nextDraft.species.speciesId, context),
+    committedSpeciesName: catalog.species.get(baseDraft.species.speciesId ?? '')?.name,
+    proposedSpeciesName: catalog.species.get(nextDraft.species.speciesId ?? '')?.name,
   }
 
-  const previousSubclassId = baseDraft.class.subclassId
-  if (previousSubclassId) {
-    presentation.committedSubclassName = resolveSubclassLabel(previousSubclassId, context)
+  if (change.type === 'setSubclass') {
+    presentation.committedSubclassName = subclassLabel(baseDraft, context)
+    presentation.proposedSubclassName = subclassLabel(nextDraft, context)
   }
-  const nextSubclassId = nextDraft.class.subclassId
-  if (nextSubclassId) {
-    presentation.proposedSubclassName = resolveSubclassLabel(nextSubclassId, context)
+  if (change.type === 'setHeritage') {
+    const { name, action } = heritageLabels(baseDraft, context)
+    presentation.heritageAction = action
+    presentation.committedHeritageName = name
+    presentation.proposedHeritageName = heritageLabels(nextDraft, context).name
   }
 
   if (change.type === 'setSubclass' && change.subclassId) {

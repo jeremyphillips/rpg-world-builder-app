@@ -54,6 +54,8 @@ export type BuilderOptionDetailsSheetProps = {
   surface?: SheetSurface
   /** Full-bleed artwork rendered above padded header/body content. */
   heroImage?: React.ReactNode
+  /** Override Radix return-focus when the sheet is controlled without a Dialog trigger. */
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 function SectionItem({ item }: { item: BuilderOptionDetailsSectionItem }) {
@@ -132,6 +134,7 @@ export function BuilderOptionDetailsSheet({
   primaryActionPlacement = 'header',
   surface = 'background',
   heroImage,
+  onCloseAutoFocus,
 }: BuilderOptionDetailsSheetProps) {
   const visibleMetadata = metadata?.filter((row) => row.value != null && row.value !== '')
   const visibleSections = sections?.filter(
@@ -173,6 +176,7 @@ export function BuilderOptionDetailsSheet({
         surface={surface}
         hasMedia={hasMedia}
         aria-describedby={descriptionHtml ? 'builder-option-details-description' : undefined}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         {hasMedia ? (
           <Sheet.MediaScroll

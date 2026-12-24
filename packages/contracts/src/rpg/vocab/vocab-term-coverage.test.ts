@@ -109,6 +109,7 @@ import { ORGANIZATION_DOMAIN_TERM } from './organization/domain'
 import { ORGANIZATION_FORM_TERM } from './organization/form'
 import { NPC_TEMPLATE_TERM } from './npc/npc-template'
 import { NPC_WEALTH_TIER_TERM } from './npc/npc-wealth-tier'
+import { CLASS_SUBCLASS_TERM } from './class/subclass'
 import { SPECIES_HERITAGE_TERM } from './species/heritage'
 
 /** Closed `rpg/vocab` modules — each `*_ENTRIES` map has a sibling `*_TERM`. */
@@ -230,6 +231,7 @@ const CONCEPT_ONLY_TERMS = [
   PASSIVE_PERCEPTION_TERM,
   TELEPATHY_TERM,
   SAVING_THROW_TERM,
+  CLASS_SUBCLASS_TERM,
   SPECIES_HERITAGE_TERM,
   LAIR_TERM,
 ] as const satisfies readonly VocabularyTerm[]
@@ -290,7 +292,7 @@ describe('primitives term coverage', () => {
 
 describe('concept-only term coverage', () => {
   it('defines vocab terms without *_ENTRIES maps', () => {
-    expect(CONCEPT_ONLY_TERMS).toHaveLength(8)
+    expect(CONCEPT_ONLY_TERMS).toHaveLength(9)
     for (const term of CONCEPT_ONLY_TERMS) {
       expectVocabularyTerm(term)
     }

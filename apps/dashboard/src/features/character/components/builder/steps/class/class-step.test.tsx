@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -16,10 +16,6 @@ import {
   createStandaloneBuilderContextFixture,
   populatedBuilderCatalog,
 } from '../../../../lib/fixtures/character-builder-fixtures'
-import {
-  clearBuilderFormContinueHandlersForTests,
-  runBuilderFormContinueHandler,
-} from '../../../../lib/builder/builder-form-continue-registry'
 import { clearBuilderStepFooterChromeForTests } from '../../../../lib/builder/builder-step-footer-chrome.lib'
 import type { BuilderGraphChange } from '@rpg/contracts'
 
@@ -27,6 +23,28 @@ import type { BuilderSessionGraphResult } from '../../../../session/apply-builde
 import { ClassStep } from './class-step'
 
 const fighter = pickClass('fighter')
+
+function getSheetScrollport(dialog: HTMLElement): HTMLElement {
+  const viewport = dialog.querySelector('.overflow-y-auto')
+  if (!(viewport instanceof HTMLElement)) {
+    throw new Error('expected sheet scrollport')
+  }
+  return viewport
+}
+
+function trackScrollTop(element: HTMLElement, initial = 0) {
+  let current = initial
+  Object.defineProperty(element, 'scrollTop', {
+    configurable: true,
+    get: () => current,
+    set: (value: number) => {
+      current = value
+    },
+  })
+  return {
+    get: () => current,
+  }
+}
 
 const unchangedGraphResult = { kind: 'unchanged' } satisfies BuilderSessionGraphResult
 
@@ -114,21 +132,16 @@ function renderClassStep(
 
 describe('ClassStep', () => {
   beforeEach(() => {
-    clearBuilderFormContinueHandlersForTests()
     clearBuilderStepFooterChromeForTests()
   })
 
-  it('stages a class until Use class commits', async () => {
+  it('commits a class immediately when Select is pressed', async () => {
     const user = userEvent.setup()
     const applyGraphChange = createApplyGraphChangeSpy()
 
     renderClassStep({ applyGraphChange })
 
-    await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    expect(applyGraphChange).not.toHaveBeenCalled()
-
-    expect(runBuilderFormContinueHandler('class')).toBeDefined()
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: 'Select Fighter' }))
     expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
@@ -138,7 +151,7 @@ describe('ClassStep', () => {
 
     renderClassStep({ applyGraphChange })
 
-    await user.click(screen.getByRole('button', { name: 'View Fighter details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Fighter' }))
 
     const dialog = screen.getByRole('dialog')
 
@@ -196,7 +209,7 @@ describe('ClassStep', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'View Wizard details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Wizard' }))
 
     const details = within(screen.getByRole('dialog'))
     expect(details.getByText('Study travel between planes.')).toBeVisible()
@@ -211,6 +224,7 @@ describe('ClassStep', () => {
       ...fighter,
       id: 'homebrew-custom-warrior',
       slug: 'custom-warrior',
+      name: 'Custom Warrior',
       catalogLayer: 'homebrew' as const,
       media: undefined,
       imageKey: undefined,
@@ -238,21 +252,21 @@ describe('ClassStep', () => {
       />,
     )
 
-    const radios = screen.getAllByRole('radio')
-    expect(radios).toHaveLength(2)
-    for (const radio of radios) {
-      expect(radio.closest('.ui-card')).not.toBeNull()
-    }
+    expect(screen.getByRole('button', { name: 'Select Fighter' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Select Custom Warrior' })).toBeInTheDocument()
     expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 
   it('selects from the sheet and closes it', async () => {
     const user = userEvent.setup()
-    const applyGraphChange = createApplyGraphChangeSpy()
+    const applyGraphChange = createApplyGraphChangeSpy(() => ({
+      kind: 'committed' as const,
+      draft: createEmptyCharacterBuilderDraft(),
+    }))
 
     renderClassStep({ applyGraphChange })
 
-    await user.click(screen.getByRole('button', { name: 'View Fighter details' }))
+    await user.click(screen.getByRole('button', { name: 'Details for Fighter' }))
     await user.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Select class' }),
     )
@@ -303,8 +317,7 @@ describe('ClassStep', () => {
       />,
     )
 
-    await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: 'Select Fighter' }))
     expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
@@ -346,8 +359,7 @@ describe('ClassStep', () => {
       />,
     )
 
-    await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: 'Select Fighter' }))
     expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: fighter.id })
   })
 
@@ -387,9 +399,8 @@ describe('ClassStep', () => {
       />,
     )
 
-    await user.click(screen.getByRole('button', { name: 'Change class' }))
-    await user.click(screen.getByRole('radio', { name: /Wizard/i }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: 'Change class for Fighter' }))
+    await user.click(screen.getByRole('button', { name: 'Select Wizard' }))
     expect(applyGraphChange).toHaveBeenCalledWith({ type: 'setClass', classId: wizard.id })
   })
 
@@ -431,9 +442,8 @@ describe('ClassStep', () => {
       onStepComplete,
     })
 
-    await user.click(screen.getByRole('button', { name: /Change subclass/i }))
-    await user.click(screen.getByRole('radio', { name: new RegExp(battleMaster.name, 'i') }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: `Change subclass for ${champion.name}` }))
+    await user.click(screen.getByRole('button', { name: `Select ${battleMaster.name}` }))
 
     expect(applyGraphChange).toHaveBeenCalledWith({
       type: 'setSubclass',
@@ -445,7 +455,7 @@ describe('ClassStep', () => {
     expect(onStepComplete).not.toHaveBeenCalled()
   })
 
-  it('advances after a consequential subclass change is confirmed', async () => {
+  it('does not auto-advance after a consequential subclass change is confirmed', async () => {
     const user = userEvent.setup()
     const subclasses = pickSubclassesForClass('fighter')
     const champion = subclasses.find((entry) => entry.slug === 'champion') ?? subclasses[0]!
@@ -483,9 +493,8 @@ describe('ClassStep', () => {
       onStepComplete,
     })
 
-    await user.click(screen.getByRole('button', { name: /Change subclass/i }))
-    await user.click(screen.getByRole('radio', { name: new RegExp(battleMaster.name, 'i') }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: `Change subclass for ${champion.name}` }))
+    await user.click(screen.getByRole('button', { name: `Select ${battleMaster.name}` }))
 
     rerenderStep({ graphChangeProposalOpen: true })
 
@@ -495,10 +504,10 @@ describe('ClassStep', () => {
     }
     rerenderStep({ draft: confirmedDraft, graphChangeProposalOpen: false })
 
-    expect(onStepComplete).toHaveBeenCalledTimes(1)
+    expect(onStepComplete).not.toHaveBeenCalled()
   })
 
-  it('keeps pending subclass staged when a consequential change is dismissed', async () => {
+  it('keeps the original subclass when a consequential change is dismissed', async () => {
     const user = userEvent.setup()
     const subclasses = pickSubclassesForClass('fighter')
     const champion = subclasses.find((entry) => entry.slug === 'champion') ?? subclasses[0]!
@@ -536,18 +545,21 @@ describe('ClassStep', () => {
       onStepComplete,
     })
 
-    await user.click(screen.getByRole('button', { name: /Change subclass/i }))
-    await user.click(screen.getByRole('radio', { name: new RegExp(battleMaster.name, 'i') }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: `Change subclass for ${champion.name}` }))
+    await user.click(screen.getByRole('button', { name: `Select ${battleMaster.name}` }))
 
     rerenderStep({ graphChangeProposalOpen: true })
     rerenderStep({ graphChangeProposalOpen: false })
 
     expect(onStepComplete).not.toHaveBeenCalled()
-    expect(screen.getByRole('radio', { name: new RegExp(battleMaster.name, 'i') })).toBeChecked()
+    const compareSection = screen
+      .getByRole('heading', { name: 'Change subclass' })
+      .closest('section')!
+    const currentRow = within(compareSection).getAllByRole('article')[0]!
+    expect(within(currentRow).getByText(champion.name)).toBeInTheDocument()
   })
 
-  it('commits a staged subclass and requests step continue', async () => {
+  it('commits a subclass immediately from the child grid', async () => {
     const user = userEvent.setup()
     const baseSubclass = pickSubclassesForClass('fighter')[0]!
     const pendingSubclass = {
@@ -574,44 +586,13 @@ describe('ClassStep', () => {
 
     renderClassStep({ draft, context, applyGraphChange, onStepComplete })
 
-    await user.click(screen.getByRole('radio', { name: new RegExp(pendingSubclass.name, 'i') }))
-    await runBuilderFormContinueHandler('class')!()
+    await user.click(screen.getByRole('button', { name: `Select ${pendingSubclass.name}` }))
 
     expect(applyGraphChange).toHaveBeenCalledWith({
       type: 'setSubclass',
       subclassId: pendingSubclass.id,
     })
-    expect(onStepComplete).toHaveBeenCalledTimes(1)
-  })
-
-  it('replaces the explore sheet when opening subclass details below unlock', async () => {
-    const user = userEvent.setup()
-    const subclasses = pickSubclassesForClass('fighter')
-    const onlySubclass = subclasses[0]!
-    const context = createStandaloneBuilderContextFixture({
-      catalog: {
-        ...populatedBuilderCatalog,
-        classes: [fighter],
-        subclasses: [onlySubclass],
-        skillProficiencies:
-          fighter.characterCreation?.proficiencies?.skills?.choices?.[0]?.from?.map((slug) =>
-            pickSkillProficiency(slug),
-          ) ?? [],
-        organizations: [],
-      },
-    })
-    const draft = {
-      ...createEmptyCharacterBuilderDraft(),
-      class: { classId: fighter.id, level: 1 as const },
-    }
-
-    renderClassStep({ draft, context })
-
-    await user.click(screen.getByRole('button', { name: /Explore subclasses/i }))
-    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Details' }))
-
-    expect(screen.getAllByRole('dialog')).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: onlySubclass.name })).toBeInTheDocument()
+    expect(onStepComplete).not.toHaveBeenCalled()
   })
 
   it('suspends class details while a graph proposal is open and restores on dismiss', async () => {
@@ -622,7 +603,7 @@ describe('ClassStep', () => {
     }
     const { rerenderStep } = renderClassStep({ draft })
 
-    await user.click(screen.getAllByRole('button', { name: 'Details' })[0]!)
+    await user.click(screen.getAllByRole('button', { name: 'Details for Fighter' })[0]!)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
     rerenderStep({ graphChangeProposalOpen: true })
@@ -640,7 +621,7 @@ describe('ClassStep', () => {
     }
     const { rerenderStep } = renderClassStep({ draft })
 
-    await user.click(screen.getAllByRole('button', { name: 'Details' })[0]!)
+    await user.click(screen.getAllByRole('button', { name: 'Details for Fighter' })[0]!)
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
     rerenderStep({ graphChangeProposalOpen: true })
@@ -653,21 +634,13 @@ describe('ClassStep', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('shows the optional subclass row after class commit at unlock level', async () => {
-    const user = userEvent.setup()
+  it('shows the optional subclass row after class commit at unlock level', () => {
     const applyGraphChange = createApplyGraphChangeSpy()
-    const draft = createEmptyCharacterBuilderDraft()
-
-    renderClassStep({ draft, applyGraphChange })
-
-    await user.click(screen.getByRole('radio', { name: /Fighter/i }))
-    await runBuilderFormContinueHandler('class')!()
-
-    const context = createContext()
     const committed = {
-      ...draft,
+      ...createEmptyCharacterBuilderDraft(),
       class: { classId: fighter.id, level: 3 as const },
     }
+    const context = createContext()
     const resolution = resolveCharacterBuild(committed, context)
     if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
 
@@ -682,7 +655,57 @@ describe('ClassStep', () => {
     )
 
     expect(screen.getByText('Subclass (optional)')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Select subclass' })).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('region', { name: 'Class' })).getAllByRole('button', {
+        name: /^Select /,
+      }).length,
+    ).toBeGreaterThan(0)
+  })
+
+  it('opens below-unlock subclass explore in one shared sheet without card select actions', async () => {
+    const user = userEvent.setup()
+    const baseSubclass = pickSubclassesForClass('fighter')[0]!
+    const altSubclass = {
+      ...baseSubclass,
+      id: `${baseSubclass.id}:alt`,
+      slug: `${baseSubclass.slug}-alt`,
+      name: 'Explore Alt Subclass',
+    }
+    const context = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...createContext().catalog,
+        subclasses: [baseSubclass, altSubclass],
+      },
+    })
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 1 as const },
+    }
+
+    renderClassStep({ draft, context })
+
+    expect(screen.getByText('Available at level 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Explore subclasses' }))
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toBeInTheDocument()
+    expect(within(dialog).getByText('Explore subclasses')).toBeInTheDocument()
+    const detailsButtons = within(dialog).queryAllByRole('button', { name: /^Details for / })
+    expect(detailsButtons.length).toBeGreaterThan(0)
+    expect(
+      within(dialog).queryByRole('button', { name: 'Select subclass' }),
+    ).not.toBeInTheDocument()
+
+    const listDetails = detailsButtons[0]!
+    const scroll = trackScrollTop(getSheetScrollport(dialog), 96)
+    await user.click(listDetails)
+    await user.click(screen.getByRole('button', { name: 'Back to subclasses' }))
+    expect(within(screen.getByRole('dialog')).getByText('Explore subclasses')).toBeInTheDocument()
+    expect(scroll.get()).toBe(96)
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Details for Champion' }),
+      ).toHaveFocus(),
+    )
   })
 
   it('shows Retry when subclass catalog lookup failed for the committed class', async () => {
@@ -715,7 +738,39 @@ describe('ClassStep', () => {
     expect(onCatalogRefetch).toHaveBeenCalledTimes(1)
   })
 
-  it('shows verified empty copy without Retry when the catalog loaded with no options', () => {
+  it('surfaces remove repair when subclassing is disabled but draft retains a subclass', () => {
+    const subclasses = pickSubclassesForClass('fighter')
+    const champion = subclasses.find((entry) => entry.slug === 'champion') ?? subclasses[0]!
+    const skillSlugs = fighter.characterCreation?.proficiencies?.skills?.choices?.[0]?.from ?? []
+    const baseContext = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...populatedBuilderCatalog,
+        classes: [fighter],
+        subclasses,
+        skillProficiencies: skillSlugs.map((slug) => pickSkillProficiency(slug)),
+        organizations: [],
+      },
+    })
+    const context = {
+      ...baseContext,
+      characterCreationRules: {
+        ...baseContext.characterCreationRules,
+        subclasses: { enabled: false },
+      },
+    }
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 3 as const, subclassId: champion.id },
+    }
+
+    renderClassStep({ draft, context })
+
+    expect(screen.getByText(/Your selected subclass is no longer available\./i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument()
+    expect(screen.queryByText(champion.name)).not.toBeInTheDocument()
+  })
+
+  it('omits the subclass chooser without Retry when the catalog loaded with no options', () => {
     const skillSlugs = fighter.characterCreation?.proficiencies?.skills?.choices?.[0]?.from ?? []
     const emptyContext = createStandaloneBuilderContextFixture({
       catalog: {
@@ -733,7 +788,7 @@ describe('ClassStep', () => {
 
     renderClassStep({ draft, context: emptyContext })
 
-    expect(screen.getByText('No subclasses are available for this class.')).toBeInTheDocument()
+    expect(screen.queryByText('Subclass (optional)')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
   })
 

@@ -15,25 +15,25 @@ import {
   validateCharacterBuild,
   resolveSpellStepModel,
   resolveSpellsStepSpellcastingProfile,
+  collectActiveCharacterGrants,
+  isClassSpellcastingChoiceSet,
+  ORIGIN_LANGUAGES_CHOICE_ID,
+  resolveFeatSelectionChoiceSetId,
   type CharacterBuildCatalog,
   type CharacterBuildContext,
 } from '@rpg/contracts'
-import { ORIGIN_LANGUAGES_CHOICE_ID } from '../../../contracts/src/rpg/primitives/proficiency/character-creation-proficiency-rules'
-import { collectActiveCharacterGrants } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/grants/collect-active-character-grants'
-import { resolveFeatSelectionChoiceSetId } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/grants/feat-selection-choice-set-id'
 import {
   builderTestLanguages,
   builderTestRules,
   createCharacterBuildContext,
   startingWealthSeed,
-} from '../../../contracts/src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures'
+} from '@rpg/contracts/character-builder/test-fixtures'
 
 import { loadSeedClasses } from '../classes'
 import { loadSeedFeats } from '../feats'
 import { loadSeedSpecies } from '../species'
 import { loadSeedSpells } from '../spells'
 import { loadSeedSkillProficiencies } from '../skill-proficiencies'
-import { isClassSpellcastingChoiceSet } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/spellcasting/resolve-spell-choice-counter-verb'
 
 const RULESET = 'srd-cc-5.2.1'
 

@@ -88,7 +88,10 @@ step components.
 
 Mechanical preview uses `useCharacterBuildResolution` / session `resolution` from the
 same committed draft. Graph proposals (species/class/level removals) surface modals in shell
-chrome before `confirmGraphProposal` commits.
+chrome before `confirmGraphProposal` commits. Confirmation checks the current store draft
+and context and returns `stale` on mismatch. The safe action receives initial focus.
+For direct subclass or heritage removal, warn only about other decisions that would be
+lost. The graph edit owns both heritage fields and the generic choice writer cannot set them.
 
 ### Submit and navigation
 

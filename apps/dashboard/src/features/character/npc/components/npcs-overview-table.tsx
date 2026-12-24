@@ -1,5 +1,9 @@
 import { useMemo, useRef } from 'react'
-import type { CampaignNpcListItem, CharacterBuildCatalogIndex } from '@rpg/contracts'
+import type {
+  CampaignNpcListItem,
+  CharacterBuildCatalogIndex,
+  CharacterBuildContext,
+} from '@rpg/contracts'
 import { supportsCharacterBulkRosterStatus } from '@rpg/contracts'
 import { Text } from '@rpg/ui'
 import { applyFilterSchema } from '@rpg/ui/filters'
@@ -21,11 +25,17 @@ const NPCS_EMPTY_MESSAGE = 'No NPCs yet. Create one to populate your campaign ro
 type NpcsOverviewTableProps = {
   campaignId: string
   catalogIndex: CharacterBuildCatalogIndex
+  buildContext?: CharacterBuildContext
   npcs: CampaignNpcListItem[]
 }
 
 /** NPC overview table with URL-synced filters and optional roster bulk editing. */
-export function NpcsOverviewTable({ campaignId, catalogIndex, npcs }: NpcsOverviewTableProps) {
+export function NpcsOverviewTable({
+  campaignId,
+  catalogIndex,
+  buildContext,
+  npcs,
+}: NpcsOverviewTableProps) {
   const canManage = useCanManageCampaign(campaignId)
   const filterSchema = npcOverviewFilterSchema(catalogIndex)
   const { query, actions } = useNpcOverviewQueryState({ schema: filterSchema })
@@ -63,7 +73,7 @@ export function NpcsOverviewTable({ campaignId, catalogIndex, npcs }: NpcsOvervi
     <>
       <CatalogOverviewTable
         tableKey={NPC_OVERVIEW_TABLE_KEY}
-        columns={npcsOverviewColumns(campaignId, catalogIndex)}
+        columns={npcsOverviewColumns(campaignId, catalogIndex, { context: buildContext })}
         data={tableRows}
         filterSchema={filterSchema}
         filterState={query.filters}

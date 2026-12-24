@@ -16,6 +16,7 @@ import { makeTestQueryClient } from '@/test/render'
 
 import { speciesFormDef } from '../../lib/species-form-def'
 import type { SpeciesFormValues } from '../../lib/species-form-def'
+import { HERITAGE_OPTIONS_LIST_TITLE } from '../../lib/species-heritage-form-labels'
 import { SpeciesHeritageTab } from '../species-heritage-tab'
 
 const tieflingHoldPersonId = 'srd-cc-5.2.1:hold-person'
@@ -56,9 +57,12 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
     )
 
     await user.click(
-      within(screen.getByRole('navigation', { name: 'Heritage options' })).getByRole('button', {
-        name: /Abyssal/i,
-      }),
+      within(screen.getByRole('navigation', { name: HERITAGE_OPTIONS_LIST_TITLE })).getByRole(
+        'button',
+        {
+          name: /Abyssal/i,
+        },
+      ),
     )
 
     const holdPersonGrantRow = screen.getByRole('group', {
@@ -99,9 +103,12 @@ describe('SpeciesHeritageTab fiendish legacy spell references', () => {
     )
 
     await user.click(
-      within(screen.getByRole('navigation', { name: 'Heritage options' })).getByRole('button', {
-        name: /Abyssal/i,
-      }),
+      within(screen.getByRole('navigation', { name: HERITAGE_OPTIONS_LIST_TITLE })).getByRole(
+        'button',
+        {
+          name: /Abyssal/i,
+        },
+      ),
     )
 
     expect(

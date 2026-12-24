@@ -2,9 +2,14 @@ import type {
   CampaignCharacterListItem,
   CampaignNpcListItem,
   CharacterBuildCatalogIndex,
+  CharacterBuildContext,
 } from '@rpg/contracts'
 
-import { buildCharacterCardViewModel, type CharacterPickerOption } from '@/features/character'
+import {
+  buildCharacterCardViewModel,
+  type CharacterPickerOption,
+  type DashboardCharacterSummaryOptions,
+} from '@/features/character'
 import { comparePickerName } from '@/lib/catalog-picker/compare-picker-name'
 
 export type { CharacterPickerOption }
@@ -17,6 +22,9 @@ export function buildLocationConnectedPartyCharactersById(
   campaignCharacters: readonly Pick<CampaignCharacterListItem, 'character'>[],
   npcs: readonly Pick<CampaignNpcListItem, 'character'>[],
   catalogIndex: CharacterBuildCatalogIndex | null | undefined,
+  summaryOptions: DashboardCharacterSummaryOptions & {
+    context?: CharacterBuildContext
+  } = {},
 ): Map<string, LocationConnectedPartyCharacterOption> {
   const entries: LocationConnectedPartyCharacterOption[] = [
     ...campaignCharacters.map(({ character }) => ({
@@ -30,7 +38,9 @@ export function buildLocationConnectedPartyCharactersById(
     ...npcs.map(({ character }) => ({
       id: character.id,
       name: character.name,
-      summary: catalogIndex ? buildCharacterCardViewModel(character, catalogIndex).summary : '',
+      summary: catalogIndex
+        ? buildCharacterCardViewModel(character, catalogIndex, summaryOptions).summary
+        : '',
       characterType: 'npc' as const,
       classIds: character.classes.map((entry) => entry.classId),
       speciesId: character.species.id,

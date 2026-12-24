@@ -66,13 +66,14 @@ export function CharactersOverview() {
   }, [characters])
   const {
     catalogIndex,
+    context,
     isPending: isCatalogPending,
     isError: isCatalogError,
     error: catalogError,
   } = useBuildContext(rulesetId)
 
   const groupedCards = useMemo(() => {
-    if (!characters || !catalogIndex) {
+    if (!characters || !catalogIndex || !context) {
       return { inCampaigns: [], notInCampaign: [] }
     }
 
@@ -80,7 +81,7 @@ export function CharactersOverview() {
     const notInCampaign: CharacterListSectionProps['cards'] = []
 
     for (const character of characters) {
-      const card = buildCharacterCardViewModel(character, catalogIndex)
+      const card = buildCharacterCardViewModel(character, catalogIndex, { context })
       const detailHref = resolveCharacterDetailHref(character)
 
       if (character.routeContext.kind === 'campaign') {
@@ -101,7 +102,7 @@ export function CharactersOverview() {
     }
 
     return { inCampaigns, notInCampaign }
-  }, [catalogIndex, characters])
+  }, [catalogIndex, characters, context])
 
   const isPending = isCharactersPending || isCatalogPending
   const isError = isCharactersError || isCatalogError

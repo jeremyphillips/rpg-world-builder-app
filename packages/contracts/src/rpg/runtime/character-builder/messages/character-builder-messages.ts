@@ -89,6 +89,10 @@ export const characterBuilderValidationMessages = {
     'validation.characterBuilder.classNotInCatalog',
     () => `Selected ${getContentTypeSentenceForm('classes')} is no longer available.`,
   ),
+  heritageUnavailable: defineMessage(
+    'validation.characterBuilder.heritageUnavailable',
+    () => 'This selection is unavailable. Remove it or choose another option.',
+  ),
   speciesNotInCatalog: defineMessage(
     'validation.characterBuilder.speciesNotInCatalog',
     () => `Selected ${getContentTypeSentenceForm('species')} is no longer available.`,

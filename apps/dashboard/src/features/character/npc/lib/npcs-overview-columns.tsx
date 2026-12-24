@@ -1,4 +1,4 @@
-import type { CharacterBuildCatalogIndex } from '@rpg/contracts'
+import type { CharacterBuildCatalogIndex, CharacterBuildContext } from '@rpg/contracts'
 import { dataTableColumnMeta, dataTableWidthMeta, SortableHeader, TableBadgeCell } from '@rpg/ui'
 import type { ColumnDef } from '@rpg/ui'
 import { Link } from 'react-router-dom'
@@ -20,7 +20,9 @@ import type { NpcOverviewTableRow } from './npc-overview-row'
 export function npcsOverviewColumns(
   campaignId: string,
   catalogIndex: CharacterBuildCatalogIndex,
+  options: { context?: CharacterBuildContext } = {},
 ): ColumnDef<NpcOverviewTableRow>[] {
+  const summaryOptions = { context: options.context }
   return [
     {
       id: 'overview-display-image',
@@ -62,7 +64,7 @@ export function npcsOverviewColumns(
     },
     {
       id: 'class',
-      accessorFn: (row) => resolveNpcOverviewClassName(row.character, catalogIndex),
+      accessorFn: (row) => resolveNpcOverviewClassName(row.character, catalogIndex, summaryOptions),
       header: ({ column }) => (
         <SortableHeader column={column}>{NPC_OVERVIEW_LABELS.class}</SortableHeader>
       ),
@@ -71,7 +73,8 @@ export function npcsOverviewColumns(
     },
     {
       id: 'species',
-      accessorFn: (row) => resolveNpcOverviewSpeciesName(row.character, catalogIndex),
+      accessorFn: (row) =>
+        resolveNpcOverviewSpeciesName(row.character, catalogIndex, summaryOptions),
       header: ({ column }) => (
         <SortableHeader column={column}>{NPC_OVERVIEW_LABELS.species}</SortableHeader>
       ),

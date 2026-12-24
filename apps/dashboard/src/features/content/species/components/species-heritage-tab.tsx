@@ -26,6 +26,7 @@ import {
   HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN,
   REMOVE_HERITAGE_GROUP_ACTION,
   SET_UP_HERITAGE_LABEL,
+  formatHeritageRemovalCheckPendingMessage,
 } from '../lib/species-heritage-form-labels'
 import { heritageDefaultValues } from '../lib/species-heritage-form-values'
 import { heritageScalarFields, type HeritageForm } from '../lib/species-heritage-form-fields'
@@ -123,7 +124,7 @@ function HeritageScalarSection({
       ) : null}
       {removePending ? (
         <Text variant="muted" aria-live="polite">
-          Checking whether heritage can be removed…
+          {formatHeritageRemovalCheckPendingMessage(heritage?.name)}
         </Text>
       ) : null}
       {dialogs}
@@ -186,7 +187,7 @@ function HeritageEditor({ formCtx }: { formCtx: ContentFormCtx }) {
         itemFields={traitFields}
         itemNoun={HERITAGE_OPTION_MASTER_DETAIL_ITEM_NOUN}
         listTitle={HERITAGE_OPTIONS_LIST_TITLE}
-        ariaLabel="Heritage options"
+        ariaLabel={HERITAGE_OPTIONS_LIST_TITLE}
         addLabel={ADD_HERITAGE_OPTION_LABEL}
         idPrefix="species-heritage-option"
         editor={editor}

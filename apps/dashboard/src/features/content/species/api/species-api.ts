@@ -1,6 +1,7 @@
 import type { ContentDeletionAvailability, Species } from '@rpg/contracts'
 import { ApiError, contentDeletionAvailabilitySchema, fetchCsrfToken } from '@rpg/contracts'
 
+import { formatHeritageRemovalCheckErrorMessage } from '../lib/species-heritage-form-labels'
 import { CSRF_HEADER } from '@/lib/api-client'
 import { formatContentListLoadErrorMessage } from '../../lib/content-type-labels'
 import { createContentListApi } from '../../lib/list/create-content-list'
@@ -33,7 +34,7 @@ export async function fetchSpeciesHeritageRemovalAvailability(
     throw new ApiError(
       res.status,
       body?.error?.code ?? 'request_error',
-      body?.error?.message ?? 'Could not check whether heritage can be removed.',
+      body?.error?.message ?? formatHeritageRemovalCheckErrorMessage(),
     )
   }
   return contentDeletionAvailabilitySchema.parse(body?.availability)

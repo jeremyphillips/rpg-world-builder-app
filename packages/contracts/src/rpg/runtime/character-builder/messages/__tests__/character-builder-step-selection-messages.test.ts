@@ -23,7 +23,7 @@ describe('characterBuilderStepSelectionMessages', () => {
     expect(formatFieldMessage(characterBuilderStepSelectionMessages.selectSubclass())).toBe(
       'Select subclass',
     )
-    expect(formatFieldMessage(characterBuilderStepSelectionMessages.useClass())).toBe('Use class')
+    expect(formatFieldMessage(characterBuilderStepSelectionMessages.removeDirect())).toBe('Remove')
     expect(
       formatFieldMessage(
         characterBuilderStepSelectionMessages.subclassListLookupFailed({ className: 'Fighter' }),

@@ -81,6 +81,28 @@ describe('server finalize — PC create and onboarding', () => {
     expect(membership?.controlledCharacterId).toBeNull()
   })
 
+  it('rejects a foreign heritage on trusted submission without persisting a character', async () => {
+    const { agent, csrfToken } = await registerAndLoginTestUser(getApp(), {
+      email: 'foreign-heritage@example.com',
+      password: 'supersecret',
+      displayName: 'Foreign Heritage',
+    })
+    const before = await CharacterModel.countDocuments()
+    const draft = minimalStandalonePcDraft()
+    const response = await agent
+      .post('/api/characters')
+      .set(CSRF_HEADER, csrfToken)
+      .send({
+        rulesetId: 'srd-cc-5.2.1',
+        draft: { ...draft, species: { ...draft.species, heritageId: 'foreign-option' } },
+      })
+      .expect(400)
+    expect(response.body.error.details.issues).toContainEqual(
+      expect.objectContaining({ code: 'heritage_unavailable' }),
+    )
+    expect(await CharacterModel.countDocuments()).toBe(before)
+  })
+
   it('rejects the same illegal draft on standalone POST /api/characters', async () => {
     const { agent, csrfToken } = await registerAndLoginTestUser(getApp(), {
       email: 'server-finalize-standalone-quota@example.com',

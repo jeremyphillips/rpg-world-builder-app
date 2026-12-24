@@ -10,6 +10,7 @@ import {
   getCharacterBuilderTotalLevel,
   mergeCharacterSpellEntries,
   resolutionChoiceSets,
+  resolveSelectedHeritageOptionId,
   resolveUnresolvedChoiceSetSummaries,
   type CharacterBuildCatalogIndex,
   type CharacterBuilderDraft,
@@ -168,7 +169,7 @@ function buildDetailSourceFromDraft(
   return {
     id: DETAIL_PREVIEW_PLACEHOLDER_ID,
     name: draft.identity.name?.trim() || PREVIEW_UNNAMED_CHARACTER,
-    identitySummary: formatBuilderDraftCharacterSummary(draft, catalogIndex),
+    identitySummary: formatBuilderDraftCharacterSummary(draft, catalogIndex, context),
     ...(draft.identity.gender ? { gender: draft.identity.gender } : {}),
     ...(species ? { species } : {}),
     classes: resolveDraftDetailClassEntries(draft),
@@ -210,7 +211,14 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
   viewModel: ReturnType<typeof buildCharacterDetailViewModel>
   completeness: CharacterDetailProjectionCompleteness
 } {
-  const source = buildDetailSourceFromDraft(args.draft, args)
+  const { draft, context, catalogIndex } = args
+  const species = draft.species.speciesId && catalogIndex.species.get(draft.species.speciesId)
+  const verifiedDraft =
+    draft.species.heritageId &&
+    (!species || !resolveSelectedHeritageOptionId(draft, species, context))
+      ? { ...draft, species: { ...draft.species, heritageId: undefined } }
+      : draft
+  const source = buildDetailSourceFromDraft(verifiedDraft, args)
   const completeness = assessDraftDetailCompleteness(
     args.draft,
     choiceSetsFromResolution(args.resolution),
@@ -221,6 +229,7 @@ export function projectCharacterDraftDetailSource(args: ProjectCharacterDraftDet
       source,
       catalogIndex: args.catalogIndex,
       rules: args.context.characterCreationRules,
+      summaryContext: args.context,
       equipmentReferenceScope: equipmentReferenceScopeFromCharacterRulesScope(
         args.context.rulesScope,
       ),

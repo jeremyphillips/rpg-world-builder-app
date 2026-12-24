@@ -31,6 +31,8 @@ function renderFormStep(stepId: (typeof CHARACTER_BUILDER_STEP_IDS)[number]) {
           validationIssues: [],
           validationAlertHeading: 'Fix required fields',
           graphChangeProposalOpen: false,
+          graphChangeFeedback: null,
+          onDismissGraphChangeFeedback: () => {},
           applyFieldPatch: () => {},
           applyChoiceSelection: () => {},
           applyGraphChange: () => ({ kind: 'unchanged' }),

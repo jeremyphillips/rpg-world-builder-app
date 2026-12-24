@@ -107,7 +107,7 @@ function collectTraitBindings(
         })
       }
 
-      const heritageOptionId = resolveSelectedHeritageOptionId(draft, species)
+      const heritageOptionId = resolveSelectedHeritageOptionId(draft, species, context)
       if (heritageOptionId) {
         const heritageOption = species.heritage?.options.find(
           (option) => option.id === heritageOptionId,

@@ -269,9 +269,10 @@ export function useLocationConnectedPartiesDetail(campaignId: string, location: 
       campaignCharactersQuery.data ?? [],
       npcsQuery.data ?? [],
       catalogIndex,
+      { context: npcBuildContext ?? undefined },
     )
     return [...characters.values()]
-  }, [campaignCharactersQuery.data, catalogIndex, npcsQuery.data])
+  }, [campaignCharactersQuery.data, catalogIndex, npcBuildContext, npcsQuery.data])
 
   const characterOptionsById = React.useMemo(
     () => new Map(characterOptions.map((option) => [option.id, option])),

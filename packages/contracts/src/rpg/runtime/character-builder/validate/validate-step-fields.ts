@@ -8,6 +8,10 @@ import { indexPlayableBuilderCatalog } from '../preview/index-playable-builder-c
 import type { CharacterBuildContext } from '../context'
 import type { CharacterBuilderDraft } from '../draft/draft'
 
+import {
+  heritageSelectionKeys,
+  resolveSelectedHeritageOptionId,
+} from '../resolvers/species/resolve-species-heritage-choice-sets'
 import { validateSubclassSelection } from './validate-subclass-selection'
 
 import { validationIssue } from './issue'
@@ -74,7 +78,9 @@ export function validateSpecies(
     return issues
   }
 
-  if (context && !indexPlayableBuilderCatalog(context).species.has(draft.species.speciesId)) {
+  const species =
+    context && indexPlayableBuilderCatalog(context).species.get(draft.species.speciesId)
+  if (context && !species) {
     issues.push(
       validationIssue(
         'species_not_in_catalog',
@@ -84,6 +90,21 @@ export function validateSpecies(
     )
   }
 
+  if (
+    context &&
+    (draft.species.heritageId !== undefined ||
+      heritageSelectionKeys(draft).some((key) => draft.choiceSelections[key]?.length))
+  ) {
+    if (!species || !resolveSelectedHeritageOptionId(draft, species)) {
+      issues.push(
+        validationIssue(
+          'heritage_unavailable',
+          characterBuilderValidationMessages.heritageUnavailable(),
+          { path: 'species.heritageId', stepId: 'species' },
+        ),
+      )
+    }
+  }
   return issues
 }
 
