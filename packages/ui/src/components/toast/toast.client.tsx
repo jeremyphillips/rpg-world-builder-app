@@ -35,11 +35,7 @@ const ToastAction = React.forwardRef<
   React.ComponentRef<typeof ToastPrimitive.Action>,
   React.ComponentPropsWithoutRef<typeof ToastPrimitive.Action>
 >(({ className, ...props }, ref) => (
-  <ToastPrimitive.Action
-    ref={ref}
-    className={cn('flex shrink-0 items-center gap-2', className)}
-    {...props}
-  />
+  <ToastPrimitive.Action ref={ref} className={className} {...props} />
 ))
 ToastAction.displayName = 'Toast.Action'
 

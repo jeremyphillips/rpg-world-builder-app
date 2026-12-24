@@ -4,7 +4,7 @@
 import { useEffect } from 'react'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useController, FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
+import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   AREA_GEOMETRY_DISTANCE_FEET,
@@ -41,30 +41,6 @@ const ctx = {
   rulesetId: 'srd-cc-5.2.1',
 } as ContentFormCtx
 
-const RETAINED_FORM_PATHS = [
-  'name',
-  'sizes',
-  'creatureType',
-  'alignment',
-  'abilityScores',
-  'armorClass',
-  'hitPoints',
-  'movement',
-  'senses',
-  'communication',
-  'proficiencies',
-  'weaponProficiencyMode',
-  'defenses',
-  'equipment',
-  'traits',
-  'challengeRating',
-] as const
-
-function RetainedMonsterPath({ name }: { name: (typeof RETAINED_FORM_PATHS)[number] }) {
-  useController({ name, shouldUnregister: false })
-  return null
-}
-
 const saveAction = {
   id: 'breath',
   kind: 'save' as const,
@@ -86,7 +62,6 @@ const saveAction = {
 
 function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues> | null } }) {
   const form = useForm<MonsterFormValues>({
-    shouldUnregister: true,
     defaultValues: monsterFormTestValues({
       name: 'Dragon',
       actions: [saveAction],
@@ -97,9 +72,6 @@ function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues
   })
   return (
     <FormProvider {...form}>
-      {RETAINED_FORM_PATHS.map((name) => (
-        <RetainedMonsterPath key={name} name={name} />
-      ))}
       <MonsterActionSections ctx={ctx} />
     </FormProvider>
   )
@@ -138,7 +110,8 @@ describe('monster save area preview', () => {
 
     expect(screen.queryByRole('combobox', { name: 'Shape' })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Area from self' }))
+    const targeting = screen.getByRole('group', { name: /^Targeting$/i })
+    await user.click(within(targeting).getByRole('button', { name: 'Area from self' }))
     expect(screen.getByRole('combobox', { name: 'Shape' })).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: /^Area from self$/i })).not.toBeInTheDocument()
 

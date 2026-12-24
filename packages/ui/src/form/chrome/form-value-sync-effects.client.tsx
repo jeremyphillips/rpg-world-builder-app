@@ -107,6 +107,7 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
   })
   const skipNextPassRef = React.useRef(true)
   const previousValuesRef = React.useRef<unknown[]>([])
+  const lastSeededDriversRef = React.useRef<unknown[]>([])
   const lastSettledGenerationRef = React.useRef<number | null>(null)
 
   React.useLayoutEffect(() => {
@@ -116,18 +117,19 @@ export function FormValueSyncEffects({ valueSyncs }: FormValueSyncEffectsProps) 
     const seededDrivers = readDriverValuesFromDocument(baseline, allDeps, form)
     const generationChanged = lastSettledGenerationRef.current !== generation
     const driverSeedChanged =
-      listChangedDriverKeys(allDeps, seededDrivers, previousValuesRef.current).length > 0
+      listChangedDriverKeys(allDeps, seededDrivers, lastSeededDriversRef.current).length > 0
 
     if (!generationChanged && !driverSeedChanged) {
       return
     }
 
     lastSettledGenerationRef.current = generation
+    lastSeededDriversRef.current = seededDrivers
     previousValuesRef.current = seededDrivers
     skipNextPassRef.current = true
   }, [allDeps, form, session?.baseline, session?.generation])
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (allDeps.length === 0 || valueSyncs.length === 0) return
 
     const currentValues = buildValuesMap(allDeps, watched)

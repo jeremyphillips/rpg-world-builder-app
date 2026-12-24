@@ -36,7 +36,6 @@ export function traitPresetSaveAuthoringFields(ctx: ContentFormCtx): FormItem[] 
           selectionMode: 'self',
           areaOfEffect: {
             shape: 'emanation',
-            radius: { value: 10, unit: 'ft' },
           },
           method: {
             kind: 'saving-throw',

@@ -218,6 +218,10 @@ export type OrganizationFormValues = Omit<ParsedOrganization, 'members'> & {
   }
 }
 
+function organizationCreateDefaultMembershipTitle(): OrganizationMembershipTitleFormRow {
+  return createDefaultOrganizationMembershipTitleDefinition(() => 'create-default')
+}
+
 export function createOrganizationCreateDefaultValues(): Partial<OrganizationFormValues> {
   return {
     functions: [],
@@ -225,7 +229,7 @@ export function createOrganizationCreateDefaultValues(): Partial<OrganizationFor
     members: {
       classAffinityIds: [],
       speciesAffinityIds: [],
-      titles: [createDefaultOrganizationMembershipTitleDefinition()],
+      titles: [organizationCreateDefaultMembershipTitle()],
     },
   }
 }

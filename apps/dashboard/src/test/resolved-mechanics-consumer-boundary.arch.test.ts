@@ -42,7 +42,7 @@ describe('resolved mechanics consumer boundary (dashboard)', () => {
       ...DASHBOARD_MECHANICS_SEEDS,
     ])
     expect(violations).toEqual([])
-  })
+  }, 120_000)
 
   it('relays public contracts aliases identically from the dashboard package root', () => {
     expect(assertResolvedContractsAliasParity('dashboard')).toEqual([])

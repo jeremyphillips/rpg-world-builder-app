@@ -78,7 +78,7 @@ async function saveMonster(page: Page, entityPath: string, label: string) {
       sizes: string[]
       traits: { name: string; description?: string }[]
       catalogLayer: string
-      overlayRevision?: number
+      overlayVersion?: string
       legendaryActions?: { actions: { id: string; available?: boolean }[] }
     }
   }
@@ -255,13 +255,14 @@ it('saves two system monster overlay edits and leaves a clean footer', async () 
     expect(modified.catalogLayer).toBe('system')
     expect(modified.requestBody).toHaveProperty(SYSTEM_OVERLAY_INTENT_FIELD)
     expect(modified.sizes).toContain(alternateLabel.toLowerCase())
-    expect(modified.overlayRevision).toBeGreaterThan(0)
+    expect(typeof modified.overlayVersion).toBe('string')
+    expect(modified.overlayVersion!.length).toBeGreaterThan(0)
 
     await sizeChip.click()
     const restored = await saveMonster(page, entityPath, 'Restore overlay Sizes')
     expect(restored.catalogLayer).toBe('system')
     expect(restored.requestBody).toHaveProperty(SYSTEM_OVERLAY_INTENT_FIELD)
-    expect(restored.requestBody.expectedOverlayRevision).toBe(modified.overlayRevision)
+    expect(restored.requestBody.expectedOverlayVersion).toBe(modified.overlayVersion)
     expect(restored.sizes).toEqual(originalSizes.map((label) => label.trim().toLowerCase()))
 
     await page.reload({ waitUntil: 'domcontentloaded' })

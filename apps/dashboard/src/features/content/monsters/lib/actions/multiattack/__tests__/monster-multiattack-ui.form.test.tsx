@@ -129,7 +129,9 @@ describe('multiattack editor UI cleanup', () => {
     const rows = [multiattackEmpty, bite, fireBreath] as MonsterActionDraftRow[]
     render(<Harness action={multiattackEmpty} actionRows={rows} />)
 
-    expect(screen.getByText(MONSTER_MULTIATTACK_SEQUENCE_LABEL)).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: MONSTER_MULTIATTACK_SEQUENCE_LABEL }),
+    ).toBeInTheDocument()
     expect(screen.queryByLabelText('Use')).not.toBeInTheDocument()
 
     const addButton = screen.getByRole('button', {
@@ -167,7 +169,9 @@ describe('multiattack editor UI cleanup', () => {
     const rows = [action, bite] as MonsterActionDraftRow[]
     render(<Harness action={action} actionRows={rows} />)
 
-    expect(screen.getByText(MONSTER_MULTIATTACK_PRIMARY_SEQUENCE_LABEL)).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', { name: MONSTER_MULTIATTACK_PRIMARY_SEQUENCE_LABEL }),
+    ).toBeInTheDocument()
   })
 
   it('renders alternative acquisition before action replacement', () => {

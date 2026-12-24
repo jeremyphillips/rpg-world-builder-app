@@ -18,6 +18,7 @@ import {
 } from '../../lib/presets/organization-form-copy.lib'
 import { useOrganizationAuthoringContext } from '../authoring/use-organization-authoring-context'
 import {
+  buildOrganizationStartingPointValueSyncPatch,
   isOrganizationAuthoringPresetId,
   listOrganizationStartingPointConfirmOverwriteFieldLabels,
   organizationAuthoringPresetComboboxDescription,
@@ -60,10 +61,16 @@ export function OrganizationStartingPointField({
   const applyPreset = useCallback(
     (presetId: OrganizationAuthoringPresetId) => {
       enterProfileSetup()
-      form.setValue(fieldPath, presetId, { shouldDirty: true, shouldValidate: true })
+      const patch = buildOrganizationStartingPointValueSyncPatch(presetId, {
+        prefix,
+        discoverableClasses,
+      })
+      for (const [path, value] of Object.entries(patch)) {
+        form.setValue(path, value, { shouldDirty: true, shouldValidate: true })
+      }
       setPendingPresetId(null)
     },
-    [enterProfileSetup, fieldPath, form],
+    [discoverableClasses, enterProfileSetup, form, prefix],
   )
 
   const handlePick = useCallback(

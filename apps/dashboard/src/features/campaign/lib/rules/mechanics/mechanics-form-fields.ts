@@ -87,6 +87,7 @@ function isEditionPresetId(value: unknown): value is EditionPresetId {
 const MECHANICS_VALUE_SYNCS: FormValueSync[] = [
   {
     dependsOn: ['editionPresetId'],
+    ownedPaths: ['armorClassMode', 'armorClassBase', 'attackResolutionMode'],
     apply: (values) => {
       if (!isEditionPresetId(values.editionPresetId)) return undefined
       const bundle = getEditionPresetMechanics(values.editionPresetId)

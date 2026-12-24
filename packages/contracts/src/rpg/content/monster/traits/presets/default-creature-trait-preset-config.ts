@@ -94,7 +94,6 @@ export function defaultCreatureTraitPresetConfig(
           selectionMode: 'self',
           areaOfEffect: {
             shape: 'emanation',
-            radius: { value: 10, unit: 'ft' },
           },
           method: {
             kind: 'saving-throw',

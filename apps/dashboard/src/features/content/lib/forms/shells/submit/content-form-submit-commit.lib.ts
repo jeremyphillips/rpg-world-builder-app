@@ -14,6 +14,7 @@ import {
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
 
+import { CONTENT_FORM_VALIDATION_OPERATION_MESSAGE } from '../../validation/normalize-content-form-issues.lib'
 import {
   CONTENT_FORM_COMMIT_STAGE_FORM,
   runContentFormCommitPipeline,
@@ -93,6 +94,20 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     }
 
     if (pipeline.message) {
+      if (
+        input.invalidPresentation &&
+        pipeline.message === CONTENT_FORM_VALIDATION_OPERATION_MESSAGE
+      ) {
+        const session = applyCommitValidationBlocked(
+          input,
+          {
+            stageId: pipeline.stageId,
+            issues: [{ path: 'root', message: pipeline.message }],
+          },
+          readCurrent,
+        )
+        return { kind: 'validation-blocked', session }
+      }
       return {
         kind: 'operation-blocked',
         session: input.producerSession,
