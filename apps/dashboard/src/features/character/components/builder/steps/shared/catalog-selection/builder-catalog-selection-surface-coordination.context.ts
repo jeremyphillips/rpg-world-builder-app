@@ -6,7 +6,7 @@ export type BuilderCatalogSelectionSurfaceCoordination = {
   captureDetailsReturnFocus: () => void
   restoreDetailsReturnFocus: (event: Event) => void
   captureExploreReturnFocus: () => void
-  captureExplorePaneReturnFocus: () => void
+  captureExplorePaneReturnFocus: (trigger?: HTMLElement | null) => void
   restoreExploreReturnFocus: (event: Event) => void
   restoreExplorePaneReturnFocus: () => void
 }

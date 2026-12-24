@@ -44,6 +44,7 @@ export function ClassSubclassExploreSurfaces({
     restoreExplorePaneReturnFocus,
   } = useBuilderCatalogSelectionSurfaceCoordination()
   const suspendedRef = useRef<ClassSubclassExploreTarget | null>(null)
+  const restoreExplorePaneAfterListRenderRef = useRef(false)
   const [openTarget, setOpenTarget] = useState<ClassSubclassExploreTarget | null>(null)
   const [exploreSheetOpen, setExploreSheetOpen] = useState(false)
 
@@ -79,6 +80,15 @@ export function ClassSubclassExploreSurfaces({
     }
   }, [sheetsEnabled])
 
+  useEffect(() => {
+    if (!restoreExplorePaneAfterListRenderRef.current) return
+    if (openTarget?.surface !== 'explore-subclasses') return
+    restoreExplorePaneAfterListRenderRef.current = false
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => restoreExplorePaneReturnFocus())
+    })
+  }, [openTarget, restoreExplorePaneReturnFocus])
+
   const openExplore = useCallback(() => {
     if (discoveryOptions.length === 0) return
     captureExploreReturnFocus()
@@ -101,9 +111,9 @@ export function ClassSubclassExploreSurfaces({
   )
 
   const backToSubclassList = useCallback(() => {
+    restoreExplorePaneAfterListRenderRef.current = true
     setOpenTarget({ surface: 'explore-subclasses' })
-    requestAnimationFrame(() => restoreExplorePaneReturnFocus())
-  }, [restoreExplorePaneReturnFocus])
+  }, [])
 
   const exploreDetailOption = useMemo(() => {
     if (!openTarget || openTarget.surface !== 'explore-subclass-detail') return undefined
@@ -153,8 +163,12 @@ export function ClassSubclassExploreSurfaces({
                             variant="outline"
                             size="sm"
                             aria-label={formatDetailsForName(String(row.entity.heading))}
-                            onClick={() => {
-                              captureExplorePaneReturnFocus()
+                            onClick={(event) => {
+                              captureExplorePaneReturnFocus(
+                                event.currentTarget instanceof HTMLElement
+                                  ? event.currentTarget
+                                  : null,
+                              )
                               setOpenTarget({
                                 surface: 'explore-subclass-detail',
                                 optionId: row.id,

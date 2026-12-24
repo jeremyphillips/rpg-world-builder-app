@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -23,6 +23,28 @@ import type { BuilderSessionGraphResult } from '../../../../session/apply-builde
 import { ClassStep } from './class-step'
 
 const fighter = pickClass('fighter')
+
+function getSheetScrollport(dialog: HTMLElement): HTMLElement {
+  const viewport = dialog.querySelector('.overflow-y-auto')
+  if (!(viewport instanceof HTMLElement)) {
+    throw new Error('expected sheet scrollport')
+  }
+  return viewport
+}
+
+function trackScrollTop(element: HTMLElement, initial = 0) {
+  let current = initial
+  Object.defineProperty(element, 'scrollTop', {
+    configurable: true,
+    get: () => current,
+    set: (value: number) => {
+      current = value
+    },
+  })
+  return {
+    get: () => current,
+  }
+}
 
 const unchangedGraphResult = { kind: 'unchanged' } satisfies BuilderSessionGraphResult
 
@@ -673,9 +695,17 @@ describe('ClassStep', () => {
       within(dialog).queryByRole('button', { name: 'Select subclass' }),
     ).not.toBeInTheDocument()
 
-    await user.click(detailsButtons[0]!)
+    const listDetails = detailsButtons[0]!
+    const scroll = trackScrollTop(getSheetScrollport(dialog), 96)
+    await user.click(listDetails)
     await user.click(screen.getByRole('button', { name: 'Back to subclasses' }))
     expect(within(screen.getByRole('dialog')).getByText('Explore subclasses')).toBeInTheDocument()
+    expect(scroll.get()).toBe(96)
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Details for Champion' }),
+      ).toHaveFocus(),
+    )
   })
 
   it('shows Retry when subclass catalog lookup failed for the committed class', async () => {

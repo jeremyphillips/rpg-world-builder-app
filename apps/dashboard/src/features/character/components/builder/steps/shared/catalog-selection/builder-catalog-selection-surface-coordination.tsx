@@ -3,6 +3,25 @@ import { useCallback, useMemo, useRef } from 'react'
 import type { BuilderCatalogSelectionSurfaceCoordination } from './builder-catalog-selection-surface-coordination.context'
 import { BuilderCatalogSelectionSurfaceCoordinationContext } from './builder-catalog-selection-surface-coordination.context'
 
+function findDialogButtonByAriaLabel(label: string): HTMLElement | null {
+  const dialog = document.querySelector('[role="dialog"]')
+  if (!dialog) return null
+  for (const node of dialog.querySelectorAll('button[aria-label]')) {
+    if (node instanceof HTMLElement && node.getAttribute('aria-label') === label) {
+      return node
+    }
+  }
+  return null
+}
+
+function resolveExploreSheetScrollport(anchor: HTMLElement | null): HTMLElement | null {
+  const dialog =
+    anchor?.closest('[role="dialog"]') ?? document.querySelector<HTMLElement>('[role="dialog"]')
+  if (!dialog) return null
+  const viewport = dialog.querySelector('.overflow-y-auto')
+  return viewport instanceof HTMLElement ? viewport : null
+}
+
 type ProviderProps = Pick<
   BuilderCatalogSelectionSurfaceCoordination,
   'sheetsEnabled' | 'surfaceClearNonce'
@@ -16,6 +35,8 @@ export function BuilderCatalogSelectionSurfaceCoordinationProvider({
   const returnFocusRef = useRef<HTMLElement | null>(null)
   const exploreReturnFocusRef = useRef<HTMLElement | null>(null)
   const explorePaneReturnFocusRef = useRef<HTMLElement | null>(null)
+  const explorePaneReturnFocusLabelRef = useRef<string | null>(null)
+  const explorePaneScrollTopRef = useRef(0)
 
   const captureDetailsReturnFocus = useCallback(() => {
     const active = document.activeElement
@@ -35,9 +56,13 @@ export function BuilderCatalogSelectionSurfaceCoordinationProvider({
     exploreReturnFocusRef.current = active instanceof HTMLElement ? active : null
   }, [])
 
-  const captureExplorePaneReturnFocus = useCallback(() => {
-    const active = document.activeElement
+  const captureExplorePaneReturnFocus = useCallback((trigger?: HTMLElement | null) => {
+    const active = trigger ?? document.activeElement
     explorePaneReturnFocusRef.current = active instanceof HTMLElement ? active : null
+    explorePaneReturnFocusLabelRef.current =
+      active instanceof HTMLElement ? active.getAttribute('aria-label') : null
+    const scrollport = active instanceof HTMLElement ? resolveExploreSheetScrollport(active) : null
+    explorePaneScrollTopRef.current = scrollport?.scrollTop ?? 0
   }, [])
 
   const restoreExploreReturnFocus = useCallback((event: Event) => {
@@ -49,9 +74,19 @@ export function BuilderCatalogSelectionSurfaceCoordinationProvider({
   }, [])
 
   const restoreExplorePaneReturnFocus = useCallback(() => {
-    const target = explorePaneReturnFocusRef.current
+    let target = explorePaneReturnFocusRef.current
+    if (!(target instanceof HTMLElement && target.isConnected)) {
+      const label = explorePaneReturnFocusLabelRef.current
+      target = label ? findDialogButtonByAriaLabel(label) : null
+    }
+    const scrollport = resolveExploreSheetScrollport(
+      target instanceof HTMLElement && target.isConnected ? target : null,
+    )
+    if (scrollport) {
+      scrollport.scrollTop = explorePaneScrollTopRef.current
+    }
     if (target instanceof HTMLElement && target.isConnected) {
-      target.focus()
+      target.focus({ preventScroll: true })
     }
   }, [])
 

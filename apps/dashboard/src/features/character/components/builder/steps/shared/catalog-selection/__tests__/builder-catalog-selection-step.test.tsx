@@ -5,7 +5,7 @@ vi.mock('@/features/vocabulary', async (importOriginal) => ({
   useDamageTypeVocabulary: vi.fn(() => ({ vocabulary: undefined })),
   useSenseVocabulary: vi.fn(() => ({ vocabulary: undefined })),
 }))
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -47,6 +47,31 @@ function mockApplyGraphChange(
 
 const fighter = pickClass('fighter')
 const STALE = formatFieldMessage(characterBuilderStepSelectionMessages.staleOptionsChanged())
+
+function getSheetScrollport(dialog: HTMLElement): HTMLElement {
+  const viewport = dialog.querySelector('.overflow-y-auto')
+  if (!(viewport instanceof HTMLElement)) {
+    throw new Error('expected sheet scrollport')
+  }
+  return viewport
+}
+
+function trackScrollTop(element: HTMLElement, initial = 0) {
+  let current = initial
+  Object.defineProperty(element, 'scrollTop', {
+    configurable: true,
+    get: () => current,
+    set: (value: number) => {
+      current = value
+    },
+  })
+  return {
+    get: () => current,
+    set: (value: number) => {
+      current = value
+    },
+  }
+}
 
 function renderClassCatalogStep(
   options: {
@@ -274,6 +299,68 @@ describe('BuilderCatalogSelectionStep', () => {
     await user.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(explore).toHaveFocus()
+  })
+
+  it('restores explore subclass list scroll and focus when Back returns from inner detail', async () => {
+    const user = userEvent.setup()
+    const baseSubclass = pickSubclassesForClass('fighter')[0]!
+    const altSubclass = {
+      ...baseSubclass,
+      id: `${baseSubclass.id}:alt`,
+      slug: `${baseSubclass.slug}-alt`,
+      name: 'Explore Alt Subclass',
+    }
+    const context = createStandaloneBuilderContextFixture({
+      catalog: {
+        ...populatedBuilderCatalog,
+        classes: [fighter],
+        subclasses: [baseSubclass, altSubclass],
+      },
+    })
+    const draft = {
+      ...createEmptyCharacterBuilderDraft(),
+      class: { classId: fighter.id, level: 1 as const },
+    }
+    const resolution = resolveCharacterBuild(draft, context)
+    if (resolution.catalog === 'unavailable') throw new Error('catalog unavailable')
+    const applyGraphChange = mockApplyGraphChange()
+
+    function Harness() {
+      const config = useClassCatalogSelectionConfig({
+        resolution,
+        applyGraphChange,
+      })
+      return (
+        <BuilderCatalogSelectionStep
+          resolution={resolution}
+          validationIssues={[]}
+          applyGraphChange={applyGraphChange}
+          graphChangeProposalOpen={false}
+          config={config}
+        />
+      )
+    }
+
+    render(<Harness />)
+
+    await user.click(screen.getByRole('button', { name: 'Explore subclasses' }))
+    const dialog = screen.getByRole('dialog')
+    const scrollport = getSheetScrollport(dialog)
+    const scroll = trackScrollTop(scrollport, 128)
+    const detailsButtons = within(dialog).getAllByRole('button', { name: /^Details for / })
+    const listDetails = detailsButtons[0]!
+
+    await user.click(listDetails)
+    expect(screen.getByRole('button', { name: 'Back to subclasses' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Back to subclasses' }))
+    expect(within(screen.getByRole('dialog')).getByText('Explore subclasses')).toBeInTheDocument()
+    expect(scroll.get()).toBe(128)
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('dialog')).getByRole('button', { name: 'Details for Champion' }),
+      ).toHaveFocus(),
+    )
   })
 
   it('hides the step description after a parent is committed', () => {
