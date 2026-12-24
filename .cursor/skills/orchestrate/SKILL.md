@@ -24,7 +24,8 @@ implementation.
 ## Operator communication
 
 Synthesize worker evidence into one project-level account using
-[Operator communication](../../../docs/agent-validation.md#operator-communication).
+[Operator communication](../../../docs/agent-validation.md#operator-communication)
+and [Plain language (ISO 24495-1)](../../../docs/agent-validation.md#plain-language-iso-24495-1).
 Report the behavior, relationship between findings, and current verification and
 acceptance. Record current assignment outcomes in Workflow state and prune
 superseded returns. On escalation, request an outcome using

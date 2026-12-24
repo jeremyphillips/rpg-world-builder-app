@@ -44,7 +44,8 @@ Plan acceptance requires current verification and the
 A self-check, completed todo, or passing command alone does not close the gate.
 Use one plan per initiative and update its frontmatter from current evidence.
 Follow [operator communication](docs/agent-validation.md#operator-communication)
-and report completion at the boundary actually met.
+and [plain language](docs/agent-validation.md#plain-language-iso-24495-1) for
+human-facing handoffs; report completion at the boundary actually met.
 
 ## Types and vocabulary
 
@@ -82,6 +83,7 @@ needed for the task. Broaden reads when scope expands or applicability is uncert
 | Forms                                        | [When to use which layer](packages/ui/docs/forms.md#when-to-use-which-layer); [form config](.cursor/rules/form-config.mdc); [slot rules](.cursor/rules/form-slots.mdc)                                        |
 | Catalog type, label, or closed vocabulary    | `pnpm content-types:audit` plus [content-types](docs/content-types.md); [contracts structure](packages/contracts/docs/structure.md#where-to-put-new-modules)                                                  |
 | Multi-agent work                             | [Orchestrate](.cursor/skills/orchestrate/SKILL.md). Direct edits do not use it                                                                                                                                |
+| Operator- or user-facing agent prose         | [Plain language](docs/agent-validation.md#plain-language-iso-24495-1); [.cursor/rules/plain-language.mdc](.cursor/rules/plain-language.mdc)                                                                   |
 | Failing tests                                | [Test failures](docs/agent-validation.md#test-failures)                                                                                                                                                       |
 | Fallow or complexity finding                 | Fallow skill; [complexity remediation](docs/complexity-remediation.md)                                                                                                                                        |
 
