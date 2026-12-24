@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { createEmptyCharacterBuilderDraft, indexCharacterBuildCatalog } from '@rpg/contracts'
+import {
+  collectActiveCharacterGrants,
+  createEmptyCharacterBuilderDraft,
+  indexCharacterBuildCatalog,
+  resolveCharacterCreationPatch,
+  resolveChoiceSetsFromActiveCohort,
+  type ActiveGrantOccurrence,
+  type ChoiceSet,
+} from '@rpg/contracts'
 import {
   builderTestRules,
   createCharacterBuildContext,
   startingWealthSeed,
-} from '../../../contracts/src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures'
-import { resolveCharacterCreationPatch } from '@rpg/contracts'
-import {
-  collectActiveCharacterGrants,
-  type ActiveGrantOccurrence,
-} from '../../../contracts/src/rpg/runtime/character-builder/resolvers/grants/collect-active-character-grants'
-import { resolveChoiceSetsFromActiveCohort } from '../../../contracts/src/rpg/runtime/character-builder/resolvers/grants/active-grant-choice-sets'
-import type { ChoiceSet } from '../../../contracts/src/rpg/runtime/character-builder/choice-set'
+} from '@rpg/contracts/character-builder/test-fixtures'
 
-import { loadSeedClasses, loadSeedSubclasses } from '../classes'
+import { loadResolvedSeedSubclasses, loadSeedClasses } from '../classes'
 import { loadSeedFeats } from '../feats'
 import { loadSeedSpecies } from '../species'
 
@@ -23,7 +24,7 @@ function buildCatalogIndex() {
   return indexCharacterBuildCatalog({
     species: loadSeedSpecies(RULESET),
     classes: loadSeedClasses(RULESET),
-    subclasses: loadSeedSubclasses(RULESET),
+    subclasses: loadResolvedSeedSubclasses(RULESET),
     spells: [],
     equipment: [],
     skillProficiencies: [],
@@ -318,7 +319,7 @@ describe('feat grant collector production path', () => {
       catalog: {
         species: loadSeedSpecies(RULESET),
         classes: loadSeedClasses(RULESET),
-        subclasses: loadSeedSubclasses(RULESET),
+        subclasses: loadResolvedSeedSubclasses(RULESET),
         spells: [],
         equipment: [],
         skillProficiencies: [],

@@ -90,6 +90,10 @@
       "types": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts",
       "default": "./src/rpg/content/monster/__tests__/fixtures/test-fixtures.ts"
     },
+    "./character-builder/test-fixtures": {
+      "types": "./src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures.ts",
+      "default": "./src/rpg/runtime/character-builder/__tests__/fixtures/test-fixtures.ts"
+    },
     "./test/mechanics-boundary": {
       "types": "./src/test/mechanics-boundary-kit.ts",
       "default": "./src/test/mechanics-boundary-kit.ts"
