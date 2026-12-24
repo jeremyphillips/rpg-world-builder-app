@@ -6,10 +6,9 @@ alwaysApply: false
 
 # Features
 
-- A feature may only be imported through its `index.ts` barrel — never its
-  internals (ESLint-enforced).
+- Import another feature only through its `index.ts` barrel. ESLint enforces this.
 - Data access goes through TanStack Query (in `hooks/`), not ad-hoc `fetch` in
-  components.
+  components or routes. ESLint bans `fetch(` in those folders.
 
 For layout, follow [feature structure](../../apps/dashboard/docs/feature-structure.md).
 For campaign availability, follow [availability](../../apps/dashboard/docs/availability.md).

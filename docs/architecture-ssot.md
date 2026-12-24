@@ -50,10 +50,10 @@ Display adapter        → formatFieldMessage / resolveFieldErrorMessage (once)
 UI primitive           → plain string only
 ```
 
-New reusable domain-rule copy: [validation-messages.md § Agent checklist](../packages/contracts/docs/validation-messages.md#agent-checklist-new-domain-rule-message). Family disposition: [domain-message-inventory.md](../packages/contracts/docs/domain-message-inventory.md).
+New reusable domain-rule copy: [validation-messages.md § Agent checklist](../packages/contracts/docs/validation-messages.md#agent-checklist--new-domain-rule-message). Family disposition: [domain-message-inventory.md](../packages/contracts/docs/domain-message-inventory.md).
 
 Inline refine literals and legacy plain exports are tracked in
-[Domain message inventory](../packages/contracts/docs/domain-message-inventory.md#inline-refine-literals-backlog--phase-12).
+[Domain message inventory](../packages/contracts/docs/domain-message-inventory.md#inline-refine-literals-backlog--phase-6--12).
 Migrate module by module.
 
 ## Identity vs metadata vs policy vs presentation
@@ -179,6 +179,6 @@ Before adding a string union, registry, exported helper, resolver, or kind:
 3. For **B**, list registration points (facing, fields, manifest, tests).
 4. For new **exports**, name the consumer or public API role.
 5. For monster actions, assume **section × kind × category** composition — not one
-   composer per kind ([authoring coverage test](../apps/dashboard/src/features/content/monsters/lib/actions/detail-fields/section-composers-authoring-coverage.test.ts)).
+   composer per kind ([authoring coverage test](../apps/dashboard/src/features/content/monsters/lib/actions/detail-fields/__tests__/section-composers-authoring-coverage.test.ts)).
 6. On a Fallow complexity finding, follow [complexity-remediation.md](./complexity-remediation.md)
    (includes challenge/removal of unjustified abstractions, not only new ones).

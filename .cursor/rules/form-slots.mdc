@@ -49,7 +49,8 @@ dotted keys (`values['lair.experience.mode']`). Detail →
 
 ## Slot implementation rules
 
-- **Never** use raw `<input>`, `<select>`, or `<textarea>` in `components/form/slots/**` (ESLint enforced).
+- Slot UI uses `@rpg/ui` field primitives. ESLint bans raw `<input>`, `<select>`,
+  and `<textarea>` in `components/form/slots/**`.
 - Prefer **`@rpg/ui`** field primitives (`CheckboxOption`, `Button`, `Text`, …) when a slot must own UI.
 - Do not duplicate section chrome (legends, disclosure headers, settings rows) that `FormItem[]` already provides.
 

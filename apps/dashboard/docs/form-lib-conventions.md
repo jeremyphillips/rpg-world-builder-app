@@ -489,6 +489,9 @@ boundary-written `FormSectionContext` (not separate legend `rhythm` / `size` pro
 - **Display** — `kind: 'display'` for read-only text, notices, and rules previews via
   `content` or `resolve.contentWhen` (see
   [containers.md#display-fields](../../../../packages/ui/docs/forms/containers.md#display-fields)).
+
+## Field visibility
+
 - **Field visibility** — `visibility.dependsOn` paths are watched individually; `visibleWhen`
   receives a map keyed by those strings (`values['lair.enabled']`), not the nested RHF object
   (`values.lair?.enabled`). `group.name` (including optional-disclosure object groups) identifies

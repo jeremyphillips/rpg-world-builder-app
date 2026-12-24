@@ -275,7 +275,7 @@ A spell **must not** enter this rung unless all hold:
 - Healing/temp-HP follow the same value + scaling rule for their effect kinds
 - Pure utility with no numeric effect: honest lower status instead
 
-Refs: [`resolve-spell-mechanics.ts`](../../../packages/contracts/src/rpg/runtime/character/resolve-spell-mechanics.ts),
+Refs: [`schema.ts`](../../../packages/contracts/src/rpg/content/spell/resolution/schema.ts),
 [`validation.ts`](../../../packages/contracts/src/rpg/content/spell/modeling/validation.ts).
 
 ### Promotion answer template

@@ -6,13 +6,13 @@
 
 ## Enforced vs advisory
 
-| Layer | Source | Behavior |
-| ----- | ------ | -------- |
-| **Enforced numerics** | [`.fallowrc.json`](../.fallowrc.json) `health` only | Authoritative thresholds; do not copy conflicting numbers into other docs. |
-| **Pre-commit gate** | [`fallow-health-gate.mjs`](../tools/hooks/fallow-health-gate.mjs) | Fails on findings where `exceeded` is `cyclomatic`, `cognitive`, or `both`. **Estimated CRAP-only findings do not fail commit.** |
-| **Coverage gate** | Same script with Istanbul `coverage-final.json` | Fails on **any** finding including CRAP (`exceeded: crap` or combined). Missing coverage file **fails closed** (exit 2). |
-| **Dupes / dead-code** | Existing `gate:fallow-*` | Unchanged. |
-| **Advisory judgment** | This doc | Band labels below are **not gates**. Below enforced maxima, **no** refactor or suppress is required for the score alone. |
+| Layer                 | Source                                                            | Behavior                                                                                                                         |
+| --------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Enforced numerics** | [`.fallowrc.json`](../.fallowrc.json) `health` only               | Authoritative thresholds. Read the config; do not copy numbers into other docs.                                                  |
+| **Pre-commit gate**   | [`fallow-health-gate.mjs`](../tools/hooks/fallow-health-gate.mjs) | Fails on findings where `exceeded` is `cyclomatic`, `cognitive`, or `both`. **Estimated CRAP-only findings do not fail commit.** |
+| **Coverage gate**     | Same script with Istanbul `coverage-final.json`                   | Fails on **any** finding including CRAP (`exceeded: crap` or combined). Missing coverage file **fails closed** (exit 2).         |
+| **Dupes / dead-code** | Existing `gate:fallow-*`                                          | Unchanged.                                                                                                                       |
+| **Advisory judgment** | This doc                                                          | Band labels below are **not gates**. Below enforced maxima, **no** refactor or suppress is required for the score alone.         |
 
 Fallow 2.89: CRAP uses **`>= maxCrap`**. Static complexity bounds use Fallow’s `exceeded` field (see investigation doc for inclusivity notes). Raw `fallow health --format human` without the gate script **does not** match pre-commit policy when only estimated CRAP is over threshold.
 
@@ -20,11 +20,11 @@ Fallow 2.89: CRAP uses **`>= maxCrap`**. Static complexity bounds use Fallow’s
 
 Start every finding by classifying **complexity kind**:
 
-| Kind | Meaning | Typical response |
-| ---- | ------- | ---------------- |
-| **Inherent** | Branching required by domain (closed unions, overlay walks, validators) | Simplify if possible; else tests, cohesion check, or narrow exception—not automatic extract |
-| **Accidental** | Redundant state, duplicate branches, dead paths | Simplify or delete branches first |
-| **Displaced** | Score lowered by extraction but behavior harder to follow | **Remove or consolidate** abstractions; prefer one readable unit |
+| Kind           | Meaning                                                                 | Typical response                                                                            |
+| -------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| **Inherent**   | Branching required by domain (closed unions, overlay walks, validators) | Simplify if possible; else tests, cohesion check, or narrow exception—not automatic extract |
+| **Accidental** | Redundant state, duplicate branches, dead paths                         | Simplify or delete branches first                                                           |
+| **Displaced**  | Score lowered by extraction but behavior harder to follow               | **Remove or consolidate** abstractions; prefer one readable unit                            |
 
 **Outcomes (many require no production change):**
 
@@ -59,11 +59,11 @@ Can a developer read the full behavior, find the authority, debug, and extend wi
 
 ## Examples (illustrative)
 
-| Outcome | Reference |
-| ------- | --------- |
-| Simplify in place | [`campaign-settings-values.ts`](../apps/dashboard/src/features/campaign/lib/campaign-settings-values.ts) `pickDefined` pattern — investigation § refactors |
-| Meaningful extraction + tests | Rich text `*.lib.ts` + tests — investigation § refactors |
-| Metric-only fragmentation | Single-use `resolve*Override` chain (same investigation) |
-| Justified suppress | [`form-field-labels.lib.ts`](../packages/ui/src/form/form-field-labels.lib.ts), [`resolve-core.ts`](../packages/contracts/src/rpg/content/lib/system-overlay/resolve-core.ts) |
+| Outcome                       | Reference                                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Simplify in place             | [`character-configuration-form-values.ts`](../apps/dashboard/src/features/campaign/lib/rules/character-configuration/character-configuration-form-values.ts) `pickDefined` pattern — investigation § refactors |
+| Meaningful extraction + tests | Rich text `*.lib.ts` + tests — investigation § refactors                                                                                                                                                       |
+| Metric-only fragmentation     | Single-use `resolve*Override` chain (same investigation)                                                                                                                                                       |
+| Justified suppress            | [`form-field-labels.lib.ts`](../packages/ui/src/form/form-field-labels.lib.ts), [`resolve-core.ts`](../packages/contracts/src/rpg/content/lib/system-overlay/resolve-core.ts)                                  |
 
 **Related:** [Pre-abstraction checklist](./architecture-ssot.md#pre-abstraction-checklist-agents-and-reviewers), [tools/fallow/README.md](../tools/fallow/README.md), [hooks README](../tools/hooks/README.md).

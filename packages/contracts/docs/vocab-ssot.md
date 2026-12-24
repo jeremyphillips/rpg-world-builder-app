@@ -26,7 +26,7 @@ Examples: class feature kinds (`rpg/content/classes/class.ts`) and equipment
 kinds (`rpg/vocab/equipment/kind.ts`). Search `*_ENTRIES` for other patterns.
 
 **Do not** maintain a parallel tuple or hand-written id array when entries already list
-every member. **Do not** add secondary helpers (`keysFromRecord`, …) unless
+every member. `pnpm vocab:pattern-a` reports advisory duplicate tuples. **Do not** add secondary helpers (`keysFromRecord`, …) unless
 `GameTermEntry` constraints genuinely block `keysFromEntries` — prefer extending entry
 metadata instead.
 

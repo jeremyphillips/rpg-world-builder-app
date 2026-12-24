@@ -8,6 +8,7 @@
     "./eslint/building-archetype-quarantine": "./src/eslint/building-archetype-quarantine.js",
     "./eslint/campaign-relationship-model-quarantine": "./src/eslint/campaign-relationship-model-quarantine.js",
     "./eslint/inline-metadata-separator-restrictions": "./src/eslint/inline-metadata-separator-restrictions.js",
+    "./eslint/client-safety-guards": "./src/eslint/client-safety-guards.js",
     "./eslint/react": "./src/eslint/react.js",
     "./prettier": "./src/prettier/index.js",
     "./vitest/base": "./src/vitest/base.js",

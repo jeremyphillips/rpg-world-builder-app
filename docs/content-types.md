@@ -6,8 +6,9 @@ This guide covers the end-to-end steps for adding a fully wired catalog content 
 
 ---
 
-For a new type, start with this admission section, [Layer overview](#layer-overview),
-the applicable [checklist](#step-by-step-checklist) steps, and
+For a new type, run `pnpm content-types:audit <key>`, then read this admission
+section, [Layer overview](#layer-overview), the schema and test rules in the
+[checklist](#step-by-step-checklist), and
 [Catalog content-type terms](#catalog-content-type-terms-content_type_terms).
 Open subclass, spellcasting, class-feature, spell, or skill chapters when editing that domain.
 
@@ -1069,7 +1070,7 @@ When the type appears in the campaign sidebar, add a row to
 | **Nested resources?**            | Use a separate schema + `GET /<parent>/:id/<child>` if the child is too large to embed (e.g. subclasses). Otherwise embed — e.g. `species` lineages/ancestries as optional `heritage` on the species body (`content/species/`).                                                                     |
 | **Write endpoints?**             | Defer. Add `create*InputSchema` / `update*InputSchema` / `*PatchSchema` to contracts now (they cost nothing), wire API endpoints when authoring UX is built.                                                                                                                                        |
 | **Per-id GET?**                  | Not needed — detail pages resolve client-side from the full list query. Add only if list size makes this impractical.                                                                                                                                                                               |
-| **Dual-ownership fields?**       | One authoritative owner per relationship; derive inverse views at read time. See [cross-content-relationships.md](./cross-content-relationships.md) and [Skill ↔ class association](#skill-class-association). Never mirror reciprocal arrays on both types.                                        |
+| **Dual-ownership fields?**       | One authoritative owner per relationship; derive inverse views at read time. See [cross-content-relationships.md](./cross-content-relationships.md) and [Skill ↔ class association](#skill--class-association). Never mirror reciprocal arrays on both types.                                       |
 
 ---
 
