@@ -22,6 +22,7 @@ import {
   subclassSchema,
   updateClassInputSchema,
 } from '../class'
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 
 describe('class feature kinds', () => {
   it('derives kind ids and schema from metadata entries', () => {
@@ -279,6 +280,7 @@ describe('classPatchSchema', () => {
       campaignId: 'camp_1',
       targetId: fighter.id,
       patch: { version: 1 as const, revision: 0, set: { hitDie: 12 } },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     }
     expect(classPatchSchema.safeParse(patch).success).toBe(true)
@@ -441,6 +443,7 @@ describe('subclassPatchSchema', () => {
       createdAt: timestamps.createdAt,
       updatedAt: timestamps.updatedAt,
       patch: { version: 1 as const, revision: 1, set: { name: 'Champion (Custom)' } },
+      ...testStoredOverlayPatchGeneration,
     }
     expect(subclassPatchSchema.safeParse(patch).success).toBe(true)
     expect(subclassPatchSchema.parse(patch).patch.set).toEqual({ name: 'Champion (Custom)' })

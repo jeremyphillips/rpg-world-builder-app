@@ -9,6 +9,7 @@ import {
   featSchema,
   updateFeatInputSchema,
 } from '../index'
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 
 const grapplerBody = {
   name: 'Grappler',
@@ -145,6 +146,7 @@ describe('featPatchSchema', () => {
         revision: 1,
         set: { description: '<p>Updated benefit prose.</p>' },
       },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     }
     expect(featPatchSchema.safeParse(patch).success).toBe(true)

@@ -11,6 +11,7 @@ import {
   createSkillProficiencyInputSchema,
   updateSkillProficiencyInputSchema,
 } from '../index'
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 
 // ---------------------------------------------------------------------------
 // Skill taxonomy
@@ -140,6 +141,7 @@ describe('skillProficiencyPatchSchema', () => {
       campaignId: 'camp_1',
       targetId: athletics.id,
       patch: { version: 1 as const, revision: 0, set: { description: 'Updated description.' } },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     }
     expect(skillProficiencyPatchSchema.safeParse(patch).success).toBe(true)
@@ -157,6 +159,7 @@ describe('skillProficiencyPatchSchema', () => {
       campaignId: 'camp_1',
       targetId: athletics.id,
       patch: { version: 1 as const, revision: 0, set: { ability: 'luck' } },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     }
     expect(skillProficiencyPatchSchema.safeParse(patch).success).toBe(true)
