@@ -10,7 +10,7 @@ export type {
 } from './availability-visibility-items.types'
 
 export function AvailabilityVisibilityItems(props: AvailabilityVisibilityItemsProps): ReactNode {
-  return <>{createAvailabilityVisibilityItems(props)}</>
+  return createAvailabilityVisibilityItems(props)
 }
 
 export function AvailabilityVisibilitySupplement({
@@ -20,7 +20,7 @@ export function AvailabilityVisibilitySupplement({
 }: AvailabilityVisibilityItemsProps) {
   return (
     <InlineMetadata role="supporting" density="compact" wrap={false} align="center">
-      <>{createAvailabilityVisibilityItems({ summary, onAction, compactCount })}</>
+      {createAvailabilityVisibilityItems({ summary, onAction, compactCount })}
     </InlineMetadata>
   )
 }
