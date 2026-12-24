@@ -272,6 +272,27 @@ how the findings relate and whether the current approach is still justified.
 Before sending, check that a reader without the plan can identify the user action,
 the verified result, the remaining problem, and what happens next.
 
+### Plain language (ISO 24495-1)
+
+Operator-facing prose follows [ISO 24495-1:2023](https://www.iso.org/standard/78907.html)
+plain-language governing principles in addition to the update types below. The
+update type sets what to include; plain language sets how to say it.
+
+| Principle | Application |
+| --------- | ----------- |
+| Reader and purpose | Open with recognizable action and verified outcome before causes or evidence pointers. |
+| Structure | Prefer one short paragraph for **Routine** updates. Use headings only when the message is long. |
+| Sentences | One idea per sentence; avoid nested parentheses and long qualification chains. |
+| Vocabulary | Plain words for the operator; define a term once when jargon is required. |
+| Brevity | Omit tool narration, repeated conclusions, and context the operator already has. |
+
+Use the full **Escalation** format only when owner authorization is required. Do not
+use decision-request scaffolding for progress that needs no decision.
+
+Good routine shape matches the mixed-result example below. Bad shape stacks headings,
+re-states the plan objective, and buries the remaining failure after verification
+detail the operator did not ask for.
+
 | Update        | What the operator needs                                                                                                                                  |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Routine       | What changed, consequence, next step. Include unchanged context only to avoid misunderstanding. Mention a newly required decision.                       |

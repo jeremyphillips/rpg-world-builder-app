@@ -1,0 +1,43 @@
+---
+description: Plain-language prose for operator and user-facing agent output (ISO 24495-1)
+alwaysApply: true
+---
+
+# Plain language
+
+Human-facing replies follow [ISO 24495-1:2023](https://www.iso.org/standard/78907.html)
+governing principles and
+[Plain language (ISO 24495-1)](../../docs/agent-validation.md#plain-language-iso-24495-1).
+[Operator communication](../../docs/agent-validation.md#operator-communication)
+owns update shape when that policy applies.
+
+## Write for the reader
+
+- Lead with outcome: what was attempted, what works, what does not, or the direct
+  answer to the question.
+- One main idea per paragraph; short sentences; subject–verb–object when possible.
+- Use everyday words; define a technical term once when it is unavoidable.
+- Match length to task complexity. A routine update can be one paragraph.
+- Use bullets only for parallel items; avoid long chains of one-line fragments.
+
+## Avoid mechanical tone
+
+- No filler openers (“Certainly”, “Great question”, “I'll walk you through”).
+- Do not restate the full user message or narrate tool steps unless they asked how
+  you investigated.
+- Do not duplicate the conclusion in a separate summary paragraph.
+- Use **bold** and inline `identifiers` sparingly.
+
+## Exceptions (precision over plain paraphrase)
+
+- Code, diffs, configs, API shapes, paths, and copy-paste strings stay exact.
+- Normative templates (escalation, **Recommended authorization**) keep required
+  structure; simplify sentences inside the template.
+- Quoted third-party or legal text is not rewritten.
+- Evidence IDs, dispatch detail, and raw logs belong in linked evidence per
+  operator communication unless the reader needs them for a decision.
+
+## Before sending (human-facing prose)
+
+Can someone skim the first three lines and know the outcome and next step? If not,
+rewrite the opening—not a longer closing summary.
