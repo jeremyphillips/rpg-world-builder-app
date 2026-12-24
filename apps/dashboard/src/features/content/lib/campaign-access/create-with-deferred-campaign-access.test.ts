@@ -74,4 +74,39 @@ describe('createWithDeferredCampaignAccess', () => {
     expect(result.deferredAccessFailed).toBe(true)
     expect(result.entity).toEqual({ id: 'location-new' })
   })
+
+  it('invokes mutateAsync again when create is retried after deferred access failed (R21)', async () => {
+    const mutateAsync = vi
+      .fn()
+      .mockResolvedValueOnce({ id: 'location-first' })
+      .mockResolvedValueOnce({ id: 'location-second' })
+    updateRouteContentCampaignAccess.mockRejectedValueOnce(new Error('network'))
+    const pendingAccess = {
+      ...DEFAULT_CONTENT_CAMPAIGN_ACCESS,
+      available: false,
+    }
+
+    const first = await createWithDeferredCampaignAccess({
+      campaignId: 'campaign-1',
+      routeKey: 'locations',
+      createInput: { name: 'Hidden place', status: 'published' },
+      mutateAsync,
+      pendingAccess,
+    })
+
+    expect(first).toEqual({ entity: { id: 'location-first' }, deferredAccessFailed: true })
+    expect(mutateAsync).toHaveBeenCalledTimes(1)
+
+    updateRouteContentCampaignAccess.mockResolvedValue(undefined)
+    const second = await createWithDeferredCampaignAccess({
+      campaignId: 'campaign-1',
+      routeKey: 'locations',
+      createInput: { name: 'Hidden place', status: 'published' },
+      mutateAsync,
+      pendingAccess,
+    })
+
+    expect(second).toEqual({ entity: { id: 'location-second' }, deferredAccessFailed: false })
+    expect(mutateAsync).toHaveBeenCalledTimes(2)
+  })
 })

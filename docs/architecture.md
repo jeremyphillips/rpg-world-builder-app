@@ -217,3 +217,6 @@ Turborepo orchestrates `build`, `lint`, `typecheck`, and `test` across
 workspaces (`turbo.json`); pnpm workspaces manage dependencies. Shared TS, ESLint,
 Prettier, and Vitest presets live in `@rpg/config`. See
 [running.md](./running.md) and [environment.md](./environment.md).
+
+For lifecycle fields and multi-step workflows audited as implicit state machines,
+see [implicit-state-machines.md](./implicit-state-machines.md).

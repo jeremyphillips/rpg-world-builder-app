@@ -184,4 +184,60 @@ describe('useNameGeneratorPage', () => {
 
     generateNameBatch.mockRestore()
   })
+
+  it('lets overlapping generations finish out of order so the last completion wins (R17)', async () => {
+    type ResolveBatch = (
+      value: Awaited<ReturnType<typeof generateNameBatchModule.generateNameBatch>>,
+    ) => void
+    let resolveFirst: ResolveBatch | undefined
+    let resolveSecond: ResolveBatch | undefined
+
+    const generateNameBatch = vi.spyOn(generateNameBatchModule, 'generateNameBatch')
+    generateNameBatch
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecond = resolve
+          }),
+      )
+
+    const { result } = renderHook(() => useNameGeneratorPage())
+
+    let firstRun: Promise<void> | undefined
+    let secondRun: Promise<void> | undefined
+    await act(async () => {
+      firstRun = result.current.generate()
+      secondRun = result.current.generate()
+    })
+
+    expect(generateNameBatch).toHaveBeenCalledTimes(2)
+
+    await act(async () => {
+      resolveSecond?.({
+        results: [{ value: 'B', conventionId: 'elvish-personal', structureId: 'full', parts: {} }],
+        seed: 'seed-b',
+        matches: [{ conventionId: 'elvish-personal', score: 10, reasons: [] }],
+      })
+      await secondRun
+    })
+
+    await act(async () => {
+      resolveFirst?.({
+        results: [{ value: 'A', conventionId: 'elvish-personal', structureId: 'full', parts: {} }],
+        seed: 'seed-a',
+        matches: [{ conventionId: 'elvish-personal', score: 10, reasons: [] }],
+      })
+      await firstRun
+    })
+
+    expect(result.current.results[0]?.value).toBe('A')
+
+    generateNameBatch.mockRestore()
+  })
 })

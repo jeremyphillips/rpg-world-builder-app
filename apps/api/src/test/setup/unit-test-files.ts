@@ -58,6 +58,7 @@ export const unitTestFiles = [
   'src/features/vocabulary/lib/vocabulary-usage-registrations.test.ts',
   'src/features/vocabulary/lib/vocabulary-usage-resolvers.test.ts',
   'src/lib/text-search.lib.test.ts',
+  'src/features/media/media-implicit-state-machine.production-caller.test.ts',
   'src/middleware/user-activity-paths.test.ts',
   'src/realtime/delivery-boundary.test.ts',
   'src/realtime/redis-adapter.test.ts',
