@@ -6,7 +6,11 @@ import type { ZodType } from 'zod'
 
 import { cn } from '../../lib/utils'
 import type { FormDensity } from '../form-density'
-import { resolveSchemaFormFooter, SchemaFormShell } from './schema-form-shell.client'
+import { SchemaFormShell } from './schema-form-shell.client'
+import {
+  SchemaFormReactiveFooter,
+  SchemaFormReactiveHeader,
+} from './schema-form-reactive-chrome.client'
 import { FormShellChildren } from './form-shell-children.client'
 import type { ValidateSilently } from '../context/form-ui.context'
 import {
@@ -151,7 +155,7 @@ export function Form<TFieldValues extends FieldValues>({
     [schema, fields],
   )
   const resolver = React.useMemo(
-    () => makeResolver(schema, fields, evaluateFormProgressive),
+    () => makeResolver<TFieldValues>(schema, fields, evaluateFormProgressive),
     [schema, fields, evaluateFormProgressive],
   )
   const validateSilently = useSchemaFormValidateSilently(schema, fields) as ValidateSilently
@@ -169,8 +173,8 @@ export function Form<TFieldValues extends FieldValues>({
   })
   touchSchemaFormDirtySnapshot(form)
 
-  const resolvedFooter = resolveSchemaFormFooter(footer, form)
-  const resolvedHeader = resolveSchemaFormFooter(header, form)
+  const resolvedFooter = <SchemaFormReactiveFooter footer={footer} form={form} />
+  const resolvedHeader = <SchemaFormReactiveHeader header={header} form={form} />
   const layoutMode = resolveFormShellLayoutMode({
     sticky: stickyFooter,
     documentScroll,

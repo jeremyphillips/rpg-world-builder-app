@@ -102,7 +102,7 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
           input,
           {
             stageId: pipeline.stageId,
-            issues: [{ path: 'root', message: pipeline.message }],
+            issues: [{ path: 'root', message: pipeline.message, severity: 'crossRow' }],
           },
           readCurrent,
         )

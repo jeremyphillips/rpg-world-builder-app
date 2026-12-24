@@ -52,7 +52,7 @@ export function ContentDraftPublishValidationSurfaceBridge({
   // Keep this registration stable across presentation resets. Reading `ui` from
   // state would unsubscribe the surface before the post-save microtask runs.
   useEffect(() => {
-    if (validationIntent !== 'draft') {
+    if (validationIntent !== 'draft' && validationIntent !== 'publish') {
       draftPublishValidationSurface.current = null
       return
     }

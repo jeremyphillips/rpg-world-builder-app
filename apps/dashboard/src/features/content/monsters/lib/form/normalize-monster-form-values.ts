@@ -12,6 +12,7 @@ import {
   monsterReactionDraftSchema,
   isMultiattackUseClause,
   multiattackPositiveInt,
+  multiattackUseClauseHasRepetition,
   readCreatureTraitTemplateConfig,
   type ArmorClassRules,
   type ContentValidationIntent,
@@ -218,7 +219,7 @@ function normalizeMultiattackUseStepRow(
   delete step.actionIds
   if (step.mode !== 'single' && step.mode !== 'choice') step.mode = 'single'
   const count = multiattackPositiveInt(step.count)
-  if (count) step.count = count
+  if (count !== undefined && multiattackUseClauseHasRepetition(count)) step.count = count
   else delete step.count
   if (step.mode !== 'choice') {
     keepMultiattackLiteralTrue(step, 'optional')

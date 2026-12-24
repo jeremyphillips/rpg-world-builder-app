@@ -4,7 +4,11 @@ import * as React from 'react'
 import type { DefaultValues, FieldErrors, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
-import { resolveSchemaFormFooter, SchemaFormShell } from './schema-form-shell.client'
+import { SchemaFormShell } from './schema-form-shell.client'
+import {
+  SchemaFormReactiveFooter,
+  SchemaFormReactiveHeader,
+} from './schema-form-reactive-chrome.client'
 import { type FileFieldPropsMap, type FormItem, type FormValueSync } from '../field-config'
 import { DEFAULT_FORM_DENSITY, type FormDensity } from '../form-density'
 import { FormValueSyncEffects } from '../chrome/form-value-sync-effects.client'
@@ -251,8 +255,8 @@ export function TabbedForm<TFieldValues extends FieldValues>({
     }),
     [formId, tabs, activeTabId, setActiveTabIdForValidation],
   )
-  const resolvedFooter = resolveSchemaFormFooter(footer, form)
-  const resolvedHeader = resolveSchemaFormFooter(header, form)
+  const resolvedFooter = <SchemaFormReactiveFooter footer={footer} form={form} />
+  const resolvedHeader = <SchemaFormReactiveHeader header={header} form={form} />
   const handleInvalidSubmit = React.useCallback(
     (
       invalidForm: UseFormReturn<TFieldValues>,

@@ -107,7 +107,7 @@ function speciesWirePayload(
     ...(hasFly && values.hover !== undefined ? { hover: values.hover } : {}),
     ...optionalLanguageAffinities(values.languageAffinities),
     ...optionalCulture(culture),
-    traits: traitsFromFormValues(values.traits, ctx?.entity?.traits),
+    traits: traitsFromFormValues(values.traits, ctx?.entity?.traits, validationIntent),
     ...(heritage ? { heritage } : {}),
     ...(characterCreation ? { characterCreation } : {}),
   }

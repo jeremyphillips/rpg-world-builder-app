@@ -128,7 +128,7 @@ export function useArrayFieldErrorRemapOnIdentityChange(): void {
         const livePath = resolveArrayCellRevealKeyToLivePath(revealKey, nextSections, nextValues)
         if (!livePath) continue
         const currentValue = form.getValues(livePath as never)
-        form.setValue(livePath as never, currentValue, {
+        form.setValue(livePath as never, currentValue as never, {
           shouldValidate: false,
           shouldTouch: true,
           shouldDirty: form.getFieldState(livePath as never).isDirty,

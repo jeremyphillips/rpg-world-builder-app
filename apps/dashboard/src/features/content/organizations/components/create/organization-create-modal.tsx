@@ -59,6 +59,7 @@ function OrganizationCreateModalForm({
   onCancel,
   onPendingChange,
   onCreated,
+  trustedClose,
 }: {
   campaignId: string
   optionsCtx: ContentFormCtx
@@ -66,6 +67,7 @@ function OrganizationCreateModalForm({
   leaveBridgeRef: React.MutableRefObject<ContentFormHostLeaveBridge | null>
   onTrustedClose: () => void
   onCancel: () => void
+  trustedClose: () => void
   onPendingChange?: (pending: boolean) => void
   onCreated?: OnContentCreated
 }) {
@@ -174,13 +176,24 @@ function OrganizationCreateModalForm({
       }}
       chrome={{
         contentWrapper: (content) => content,
-        footer: () => (
+        footer: (form) => (
           <>
             <Button
               type="button"
               variant="outline"
               disabled={mutation.isPending}
-              onClick={onCancel}
+              onClick={() => {
+                if (mutation.isPending) return
+                if (!form.formState.isDirty) {
+                  if (leaveBridgeRef.current) {
+                    leaveBridgeRef.current.runTrustedClose(trustedClose)
+                  } else {
+                    trustedClose()
+                  }
+                  return
+                }
+                onCancel()
+              }}
             >
               Cancel
             </Button>
@@ -242,6 +255,7 @@ function OrganizationCreateModalSession({
       leaveBridgeRef={leaveBridgeRef}
       onTrustedClose={trustedClose}
       onCancel={requestClose}
+      trustedClose={trustedClose}
       onPendingChange={setPending}
       onCreated={onCreated}
     />

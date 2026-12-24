@@ -199,7 +199,6 @@ export const fieldRenderers: {
     projectControl: projectNumberControl,
     render: renderNumberField,
     disclosureEnabled: numberDisclosureEnabled,
-    commitPhase: 'blur',
   } as RegistryFieldRegistration,
   textarea: {
     value: textRegistrationValue,

@@ -81,7 +81,7 @@ export function ResultSummary({ visibleCount, primaryLabel, supplements }: Resul
         <InlineMetadata.Item key="count">
           <span className="tabular-nums">{countLabel}</span>
         </InlineMetadata.Item>
-        {supplementItems}
+        <>{supplementItems}</>
       </InlineMetadata>
     </div>
   )

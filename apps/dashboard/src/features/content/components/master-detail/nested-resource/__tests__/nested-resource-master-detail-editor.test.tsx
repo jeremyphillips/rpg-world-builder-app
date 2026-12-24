@@ -136,7 +136,7 @@ describe('NestedResourceMasterDetailEditor', () => {
     render(
       <EditorHarness
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}

@@ -12,7 +12,7 @@ describe('buildAvailabilityCountSupplement', () => {
     const { container } = render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 0 },
+          scope: { availableCount: 2, unavailableCount: 0 },
           mode: 'available',
           onModeChange: vi.fn(),
         })}
@@ -26,7 +26,7 @@ describe('buildAvailabilityCountSupplement', () => {
     render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: vi.fn(),
         })}
@@ -46,7 +46,7 @@ describe('buildAvailabilityCountSupplement', () => {
     const { rerender } = render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange,
         })}
@@ -59,7 +59,7 @@ describe('buildAvailabilityCountSupplement', () => {
     rerender(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'all',
           onModeChange,
         })}

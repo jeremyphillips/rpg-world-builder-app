@@ -85,10 +85,6 @@ export function requirementExpressionToEditor(
     return { groups: [groupFromAny(prerequisite)] }
   }
 
-  if (prerequisite.kind === 'feature') {
-    return { groups: [groupFromAllLeaves([leafFromExpression(prerequisite)])] }
-  }
-
   if (prerequisite.kind !== 'all') {
     return requirementEditorDefaultValue()
   }

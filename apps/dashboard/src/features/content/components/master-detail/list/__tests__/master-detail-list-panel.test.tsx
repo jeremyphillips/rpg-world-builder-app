@@ -254,7 +254,7 @@ describe('MasterDetailListPanel', () => {
       <MasterDetailListPanel
         {...baseProps()}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}
@@ -280,7 +280,7 @@ describe('MasterDetailListPanel', () => {
       <MasterDetailListPanel
         {...baseProps()}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}
@@ -350,7 +350,7 @@ describe('MasterDetailListPanel', () => {
         selectedItemId="bite"
         onSelectItem={onSelectItem}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}

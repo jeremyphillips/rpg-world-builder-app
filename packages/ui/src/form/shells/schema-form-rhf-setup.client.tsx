@@ -8,6 +8,9 @@ import { createValidateSilently, makeResolver } from '../config/form-resolver'
 import { buildDefaultValues, type FormItem } from '../field-config'
 import { mergeCallerDefaultsIntoSynthesized } from './merge-caller-form-defaults.lib'
 
+/** `useForm` return for schema-driven shells — alias preserves resolver inference without narrowing public assignability. */
+export type SchemaFormUseFormReturn<TFieldValues extends FieldValues> = UseFormReturn<TFieldValues>
+
 /** Merges synthesized field defaults with caller overrides (mount-time capture only). */
 function mergeSchemaFormDefaultValues<TFieldValues extends FieldValues>(
   fields: FormItem[],
@@ -48,7 +51,7 @@ export function useSchemaFormValidateSilently(schema: ZodType<FieldValues>, fiel
  * `isDirty` (same pattern as RHF docs for external submit buttons).
  */
 export function touchSchemaFormDirtySnapshot<TFieldValues extends FieldValues>(
-  form: UseFormReturn<TFieldValues>,
+  form: SchemaFormUseFormReturn<TFieldValues>,
 ): void {
   void form.formState.isDirty
 }

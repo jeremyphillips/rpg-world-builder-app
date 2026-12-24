@@ -263,7 +263,7 @@ export const Grouped: Story = {
     selectedItemId: 'bite',
     onSelectItem: () => {},
     countSupplement: {
-      scope: { unavailableCount: 1 },
+      scope: { availableCount: 2, unavailableCount: 1 },
       mode: 'available',
       onModeChange: () => {},
     },

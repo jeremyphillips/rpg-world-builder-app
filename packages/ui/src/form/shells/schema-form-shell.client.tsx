@@ -6,7 +6,6 @@ import {
   type DefaultValues,
   type FieldErrors,
   type FieldValues,
-  type UseFormReturn,
 } from 'react-hook-form'
 
 import { FileFieldPropsProvider } from '../context/file-field-props.context'
@@ -37,6 +36,7 @@ import {
   FormSessionBaselineProvider,
   useSchemaFormBaseline,
 } from '../session/form-session-baseline.client'
+import type { SchemaFormUseFormReturn } from './schema-form-rhf-setup.client'
 
 export type {
   SchemaFormRequestSubmit,
@@ -60,7 +60,7 @@ export function useSchemaFormSubmit<
 }
 
 interface SchemaFormShellProps<TFieldValues extends FieldValues> {
-  form: UseFormReturn<TFieldValues>
+  form: SchemaFormUseFormReturn<TFieldValues>
   /** Mount baseline for session divergence — merged defaults passed into `useForm`. */
   initialBaseline?: DefaultValues<TFieldValues>
   formId: string
@@ -81,10 +81,10 @@ interface SchemaFormShellProps<TFieldValues extends FieldValues> {
   validateSilently?: ValidateSilently
   evaluateFormProgressive?: FormUiContextValue['evaluateFormProgressive']
   onResetValidationPresentation?: () => void
-  onSubmit: (values: TFieldValues, form: UseFormReturn<TFieldValues>) => void
+  onSubmit: (values: TFieldValues, form: SchemaFormUseFormReturn<TFieldValues>) => void
   /** Overrides default failed-submit navigation (expand keys + focus). */
   onInvalidSubmit?: (
-    form: UseFormReturn<TFieldValues>,
+    form: SchemaFormUseFormReturn<TFieldValues>,
     fields: FormItem[],
     formId: string,
     ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
@@ -152,7 +152,10 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
   const runSubmitHandler = React.useCallback(
     async (
       values: TFieldValues,
-      handler: (values: TFieldValues, form: UseFormReturn<TFieldValues>) => void | Promise<void>,
+      handler: (
+        values: TFieldValues,
+        form: SchemaFormUseFormReturn<TFieldValues>,
+      ) => void | Promise<void>,
     ) => {
       try {
         await handler(values, form)
@@ -240,7 +243,7 @@ function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
   fields,
   children,
 }: {
-  form: UseFormReturn<TFieldValues>
+  form: SchemaFormUseFormReturn<TFieldValues>
   initialBaseline?: DefaultValues<TFieldValues>
   fields: FormItem[]
   children: React.ReactNode
@@ -260,7 +263,7 @@ function SchemaFormShellBaselineActive<TFieldValues extends FieldValues>({
   fields,
   children,
 }: {
-  form: UseFormReturn<TFieldValues>
+  form: SchemaFormUseFormReturn<TFieldValues>
   initialBaseline: DefaultValues<TFieldValues>
   fields: FormItem[]
   children: React.ReactNode
@@ -351,8 +354,8 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
 }
 
 export function resolveSchemaFormFooter<TFieldValues extends FieldValues>(
-  footer: React.ReactNode | ((form: UseFormReturn<TFieldValues>) => React.ReactNode),
-  form: UseFormReturn<TFieldValues>,
+  footer: React.ReactNode | ((form: SchemaFormUseFormReturn<TFieldValues>) => React.ReactNode),
+  form: SchemaFormUseFormReturn<TFieldValues>,
 ): React.ReactNode {
   return typeof footer === 'function' ? footer(form) : footer
 }

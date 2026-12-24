@@ -33,6 +33,11 @@ import { HUMAN } from '../fixtures'
 import { buildSpeciesTabs, type SpeciesFormValues } from './species-form-fields'
 import { speciesFormDef } from './species-form-def'
 
+const speciesValueSyncs =
+  typeof speciesFormDef.valueSyncs === 'function'
+    ? speciesFormDef.valueSyncs(makeContentFormCtx())
+    : (speciesFormDef.valueSyncs ?? [])
+
 vi.mock('@/features/vocabulary', async (importOriginal) => {
   const vocabulary = await importOriginal<typeof VocabularyFeature>()
   return {
@@ -110,7 +115,7 @@ function loadSpeciesEdit(overrides?: Partial<SpeciesFormValues>) {
     },
     traitsTab!,
   ]
-  const resolverFields = collectTabbedFormResolverItems(allTabs)
+  const resolverFields = collectTabbedFormResolverItems(tabs)
   const formKey = `species-edit:${entity.id}`
 
   return {
@@ -160,6 +165,7 @@ function renderSpeciesEditPipeline(
           schema={loaded.schema as never}
           tabs={loaded.tabs}
           defaultValues={loaded.defaultValues}
+          valueSyncs={speciesValueSyncs}
           onSubmit={onSubmit}
           formError={formError ?? undefined}
           validationPresentation="progressive"
@@ -171,7 +177,9 @@ function renderSpeciesEditPipeline(
               <button
                 type="button"
                 onClick={() => {
-                  void onSubmit(form.getValues(), form).catch(() => undefined)
+                  void form
+                    .handleSubmit((values) => onSubmit(values, form))()
+                    .catch(() => undefined)
                 }}
               >
                 Save changes
@@ -201,6 +209,7 @@ describe('species edit validation pipeline', () => {
         name,
       }
       const { entity, persist } = renderSpeciesEditPipeline({ traits: [row] }, 'draft')
+      await user.click(screen.getByRole('button', { name: 'Traits' }))
       await user.click(screen.getByRole('button', { name: 'Save changes' }))
       await waitFor(() => expect(persist).toHaveBeenCalled())
       const input = persist.mock.calls[0]?.[0] as

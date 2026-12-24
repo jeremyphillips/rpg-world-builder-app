@@ -231,6 +231,7 @@ function QuickNpcCreateModalSession({
         organizationClassAffinityIds: classAffinityIds,
         organizationTemplateId,
       })
+      setupValuesRef.current = nextValues
 
       const nextSets = buildQuickNpcCreateSetupSets({
         createContext: context,
@@ -367,7 +368,7 @@ function QuickNpcCreateModalSession({
               sequenceModel={sequenceModel}
               footerContext={setupFooterContext}
               onCancel={requestCancel}
-              onSetupComplete={() => handleContinueFromSetup(state.setupValues)}
+              onSetupComplete={() => handleContinueFromSetup(setupValuesRef.current)}
             />
           ) : (
             <FormShellFooterSlot />

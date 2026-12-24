@@ -251,7 +251,9 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
         formKey={formKey}
         form={form as UseFormReturn<FieldValues>}
       />
-      {formMode === 'edit' && headerProps.ctx.validationIntent === 'draft' ? (
+      {formMode === 'edit' &&
+      (headerProps.ctx.validationIntent === 'draft' ||
+        headerProps.ctx.validationIntent === 'publish') ? (
         <ContentDraftPublishValidationSurfaceBridge
           def={headerProps.def}
           ctx={headerProps.ctx}

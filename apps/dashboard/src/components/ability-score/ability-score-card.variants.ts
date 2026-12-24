@@ -11,7 +11,7 @@ export const abilityScoreCardVariants = cva('dash-ability-score-card', {
       resting: '',
       dragOver: 'dash-ability-score-card--drag-over',
       draggingFrom: 'dash-ability-score-card--dragging-from',
-      invalid: 'dash-ability-score-card--invalid',
+      invalid: 'dash-ability-score-card--invalid border-destructive',
     },
     size: {
       sm: '',

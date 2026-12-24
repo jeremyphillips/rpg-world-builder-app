@@ -1,7 +1,10 @@
 import {
+  type ContentValidationIntent,
   type SpeciesBodyTrait,
   getCreatureTraitTemplate,
   normalizeSaveResolutionDraft,
+  saveContentTraitDraftSchema,
+  savingThrowResolutionDraftSchema,
 } from '@rpg/contracts'
 import { buildItemDefaultValues, type FormItem } from '@rpg/ui/form'
 
@@ -181,31 +184,55 @@ function omitBlankSaveControls(value: unknown): unknown {
 function saveTraitFromFormRow(
   row: TraitRowForm & { id: string },
   available: boolean | undefined,
+  validationIntent: ContentValidationIntent = 'publish',
 ): SpeciesBodyTrait {
   const resolution = omitBlankSaveControls(
     row.resolution
       ? normalizeSaveResolutionDraft(
           row.resolution,
           { namespace: 'creature-trait', definitionId: 'save' },
-          { completeGeometry: true, normalizeMethod: true, normalizeOutcomes: true },
+          {
+            completeGeometry: validationIntent !== 'draft',
+            normalizeMethod: true,
+            normalizeOutcomes: validationIntent !== 'draft',
+          },
         )
       : undefined,
   )
+  const trimmedName = row.name?.trim()
+  if (validationIntent === 'draft') {
+    const wireResolution =
+      resolution === undefined
+        ? undefined
+        : savingThrowResolutionDraftSchema.safeParse(resolution).data
+    const draftCandidate = {
+      kind: 'save' as const,
+      id: row.id,
+      ...(trimmedName ? { name: trimmedName } : {}),
+      ...(wireResolution ? { resolution: wireResolution } : {}),
+      details: row.details || undefined,
+      ...unavailableFlag(available),
+    }
+    return saveContentTraitDraftSchema.parse(draftCandidate) as unknown as SpeciesBodyTrait
+  }
   return {
     kind: 'save',
     id: row.id,
-    name: row.name!,
+    name: trimmedName!,
     ...(resolution === undefined ? {} : { resolution }),
     details: row.details || undefined,
     ...unavailableFlag(available),
   } as unknown as SpeciesBodyTrait
 }
 
-export function traitFromFormRow(row: TraitRowForm & { id: string }): SpeciesBodyTrait {
+export function traitFromFormRow(
+  row: TraitRowForm & { id: string },
+  validationIntent: ContentValidationIntent = 'publish',
+): SpeciesBodyTrait {
   const available = mapBodyRowAvailableFromForm(row.available)
   if (row.kind === 'grant') return grantTraitFromFormRow(row, available)
   if (row.kind === 'template') return templateTraitFromFormRow(row, available)
-  if (row.kind === 'save') return saveTraitFromFormRow(row, available)
+  if (row.kind === 'save') return saveTraitFromFormRow(row, available, validationIntent)
   return customTraitFromFormRow(row, available)
 }
 
@@ -229,8 +256,9 @@ export function traitRowNameForIdAssignment(row: TraitRowForm, index: number): s
 export function traitsFromFormValues(
   rows: TraitRowForm[],
   existing?: readonly SpeciesBodyTrait[],
+  validationIntent: ContentValidationIntent = 'publish',
 ): SpeciesBodyTrait[] {
-  return applyStableIdsForTraitRows(rows, traitRowNameForIdAssignment, existing).map(
-    traitFromFormRow,
+  return applyStableIdsForTraitRows(rows, traitRowNameForIdAssignment, existing).map((row) =>
+    traitFromFormRow(row, validationIntent),
   )
 }

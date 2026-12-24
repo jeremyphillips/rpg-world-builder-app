@@ -62,6 +62,7 @@ const memberCreateContext = quickNpcOrganizationMemberCreateContext(organization
 
 const quickFighter = {
   ...populatedBuilderCatalog.classes[0]!,
+  features: [],
   characterCreation: {
     proficiencies: {
       skills: {

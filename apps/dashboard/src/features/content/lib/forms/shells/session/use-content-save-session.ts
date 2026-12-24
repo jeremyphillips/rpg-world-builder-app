@@ -1,9 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useFormState, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import { useFormBodyUnsaved, useFormUiContext, useSchemaFormSubmit } from '@rpg/ui/form'
+import {
+  useFormState,
+  useWatch,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from 'react-hook-form'
+import {
+  getFormSessionBaseline,
+  isFormInstanceDiverged,
+  isFormSubtreeDiverged,
+  useFormBodyUnsaved,
+  useFormShellFooterRequestSubmit,
+  useFormUiContext,
+  useSchemaFormSubmit,
+  type SchemaFormRequestSubmit,
+} from '@rpg/ui/form'
 
 import { getErrorMessage } from '@rpg/contracts'
+import type { FormIssue } from '@rpg/ui/form'
 
+import { applyCanonicalFormIssuesToRhf } from '../../validation/ingest-content-form-validation.lib'
 import { draftPublishValidationSurface } from '../../validation/content-draft-publish-validation-surface.ref'
 
 import { useCampaignAccessForm } from '../../../campaign-access/campaign-access-form-state'
@@ -39,12 +56,26 @@ export interface UseContentSaveSessionOptions<TFieldValues extends FieldValues> 
 }
 
 function saveBodyViaSchemaForm<TFieldValues extends FieldValues>(
-  schemaFormSubmit: NonNullable<ReturnType<typeof useSchemaFormSubmit<TFieldValues>>>,
+  requestSubmit: SchemaFormRequestSubmit<TFieldValues>,
   onSubmit: UseContentSaveSessionOptions<TFieldValues>['onSubmit'],
+  markPublishAttempted: () => void,
 ): Promise<SaveResult> {
   return new Promise((resolve) => {
-    schemaFormSubmit.requestSubmit(
+    requestSubmit(
       async (values, submitForm) => {
+        const publishIssues = draftPublishValidationSurface.current?.(values as FieldValues) as
+          | readonly { message?: string }[]
+          | null
+          | undefined
+        if (publishIssues && publishIssues.length > 0) {
+          markPublishAttempted()
+          applyCanonicalFormIssuesToRhf(submitForm, publishIssues as FormIssue[])
+          resolve({
+            status: 'invalid',
+            message: publishIssues[0]?.message,
+          })
+          return
+        }
         try {
           await onSubmit(values, submitForm)
           resolve({ status: 'saved' })
@@ -75,7 +106,9 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
   const { isSubmitting } = useFormState({ control: form.control })
   const bodyDirty = useFormBodyUnsaved({ control: form.control })
   const schemaFormSubmit = useSchemaFormSubmit<TFieldValues>()
-  const { resetValidationPresentation } = useFormUiContext()
+  const footerRequestSubmit = useFormShellFooterRequestSubmit()
+  const requestSubmit = schemaFormSubmit?.requestSubmit ?? footerRequestSubmit ?? null
+  const { markPublishAttempted, resetValidationPresentation } = useFormUiContext()
   const inFlightRef = useRef(false)
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const onSavedRef = useRef(onSaved)
@@ -84,9 +117,21 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
     onSavedRef.current = onSaved
   })
 
+  const documentDiverged = isFormInstanceDiverged(form)
+  useWatch({ control: form.control, name: 'lair' as Path<TFieldValues> })
+  const sessionBaseline =
+    getFormSessionBaseline(form.control)?.baseline ?? form.formState.defaultValues
+  const lairExperienceDiverged =
+    mode === 'edit' &&
+    isFormSubtreeDiverged(sessionBaseline, form.getValues() as Record<string, unknown>, 'lair')
   const hasUnsavedEdits =
     mode === 'edit'
-      ? bodyDirty || campaignAccess.isDirty || saveWithoutDirty
+      ? bodyDirty ||
+        documentDiverged ||
+        lairExperienceDiverged ||
+        form.formState.isDirty ||
+        campaignAccess.isDirty ||
+        saveWithoutDirty
       : campaignAccess.isDirty
   const anyPending = pending || campaignAccess.isPending || isSubmitting
 
@@ -114,6 +159,18 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
       return
     }
 
+    const publishIssues = draftPublishValidationSurface.current?.(
+      form.getValues() as FieldValues,
+    ) as readonly { message?: string }[] | null | undefined
+    if (publishIssues && publishIssues.length > 0) {
+      markPublishAttempted()
+      applyCanonicalFormIssuesToRhf(form, publishIssues as FormIssue[])
+      setSaveNotice(
+        publishIssues[0]?.message ?? 'Review the validation issues before saving your changes.',
+      )
+      return
+    }
+
     const accessWasDirty = campaignAccess.isDirty
     const bodyWasDirty = bodyDirty
 
@@ -130,13 +187,17 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
         },
         body: {
           save: async () => {
-            if (!schemaFormSubmit) {
+            if (!requestSubmit) {
               return {
                 status: 'failed',
                 error: new Error('Form submit context is unavailable.'),
               } satisfies SaveResult
             }
-            return saveBodyViaSchemaForm(schemaFormSubmit, onSubmit)
+            return saveBodyViaSchemaForm(
+              requestSubmit as SchemaFormRequestSubmit<TFieldValues>,
+              onSubmit,
+              markPublishAttempted,
+            )
           },
         },
       })
@@ -164,6 +225,7 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
             : 'Campaign access was saved. The content changes are still unsaved.',
         )
       } else if (result.status === 'body_invalid') {
+        markPublishAttempted()
         setSaveNotice(result.message ?? 'Review the validation issues before saving your changes.')
       } else if (result.status === 'body_failed') {
         setSaveNotice(getErrorMessage(result.error, 'Could not save.'))
@@ -178,9 +240,10 @@ export function useContentSaveSession<TFieldValues extends FieldValues>({
     bodyDirty,
     campaignAccess,
     mode,
+    markPublishAttempted,
     onSubmit,
     resetValidationPresentation,
-    schemaFormSubmit,
+    requestSubmit,
   ])
 
   if (mode === 'create') {

@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react'
 
-import { useController } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
@@ -106,6 +106,7 @@ export function RollValueFieldRenderer({
 }: RollValueFieldRendererProps) {
   const projected = projectRollValueControl(config)
   const { presentationSize, controlSize } = useSchemaFieldSizing(config.controlSizeOverride)
+  const form = useFormContext()
   const { field } = useController({ name: fullName })
   const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
   const routed = useFieldIssue(fullName)
@@ -119,9 +120,22 @@ export function RollValueFieldRenderer({
     (patch: RollValueFieldPatchResult) => {
       const current =
         field.value && typeof field.value === 'object' ? (field.value as RollFormRecord) : undefined
-      field.onChange(applyPatchToRoll(patch, current))
+      const next = applyPatchToRoll(patch, current)
+      field.onChange(next)
+      if (patch.diceCount !== undefined) {
+        form.setValue(`${fullName}.dice.count`, patch.diceCount, {
+          shouldDirty: true,
+          shouldTouch: true,
+        })
+      }
+      if (patch.diceFaces !== undefined) {
+        form.setValue(`${fullName}.dice.faces`, patch.diceFaces, {
+          shouldDirty: true,
+          shouldTouch: true,
+        })
+      }
     },
-    [field],
+    [field, form, fullName],
   )
   const binding = rollValueRegistrationValue(config)
   const disclosure = config.optionalDisclosure

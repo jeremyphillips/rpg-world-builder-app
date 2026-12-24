@@ -171,7 +171,7 @@ describe('QuickNpcAuthoringForm', () => {
     const user = userEvent.setup()
     const { props } = renderForm({
       setup: quickNpcMemberSetupValues({
-        speciesId: populatedBuilderCatalog.species[0]!.id,
+        speciesId: 'srd-cc-5.2.1:dwarf',
         membershipTitle: 'omt_guildmaster',
         npcTemplateId: 'criminal',
         classId: quickFighter.id,

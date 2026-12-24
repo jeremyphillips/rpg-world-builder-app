@@ -492,17 +492,22 @@ function walkMissingResolverBindingDeclarations(
     }
 
     if (item.kind === 'columns') {
-      const missing = walkMissingResolverBindingDeclarations(
-        resolveColumnsCollapseSequence(item.columns, item.collapseOrder),
-        formValues,
-        namePrefix,
-      )
+      const children = resolveColumnsCollapseSequence(item.columns, item.collapseOrder)
+      const missingBinding = walkMissingFormItemBindingDeclaration(children, formValues, namePrefix)
+      if (missingBinding) return missingBinding
+      const missing = walkMissingResolverBindingDeclarations(children, formValues, namePrefix)
       if (missing) return missing
       continue
     }
 
-    const missing = walkMissingResolverBindingDeclarations(item.fields, formValues, namePrefix)
-    if (missing) return missing
+    if (item.kind === 'group' || item.kind === 'row') {
+      const children = formContainerChildItems(item)
+      const missingBinding = walkMissingFormItemBindingDeclaration(children, formValues, namePrefix)
+      if (missingBinding) return missingBinding
+      const missing = walkMissingResolverBindingDeclarations(children, formValues, namePrefix)
+      if (missing) return missing
+      continue
+    }
   }
   return undefined
 }

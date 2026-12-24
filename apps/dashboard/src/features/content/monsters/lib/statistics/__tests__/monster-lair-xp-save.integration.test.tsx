@@ -140,7 +140,7 @@ function MonsterEditShellHarness({
             onSubmit={onSubmit}
             header={() => (
               <>
-                {validationIntent === 'draft' ? (
+                {validationIntent === 'draft' || validationIntent === 'publish' ? (
                   <ContentDraftPublishValidationSurfaceBridge
                     def={monsterFormDef}
                     ctx={layoutCtx}
