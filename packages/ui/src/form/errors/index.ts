@@ -90,6 +90,7 @@ export {
 export {
   encodeFieldPathAsRevealKey,
   expandRevealKeysToLivePaths,
+  reconcileValidationSessionRevealKeysAfterArrayIdentityChange,
   normalizeFieldPathsAsRevealKeys,
   parseArrayCellRevealKey,
   resolveArrayCellRevealKeyToLivePath,

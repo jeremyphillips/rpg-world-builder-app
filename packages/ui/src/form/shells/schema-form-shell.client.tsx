@@ -25,6 +25,7 @@ import type { FileFieldPropsMap, FormItem } from '../field-config'
 import { RelationshipArrayControllerProvider } from '../context/relationship-array-controller.context'
 import { RelationshipArrayPickerHost } from './relationship-array-picker-host.client'
 import { FieldCommitSchedulerProvider } from '../session/field-commit-scheduler.context'
+import { useArrayFieldErrorRemapOnIdentityChange } from '../session/use-array-field-error-remap-on-identity-change.client'
 import { navigateInvalidSubmit } from '../config/navigate-invalid-submit.client'
 import {
   FormShellFooterPublisher,
@@ -228,6 +229,11 @@ function SchemaFormElement<TFieldValues extends FieldValues>({
 }
 
 /** Shared FormProvider + schema-driven form element wrapper for Form and TabbedForm. */
+function SchemaFormArrayFieldErrorRemap() {
+  useArrayFieldErrorRemapOnIdentityChange()
+  return null
+}
+
 function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
   form,
   initialBaseline,
@@ -318,6 +324,7 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
           onResetValidationPresentation={onResetValidationPresentation}
         >
           <FieldCommitSchedulerProvider>
+            <SchemaFormArrayFieldErrorRemap />
             <SchemaFormShellBaselineBridge
               form={form}
               initialBaseline={initialBaseline}

@@ -57,13 +57,12 @@ describe('field renderer characterization', () => {
     fireEvent.blur(screen.getByRole('textbox', { name: 'Name' }))
     fireEvent.blur(screen.getByRole('combobox', { name: 'Kind' }))
     fireEvent.blur(screen.getByRole('textbox', { name: 'Note' }))
-    await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(screen.queryByText('Name is required.')).not.toBeInTheDocument()
+    await screen.findByText('Name is required.')
     expect(screen.queryByText('Kind is required.')).not.toBeInTheDocument()
-    expect(screen.queryByText('Note is required.')).not.toBeInTheDocument()
+    await screen.findByText('Note is required.')
 
     await user.click(screen.getByRole('button', { name: 'Save' }))
-    expect(await screen.findByText('Name is required.')).toBeInTheDocument()
+    expect(screen.getByText('Name is required.')).toBeInTheDocument()
     expect(screen.getByText('Kind is required.')).toBeInTheDocument()
     expect(screen.getByText('Note is required.')).toBeInTheDocument()
     expect(onSubmit).not.toHaveBeenCalled()
@@ -198,7 +197,7 @@ describe('field renderer characterization', () => {
     expect(await screen.findByText('Portrait')).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Roll' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Distance' })).toBeInTheDocument()
-    expect(screen.getByText('Grid')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grid' })).toBeInTheDocument()
   })
 
   it('suppresses compact row field errors behind one row summary', async () => {

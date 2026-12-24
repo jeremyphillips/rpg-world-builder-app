@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { useWatch } from 'react-hook-form'
+import { useFormContext, useWatch } from 'react-hook-form'
 
 import { useFormUiContext } from '../context/form-ui.context'
 import { expandRevealKeysToLivePaths } from '../errors/validation-session-reveal-keys.lib'
@@ -19,15 +19,16 @@ function revealSetKey(revealedPaths: ReadonlySet<string>): string {
  * array row identity changes, not on unrelated scalar edits.
  */
 export function useFormValidationRevealProjection(): ReadonlySet<string> {
-  const { validationSessionRevealedPaths, fields } = useFormUiContext()
+  const { validationSessionRevealedPaths, fields, progressiveValidationEpoch } = useFormUiContext()
+  const form = useFormContext()
   const formValues = (useWatch() ?? {}) as Record<string, unknown>
 
   const structureStamp = computeFormFieldStructureStamp(fields)
   const arrayIdentityStamp = computeFormArrayIdentityStamp(fields, formValues)
-  const revealedKey = revealSetKey(validationSessionRevealedPaths)
+  const identityKey = `${revealSetKey(validationSessionRevealedPaths)}\0${structureStamp}\0${arrayIdentityStamp}\0${progressiveValidationEpoch}`
 
-  return React.useMemo(
-    () => expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, formValues),
-    [validationSessionRevealedPaths, fields, revealedKey, structureStamp, arrayIdentityStamp],
-  )
+  return React.useMemo(() => {
+    const liveValues = form.getValues() as Record<string, unknown>
+    return expandRevealKeysToLivePaths(validationSessionRevealedPaths, fields, liveValues)
+  }, [validationSessionRevealedPaths, fields, form, identityKey])
 }

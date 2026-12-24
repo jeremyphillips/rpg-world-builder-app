@@ -148,7 +148,9 @@ describe('group optionalDisclosure', () => {
     await user.click(addButton)
     expect(screen.getByRole('group', { name: /Movement/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Remove' })).toHaveClass('ui-button--xs')
-    const movementLabel = screen.getByText('Movement').closest('.ui-field-label')
+    const movementLabel = screen
+      .getByRole('group', { name: /Movement/ })
+      .querySelector('.ui-field-label')
     expect(movementLabel).toHaveClass('ui-field-label', 'ui-field-label--copy')
     expect(movementLabel).toHaveAttribute('data-field-presentation-size', 'md')
     expect(movementLabel?.className).not.toMatch(/ui-field-legend/)

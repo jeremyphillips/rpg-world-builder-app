@@ -38,7 +38,7 @@ function numberStepperRootForInput(input: HTMLElement): HTMLElement {
   let node: HTMLElement | null = input.parentElement
   while (node) {
     const hasStepperWidth = [...node.classList].some((token) => token.startsWith('w-[calc'))
-    if (hasStepperWidth && node.classList.contains('flex-none')) return node
+    if (hasStepperWidth && node.classList.contains('ui-number-stepper')) return node
     node = node.parentElement
   }
   throw new Error('NumberStepper root not found')
@@ -77,7 +77,7 @@ function expectIntrinsicRoot(
   size: NumberStepperSize,
   digits: 1 | 2 | 3 | 4 | 5,
 ) {
-  expect(root).toHaveClass('flex-none', 'self-start')
+  expect(root).toHaveClass('ui-number-stepper')
   expect(root.className).toContain(numberStepperRootWidthClass(size, digits))
   const intrinsic = expectedRootWidthPx(size, digits)
   mockRootLayout(root, intrinsic)

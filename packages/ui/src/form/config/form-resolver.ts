@@ -8,6 +8,7 @@ import type {
 import type { ZodType } from 'zod'
 
 import type { FormItem } from '../field-config'
+import type { FormSchemaEvaluationResult } from '../lifecycle/form-evaluation.types'
 import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import { projectIssuesToFieldErrors } from '../lifecycle/project-issues-to-field-errors.lib'
 
@@ -28,8 +29,11 @@ const SILENT_RESOLVER_OPTIONS: ResolverOptions<FieldValues> = {
 export function makeResolver<TFieldValues extends FieldValues>(
   schema: ZodType,
   items: FormItem[],
+  evaluate: (input: unknown) => FormSchemaEvaluationResult<unknown> = createMemoizedFormEvaluator(
+    schema,
+    items,
+  ),
 ): Resolver<TFieldValues> {
-  const evaluate = createMemoizedFormEvaluator(schema, items)
   return async (values, _context, _options) => {
     const result = evaluate(values)
 
