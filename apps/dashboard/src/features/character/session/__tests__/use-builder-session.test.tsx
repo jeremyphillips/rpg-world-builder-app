@@ -160,6 +160,110 @@ describe('useBuilderSession', () => {
     })
   })
 
+  it('leaves the builder store draft when unmount cancels submit_success after persist resolves (R19)', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const clearDraftSpy = vi.spyOn(store.getState(), 'clearDraft')
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    let resolveSubmit: (() => void) | undefined
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveSubmit = resolve
+        }),
+    )
+
+    const { result, unmount } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          onSubmit,
+          onSubmitError: () => {},
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    result.current.actions.applyFieldPatch({ identity: { name: 'Persisted hero' } })
+    result.current.actions.requestSubmit()
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('submitting')
+    })
+
+    resolveSubmit?.()
+    unmount()
+
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledTimes(1)
+    })
+    expect(clearDraftSpy).not.toHaveBeenCalled()
+    expect(store.getState().draft.identity.name).toBe('Persisted hero')
+  })
+
+  it('retains draft in submit_failed when onSubmit throws so a resubmit can persist again (R19)', async () => {
+    const userId = 'u1'
+    const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })
+    const catalogIndex = indexCharacterBuildCatalog(populatedBuilderCatalog)
+    const scope = resolveCharacterBuilderDraftScope(context, userId)
+    expect(scope).not.toBeNull()
+
+    const storageKey = resolveCharacterBuilderDraftKey(scope!, { surface: 'dashboard' })
+    const store = getCharacterBuilderStore(storageKey, scope!)
+    const clearDraftSpy = vi.spyOn(store.getState(), 'clearDraft')
+
+    const queryClient = makeTestQueryClient()
+    queryClient.setQueryData(sessionQueryKey, makeAuthMe(makeSessionUser({ id: userId })))
+
+    const onSubmitError = vi.fn()
+    const onSubmit = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('handoff failed after persist'))
+      .mockResolvedValueOnce(undefined)
+
+    const { result } = renderHook(
+      () =>
+        useBuilderSession({
+          context,
+          catalogIndex,
+          onSubmit,
+          onSubmitError,
+        }),
+      { wrapper: createStrictSessionWrapper(queryClient) },
+    )
+
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+
+    result.current.actions.requestSubmit()
+    await waitFor(() => {
+      expect(result.current.phase).toBe('submit_failed')
+    })
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(onSubmitError).toHaveBeenCalledTimes(1)
+    expect(clearDraftSpy).not.toHaveBeenCalled()
+
+    result.current.actions.requestSubmit()
+    await waitFor(() => {
+      expect(result.current.phase).toBe('editing')
+    })
+    expect(onSubmit).toHaveBeenCalledTimes(2)
+  })
+
   it('commits choice selections to the character builder store', async () => {
     const userId = 'u1'
     const context = createCampaignPcBuilderContextFixture({ catalog: populatedBuilderCatalog })

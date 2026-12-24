@@ -73,4 +73,25 @@ describe('SignupForm', () => {
     await waitFor(() => expect(login).toHaveBeenCalledOnce())
     await waitFor(() => expect(onSuccess).toHaveBeenCalledOnce())
   })
+
+  it('does not complete signup when register succeeds but login fails (R16)', async () => {
+    register.mockResolvedValueOnce({ user: { id: 'user-1' } })
+    login.mockRejectedValueOnce(new Error('login failed'))
+    const onSuccess = vi.fn()
+    render(<SignupForm onSuccess={onSuccess} />)
+
+    await fillSignupFields('Game Master', 'dm@example.com', 'supersecret')
+    await userEvent.click(screen.getByRole('button', { name: /create account/i }))
+
+    await waitFor(() => {
+      expect(register).toHaveBeenCalledOnce()
+      expect(login).toHaveBeenCalledOnce()
+    })
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Unable to create your account\. Please try again\./i),
+      ).toBeInTheDocument()
+    })
+    expect(onSuccess).not.toHaveBeenCalled()
+  })
 })
