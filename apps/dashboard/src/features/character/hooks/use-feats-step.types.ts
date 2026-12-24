@@ -17,3 +17,8 @@ export type FeatPickerIntent =
   | { mode: 'add'; occurrenceKey: string }
   | { mode: 'change'; occurrenceKey: string }
   | { mode: 'details'; occurrenceKey: string; featId: string }
+
+export type FeatInlineEditorContinueActions = {
+  tryApply: () => boolean
+  focusInvalid?: () => void
+}

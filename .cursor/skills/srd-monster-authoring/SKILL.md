@@ -66,7 +66,7 @@ Use this for every mode. Do not keep a second scorer or a private damage formula
 | Senses, movement, defenses, languages | `creature.ts` and the vocab module. No separate rulebook. |
 | Armor proficiency | Not stored and not an AC input. Dashboard row status treats owned armor or a shield as proficient. No non-proficiency AC penalty. |
 
-Rendered sections come from [`monster-display.ts`](../../../apps/dashboard/src/features/content/monsters/lib/monster-display.ts) and `runtime/monster/` formatters. Do not add a snapshot harness.
+Rendered sections come from [`monster-display.ts`](../../../apps/dashboard/src/features/content/monsters/lib/read-model/monster-display.ts) and `runtime/monster/` formatters. Do not add a snapshot harness.
 
 ---
 
@@ -95,7 +95,7 @@ Run this before attack wiring. It is separate from the attack order.
 2. When a catalog row exists (`equipmentId` under `srd-cc-5.2.1`), add a plain `equipment` instance (`entryId`, `quantity`). No weapon action is required. Example: Lich **Component Pouch** → `srd-cc-5.2.1:component-pouch`; Mage **Wand** → `srd-cc-5.2.1:wand`.
 3. Worn armor and shields that affect AC use the same instances; tie attacks only when the SRD weapon line demands it.
 4. If the PDF lists gear with no catalog id, record a gap or custom description. Do not skip the inventory row in the report when the PDF printed the item.
-5. Rendered **Gear** comes from `monster.equipment` in [`monster-display.ts`](../../../apps/dashboard/src/features/content/monsters/lib/monster-display.ts). An empty array omits the section. That is a fidelity Fail when the PDF listed gear.
+5. Rendered **Gear** comes from `monster.equipment` in [`monster-display.ts`](../../../apps/dashboard/src/features/content/monsters/lib/read-model/monster-display.ts). An empty array omits the section. That is a fidelity Fail when the PDF listed gear.
 
 ### Equipment and attack order
 

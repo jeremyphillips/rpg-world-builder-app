@@ -686,7 +686,7 @@ override replaces the template class list. Title skill and tool preferences are 
 and do not add slots. See
 [`organization/membership-titles.ts`](../src/rpg/content/organization/membership-titles.ts)
 and `resolveOrganizationNpcClassRecommendationIds` in
-[`organization-member-class-recommendations.ts`](../src/rpg/runtime/character/organization-member-class-recommendations.ts).
+[`organization-member-class-recommendations.ts`](../src/rpg/runtime/character/organization-membership/organization-member-class-recommendations.ts).
 
 ### Catalog content-type terms (`CONTENT_TYPE_TERMS`)
 
@@ -697,7 +697,7 @@ by `ContentTypeKey`. Each entry is a `VocabularyTerm` with `label`,
 qualifier (e.g. `SPECIES_CONTENT_TYPE_TERM`) — not generic `SPECIES_TERM`, which
 would collide with field taxonomy. Exact singular labels, collection labels, and
 sentence forms are ratcheted by
-[`content-type-copy-drift.test.ts`](../src/rpg/content/lib/content-type-copy-drift.test.ts);
+[`content-type-copy-drift.test.ts`](../src/rpg/content/lib/__tests__/content-type-copy-drift.test.ts);
 policy is in
 [content-types.md](../../../docs/content-types.md#catalog-content-type-terms-content_type_terms).
 

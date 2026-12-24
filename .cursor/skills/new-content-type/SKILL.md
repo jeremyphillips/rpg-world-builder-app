@@ -13,9 +13,9 @@ End-to-end wiring for **top-level** catalog content types (`ContentTypeKey`).
 **Inspect current project sources** — manifest, registries, and drift tests are
 truth.
 
-Full checklist and file matrix → [reference.md](./reference.md). Policy depth
-(delete, draft/publish, duplication, traits, vocab) →
-[`docs/content-types.md`](../../../docs/content-types.md).
+Start with `pnpm content-types:audit <key>`. Then read admission and domain
+chapters in [`docs/content-types.md`](../../../docs/content-types.md). Checklist
+detail → [reference.md](./reference.md).
 
 ---
 
@@ -52,8 +52,8 @@ Full checklist and file matrix → [reference.md](./reference.md). Policy depth
    - Before `*-overview-columns.tsx`: run [Overview table UX](#overview-table-ux) if the user did not specify columns or filters.
    - Optional `ContentFormDef.preview` (identity / sections / player detail). Class is the reference; omit the block to keep NarrowPage. Drift: `buildSections` keys must equal `buildTabs` ids.
 7. **Manifest flags** — set implemented dashboard capabilities (`formDefinitionPath`, `visibleInSidebar`, `routeSection`) and `catalog.bundledContent`; add `catalog.packageName` only for bundled content.
-8. **Form test registry** — side-effect import in [`content-form-test-registry.ts`](../../../apps/dashboard/src/features/content/lib/forms/content-form-test-registry.ts) (tests only — keep route-local production imports).
-9. **Gates** — run [drift tests](#required-gates) for every touched layer.
+8. **Form test registry** — side-effect import in [`content-form-test-registry.ts`](../../../apps/dashboard/src/features/content/lib/forms/validation/content-form-test-registry.ts) (tests only — keep route-local production imports).
+9. **Gates** — run [drift tests](#required-verification) for every touched layer.
 
 Pick a [reference template](./reference.md#reference-implementations) closest to the new type's complexity.
 
@@ -67,8 +67,8 @@ mode: audit
 constraints: report-only unless user asks to fix
 ```
 
-1. Read manifest entry in `CONTENT_TYPE_INTEGRATION_MANIFEST`.
-2. Compare contracts keys/terms/capabilities, catalog package, API registry, dashboard folder/routes/form/sidebar.
+1. Run `pnpm content-types:audit <key>`.
+2. Read the manifest entry and admission rules in `docs/content-types.md`.
 3. **Bundled types:** audit [System overlay slice](#system-overlay-slice-bundled-only) (participant policy, `PATCH_READ_CONFIGS`, form drift, usage/delete seed merge).
 4. **Report missing integration points** before generating changes.
 5. Run drift tests if the user asks to verify.
@@ -282,10 +282,10 @@ Pre-commit and pre-push hooks run only at user-requested checkpoints — see
 - Add global named catalog inventories (`catalog.ts`-style) — feature `fixtures.ts` owns named `pickX` selections
 - Use `tryPickX` or catalog fallback inside `makeX` factories
 - Add entity literals in `scenarios/` — compose multi-entity graphs with `makeX` / `pickX` instead; do not store single-entity inventories in `scenarios/`
-- Use `imageKey`, `getContentImageUrl`, or hand-built entity card props — use `getContentDisplayImage` and `build*EntityCardModel` ([content-entity-card.md](../../../apps/dashboard/docs/content-entity-card.md))
+- Use `imageKey`, `getContentImageUrl`, or hand-built entity card props — use `getContentDisplayImage` and `build*EntityCardModel` ([entity-surfaces.md](../../../apps/dashboard/docs/entity-surfaces.md), [card-guide.md](../../../apps/dashboard/docs/card-guide.md))
 - Override spacing, typography, or borders on `EntityAnatomyHost`, `ContentEntityCard`, or `DisclosureEntityCard` — change shared surfaces / `*.variants.ts` instead
 - Hardcode catalog collection nouns — use `getContentTypeTerm` / `content-type-labels.ts`
-- Hand-roll middle-dot metadata — use `joinInlineMetadata` / `InlineMetadata`
+- Hand-roll middle-dot metadata — ESLint requires `joinInlineMetadata` / `InlineMetadata`
 - Put route screens in the feature sub-area `index.ts` barrel — hooks only; routes via `app/lazy-routes.ts`
 - Use raw Lucide glyphs for catalog identity in sidebar or form tabs — `contentIdentityIcon` only
 - Wire `media` as a form-tab `FormItem` — managed media lives on `ContentFormHeader` only
@@ -306,5 +306,5 @@ Pre-commit and pre-push hooks run only at user-requested checkpoints — see
 | Content duplication                  | [`apps/api/docs/content-duplication.md`](../../../apps/api/docs/content-duplication.md)               |
 | Dashboard test factories             | [`apps/dashboard/docs/testing.md`](../../../apps/dashboard/docs/testing.md#content-test-factories)   |
 | Managed media (dashboard)            | [`apps/dashboard/docs/content-managed-media.md`](../../../apps/dashboard/docs/content-managed-media.md) |
-| Entity card ownership                | [`apps/dashboard/docs/content-entity-card.md`](../../../apps/dashboard/docs/content-entity-card.md) |
+| Entity card ownership                | [`apps/dashboard/docs/entity-surfaces.md`](../../../apps/dashboard/docs/entity-surfaces.md) · [`apps/dashboard/docs/card-guide.md`](../../../apps/dashboard/docs/card-guide.md) |
 | Content media (cross-app)            | [`docs/content-media.md`](../../../docs/content-media.md)                                           |

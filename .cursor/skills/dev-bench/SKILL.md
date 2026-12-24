@@ -70,7 +70,7 @@ Updates beat duplicates — always search before create.
 | `createdBy` | `agent`   |
 | epic        | optional  |
 
-Full enum guidance → [`docs/dev-bench-agent-reference.md`](../../docs/dev-bench-agent-reference.md).
+Full enum guidance → [`docs/dev-bench-agent-reference.md`](../../../docs/dev-bench-agent-reference.md).
 
 ---
 
@@ -266,8 +266,8 @@ Bench UI columns: `up_next`, `in_progress`, `blocked`, `done`. `backlog` and `wo
 
 | Topic                                | Doc                                                                                        |
 | ------------------------------------ | ------------------------------------------------------------------------------------------ |
-| Field enums, codeRefs, AC, UI vs CLI | [`docs/dev-bench-agent-reference.md`](../../docs/dev-bench-agent-reference.md)             |
+| Field enums, codeRefs, AC, UI vs CLI | [`docs/dev-bench-agent-reference.md`](../../../docs/dev-bench-agent-reference.md)             |
 | Commands, filters, errors, output    | [`tools/bench/README.md`](../../../tools/bench/README.md)                                  |
-| Run API / env                        | [`docs/running.md`](../../docs/running.md)                                                 |
+| Run API / env                        | [`docs/running.md`](../../../docs/running.md)                                                 |
 | Product scope                        | [`.cursor/plans/dev-bench/00-product-scope.md`](../../plans/dev-bench/00-product-scope.md) |
 | Zod schemas                          | `@rpg/contracts/dev-bench`                                                                 |

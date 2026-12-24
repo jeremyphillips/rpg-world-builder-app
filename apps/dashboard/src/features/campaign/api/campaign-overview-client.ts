@@ -6,7 +6,7 @@ import type {
   CampaignPartyPcListItem,
 } from '@rpg/contracts'
 
-import { postJson, request } from '@/lib/api-client'
+import { deleteJson, postJson, request } from '@/lib/api-client'
 
 const LIST_MEMBERS_ERROR = 'Could not load campaign members.'
 const LIST_PARTY_ERROR = 'Could not load campaign party.'
@@ -85,9 +85,8 @@ export async function removeIncompleteCampaignMember(
   campaignId: string,
   membershipId: string,
 ): Promise<void> {
-  await request<void>(
+  await deleteJson<void>(
     `/api/campaigns/${encodeURIComponent(campaignId)}/members/${encodeURIComponent(membershipId)}`,
-    { method: 'DELETE' },
     REMOVE_MEMBER_ERROR,
   )
 }

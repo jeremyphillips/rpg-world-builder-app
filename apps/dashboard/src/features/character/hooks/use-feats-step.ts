@@ -16,9 +16,14 @@ import {
   type FeatPickConfiguration,
 } from '@rpg/contracts'
 
-import type { BuilderSessionGraphResult } from '../session/apply-builder-session-edit.lib'
-import type { FeatInlineEditorContinueActions } from '../components/builder/steps/feats/feat-inline-editor-continue.types'
-import type { FeatPickerIntent, UseFeatsStepProps } from './use-feats-step.types'
+import type { BuilderStepSessionMutations } from '../session/builder-step-session-mutations.types'
+import type {
+  FeatInlineEditorContinueActions,
+  FeatPickerIntent,
+  UseFeatsStepProps,
+} from './use-feats-step.types'
+
+type BuilderSessionGraphResult = ReturnType<BuilderStepSessionMutations['applyGraphChange']>
 
 export type FeatInlineEditorContinueResult = 'none' | 'applied' | 'invalid' | 'blocked'
 

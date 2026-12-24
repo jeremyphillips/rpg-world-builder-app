@@ -62,6 +62,13 @@ export function FeatsStepView({
     onFeatsOccurrenceFocusConsumed?.()
   }, [featsOccurrenceKey, onFeatsOccurrenceFocusConsumed])
 
+  const pickerSelectedIds = useMemo(() => {
+    if (!activeChoiceSet) return []
+    return (draft.choiceSelections[activeChoiceSet.id] ?? [])
+      .map((featId) => resolveFeatContentId(featId, catalogIndex) ?? featId)
+      .filter((featId): featId is string => Boolean(featId))
+  }, [activeChoiceSet, catalogIndex, draft.choiceSelections])
+
   if (isBuilderStepReadinessMessageOnly(readiness)) {
     return (
       <BuilderStepFrame stepId="feats" validationIssues={validationIssues}>
@@ -73,13 +80,6 @@ export function FeatsStepView({
   const activeRow = model.groups
     .flatMap((group) => group.rows)
     .find((row) => row.occurrenceKey === pickerIntent?.occurrenceKey)
-
-  const pickerSelectedIds = useMemo(() => {
-    if (!activeChoiceSet) return []
-    return (draft.choiceSelections[activeChoiceSet.id] ?? [])
-      .map((featId) => resolveFeatContentId(featId, catalogIndex) ?? featId)
-      .filter((featId): featId is string => Boolean(featId))
-  }, [activeChoiceSet, catalogIndex, draft.choiceSelections])
 
   return (
     <BuilderStepFrame stepId="feats" validationIssues={validationIssues}>

@@ -1,4 +1,5 @@
 import { buildingArchetypeAppQuarantine } from '@rpg/config/eslint/building-archetype-quarantine'
+import { clientSafetyGuards } from '@rpg/config/eslint/client-safety-guards'
 import { inlineMetadataSeparatorRestrictions } from '@rpg/config/eslint/inline-metadata-separator-restrictions'
 import react from '@rpg/config/eslint/react'
 import storybook from 'eslint-plugin-storybook'
@@ -1692,4 +1693,5 @@ export default [
   ...dashboardMonsterAcquisitionImportGuards,
   dashboardDomainAcquisitionPresentationImportGuard,
   dashboardDomainLibSubsystemImportGuard,
+  ...clientSafetyGuards,
 ]

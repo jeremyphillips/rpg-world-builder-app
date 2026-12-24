@@ -730,8 +730,8 @@ surfaces above rather than composing those internals directly.
 
 ## Architectural enforcement
 
-Guards and tests encode ownership — they are not the contract themselves, but they
-prevent regression:
+Guards and tests encode ownership. They prevent regression; the closed consumer
+API above remains the contract. Full inventory:
 
 | Guard / test                               | Enforces                                                                                             |
 | ------------------------------------------ | ---------------------------------------------------------------------------------------------------- |

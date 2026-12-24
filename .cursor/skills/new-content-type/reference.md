@@ -7,8 +7,9 @@ template types. Policy prose stays in [`docs/content-types.md`](../../../docs/co
 
 ## Full checklist
 
-Use on **create**; use as an audit rubric on **audit**. Step detail, Zod
-patterns, and vocab rules → [`docs/content-types.md`](../../../docs/content-types.md).
+Use on **create**; use as an audit rubric on **audit**. Start with
+`pnpm content-types:audit <key>`. Step detail, Zod patterns, and vocab rules →
+[`docs/content-types.md`](../../../docs/content-types.md).
 
 | Step | Layer     | Deliverable                                                                                                                                               |
 | ---- | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,6 +77,8 @@ is middle columns + optional `createEqualsFilter` rows.
 **Agent rule:** if the user did not specify middle columns or filters, prompt
 with recommendations before creating `*-overview-columns.tsx`. Do not invent
 silently.
+
+## Reference implementations
 
 ### Patterns by reference type
 

@@ -12,7 +12,8 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --config vitest.config.ts"
+    "test": "vitest run --config vitest.config.ts",
+    "content-audit": "node --import tsx/esm src/audit-cli.ts"
   },
   "dependencies": {
     "@rpg/contracts": "workspace:*"
@@ -22,6 +23,7 @@
     "@types/node": "^25.9.2",
     "eslint": "^10.4.1",
     "typescript": "^6.0.3",
+    "tsx": "^4.22.4",
     "vitest": "^4.1.8"
   }
 }

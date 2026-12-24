@@ -1,10 +1,12 @@
 import { buildingArchetypeAppQuarantine } from '@rpg/config/eslint/building-archetype-quarantine'
+import { clientSafetyGuards } from '@rpg/config/eslint/client-safety-guards'
 import react from '@rpg/config/eslint/react'
 import next from '@next/eslint-plugin-next'
 
 export default [
   ...react,
   buildingArchetypeAppQuarantine,
+  ...clientSafetyGuards,
   {
     files: ['src/**/*.{ts,tsx}'],
     plugins: { '@next/next': next },
