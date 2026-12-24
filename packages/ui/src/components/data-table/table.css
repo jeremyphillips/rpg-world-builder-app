@@ -20,7 +20,7 @@
   .ui-table__header :where(tr) {
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border);
+    border-bottom-color: var(--ui-border-color);
   }
 
   .ui-table__body :where(tr:last-child) {
@@ -30,13 +30,13 @@
   .ui-table__row {
     border-bottom-width: 1px;
     border-bottom-style: solid;
-    border-bottom-color: var(--border);
+    border-bottom-color: var(--ui-border-color);
   }
 
   .ui-table__footer {
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: var(--border);
+    border-top-color: var(--ui-border-color);
     background-color: var(--surface-strong);
     font-weight: 500;
   }

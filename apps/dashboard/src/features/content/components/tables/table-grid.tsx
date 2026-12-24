@@ -1,12 +1,4 @@
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-  tableHeaderRowVariants,
-} from '@rpg/ui'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@rpg/ui'
 
 import {
   isTableGridDataRow,
@@ -16,13 +8,8 @@ import {
 import { ProgressionTierSeparatorTableRow } from './progression-tier-separator'
 import {
   tableGridEmptyBodyCellClasses,
-  tableGridHeaderCellClasses,
-  tableGridRowHeaderCellClasses,
-  tableGridRowHeaderHeaderClasses,
   tableGridEmbeddedTableClasses,
-  tableGridReadOnlyFrameClasses,
   tableGridTableClasses,
-  tableGridValueCellClasses,
 } from './table-grid.variants'
 
 const MISSING_VALUE = '—'
@@ -59,9 +46,9 @@ export function TableGrid({
     <>
       {heading ? <caption className="sr-only">{heading}</caption> : null}
       <TableHeader>
-        <TableRow className={tableHeaderRowVariants}>
+        <TableRow className="ui-data-table__header-row">
           {showRowHeader ? (
-            <TableHead scope="col" paint="none" className={tableGridRowHeaderHeaderClasses}>
+            <TableHead scope="col" paint="none" className="ui-table-compact__sticky-head">
               {rowHeaderLabel}
             </TableHead>
           ) : null}
@@ -70,7 +57,7 @@ export function TableGrid({
               key={column.key}
               scope="col"
               paint="none"
-              className={tableGridHeaderCellClasses}
+              className="ui-table-compact__head-band"
             >
               {column.label ?? column.key}
             </TableHead>
@@ -102,12 +89,12 @@ export function TableGrid({
             return (
               <TableRow key={row.rowHeader ?? `row-${index}`}>
                 {showRowHeader ? (
-                  <TableHead scope="row" paint="none" className={tableGridRowHeaderCellClasses}>
+                  <TableHead scope="row" paint="none" className="ui-table-compact__sticky-cell">
                     {row.rowHeader ?? MISSING_VALUE}
                   </TableHead>
                 ) : null}
                 {presentation.columns.map((column) => (
-                  <TableCell key={column.key} paint="none" className={tableGridValueCellClasses}>
+                  <TableCell key={column.key} paint="none" className="ui-table-compact__cell">
                     {row.cells[column.key] ?? MISSING_VALUE}
                   </TableCell>
                 ))}
@@ -124,7 +111,7 @@ export function TableGrid({
   }
 
   return (
-    <Table wrapClassName={tableGridReadOnlyFrameClasses} className={tableGridTableClasses}>
+    <Table wrapClassName="ui-table-compact__frame" className={tableGridTableClasses}>
       {tableBody}
     </Table>
   )

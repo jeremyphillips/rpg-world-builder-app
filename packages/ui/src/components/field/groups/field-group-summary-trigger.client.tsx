@@ -6,10 +6,7 @@ import type { FieldSize } from '../anatomy/field.client'
 import { fieldPresentationSizeProps } from '../anatomy/field-presentation.lib'
 import type { FieldGroupSummary, FieldGroupSummaryStatusTone } from './field-group-disclosure.types'
 import type { StatusDotVariantProps } from '../../status/status-dot.variants'
-import {
-  fieldGroupSummaryPrimaryVariants,
-  fieldGroupSummaryStatusLineVariants,
-} from './field-group-summary-disclosure.variants'
+import { fieldGroupSummaryStatusLineClasses } from './field-group-summary-disclosure.variants'
 import {
   fieldGroupSummaryStatusLabelVariants,
   fieldGroupSummaryStatusSecondaryClasses,
@@ -21,7 +18,6 @@ import {
   fieldGroupSummaryTriggerSecondaryClasses,
   fieldGroupSummaryTriggerShellClasses,
   fieldGroupSummaryTriggerSizeVariants,
-  fieldGroupSummaryTriggerTypographyClasses,
 } from './field-group-summary-trigger.variants'
 import { InlineMetadata } from '../../typography/inline-metadata'
 import { InlineInactiveStatus } from '../../status/inline-inactive-status.client'
@@ -77,7 +73,7 @@ function resolveSummaryStatusDotTone(
 }
 
 const fieldGroupSummaryStatusLabelItemClasses = (tone: FieldGroupSummaryStatusTone) =>
-  cn(fieldGroupSummaryStatusLabelVariants({ tone }), fieldGroupSummaryTriggerTypographyClasses)
+  cn(fieldGroupSummaryStatusLabelVariants({ tone }), 'ui-field-summary')
 
 function FieldGroupSummaryStatusRow({
   summary,
@@ -97,7 +93,7 @@ function FieldGroupSummaryStatusRow({
       role="supporting"
       density={density}
       wrap={false}
-      className={cn(fieldGroupSummaryStatusLineVariants(), 'min-w-0 flex-1 truncate')}
+      className={cn(fieldGroupSummaryStatusLineClasses, 'min-w-0 flex-1 truncate')}
     >
       {status.indicator === 'dot' ? (
         <InlineMetadata.Item className={fieldGroupSummaryStatusLabelItemClasses(tone)}>
@@ -116,11 +112,7 @@ function FieldGroupSummaryStatusRow({
       ) : null}
       {summary.detail ? (
         <InlineMetadata.Item truncate>
-          <Text
-            as="span"
-            variant="muted"
-            className={cn(fieldGroupSummaryTriggerTypographyClasses, 'truncate')}
-          >
+          <Text as="span" variant="muted" className={cn('ui-field-summary', 'truncate')}>
             {summary.detail}
           </Text>
         </InlineMetadata.Item>
@@ -174,12 +166,12 @@ export function FieldGroupSummaryTrigger({
         {usesStatusRow ? (
           <FieldGroupSummaryStatusRow summary={summary} size={size} />
         ) : (
-          <Text as="span" className={fieldGroupSummaryPrimaryVariants()}>
+          <Text as="span" className="ui-field-summary">
             {summary.primary}
           </Text>
         )}
         {showDirtySuffix ? (
-          <Text as="span" variant="muted" className={fieldGroupSummaryTriggerTypographyClasses}>
+          <Text as="span" variant="muted" className={'ui-field-summary'}>
             {unsavedSuffix}
           </Text>
         ) : null}
@@ -191,7 +183,7 @@ export function FieldGroupSummaryTrigger({
               fieldGroupSummaryTriggerSecondaryClasses,
               usesStatusRow
                 ? fieldGroupSummaryStatusSecondaryClasses
-                : cn('mt-1', fieldGroupSummaryTriggerTypographyClasses),
+                : cn('mt-1', 'ui-field-summary'),
             )}
           >
             {summary.secondary}

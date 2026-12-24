@@ -1,5 +1,5 @@
 import type { OverlayChangeSetIdentityContext } from '@rpg/contracts'
-import { projectContentRowDisplayTitle, resolvedDisplayName } from '@rpg/contracts'
+import { projectContentRowDisplayTitle, resolveAuthoredDisplayName } from '@rpg/contracts'
 
 import { resolveMasterDetailRowTitle } from '../master-detail/metadata/master-detail-row-title'
 import type { MasterDetailItemNounTerm } from '../master-detail/master-detail-item-noun'
@@ -168,7 +168,7 @@ function resolveBuiltinRowTitle(input: {
     const title = genericAuthoredRowTitle(input.row)
     if (title) {
       return projectContentRowDisplayTitle({
-        identity: resolvedDisplayName({ source: 'authored', name: title }),
+        identity: resolveAuthoredDisplayName(title),
         itemNoun: input.itemNoun.label,
       })
     }

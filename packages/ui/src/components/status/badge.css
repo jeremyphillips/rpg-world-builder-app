@@ -28,17 +28,12 @@
     --icon-size: var(--icon-glyph-md);
   }
 
-  .ui-badge--outline-neutral,
-  .ui-badge--soft-neutral,
-  .ui-badge--strong-neutral {
+  .ui-badge--outline-neutral {
     --ui-border-color: color-mix(
       in oklch,
       var(--foreground) var(--mix-border-default),
       var(--surface-current)
     );
-  }
-
-  .ui-badge--outline-neutral {
     --ui-pill-bg: transparent;
     --ui-pill-fg: var(--semantic-neutral-outline-foreground);
     --ui-pill-border: var(--ui-border-color);
@@ -69,6 +64,11 @@
   }
 
   .ui-badge--soft-neutral {
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
     --ui-pill-bg: var(--semantic-neutral-soft-bg);
     --ui-pill-fg: var(--semantic-neutral-soft-foreground);
     --ui-pill-border: var(--ui-border-color);
@@ -99,6 +99,11 @@
   }
 
   .ui-badge--strong-neutral {
+    --ui-border-color: color-mix(
+      in oklch,
+      var(--foreground) var(--mix-border-default),
+      var(--surface-current)
+    );
     --ui-pill-bg: var(--semantic-neutral-strong-bg);
     --ui-pill-fg: var(--semantic-neutral-strong-foreground);
     --ui-pill-border: var(--ui-border-color);

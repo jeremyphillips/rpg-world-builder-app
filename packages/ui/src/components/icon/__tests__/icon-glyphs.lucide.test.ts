@@ -13,8 +13,8 @@ import { LUCIDE_ICON_GLYPHS } from '../icon-glyphs.lucide'
 
 describe('LUCIDE_ICON_GLYPHS', () => {
   it('registers one component per canonical name', () => {
-    expect(Object.keys(LUCIDE_ICON_GLYPHS)).toHaveLength(113)
-    expect(new Set(Object.values(LUCIDE_ICON_GLYPHS)).size).toBe(113)
+    expect(Object.keys(LUCIDE_ICON_GLYPHS)).toHaveLength(114)
+    expect(new Set(Object.values(LUCIDE_ICON_GLYPHS)).size).toBe(114)
   })
 
   it('uses the current Lucide export, including renamed version suffixes', () => {

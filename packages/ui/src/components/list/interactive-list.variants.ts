@@ -15,12 +15,9 @@ import {
   selectableRowListPointerHoverClasses,
 } from './interactive-row.variants'
 
-/** List surface. Adjacent-sibling borders live on `.ui-interactive-list`. */
-export const interactiveListSurfaceClasses = 'ui-interactive-list'
-
 /** Row-list shell — wrap row adapters only (not labels/separators). */
 export function interactiveListVariants(density: ListDensity = 'comfortable'): string {
-  return cn(listShellClasses(density), interactiveListSurfaceClasses)
+  return cn(listShellClasses(density), 'ui-interactive-list')
 }
 
 /** Shared panel shell for combobox popovers and choice menus (animation composed per host). */

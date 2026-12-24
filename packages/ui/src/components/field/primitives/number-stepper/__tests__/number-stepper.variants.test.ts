@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../../anatomy/field-control.styles'
 import {
   numberStepperButtonVariants,
   numberStepperInputVariants,
@@ -116,9 +115,9 @@ describe('numberStepperRootVariants', () => {
 
 describe('numberStepper value slot numeric appearance', () => {
   it('applies ui-field-control--numeric without value size modifiers', () => {
-    expect(numberStepperInputVariants()).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
+    expect(numberStepperInputVariants()).toContain('ui-field-control--numeric')
     expect(numberStepperInputVariants()).toContain('ui-number-stepper__value')
     expect(numberStepperInputVariants()).not.toContain('ui-number-stepper__value--md')
-    expect(numberStepperPrefixedInputVariants).toContain(UI_FIELD_CONTROL_NUMERIC_CLASS)
+    expect(numberStepperPrefixedInputVariants).toContain('ui-field-control--numeric')
   })
 })

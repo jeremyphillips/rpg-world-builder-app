@@ -5,7 +5,6 @@ import { fieldControlTriggerVariants } from '../../anatomy/field-control.variant
 import {
   resolveFieldGroupCaretSlotClass,
   resolveFieldGroupSizeClass,
-  UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
 } from '../../groups/field-group.styles'
 import {
   groupedSegmentShellClasses,
@@ -86,7 +85,7 @@ export function groupedValueSlotClasses(
   // pairs keep intrinsic segment width and caret columns inside the shell.
   return cn(
     padding,
-    options.prose && options.position === 'standalone' && UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS,
+    options.prose && options.position === 'standalone' && 'ui-field-group__value-slot--fill',
   )
 }
 

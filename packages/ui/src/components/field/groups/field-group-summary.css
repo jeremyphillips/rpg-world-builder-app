@@ -5,6 +5,6 @@
   .ui-field-group-summary__divider {
     border-top-width: 1px;
     border-top-style: solid;
-    border-top-color: var(--border);
+    border-top-color: var(--ui-border-color);
   }
 }

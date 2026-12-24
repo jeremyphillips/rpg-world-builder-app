@@ -4,7 +4,6 @@ import { Checkbox, cn } from '@rpg/ui'
 import {
   abilityScoreCardFooterActionLabelClasses,
   abilityScoreCardFooterCheckboxClasses,
-  abilityScoreCardFooterClasses,
 } from '@/components/ability-score'
 
 import {
@@ -28,7 +27,7 @@ export function MonsterAbilitySaveProficiencyFooter({
 }: MonsterAbilitySaveProficiencyFooterProps) {
   return (
     <label
-      className={cn(abilityScoreCardFooterClasses, disabled && 'cursor-not-allowed opacity-50')}
+      className={cn('dash-ability-score-card__footer', disabled && 'cursor-not-allowed opacity-50')}
     >
       <Checkbox
         className={abilityScoreCardFooterCheckboxClasses}

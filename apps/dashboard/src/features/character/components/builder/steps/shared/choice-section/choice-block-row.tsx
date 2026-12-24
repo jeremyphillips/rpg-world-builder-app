@@ -15,7 +15,6 @@ import {
   choiceBlockRowContentClasses,
   choiceBlockRowDetailsClasses,
   choiceBlockRowDetailsGridClasses,
-  choiceBlockRowDividerClasses,
   choiceBlockRowHeaderActionClasses,
   choiceBlockRowHeaderClasses,
   choiceBlockRowHeaderMainClasses,
@@ -56,7 +55,7 @@ export function ChoiceBlockRow({
 
   return (
     <div className={choiceBlockRowClasses}>
-      <div className={choiceBlockRowDividerClasses} role="presentation" aria-hidden />
+      <div className="dash-builder-divider" role="presentation" aria-hidden />
       <div className={choiceBlockRowContentClasses}>
         <div className={choiceBlockRowHeaderClasses}>
           <div className={choiceBlockRowHeaderMainClasses}>

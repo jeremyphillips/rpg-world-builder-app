@@ -192,7 +192,6 @@ export type { FieldChrome } from './anatomy/field-chrome.variants'
 export {
   fieldAnatomyStackVariants,
   fieldArrayItemListClasses,
-  fieldArrayItemVariants,
   fieldInlineCheckboxControlColumnClasses,
   fieldInlineControlRowClasses,
   fieldInlineSentenceClasses,

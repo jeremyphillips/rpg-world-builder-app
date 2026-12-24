@@ -2,7 +2,6 @@ import { cn } from '../../../lib/utils'
 import type { FieldSizeToken } from '../anatomy/field-sizing.variants'
 import {
   resolveFieldGroupSegmentShellClasses,
-  UI_FIELD_GROUP_VALUE_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_END_SLOT_CLASS,
   UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS,
@@ -56,7 +55,7 @@ export function resolveGroupedValueSlotPadding(
 
   if (position === 'standalone') {
     return cn(
-      UI_FIELD_GROUP_VALUE_SLOT_CLASS,
+      'ui-field-group__value-slot',
       trailing === 'slot'
         ? UI_FIELD_GROUP_VALUE_SLOT_STANDALONE_SLOT_CLASS
         : UI_FIELD_GROUP_VALUE_SLOT_STANDALONE_CLASS,
@@ -66,16 +65,16 @@ export function resolveGroupedValueSlotPadding(
   switch (position) {
     case 'start':
       return cn(
-        UI_FIELD_GROUP_VALUE_SLOT_CLASS,
+        'ui-field-group__value-slot',
         options.inset === 'compact'
           ? UI_FIELD_GROUP_VALUE_SLOT_START_COMPACT_CLASS
           : UI_FIELD_GROUP_VALUE_SLOT_START_CLASS,
       )
     case 'middle':
-      return cn(UI_FIELD_GROUP_VALUE_SLOT_CLASS, UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS)
+      return cn('ui-field-group__value-slot', UI_FIELD_GROUP_VALUE_SLOT_MIDDLE_CLASS)
     case 'end':
       return cn(
-        UI_FIELD_GROUP_VALUE_SLOT_CLASS,
+        'ui-field-group__value-slot',
         trailing === 'slot'
           ? UI_FIELD_GROUP_VALUE_SLOT_END_SLOT_CLASS
           : UI_FIELD_GROUP_VALUE_SLOT_END_CLASS,

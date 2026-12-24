@@ -1,7 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '../../../../lib/utils'
-import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import type { FieldSizeToken } from '../../anatomy/field-sizing.variants'
 
 export type NumberStepperSize = 'xs' | 'sm' | 'md' | 'lg'
@@ -50,7 +49,7 @@ export const numberStepperButtonVariants = cva('ui-number-stepper__button', {
 })
 
 export const numberStepperInputVariants = cva(
-  cn('ui-number-stepper__value', UI_FIELD_CONTROL_NUMERIC_CLASS),
+  cn('ui-number-stepper__value', 'ui-field-control--numeric'),
   {
     variants: {
       locked: {
@@ -207,7 +206,7 @@ export const numberStepperPrefixedSlotVariants = 'flex items-center justify-cent
 
 export const numberStepperPrefixedInputVariants = cn(
   'min-w-0 flex-1 border-0 bg-transparent p-0 text-center text-inherit outline-none focus-visible:ring-0',
-  UI_FIELD_CONTROL_NUMERIC_CLASS,
+  'ui-field-control--numeric',
 )
 
 export type NumberStepperDigits = keyof (typeof numberStepperWidthVariants)['md']

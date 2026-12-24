@@ -30,7 +30,6 @@ import {
   tableBuilderValuesLevelLabelClasses,
   tableBuilderValuesRowBlockedHintClasses,
   tableBuilderValuesRowClasses,
-  tableBuilderValuesStickyLevelCellClasses,
 } from '../table-builder-values.variants'
 
 export type TableBuilderValuesRowProps = {
@@ -79,9 +78,7 @@ function TableBuilderValuesRowLevelField({
 }) {
   if (fixedLevels) {
     return (
-      <div
-        className={`${tableBuilderValuesLevelLabelClasses} ${tableBuilderValuesStickyLevelCellClasses}`}
-      >
+      <div className={`${tableBuilderValuesLevelLabelClasses} ui-table-compact__sticky-pin`}>
         {parsedLevel ?? '—'}
       </div>
     )

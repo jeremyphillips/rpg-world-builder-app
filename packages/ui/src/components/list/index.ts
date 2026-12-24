@@ -74,7 +74,6 @@ export {
 } from './list-density.lib'
 export { listGroupHeadingVariants } from './list-group-heading.variants'
 export {
-  interactiveListSurfaceClasses,
   interactiveListVariants,
   interactiveListRowChromeVariants,
   interactiveListRowMainVariants,

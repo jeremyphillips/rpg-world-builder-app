@@ -174,10 +174,6 @@ export const fieldGroupLegendHeaderStackClasses = fieldGroupLegendHeaderStackVar
  * Legacy array item chrome — used by hand-built array UIs outside the schema `<Form>` renderer.
  * Schema-driven arrays use `arrayItemShellClasses` in `array-item-toolbar.variants.ts`.
  */
-export const fieldArrayItemVariants = cva('ui-field-array-item')
-
-export type FieldArrayItemVariantProps = VariantProps<typeof fieldArrayItemVariants>
-
 /** Column stack for a reset leaf `<fieldset>` whose chrome lives on a wrapping shell. */
 export const fieldSetChromeContainClasses = 'flex flex-col'
 /** Prose connectors share a row with compact controls — center on the control band, not the box bottom. */

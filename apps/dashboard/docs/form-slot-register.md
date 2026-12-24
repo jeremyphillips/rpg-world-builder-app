@@ -250,8 +250,9 @@ Writes replace a prior `uses` limit and clear `count` / `recovery` when switchin
 to recharge.
 
 Spell row **component omission** is a schema **group** on `omittedComponents`
-with `optionalDisclosure`. One control slot in `component-requirements.slot.tsx`
-owns the list and renders the inline Verbal, Somatic, and Material choices. Checked boxes
+with `optionalDisclosure`. One control slot in
+`monster-spell-component-omission-fields.tsx` (`_omittedSpellComponents`) owns the list
+and renders the inline Verbal, Somatic, and Material choices. Checked boxes
 normalize into the optional slug list; clearing the last selection or removing
 the disclosure writes `undefined`.
 

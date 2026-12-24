@@ -1,9 +1,4 @@
-import {
-  cn,
-  tableHeaderRowVariants,
-  UI_TABLE_COMPACT_STICKY_PIN_CLASS,
-  UI_TABLE_COMPACT_STICKY_PIN_HEAD_CLASS,
-} from '@rpg/ui'
+import { cn } from '@rpg/ui'
 
 // ---------------------------------------------------------------------------
 // Values grid — a bordered group that reads as a real table. The outer
@@ -17,9 +12,9 @@ export const tableBuilderValuesScrollClasses = 'overflow-x-auto'
 
 export const tableBuilderValuesGridClasses = 'min-w-fit'
 
-/** Authoring header row — matches {@link tableHeaderRowVariants} from `@rpg/ui`. */
+/** Authoring header row — matches `ui-data-table__header-row` from `@rpg/ui` data tables. */
 export const tableBuilderValuesHeaderRowClasses = cn(
-  tableHeaderRowVariants,
+  'ui-data-table__header-row',
   'grid items-center gap-2 px-2.5 py-2 text-style-label text-muted-foreground',
 )
 
@@ -27,11 +22,9 @@ export const tableBuilderValuesHeaderCellClasses = 'truncate'
 
 /** Sticky level column — shared compact pin chrome; width from {@link TABLE_BUILDER_LEVEL_TRACK}. */
 export const tableBuilderValuesStickyLevelHeaderClasses = cn(
-  UI_TABLE_COMPACT_STICKY_PIN_HEAD_CLASS,
+  'ui-table-compact__sticky-pin-head',
   'truncate',
 )
-
-export const tableBuilderValuesStickyLevelCellClasses = UI_TABLE_COMPACT_STICKY_PIN_CLASS
 
 export const tableBuilderValuesRowClasses = 'grid items-center gap-2 px-2.5 py-1.5'
 

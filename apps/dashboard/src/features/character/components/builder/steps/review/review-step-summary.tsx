@@ -93,7 +93,7 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
             value={
               <span className="space-y-1">
                 <span className="block">{heritageDisplay.title}</span>
-                <Text as="span" variant="muted" className="block text-style-caption">
+                <Text as="span" variant="caption" className="block">
                   {heritageDisplay.description}
                 </Text>
               </span>
@@ -142,8 +142,12 @@ export function ReviewStepSummary({ context, draft, preview }: ReviewStepSummary
 function ReviewRow({ label, value }: { label: string; value: string | ReactNode }) {
   return (
     <div className="dash-builder-stat">
-      <dt className="text-style-caption">{label}</dt>
-      <dd className="text-style-label">{value}</dd>
+      <Text as="dt" variant="caption">
+        {label}
+      </Text>
+      <Text as="dd" variant="label">
+        {value}
+      </Text>
     </div>
   )
 }
@@ -151,8 +155,12 @@ function ReviewRow({ label, value }: { label: string; value: string | ReactNode 
 function ReviewStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="dash-builder-stat dash-builder-stat--compact">
-      <dt className="text-style-caption">{label}</dt>
-      <dd className="text-style-label">{value}</dd>
+      <Text as="dt" variant="caption">
+        {label}
+      </Text>
+      <Text as="dd" variant="label">
+        {value}
+      </Text>
     </div>
   )
 }

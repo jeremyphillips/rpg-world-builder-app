@@ -1,11 +1,5 @@
 import { cva } from 'class-variance-authority'
 
-export {
-  fieldGroupSummaryDisclosureLegendVariants,
-  fieldGroupSummaryPrimaryVariants,
-  fieldGroupSummaryStatusLineVariants,
-} from './field-group-summary-disclosure.variants'
-
 /** Middle-dot separator before detail text. */
 export const fieldGroupSummaryStatusDetailSeparatorClasses = 'text-muted-foreground'
 

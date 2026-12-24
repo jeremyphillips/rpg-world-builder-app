@@ -24,6 +24,10 @@ const PRODUCTION_DRAWER_SURFACES: readonly { label: string; path: string }[] = [
     path: 'apps/dashboard/src/features/character/components/spells/picker/spell-picker-drawer.tsx',
   },
   {
+    label: 'FeatPickerDrawer',
+    path: 'apps/dashboard/src/features/character/components/builder/steps/feats/feat-picker-drawer.tsx',
+  },
+  {
     label: 'MonsterSpellPickerDrawer',
     path: 'apps/dashboard/src/features/content/monsters/components/form/spells/spell-picker-drawer.tsx',
   },
@@ -108,6 +112,10 @@ const PRODUCTION_DRAWER_SURFACES: readonly { label: string; path: string }[] = [
     path: 'apps/dashboard/src/features/content/lib/forms/shells/host/content-form-drawer.tsx',
   },
   {
+    label: 'CampaignChangesDrawer',
+    path: 'apps/dashboard/src/features/content/lib/customization/components/campaign-changes-drawer.tsx',
+  },
+  {
     label: 'BuilderOptionDetailsSheet',
     path: 'packages/ui/src/components/dialog/sheet/builder-option-details-sheet.client.tsx',
   },
@@ -134,6 +142,14 @@ const DRAWER_INVENTORY_ALLOWLIST: readonly { path: string; reason: string }[] = 
   {
     path: 'apps/dashboard/src/features/content/lib/relationship/drawer/drawer-decision-summary.tsx',
     reason: 'Decision summary fragment inside relationship drawers, not a surface.',
+  },
+  {
+    path: 'apps/dashboard/src/features/content/lib/customization/components/campaign-changes-drawer-section.tsx',
+    reason: 'Collapsible section body inside campaign changes drawers, not a surface.',
+  },
+  {
+    path: 'apps/dashboard/src/features/content/lib/customization/content-customization-drawer-host.tsx',
+    reason: 'Mounts CampaignChangesDrawer from form shell context, not a standalone surface.',
   },
 ]
 

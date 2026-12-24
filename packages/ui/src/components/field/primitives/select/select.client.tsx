@@ -28,8 +28,6 @@ import {
 } from './select-trigger.lib'
 import { usePrimitiveControlSize } from '../../anatomy/field-primitive-control-size.client'
 
-export const SELECT_CONTENT_SCROLL_CLASS = 'ui-select-content__scroll' as const
-
 const Select = SelectPrimitive.Root
 const SelectGroup = SelectPrimitive.Group
 const SelectValue = SelectPrimitive.Value
@@ -112,7 +110,7 @@ const SelectScrollUpButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollUpButton
     ref={ref}
-    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
+    className={cn('ui-select-content__scroll', className)}
     {...props}
   >
     <Icon name="chevron-up" size="lg" />
@@ -126,7 +124,7 @@ const SelectScrollDownButton = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.ScrollDownButton
     ref={ref}
-    className={cn(SELECT_CONTENT_SCROLL_CLASS, className)}
+    className={cn('ui-select-content__scroll', className)}
     {...props}
   >
     <Icon name="chevron-down" size="lg" />

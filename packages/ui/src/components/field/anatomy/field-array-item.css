@@ -7,7 +7,7 @@
     border-radius: var(--radius-md);
     border-width: 1px;
     border-style: solid;
-    border-color: var(--border);
+    border-color: var(--ui-border-color);
     padding: calc(var(--spacing) * 2);
   }
 }

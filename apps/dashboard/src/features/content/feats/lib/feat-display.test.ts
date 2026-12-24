@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { FEAT_BENEFIT_STOCK_INTRO_HTML, type Feat } from '@rpg/contracts'
+import { FEAT_BENEFIT_STOCK_INTRO_HTML } from '@rpg/contracts'
 
 import { pickFeat } from '@/test/fixtures/pick'
 
@@ -48,7 +48,7 @@ describe('buildFeatDetailViewModel', () => {
           { id: 'b', name: 'Ability Score Increase', description: '<p>+1 to a score.</p>' },
         ],
       },
-    } satisfies Feat
+    }
     const viewModel = buildFeatDetailViewModel(feat)
     expect(viewModel.description).toBeUndefined()
     expect(viewModel.benefitIntroHtml).toBe(FEAT_BENEFIT_STOCK_INTRO_HTML)

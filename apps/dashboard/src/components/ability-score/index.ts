@@ -8,6 +8,5 @@ export { AbilityScoreSelect, type AbilityScoreSelectProps } from './ability-scor
 export {
   abilityScoreCardFooterActionLabelClasses,
   abilityScoreCardFooterCheckboxClasses,
-  abilityScoreCardFooterClasses,
   type AbilityScoreCardState,
 } from './ability-score-card.variants'

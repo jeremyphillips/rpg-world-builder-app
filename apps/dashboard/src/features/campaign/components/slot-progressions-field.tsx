@@ -226,7 +226,7 @@ export function SlotProgressionsField() {
                       />
                     </div>
                     {coverageCaption !== undefined ? (
-                      <p className="text-style-caption">{coverageCaption}</p>
+                      <Text variant="caption">{coverageCaption}</Text>
                     ) : null}
                   </div>
                 }

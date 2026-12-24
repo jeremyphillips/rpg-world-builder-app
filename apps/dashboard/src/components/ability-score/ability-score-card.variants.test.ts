@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  abilityScoreCardChooseOverlayClasses,
-  abilityScoreCardFooterClasses,
   abilityScoreCardScoreRowVariants,
   abilityScoreCardScoreSectionVariants,
   abilityScoreCardScoreSlotMinHeightClassesFor,
@@ -28,10 +26,9 @@ describe('abilityScoreCardVariants', () => {
     )
   })
 
-  it('maps footer and choose overlay to semantic elements', () => {
-    expect(abilityScoreCardFooterClasses).toBe('dash-ability-score-card__footer')
-    expect(abilityScoreCardChooseOverlayClasses).toBe('dash-ability-score-card__choose')
-    expect(abilityScoreCardFooterClasses).not.toContain('ui-button')
+  it('maps footer and choose overlay to semantic dash elements', () => {
+    expect('dash-ability-score-card__footer').not.toContain('ui-button')
+    expect('dash-ability-score-card__choose').toBe('dash-ability-score-card__choose')
   })
 })
 

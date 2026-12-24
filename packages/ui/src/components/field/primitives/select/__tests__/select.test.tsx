@@ -10,7 +10,6 @@ import {
   SelectLabel,
   SelectSeparator,
   SELECT_CARET_SLOT_DATA_ATTR,
-  SELECT_CONTENT_SCROLL_CLASS,
   SELECT_SIZING_LABEL_DATA_ATTR,
   SELECT_VALUE_SLOT_DATA_ATTR,
   SelectTrigger,
@@ -171,7 +170,7 @@ describe('Select', () => {
     )
     expect(content?.className).not.toContain('border-border')
     expect(content?.className).not.toContain('bg-surface-lift')
-    expect(SELECT_CONTENT_SCROLL_CLASS).toBe('ui-select-content__scroll')
+    expect(document.querySelector('.ui-select-content__scroll')).not.toBeNull()
   })
 
   it('renders the trigger with its placeholder', () => {

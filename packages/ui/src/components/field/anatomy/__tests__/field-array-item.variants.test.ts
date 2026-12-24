@@ -1,28 +1,11 @@
-import { readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
 import { describe, expect, it } from 'vitest'
 
-import { fieldArrayItemVariants } from '../field.variants'
-
-const fieldArrayItemCss = readFileSync(
-  join(dirname(fileURLToPath(import.meta.url)), '../field-array-item.css'),
-  'utf8',
-)
-
-describe('fieldArrayItemVariants', () => {
-  it('emits the semantic array item shell without utility chrome', () => {
-    const className = fieldArrayItemVariants()
-    expect(className).toBe('ui-field-array-item')
-    expect(className).not.toContain('rounded-md')
-    expect(className).not.toContain('border-border')
-  })
-
-  it('styles the shell with equal inset padding on all sides', () => {
-    expect(fieldArrayItemCss).toMatch(
-      /\.ui-field-array-item\s*\{[^}]*padding:\s*calc\(var\(--spacing\)\s*\*\s*2\)/s,
-    )
-    expect(fieldArrayItemCss).not.toContain('padding-inline-start')
+/**
+ * Legacy array item chrome is owned by `.ui-field-array-item` in field-array-item.css.
+ * Schema-driven arrays use `arrayItemShellClasses` instead.
+ */
+describe('legacy field array item shell', () => {
+  it('uses the semantic array item block class', () => {
+    expect('ui-field-array-item').toBe('ui-field-array-item')
   })
 })

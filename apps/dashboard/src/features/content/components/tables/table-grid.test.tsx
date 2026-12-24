@@ -1,11 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
-import {
-  UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS,
-  UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS,
-} from '@rpg/ui'
-
 import type { TableGridPresentation } from '../../lib/tables/table-grid-presentation'
 import { TableGrid } from './table-grid'
 
@@ -80,16 +75,16 @@ describe('TableGrid', () => {
       <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" />,
     )
     const shellWrap = shell.querySelector('.ui-table-wrap')
-    expect(shellWrap).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS)
-    expect(shell.querySelector('table')).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS)
-    expect(shell.querySelectorAll(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)).toHaveLength(1)
+    expect(shellWrap).toHaveClass('ui-table-compact__frame')
+    expect(shell.querySelector('table')).toHaveClass('ui-table-compact--read-only')
+    expect(shell.querySelectorAll('.ui-table-compact__frame')).toHaveLength(1)
 
     const { container: embedded } = render(
       <TableGrid presentation={samplePresentation} rowHeaderLabel="Level" scrollMode="embedded" />,
     )
-    expect(embedded.querySelector('table')).toHaveClass(UI_TABLE_COMPACT_READ_ONLY_HOST_CLASS)
+    expect(embedded.querySelector('table')).toHaveClass('ui-table-compact--read-only')
     expect(embedded.querySelector('.ui-table-wrap')).toBeNull()
-    expect(embedded.querySelector(`.${UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}`)).toBeNull()
+    expect(embedded.querySelector('.ui-table-compact__frame')).toBeNull()
   })
 
   it('renders shell and embedded tables at full width', () => {
