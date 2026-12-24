@@ -4,6 +4,7 @@ import { indexCharacterBuildCatalog } from '../../context'
 import { createEmptyCharacterBuilderDraft } from '../../draft/draft'
 import { resolveEffectiveAbilityScores } from '../../abilities/resolve-effective-ability-scores'
 import { builderTestCatalog } from '../../__tests__/fixtures/test-fixtures'
+import type { Feat } from '../../../../content/feat'
 
 const FIGHTER_ID = 'srd-cc-5.2.1:fighter'
 const ASI_FEAT_ID = 'srd-cc-5.2.1:ability-score-improvement'
@@ -40,7 +41,7 @@ describe('assembleCharacterFeats', () => {
           },
         } as const,
       ],
-    ]) as unknown as Map<string, import('../../../../content/feat').Feat>
+    ]) as unknown as Map<string, Feat>
 
     const input = {
       draft,
