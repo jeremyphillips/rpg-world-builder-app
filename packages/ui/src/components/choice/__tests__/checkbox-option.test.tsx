@@ -5,8 +5,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
+import { Field } from '../../field/anatomy/field.client'
 import { FormSectionProvider } from '../../../form/context/form-section.context'
 import { FilterChromeProvider } from '../../../filters/filter-chrome.context'
+import { resolveFormDensity } from '../../../form/form-density'
 import { CheckboxField } from '../../field/checkbox-field/checkbox-field'
 import { CheckboxOption } from '../checkbox-option.client'
 import { resolveCheckboxOptionScale } from '../checkbox-option.lib'
@@ -80,11 +82,12 @@ describe('CheckboxOption', () => {
     render(<CheckboxOption label="Awards zero XP" hint="Counts as 0 XP when checked." />)
     const checkbox = screen.getByRole('checkbox', { name: 'Awards zero XP' })
     const hint = screen.getByText('Counts as 0 XP when checked.')
-    const stack = hint.parentElement
-    expect(stack).toHaveClass('flex', 'flex-col', 'gap-0.5')
-    expect(stack?.querySelector('.ui-checkbox-option')).toBeTruthy()
-    expect(checkbox.getAttribute('aria-describedby')).toContain(hint.id)
     expect(hint).toHaveClass('ui-field-hint')
+    expect(
+      hint.closest('.ui-checkbox-option') ??
+        hint.parentElement?.querySelector('.ui-checkbox-option'),
+    ).toBeTruthy()
+    expect(checkbox.getAttribute('aria-describedby')).toContain(hint.id)
   })
 
   it('mirrors checked, disabled, and invalid state on the outlined container', () => {
@@ -102,9 +105,12 @@ describe('CheckboxOption', () => {
   })
 
   it('uses form density for outlined scale unless an explicit size is set', () => {
+    const compactSize = resolveFormDensity('compact').size
     const { rerender } = render(
       <FormSectionProvider density="compact">
-        <CheckboxOption shell="outlined" label="Expertise" />
+        <Field.Root size={compactSize}>
+          <CheckboxOption shell="outlined" label="Expertise" />
+        </Field.Root>
       </FormSectionProvider>,
     )
     expect(screen.getByRole('checkbox', { name: 'Expertise' }).closest('label')).toHaveAttribute(
@@ -124,12 +130,15 @@ describe('CheckboxOption', () => {
   })
 
   it('uses compact option copy in compact form density', () => {
+    const compactSize = resolveFormDensity('compact').size
     render(
       <FormSectionProvider density="compact">
-        <CheckboxOption label="Expertise" />
+        <Field.Root size={compactSize}>
+          <CheckboxOption label="Expertise" />
+        </Field.Root>
       </FormSectionProvider>,
     )
-    const text = screen.getByText('Expertise')
+    const text = screen.getByText('Expertise', { selector: '.ui-checkbox-option__label' })
     expect(text).toHaveClass('text-style-option--sm')
     expect(text).not.toHaveClass('text-style-option--md')
   })

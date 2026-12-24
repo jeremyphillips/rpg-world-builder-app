@@ -96,8 +96,8 @@ describe('field separator', () => {
 
     const separator = container.querySelector('[data-field-separator]')
     expect(separator).toBeInTheDocument()
-    expect(separator).toHaveClass('border-b', 'ui-border--subtle')
-    expect(separator).toContainElement(screen.getByText('On hit'))
+    expect(separator).toHaveClass('ui-field-separator', 'ui-field-separator--tone-subtle')
+    expect(separator).toContainElement(screen.getByRole('group', { name: 'On hit' }))
     expect(separator).not.toContainElement(screen.getByLabelText('After section'))
   })
   it('wraps a leaf field with trailing separator classes', async () => {
@@ -109,7 +109,11 @@ describe('field separator', () => {
     await waitFor(() => {
       const separator = container.querySelector('[data-field-separator]')
       expect(separator).toBeInTheDocument()
-      expect(separator).toHaveClass('border-b', 'ui-border--subtle', 'pb-7')
+      expect(separator).toHaveClass(
+        'ui-field-separator',
+        'ui-field-separator--tone-subtle',
+        'ui-field-separator--rhythm-comfortable',
+      )
       expect(separator).toContainElement(screen.getByLabelText('Feature level'))
       expect(separator).not.toContainElement(screen.getByLabelText('Feature note'))
       expect(screen.getByLabelText('Feature note')).toBeInTheDocument()
@@ -139,11 +143,11 @@ describe('field separator', () => {
         const separator = container.querySelector('[data-field-separator]')
         expect(separator).toBeInTheDocument()
         if (density === 'comfortable') {
-          expect(separator).toHaveClass('pb-7')
-          expect(separator).not.toHaveClass('pb-2')
+          expect(separator).toHaveClass('ui-field-separator--rhythm-comfortable')
+          expect(separator).not.toHaveClass('ui-field-separator--rhythm-compact')
         } else {
-          expect(separator).toHaveClass('pb-2')
-          expect(separator).not.toHaveClass('pb-7')
+          expect(separator).toHaveClass('ui-field-separator--rhythm-compact')
+          expect(separator).not.toHaveClass('ui-field-separator--rhythm-comfortable')
         }
       })
     },

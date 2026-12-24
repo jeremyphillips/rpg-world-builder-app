@@ -49,8 +49,7 @@ describe('CampaignAvailabilityField', () => {
     expect(screen.getByRole('button', { name: /Available/ })).toHaveAccessibleName(
       'Available. All players',
     )
-    expect(screen.getByRole('group', { name: /Campaign availability/ })).toHaveClass('m-0')
-    expect(screen.getByRole('group', { name: /Campaign availability/ })).not.toHaveClass('mb-8')
+    expect(screen.getByRole('group', { name: /Campaign availability/ })).toHaveClass('ui-field-set')
 
     await expandInlineAvailability(user)
 

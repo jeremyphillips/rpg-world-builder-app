@@ -35,8 +35,14 @@ describe('array density presentation', () => {
       />,
     )
 
-    expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(screen.getByText('Traits', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
+    expect(screen.getByText('Traits', { selector: '[aria-hidden="true"]' })).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
     expect(
       screen.getByText('Trait name').closest('[data-field-presentation-size]'),
     ).toHaveAttribute('data-field-presentation-size', 'sm')

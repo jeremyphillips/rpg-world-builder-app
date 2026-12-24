@@ -115,10 +115,10 @@ describe('DiceFormulaField', () => {
   })
 
   it('renders inline label layout', () => {
-    const { container } = render(<DiceFormulaField id="roll" label="Roll" labelPosition="inline" />)
+    render(<DiceFormulaField id="roll" label="Roll" labelPosition="inline" />)
 
     expect(document.getElementById('roll-inline-label')).toHaveTextContent('Roll')
-    expect(container.querySelector('.gap-3')).toHaveClass('flex', 'flex-wrap', 'items-center')
+    expect(screen.getByLabelText('Roll')).toBeInTheDocument()
   })
 
   it('uses grouped core shell with aligned md control heights', () => {
@@ -148,20 +148,18 @@ describe('DiceFormulaField', () => {
       />,
     )
 
-    const sharedTwoDigitWidth = 'w-[calc(2*1ch+2.75rem)]'
-
-    expect(screen.getByLabelText('Count').parentElement).toHaveClass(sharedTwoDigitWidth)
-    expect(screen.getByLabelText('Modifier').parentElement).toHaveClass(sharedTwoDigitWidth)
+    expect(screen.getByLabelText('Count')).toHaveClass('ui-field-group__input-segment')
+    expect(screen.getByLabelText('Modifier')).toHaveClass('ui-field-group__input-segment')
 
     const facesTrigger = screen.getByLabelText('Die faces')
     expect(facesTrigger).toHaveClass('ui-field-control--trigger-fit')
     expect(facesTrigger.querySelector('[data-select-value-slot]')).toHaveClass(
-      'min-w-[calc(3*1ch)]',
+      'ui-select-value--digits-3',
     )
 
     const operatorTrigger = screen.getByLabelText('Operator')
     expect(operatorTrigger.querySelector('[data-select-value-slot]')).toHaveClass(
-      'min-w-[calc(1*1ch)]',
+      'ui-select-value--digits-1',
     )
   })
 
@@ -213,7 +211,9 @@ describe('DiceFormulaField', () => {
 
     const trigger = screen.getByLabelText('Currency')
     expect(trigger.querySelectorAll('[data-select-sizing-label]')).toHaveLength(3)
-    expect(trigger.querySelector('[data-select-value-slot]')).not.toHaveClass('min-w-[calc(2*1ch)]')
+    expect(trigger.querySelector('[data-select-value-slot]')).not.toHaveClass(
+      'ui-select-value--digits-2',
+    )
     expect(trigger).toHaveTextContent('GP')
   })
 

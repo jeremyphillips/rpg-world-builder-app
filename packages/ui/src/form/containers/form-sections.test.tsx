@@ -42,12 +42,23 @@ describe('Form section rendering', () => {
   it('renders group and array legends with expected typography', () => {
     render(<Form schema={schema} fields={fields} onSubmit={vi.fn()} />)
 
-    expect(screen.getByText('Identity')).toHaveClass('ui-field-legend', 'ui-field-legend--section')
+    const identityGroup = screen.getByRole('group', { name: /Identity/ })
+    expect(identityGroup.querySelector('legend')).toHaveClass('sr-only')
+    expect(screen.getByText('Identity', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-legend',
+      'ui-field-legend--section',
+    )
     const tagsLegend = screen.getByRole('group', { name: /Tags/ }).querySelector('legend')
     expect(tagsLegend).toHaveClass('sr-only')
     expect(tagsLegend).not.toHaveAttribute('data-field-presentation-size')
-    expect(screen.getByText('Tags')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Tags')).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(screen.getByText('Tags', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
+    expect(screen.getByText('Tags', { selector: '[aria-hidden="true"]' })).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
     expect(tagsLegend).not.toHaveClass('text-field-array-legend')
   })
 
@@ -97,8 +108,15 @@ describe('Form section rendering', () => {
 
     render(<Form schema={schema} fields={anonymousWrapperFields} onSubmit={vi.fn()} />)
 
-    expect(screen.getByText('Weapon')).toHaveClass('ui-field-legend', 'ui-field-legend--section')
-    expect(screen.getByText('Damage')).toHaveClass('ui-field-legend--subsection')
+    const weaponGroup = screen.getByRole('group', { name: /Weapon/ })
+    expect(weaponGroup.querySelector('legend')).toHaveClass('sr-only')
+    expect(screen.getByText('Weapon', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-legend',
+      'ui-field-legend--section',
+    )
+    expect(screen.getByText('Damage', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-legend--subsection',
+    )
   })
 
   it('omits section bottom margin on top-level arrays spaced by form rhythm', () => {
@@ -161,8 +179,8 @@ describe('Form section rendering', () => {
 
     const row = container.querySelector('[data-field-row]')
     expect(row).toHaveAttribute('data-field-row-anatomy', '')
-    expect(row).toHaveClass('gap-x-4')
-    expect(row).not.toHaveClass('gap-x-6')
+    expect(row).toHaveClass('ui-field-row', 'ui-field-row--gap-compact')
+    expect(row).not.toHaveClass('ui-field-row--gap-form')
     expect(row).not.toHaveClass('flex')
   })
 
@@ -183,8 +201,8 @@ describe('Form section rendering', () => {
 
     const row = container.querySelector('[data-field-row]')
     expect(row).toHaveAttribute('data-field-row-anatomy', '')
-    expect(row).toHaveClass('gap-x-6')
-    expect(row).not.toHaveClass('gap-x-4')
+    expect(row).toHaveClass('ui-field-row', 'ui-field-row--gap-form')
+    expect(row).not.toHaveClass('ui-field-row--gap-compact')
     expect(row).not.toHaveClass('flex')
   })
 })

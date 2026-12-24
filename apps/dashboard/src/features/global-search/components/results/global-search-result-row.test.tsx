@@ -30,7 +30,7 @@ describe('SearchResultRow', () => {
     )
 
     const link = screen.getByRole('link', { name: 'Fireball, Spell' })
-    expect(link.className).toContain('ui-interactive-row--hover')
+    expect(link.className).toContain('ui-interactive-row')
   })
 
   it('renders a navigation chevron by default', () => {
@@ -96,15 +96,13 @@ describe('SearchResultRow', () => {
     )
 
     const name = screen.getByText('Fireball')
-    const classification = screen.getByText('Spell')
     const mixedHeadingRow = name.parentElement?.parentElement as HTMLElement
 
-    expect(name.className).not.toMatch(/\bflex-1\b/)
-    expect(classification.className).toMatch(/\bshrink-0\b/)
     expect(
       mixedHeadingRow.querySelector('[data-inline-metadata-separator]')?.textContent,
     ).toContain('·')
-    expect(mixedHeadingRow).toHaveTextContent('Fireball · Spell')
+    expect(mixedHeadingRow).toHaveTextContent('Fireball')
+    expect(mixedHeadingRow).toHaveTextContent('Spell')
   })
 
   it('renders a semantic fallback icon for spell hits without displayImage', () => {

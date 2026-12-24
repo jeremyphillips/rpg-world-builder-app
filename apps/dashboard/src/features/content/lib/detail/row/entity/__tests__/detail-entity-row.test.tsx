@@ -23,12 +23,13 @@ describe('DetailEntityRow', () => {
       'href',
       '/locations/silver-eel',
     )
-    expect(
-      screen.getByRole('link', { name: 'The Silver Eel' }).parentElement?.parentElement,
-    ).toHaveTextContent('The Silver Eel · Building · Tavern')
+    const headingRow = screen.getByRole('link', { name: 'The Silver Eel' }).parentElement
+      ?.parentElement as HTMLElement
+    expect(headingRow).toHaveTextContent('The Silver Eel')
+    expect(headingRow).toHaveTextContent('Building · Tavern')
+    expect(headingRow.querySelector('[data-inline-metadata-separator]')?.textContent).toContain('·')
     expect(screen.getByText('Building · Tavern')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Actions' })).toBeInTheDocument()
-    expect(container.firstElementChild).toHaveClass('py-1')
     expect(container.firstElementChild).toHaveClass('dash-entity-surface__inset-horizontal')
   })
 
@@ -43,8 +44,10 @@ describe('DetailEntityRow', () => {
       </MemoryRouter>,
     )
 
-    const headingRow = screen.getByRole('link', { name: 'Braggi' }).parentElement?.parentElement
-    expect(headingRow).toHaveTextContent('Braggi · NPC · Human · Level 3 Fighter')
+    const headingRow = screen.getByRole('link', { name: 'Braggi' }).parentElement
+      ?.parentElement as HTMLElement
+    expect(headingRow).toHaveTextContent('Braggi')
+    expect(headingRow).toHaveTextContent('NPC · Human · Level 3 Fighter')
     expect(screen.getByText('NPC · Human · Level 3 Fighter')).toBeInTheDocument()
     expect(headingRow?.querySelector('[data-inline-metadata-separator]')?.textContent).toContain(
       '·',

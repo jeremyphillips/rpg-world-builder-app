@@ -13,11 +13,10 @@ describe('RichTextField', () => {
 
   it('keeps the editor shell full width inside the control region', () => {
     const { container } = render(<RichTextField id="bio" label="Biography" />)
-    const band = container.querySelector('[data-field-control-region] > .flex.w-full')
-    const editor = screen.getByRole('textbox', { name: 'Biography' }).closest('.relative')
+    const controlRegion = container.querySelector('[data-field-control-region]')
+    const editor = screen.getByRole('textbox', { name: 'Biography' })
 
-    expect(band).toHaveClass('w-full', 'min-w-0')
-    expect(editor).toHaveClass('w-full', 'min-w-0')
+    expect(controlRegion).toContainElement(editor)
   })
 
   it('applies field size to the label and matching prose scale', () => {

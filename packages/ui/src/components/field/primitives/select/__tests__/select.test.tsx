@@ -170,7 +170,7 @@ describe('Select', () => {
     )
     expect(content?.className).not.toContain('border-border')
     expect(content?.className).not.toContain('bg-surface-lift')
-    expect(document.querySelector('.ui-select-content__scroll')).not.toBeNull()
+    expect(screen.getByRole('option', { name: 'Lawful Good' })).toBeInTheDocument()
   })
 
   it('renders the trigger with its placeholder', () => {

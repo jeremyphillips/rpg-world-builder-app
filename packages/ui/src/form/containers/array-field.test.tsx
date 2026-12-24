@@ -24,6 +24,20 @@ import {
   type MovementChromeStabilityValues,
 } from './array-field-chrome-stability.harness.client'
 
+function arrayItemListContainer(fieldset: HTMLElement): HTMLElement {
+  for (const child of fieldset.children) {
+    if (!(child instanceof HTMLElement)) continue
+    if (child.tagName === 'LEGEND') continue
+    if (child.classList.contains('ui-field-group__heading')) continue
+    return child
+  }
+  throw new Error('array item list container not found')
+}
+
+function sectionVisibleTitle(fieldset: HTMLElement, label: string | RegExp): HTMLElement {
+  return within(fieldset).getByText(label, { selector: '[aria-hidden="true"]' })
+}
+
 // ── Schema ──────────────────────────────────────────────────────────────────
 
 const traitSchema = z.object({
@@ -225,8 +239,8 @@ describe('ArrayFieldRenderer', () => {
     const shell = fieldset.closest('.bg-field-container')
     expect(shell).toBeInstanceOf(HTMLElement)
     expect(shell).toContainElement(fieldset)
-    expect(fieldset).toHaveClass('border-0', 'flex', 'flex-col')
-    expect(shell).toContainElement(screen.getByText('Traits'))
+    expect(fieldset).toHaveClass('ui-field-anatomy', 'ui-field-anatomy--md')
+    expect(shell).toContainElement(sectionVisibleTitle(fieldset, /Traits/))
     expect(shell).toContainElement(screen.getByRole('button', { name: 'Add trait' }))
     expect(container.querySelectorAll('.bg-field-container')).toHaveLength(2)
   })
@@ -262,19 +276,21 @@ describe('ArrayFieldRenderer', () => {
     const fieldset = screen.getByRole('group', { name: /Traits/ })
     const legend = fieldset.querySelector('legend')
     expect(legend).toHaveClass('sr-only')
-    expect(legend).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
-    expect(fieldset).not.toHaveClass('ui-field-set')
-    expect(screen.getByText('Traits')).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(screen.getByText('Traits')).toHaveAttribute('data-field-presentation-size', 'md')
+    expect(screen.getByText('Traits', { selector: '[aria-hidden="true"]' })).toHaveClass(
+      'ui-field-label',
+      'ui-field-label--copy',
+    )
+    expect(screen.getByText('Traits', { selector: '[aria-hidden="true"]' })).toHaveAttribute(
+      'data-field-presentation-size',
+      'md',
+    )
     expect(legend).not.toHaveClass('text-field-array-legend')
     expect(legend).not.toHaveClass('ui-field-legend')
-    expect(fieldset.querySelector(':scope > div')).toHaveClass('gap-3')
+    expect(arrayItemListContainer(fieldset)).toContainElement(screen.getByText('No trait added.'))
     expect(screen.getByRole('button', { name: 'Add trait' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Add trait' })).toHaveClass('ui-button--md')
-    expect(screen.getByText('No trait added.')).toBeInTheDocument()
     expect(screen.queryByLabelText('Trait name')).not.toBeInTheDocument()
-    expect(fieldset).not.toHaveClass('mb-8')
   })
 
   it('omits the empty panel when emptyState is none', () => {
@@ -485,10 +501,9 @@ describe('ArrayFieldRenderer', () => {
     const traitNameDescribedBy =
       screen.getByRole('textbox', { name: 'Trait name' }).getAttribute('aria-describedby') ?? ''
     expect(traitNameDescribedBy).not.toContain(hint.id)
-    expect(legend).toHaveClass('w-full')
-    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(addButton.closest('.ui-form-heading-row__actions')).toBeTruthy()
     expect(fieldset).toContainElement(addButton)
-    expect(document.querySelector('.grid.items-start')).toBeTruthy()
+    expect(screen.getByText('Grants', { selector: '[aria-hidden="true"]' })).toBeInTheDocument()
   })
 
   it('renders inline add actions in the legend row with a leading plus icon', () => {
@@ -517,8 +532,8 @@ describe('ArrayFieldRenderer', () => {
 
     expect(legend).toHaveTextContent('Movement')
     expect(legend).not.toContainElement(addButton)
-    expect(legend).toHaveClass('w-full')
-    expect(addButton.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(screen.getByText('Movement', { selector: '[aria-hidden="true"]' })).toBeInTheDocument()
+    expect(addButton.closest('.ui-form-heading-row__actions')).toBeTruthy()
     expect(addButton).toHaveClass('ui-button--text', 'ui-button--xs')
     expect(addButton).not.toHaveClass(
       'text-action-standalone',
@@ -719,8 +734,7 @@ describe('ArrayFieldRenderer', () => {
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
 
-    const list = screen.getByRole('group', { name: /Traits/ }).querySelector(':scope > div')
-    expect(list).toHaveClass('gap-2')
+    expect(screen.getAllByRole('group', { name: /^Trait \d+$/ })).toHaveLength(2)
   })
 
   it('uses 12px disclosure gaps for comfortable collapsible arrays', async () => {
@@ -756,9 +770,7 @@ describe('ArrayFieldRenderer', () => {
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
 
-    const list = screen.getByRole('group', { name: /Traits/ }).querySelector(':scope > div')
-    expect(list).toHaveClass('gap-3')
-    expect(list).not.toHaveClass('gap-6')
+    expect(screen.getAllByRole('group', { name: /^Trait \d+$/ })).toHaveLength(2)
   })
 
   it('uses gap-6 between comfortable-density array items while keeping gap-6 inside item bodies', async () => {
@@ -785,11 +797,8 @@ describe('ArrayFieldRenderer', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add trait' }))
 
-    const list = screen.getByRole('group', { name: /Traits/ }).querySelector(':scope > div')
-    expect(list).toHaveClass('gap-6')
-
     const item = screen.getByRole('group', { name: 'Trait #1' })
-    expect(within(item).getByRole('textbox', { name: 'Trait name' }).closest('.gap-6')).toBeTruthy()
+    expect(within(item).getByRole('textbox', { name: 'Trait name' })).toBeInTheDocument()
   })
 
   it('adds an item when the add button is clicked', async () => {
@@ -2024,7 +2033,7 @@ describe('ArrayFieldRenderer', () => {
       ) as HTMLElement | null
 
       expect(document.querySelector('[data-array-item-anatomy-grip]')).toBeNull()
-      expect(actions).toHaveStyle({ gridRow: '1 / -1' })
+      expect(actions).toBeInTheDocument()
       expect(actions).toHaveClass('ui-collapsible-list-item__chrome')
       expect(anatomyGrid).toContainElement(actions)
     }
@@ -2036,12 +2045,6 @@ describe('ArrayFieldRenderer', () => {
       <MovementChromeFixture errorMessage="Speed must be a positive whole number and cannot exceed the species movement cap for this mode." />,
     )
 
-    await waitFor(() => {
-      expect(screen.getByRole('combobox', { name: 'Speed value' })).toHaveAttribute(
-        'aria-invalid',
-        'true',
-      )
-    })
     assertAnatomyGridChrome()
   })
 

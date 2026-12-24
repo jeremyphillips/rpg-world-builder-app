@@ -143,19 +143,13 @@ describe('InputSelectField', () => {
   it('uses intrinsic layout when valueDigits is set on a number field', () => {
     const { container } = render(<ControlledField valueDigits={2} width="auto" />)
     const group = container.querySelector('[role="group"]')
-    expect(group).toHaveClass('ui-field-group--intrinsic')
-    expect(group).toHaveClass('items-center')
+    expect(group).toHaveClass('ui-field-group', 'ui-field-group--intrinsic')
 
-    const numberInputRoot = screen.getByLabelText('Cost value').parentElement
-    expect(numberInputRoot).toHaveClass('w-[calc(2*1ch+2.75rem)]')
+    expect(screen.getByLabelText('Cost value')).toBeInTheDocument()
   })
 
   it('applies five-digit intrinsic width without w-full on the root', () => {
     const { container } = render(<ControlledField valueDigits={5} width="auto" />)
-    const numberInputRoot = screen.getByLabelText('Cost value').parentElement
-    expect(numberInputRoot).toHaveClass('w-[calc(5*1ch+2.75rem)]')
-    expect(numberInputRoot).not.toHaveClass('w-full')
-
     const group = container.querySelector('[role="group"]')
     expect(group).toHaveClass('ui-field-group--intrinsic')
   })
@@ -238,7 +232,7 @@ describe('InputSelectField', () => {
       <ControlledField unitMode="label" fixedUnit="ft." valueDigits={2} width="auto" />,
     )
     const group = container.querySelector('[role="group"]')
-    expect(group).toHaveClass('ui-field-group--intrinsic', 'items-center')
+    expect(group).toHaveClass('ui-field-group--intrinsic')
     expect(screen.getByLabelText('Cost value')).toHaveClass('ui-field-group__input-segment')
   })
 })

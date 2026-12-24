@@ -487,7 +487,18 @@ describe('FormSectionProvider density', () => {
 })
 
 function legendTitleNode(label: string): HTMLElement {
-  const labelEl = screen.getByText(label)
+  const visibleHeader = screen.queryByText(label, { selector: '[aria-hidden="true"]' })
+  if (visibleHeader) {
+    return visibleHeader
+  }
+
+  const namedGroup = screen.queryByRole('group', { name: new RegExp(label, 'i') })
+  const legend = namedGroup?.querySelector('legend')
+  if (legend?.textContent?.includes(label)) {
+    return legend
+  }
+
+  const labelEl = screen.getByText(label, { selector: 'legend, .ui-field-legend' })
   return (labelEl.closest(
     '.ui-field-legend--section, .ui-field-legend--subsection, .ui-field-legend--section--compact, .ui-field-legend--subsection--compact, [data-field-presentation-size]',
   ) ?? labelEl) as HTMLElement

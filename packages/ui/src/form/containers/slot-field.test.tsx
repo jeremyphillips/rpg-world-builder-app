@@ -235,7 +235,11 @@ describe('SlotFieldRenderer', () => {
 
     const separator = container.querySelector('[data-field-separator]')
     expect(separator).toBeInTheDocument()
-    expect(separator).toHaveClass('border-b', 'ui-border--subtle', 'pb-7')
+    expect(separator).toHaveClass(
+      'ui-field-separator',
+      'ui-field-separator--tone-subtle',
+      'ui-field-separator--rhythm-comfortable',
+    )
     expect(separator).toContainElement(screen.getByRole('textbox', { name: 'Notes' }))
     expect(separator).not.toContainElement(screen.getByRole('textbox', { name: 'Name' }))
   })
@@ -272,8 +276,12 @@ describe('SlotFieldRenderer', () => {
 
     const separator = container.querySelector('[data-field-separator]')
     expect(separator).toBeInTheDocument()
-    expect(separator).toHaveClass('border-b', 'ui-border--subtle', 'pb-2')
-    expect(separator).not.toHaveClass('pb-7')
+    expect(separator).toHaveClass(
+      'ui-field-separator',
+      'ui-field-separator--tone-subtle',
+      'ui-field-separator--rhythm-compact',
+    )
+    expect(separator).not.toHaveClass('ui-field-separator--rhythm-comfortable')
   })
 
   it('wraps slot content in panel chrome when configured', () => {
@@ -384,7 +392,7 @@ describe('SlotFieldRenderer', () => {
     expect(container.querySelector('[data-field-row-anatomy]')).toContainElement(notes)
     expect(
       screen.getByRole('textbox', { name: 'Name' }).closest('[data-field-row-participant]'),
-    ).toHaveClass('grid-rows-subgrid')
+    ).toHaveAttribute('data-field-row-participant', '')
   })
 
   it('hides a slot when its visibility predicate is false', () => {

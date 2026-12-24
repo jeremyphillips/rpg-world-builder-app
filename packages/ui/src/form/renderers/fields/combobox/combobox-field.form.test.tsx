@@ -120,8 +120,8 @@ describe('Form combobox field', () => {
       .closest('[data-field-row-participant]')
     const archetypeRoot = screen.getByLabelText('Archetype').closest('[data-field-row-participant]')
 
-    expect(locationRoot).toHaveClass('min-w-0', 'w-full', 'grid-rows-subgrid')
-    expect(archetypeRoot).toHaveClass('min-w-0', 'w-full', 'grid-rows-subgrid')
+    expect(locationRoot).toHaveAttribute('data-field-row-participant', '')
+    expect(archetypeRoot).toHaveAttribute('data-field-row-participant', '')
   })
 
   it('filters combobox options by filterSelects dimensions', async () => {

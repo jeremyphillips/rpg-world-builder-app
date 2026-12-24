@@ -58,7 +58,7 @@ describe('EquipmentInventoryRowItem', () => {
     expect(screen.queryByRole('button', { name: 'Remove all 2 Rations' })).not.toBeInTheDocument()
     const decrease = screen.getByRole('button', { name: 'Decrease Rations quantity' })
     expect(decrease).toBeInTheDocument()
-    expect(decrease.parentElement).toHaveClass('h-8')
+    expect(decrease.parentElement).toHaveClass('ui-number-stepper', 'ui-number-stepper--sm')
     expect(screen.getByRole('button', { name: 'Increase Rations quantity' })).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Increase Rations quantity' }))

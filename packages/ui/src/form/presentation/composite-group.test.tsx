@@ -16,7 +16,9 @@ describe('CompositeGroup', () => {
     )
 
     const fieldset = container.querySelector('fieldset')
-    const legend = screen.getByText('Suggested ability scores').closest('legend')
+    const legend = screen
+      .getByRole('group', { name: 'Suggested ability scores' })
+      .querySelector('legend')
     const hint = screen.getByText('Drag to reorder.')
 
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
@@ -51,7 +53,7 @@ describe('CompositeGroup', () => {
     )
 
     const labelLine = screen
-      .getByText('Suggested ability scores')
+      .getByText('Suggested ability scores', { selector: '[aria-hidden="true"]' })
       .closest('[data-field-presentation-size]')
     expect(labelLine).toHaveClass(...fieldLabelVariants().split(/\s+/))
   })
@@ -71,8 +73,8 @@ describe('CompositeGroup', () => {
     )
 
     const action = screen.getByRole('button', { name: 'Add armor' })
-    expect(action.parentElement).toHaveClass('justify-self-end')
-    expect(screen.getByRole('group', { name: /Armor/ })).toBeInTheDocument()
+    expect(action.closest('.ui-form-heading-row__actions')).toBeTruthy()
+    expect(screen.getByText('Armor')).toBeInTheDocument()
     expect(screen.getByText('One suit of body armor.')).toBeInTheDocument()
   })
 
@@ -90,11 +92,11 @@ describe('CompositeGroup', () => {
     )
 
     const fieldset = container.querySelector('fieldset')!
-    const legend = screen.getByText('Armor').closest('legend')
+    const legend = screen.getByRole('group', { name: /Armor/ }).querySelector('legend')
     const action = screen.getByRole('button', { name: 'Add armor' })
 
     expect(legend).not.toContainElement(action)
-    expect(action.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(action.closest('.ui-form-heading-row__actions')).toBeTruthy()
     expect(fieldset).toContainElement(action)
     expect(fieldset).not.toHaveAccessibleName(/Add armor/)
   })

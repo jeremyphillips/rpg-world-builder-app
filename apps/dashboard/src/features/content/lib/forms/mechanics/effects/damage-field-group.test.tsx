@@ -21,7 +21,7 @@ function spellDamageGroup() {
 }
 
 describe('damageFieldGroup', () => {
-  it('keeps an sr-only Damage legend without section margin inside a parent group', () => {
+  it('keeps an sr-only Damage legend inside a nested field set', () => {
     render(
       <Form
         schema={schema}
@@ -37,8 +37,7 @@ describe('damageFieldGroup', () => {
     )
 
     const damage = screen.getByRole('group', { name: 'Damage' })
-    expect(damage).toHaveClass('m-0')
-    expect(damage).not.toHaveClass('mb-8')
+    expect(damage).toHaveClass('ui-field-set')
     expect(damage.querySelector('legend')).toHaveClass('sr-only')
     expect(screen.getByLabelText('Number of dice')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Add dice' })).not.toBeInTheDocument()
