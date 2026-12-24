@@ -272,19 +272,37 @@ how the findings relate and whether the current approach is still justified.
 Before sending, check that a reader without the plan can identify the user action,
 the verified result, the remaining problem, and what happens next.
 
+### Stopped handoffs
+
+Before pausing, check the approved plan, repository rules, and prior decisions
+for authority to proceed. Resolve routine implementation choices within that
+authority and finish independent work that can still proceed.
+
+When work has to stop, put these headings first, even in a short handoff.
+
+- **Why work stopped** names the unfinished work, the specific blocker, and
+  what it prevents. State whether it blocks the whole task or only part of it.
+- **What unblocks it** gives the exact decision, permission, or missing
+  prerequisite and says what can resume once it is resolved. Make each request
+  understandable without opening the plan. Put slice labels, branch details,
+  and later checkpoints after the immediate request.
+
+Use **Completed** when a brief record of verified work helps the reader. If
+several decisions are open, distinguish the ones needed now from later decisions.
+
 ### Plain language (ISO 24495-1)
 
 Operator-facing prose follows [ISO 24495-1:2023](https://www.iso.org/standard/78907.html)
 plain-language governing principles in addition to the update types below. The
 update type sets what to include; plain language sets how to say it.
 
-| Principle | Application |
-| --------- | ----------- |
-| Reader and purpose | Open with recognizable action and verified outcome before causes or evidence pointers. |
-| Structure | Prefer one short paragraph for **Routine** updates. Use headings only when the message is long. |
-| Sentences | One idea per sentence; avoid nested parentheses and long qualification chains. |
-| Vocabulary | Plain words for the operator; define a term once when jargon is required. |
-| Brevity | Omit tool narration, repeated conclusions, and context the operator already has. |
+| Principle          | Application                                                                                                                                                              |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reader and purpose | Open with recognizable action and verified outcome before causes or evidence pointers.                                                                                   |
+| Structure          | Prefer one short paragraph for **Routine** updates. Use the required headings for stopped handoffs and add headings to other updates when they help the reader navigate. |
+| Sentences          | One idea per sentence; avoid nested parentheses and long qualification chains.                                                                                           |
+| Vocabulary         | Plain words for the operator; define a term once when jargon is required.                                                                                                |
+| Brevity            | Omit tool narration, repeated conclusions, and context the operator already has.                                                                                         |
 
 Use the full **Escalation** format only when owner authorization is required. Do not
 use decision-request scaffolding for progress that needs no decision.
@@ -305,10 +323,14 @@ Separate a technically sound recommendation, authorization, behavioral verificat
 and independent acceptance. A passing command supports only the scenarios it exercises.
 
 A decision request states the decision, why it needs the owner, what happens without a
-decision, options and consequences, and the recommended option. Include scope, risk,
-confidence, reversibility, and the value of further investigation when material.
-Check previous authorization and say which unrelated work can continue. End with
-**Recommended authorization** describing the outcome and scope the owner can approve.
+decision, and the options and their consequences. Lead with the recommendation
+when the evidence clearly favors an option. Give the main reason and the practical
+effect in plain words. If the choice depends on an owner preference or missing
+evidence, say which preference or fact would change the recommendation. Include
+scope, risk, confidence, reversibility, and the value of further investigation
+when material. Check previous authorization and say which unrelated work can
+continue. End with **Recommended authorization** phrased as a short reply the
+owner can send to approve the outcome and scope.
 
 Mixed-result example: “Discard now clears the unsaved warning in the Swarm
 monster and Sacred Flame spell forms. In the Fighter class form, it restores the
