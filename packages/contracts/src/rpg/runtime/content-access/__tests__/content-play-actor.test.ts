@@ -200,7 +200,7 @@ describe('resolveCatalogFilterPcCharacterIds', () => {
     ).toEqual(['pc-b'])
   })
 
-  it('ignores play actor narrowing for managers and unknown ids', () => {
+  it('ignores play actor narrowing for managers and unknown PC play actors', () => {
     expect(
       resolveCatalogFilterPcCharacterIds({
         campaignRole: 'owner',
@@ -214,6 +214,6 @@ describe('resolveCatalogFilterPcCharacterIds', () => {
         pcCharacterIds: ['pc-a'],
         playActorCharacterId: 'pc-b',
       }),
-    ).toEqual(['pc-a'])
+    ).toEqual([])
   })
 })

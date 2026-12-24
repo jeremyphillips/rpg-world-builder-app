@@ -28,7 +28,10 @@ import { createTestCampaign, registerAndLoginTestUser } from '../../test/auth-ag
 import { registerCampaignMember } from '../../test/helpers/campaign-membership'
 import { minimalStandalonePcInput } from '../../test/fixtures/characters'
 import { minimalNpcRequestInput } from '../../test/fixtures/npcs'
-import { setMembershipControlledPcs } from '../../test/helpers/campaign-participation'
+import {
+  seedCharacterParticipation,
+  setMembershipControlledPcs,
+} from '../../test/helpers/campaign-participation'
 import { overlayUpdateFromBodies } from '../../test/helpers/system-overlay-write'
 import { useIntegrationApp } from '../../test/setup/integration-app'
 
@@ -1152,7 +1155,15 @@ describe('content campaign access discovery enforcement', () => {
       campaignId,
       email: 'discovery-pc@example.com',
       campaignRole: 'pc',
-      controlledCharacterId: 'pc-1',
+    })
+    const memberPc = await createPcRecord(
+      { ...minimalStandalonePcInput, name: 'Discovery PC' },
+      member.userId,
+    )
+    await setMembershipControlledPcs({
+      campaignId,
+      userId: member.userId,
+      controlledCharacterId: memberPc.id,
     })
 
     const listRes = await member.agent
@@ -1276,6 +1287,7 @@ describe('content campaign access discovery enforcement', () => {
       userId: member.userId,
       controlledCharacterId: pcA.id,
     })
+    await seedCharacterParticipation({ campaignId, characterId: pcB.id })
 
     await owner.agent
       .patch(`/api/campaigns/${campaignId}/content/feats/${restrictedId}/campaign-access`)
@@ -1549,6 +1561,7 @@ describe('content play-catalog enforcement', () => {
       userId: member.userId,
       controlledCharacterId: pcA.id,
     })
+    await seedCharacterParticipation({ campaignId, characterId: pcB.id })
 
     await owner.agent
       .patch(`/api/campaigns/${campaignId}/content/feats/${restrictedId}/campaign-access`)
