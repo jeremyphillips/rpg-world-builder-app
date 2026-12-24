@@ -4,14 +4,20 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { renderWithProviders } from '@/test/render'
 
-vi.mock('../../hooks/use-monsters', () => ({
-  useMonsters: vi.fn(() => ({ data: [], isPending: false, isError: false })),
-  useMonstersListResult: vi.fn(() => ({
-    data: { items: [], overlayFailures: [] },
-    isPending: false,
-    isError: false,
-  })),
-}))
+import type * as UseMonstersModule from '../../hooks/use-monsters'
+
+vi.mock('../../hooks/use-monsters', async (importOriginal) => {
+  const actual = await importOriginal<typeof UseMonstersModule>()
+  return {
+    ...actual,
+    useMonsters: vi.fn(() => ({ data: [], isPending: false, isError: false })),
+    useMonstersListResult: vi.fn(() => ({
+      data: { items: [], overlayFailures: [] },
+      isPending: false,
+      isError: false,
+    })),
+  }
+})
 
 vi.mock('@/features/campaign', () => ({
   useCanManageCampaign: vi.fn(() => true),

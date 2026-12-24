@@ -13,6 +13,7 @@ import type * as UseSkillProficienciesModule from '../../../skill-proficiencies/
 import type * as UseSpellsModule from '../../../spells/hooks/use-spells'
 import type * as VocabularyModule from '@/features/vocabulary'
 import type * as UseClassesModule from '../../../classes/hooks/use-classes'
+import type * as UseMonstersModule from '../../hooks/use-monsters'
 
 vi.mock('@/components/layout/breadcrumb/use-breadcrumb-label', () => ({
   useSetBreadcrumbLabel: vi.fn(),
@@ -64,9 +65,13 @@ vi.mock('../../../equipment/hooks/use-equipment', async (importOriginal) => {
     useEquipment: vi.fn(),
   }
 })
-vi.mock('../../hooks/use-monsters', () => ({
-  useMonsters: vi.fn(),
-}))
+vi.mock('../../hooks/use-monsters', async (importOriginal) => {
+  const actual = await importOriginal<typeof UseMonstersModule>()
+  return {
+    ...actual,
+    useMonsters: vi.fn(),
+  }
+})
 vi.mock('../../../spells/hooks/use-spells', async (importOriginal) => {
   const actual = await importOriginal<typeof UseSpellsModule>()
   return {

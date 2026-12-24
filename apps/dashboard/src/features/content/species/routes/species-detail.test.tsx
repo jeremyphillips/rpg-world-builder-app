@@ -1,5 +1,4 @@
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   EQUIPMENT_REFERENCE_DISPLAY_MESSAGES,
@@ -8,13 +7,7 @@ import {
 } from '@rpg/contracts'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
-import {
-  buildSeedCreatureTypeVocabulary,
-  buildSeedDamageTypeVocabulary,
-  buildSeedLanguageVocabulary,
-  buildSeedSenseVocabulary,
-} from '@/features/vocabulary'
-import { SPECIES_STAT_LABELS } from '@/features/content'
+import type * as CampaignFeature from '@/features/campaign'
 
 vi.mock('../../equipment/hooks/use-equipment', async (importOriginal) => ({
   ...(await importOriginal()),
@@ -35,28 +28,38 @@ vi.mock('@/components/layout/breadcrumb/use-breadcrumb-label', () => ({
 vi.mock('../../lib/usage/content-usage-references-section', () => ({
   ContentUsageReferencesSection: () => null,
 }))
-vi.mock('@/features/campaign', () => ({
-  useCanManageCampaign: vi.fn(() => false),
-}))
-import type * as VocabularyFeature from '@/features/vocabulary'
-
-vi.mock('@/features/vocabulary', async (importOriginal) => {
-  const actual = await importOriginal<typeof VocabularyFeature>()
+vi.mock('@/features/campaign', async (importOriginal) => {
+  const actual = await importOriginal<typeof CampaignFeature>()
   return {
     ...actual,
-    useCreatureTypeVocabulary: vi.fn(),
-    useSenseVocabulary: vi.fn(),
-    useLanguageVocabulary: vi.fn(),
-    useDamageTypeVocabulary: vi.fn(),
+    useCanManageCampaign: vi.fn(() => false),
   }
 })
 
+vi.mock('@/features/vocabulary/hooks/use-creature-type-vocabulary', () => ({
+  useCreatureTypeVocabulary: vi.fn(),
+}))
+vi.mock('@/features/vocabulary/hooks/use-sense-vocabulary', () => ({
+  useSenseVocabulary: vi.fn(),
+}))
+vi.mock('@/features/vocabulary/hooks/use-language-vocabulary', () => ({
+  useLanguageVocabulary: vi.fn(),
+}))
+vi.mock('@/features/vocabulary/hooks/use-damage-type-vocabulary', () => ({
+  useDamageTypeVocabulary: vi.fn(),
+}))
+
 import {
+  buildSeedCreatureTypeVocabulary,
+  buildSeedDamageTypeVocabulary,
+  buildSeedLanguageVocabulary,
+  buildSeedSenseVocabulary,
   useCreatureTypeVocabulary,
   useLanguageVocabulary,
   useDamageTypeVocabulary,
   useSenseVocabulary,
 } from '@/features/vocabulary'
+import { SPECIES_STAT_LABELS } from '../lib/species-display'
 import {
   buildScopedHeritageEquipmentFixture,
   getDrowHeritageSpellCatalog,
@@ -64,6 +67,7 @@ import {
 import { useEquipment } from '../../equipment/hooks/use-equipment'
 import { useSpells } from '../../spells/hooks/use-spells'
 import { STORY_CAMPAIGN_ID } from '../../lib/fixtures/constants'
+import { renderWithProviders } from '@/test/render'
 import { ELF, TIEFLING } from '../fixtures'
 import { SpeciesDetailContent } from './species-detail'
 
@@ -73,11 +77,7 @@ const useSenseVocabularyMock = vi.mocked(useSenseVocabulary)
 const useLanguageVocabularyMock = vi.mocked(useLanguageVocabulary)
 
 function renderSpeciesDetail(species: typeof ELF, campaignId = STORY_CAMPAIGN_ID) {
-  return render(
-    <MemoryRouter>
-      <SpeciesDetailContent species={species} campaignId={campaignId} />
-    </MemoryRouter>,
-  )
+  return renderWithProviders(<SpeciesDetailContent species={species} campaignId={campaignId} />)
 }
 
 describe('SpeciesDetailContent', () => {
