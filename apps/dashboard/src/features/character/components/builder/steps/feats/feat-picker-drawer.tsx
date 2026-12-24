@@ -7,8 +7,11 @@ import {
 } from '@rpg/contracts'
 import { resolveCatalogPickerRowActionPhase, type CatalogPickerTab } from '@rpg/ui'
 
-import type { EntitySummaryModel } from '@/features/content/lib/entity/summary/entity-summary.types'
-import { CatalogEntityPickerSheet, createCatalogEntityRowRenderer } from '@/features/content'
+import {
+  CatalogEntityPickerSheet,
+  createCatalogEntityRowRenderer,
+  type EntitySummaryModel,
+} from '@/features/content'
 
 import {
   resolvePickerCapacityTooltip,

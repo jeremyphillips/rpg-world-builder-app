@@ -114,6 +114,7 @@ export function AbilityScoreNumeric({
   }, [value, editing])
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clear local validation when committed value changes.
     setRejectedDraft(null)
     setValidationError(null)
   }, [value])

@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import {
   ABILITY_IDS,
-  MAGIC_INITIATE_SPELL_LIST_SLUGS,
   getAbilityLabel,
   type Ability,
   type Feat,
   type FeatPickConfiguration,
+  type MAGIC_INITIATE_SPELL_LIST_SLUGS,
 } from '@rpg/contracts'
 import { Button, Text } from '@rpg/ui'
 
