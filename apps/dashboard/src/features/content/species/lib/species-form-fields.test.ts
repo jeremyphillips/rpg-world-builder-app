@@ -7,8 +7,12 @@ import { buildSpeciesTabs } from './species-form-fields'
 
 function speciesBasicsColumns(fields?: FormItem[]) {
   const basics = buildSpeciesTabs({}).find((tab) => tab.id === 'basics')
-  const [columns] = fields ?? basics?.fields ?? []
-  if (!columns || !isContainer(columns) || columns.kind !== 'columns') {
+  const tabFields = fields ?? basics?.fields ?? []
+  const columns = tabFields.find(
+    (field): field is Extract<FormItem, { kind: 'columns' }> =>
+      isContainer(field) && field.kind === 'columns',
+  )
+  if (!columns) {
     throw new Error('Expected species Basics columns layout')
   }
   return columns

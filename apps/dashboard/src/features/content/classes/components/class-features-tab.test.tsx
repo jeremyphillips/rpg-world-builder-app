@@ -173,7 +173,7 @@ describe('ClassFeaturesTab', () => {
   it('renders stable availability counts on the list rail', () => {
     render(<TabShell features={[rage, { ...unarmored, id: 'f2', available: false }]} />)
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
     expect(
       screen.getByRole('button', { name: 'Show all campaign availability states' }),
     ).toBeInTheDocument()

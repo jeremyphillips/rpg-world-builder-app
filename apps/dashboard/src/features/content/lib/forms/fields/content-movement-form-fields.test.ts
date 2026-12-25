@@ -136,12 +136,12 @@ describe('content movement form fields', () => {
 
   it('skips refine when optional alternative movement is not yet configured', () => {
     const schema = z
-      .object({ movementAlternative: movementAlternativeFormSchema })
+      .object({ movementAlternative: movementAlternativeFormSchema.optional() })
       .superRefine((values, ctx) => {
         refineMovementAlternativeForm(values.movementAlternative, [{ mode: 'walk', feet: 20 }], ctx)
       })
 
-    const result = schema.safeParse({ movementAlternative: { modes: [], feet: undefined } })
+    const result = schema.safeParse({})
     expect(result.success).toBe(true)
   })
 

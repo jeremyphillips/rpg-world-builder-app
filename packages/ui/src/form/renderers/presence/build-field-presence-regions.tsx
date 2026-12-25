@@ -89,7 +89,7 @@ export function buildFieldPresenceRegions(input: {
   const addAction = chrome.intent === 'override' ? 'edit' : 'add'
 
   if (!presence.open) {
-    if (chrome.addDisabled && !summary) {
+    if (!summary && chrome.hideCollapsedAdd) {
       if (chrome.labeled) {
         return {
           label: headerRow(label, mergeLabelActions(labelActions, null), presentationSize),
@@ -98,6 +98,14 @@ export function buildFieldPresenceRegions(input: {
         }
       }
       return { label: null, control: null, bareControl: true }
+    }
+
+    if (chrome.addDisabled && !summary && chrome.labeled) {
+      return {
+        label: headerRow(label, mergeLabelActions(labelActions, null), presentationSize),
+        control: null,
+        bareControl: true,
+      }
     }
 
     const addButton = (

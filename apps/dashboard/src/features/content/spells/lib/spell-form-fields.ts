@@ -315,6 +315,7 @@ function spellDescriptionSection(ctx: ContentFormCtx): FormItem {
         kind: 'slot',
         composition: 'content',
         name: 'descriptionTablesHost',
+        boundNames: ['tables'],
         render: () => createElement(SpellDescriptionTablesField),
       },
       {

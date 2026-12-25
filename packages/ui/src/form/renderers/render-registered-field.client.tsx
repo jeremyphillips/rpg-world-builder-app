@@ -13,7 +13,10 @@ import {
 import { useDependsOnValues } from '../config/form-depends-on.client'
 import { optionalDisclosureDependsOnPaths } from '../config/optional-disclosure-config.lib'
 import { assertOptionalDisclosureFieldConfig } from '../config/optional-disclosure-config.lib'
-import { useFieldErrorPresentation } from '../context/array-item-presentation.context'
+import {
+  useFieldErrorPresentation,
+  type FieldErrorPresentation,
+} from '../context/array-item-presentation.context'
 import { fieldDefaultValue, resolveFieldConfigBoundNames, type FieldConfig } from '../field-config'
 import { resolveFieldLabelVisibility } from '../form-heading.lib'
 import { buildFieldShellProps } from './field-shell-props.lib'
@@ -64,7 +67,8 @@ function useRegisteredFieldFrame<TControl>(
   registration: FieldRegistration<TControl>,
   resolved: ResolvedFieldRender,
   field: ControllerRenderProps<FieldValues, FieldPath<FieldValues>>,
-  fieldErrorMessage?: string,
+  fieldErrorMessage?: unknown,
+  presentedValidation?: FieldErrorPresentation,
 ) {
   const renderConfig = resolved.config
   assertOptionalDisclosureFieldConfig(resolved.authored)
@@ -94,7 +98,8 @@ function useRegisteredFieldFrame<TControl>(
     fullName: resolved.fullName,
     revision,
   })
-  const validation = useFieldErrorPresentation(fieldErrorMessage, resolved.fullName)
+  const computedValidation = useFieldErrorPresentation(fieldErrorMessage, resolved.fullName)
+  const validation = presentedValidation ?? computedValidation
   const control = registration.projectControl(renderConfig)
   const shell = buildFieldShellProps(
     {
@@ -201,11 +206,13 @@ function ActiveRegisteredField<TControl>({
     boundPaths,
     commitPhase: registration.commitPhase,
   })
+  const presentedValidation = useFieldErrorPresentation(fieldState.error, resolved.fullName)
   const { frame, chrome, control } = useRegisteredFieldFrame(
     registration,
     resolved,
     progressiveField,
-    fieldState.error?.message,
+    undefined,
+    presentedValidation,
   )
   const Render = registration.render as React.ComponentType<
     { control: TControl } & RegisteredFieldChrome

@@ -36,8 +36,9 @@ export function resolveLeafPresenceFrame(input: {
     }),
   )
   const gate = disclosure.addGate
-  const addDisabled =
-    Boolean(disclosure.addDisabled) || Boolean(gate?.disabledWhen(input.gateValues))
+  const addExplicitDisabled = Boolean(disclosure.addDisabled)
+  const addGateDisabled = Boolean(gate?.disabledWhen(input.gateValues))
+  const addDisabled = addExplicitDisabled || addGateDisabled
   const disabledReason = gate?.disabledReasonWhen?.(input.gateValues)
   const openForCopy = commands.isPopulated && disclosure.expandWhenPopulated !== false
   const summary = disclosure.summary?.resolve(input.dependencyValues, { open: openForCopy })
@@ -57,6 +58,7 @@ export function resolveLeafPresenceFrame(input: {
       summary: summary || undefined,
       sourcePreview,
       addDisabled,
+      hideCollapsedAdd: addGateDisabled && !addExplicitDisabled,
       disabledReason: addDisabled ? disabledReason || undefined : undefined,
       revision: input.revision,
       confirmBeforeClear: authoredConfirm

@@ -269,6 +269,7 @@ function presenceFrame(open: boolean, labeled: boolean): FieldPresenceFrame {
       expandWhenPopulated: true,
       labeled,
       addDisabled: false,
+      hideCollapsedAdd: false,
     },
   }
 }

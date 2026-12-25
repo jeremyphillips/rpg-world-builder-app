@@ -41,6 +41,10 @@ export function applyScopedFormEvaluation<TFieldValues extends FieldValues>(
       form.setError(path as never, { type: 'validation', message: String(fieldError.message) })
       continue
     }
+    const existing = form.getFieldState(path as never).error
+    if (existing?.type === 'manual' || existing?.type === 'server') {
+      continue
+    }
     form.clearErrors(path as never)
   }
 }

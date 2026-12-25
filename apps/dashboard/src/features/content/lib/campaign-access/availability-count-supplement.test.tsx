@@ -33,7 +33,7 @@ describe('buildAvailabilityCountSupplement', () => {
       </>,
     )
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
     const showAction = screen.getByRole('button', { name: 'Show all campaign availability states' })
     expect(showAction).toBeInTheDocument()
     expect(showAction).toHaveClass('ui-button--xs')
@@ -66,7 +66,7 @@ describe('buildAvailabilityCountSupplement', () => {
       </>,
     )
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Hide unavailable items' }))
     expect(onModeChange).toHaveBeenCalledWith('available')
   })

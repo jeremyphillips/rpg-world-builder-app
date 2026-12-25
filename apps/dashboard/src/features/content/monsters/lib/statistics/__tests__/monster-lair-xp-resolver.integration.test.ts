@@ -4,7 +4,13 @@
 import { describe, expect, it } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
-import { collectTabbedFormResolverItems, makeResolver } from '@rpg/ui/form'
+import {
+  collectTabbedFormResolverItems,
+  makeResolver,
+  supplementPublishInvalidIssues,
+} from '@rpg/ui/form'
+import { augmentTabsWithHoistedName } from '../../../../lib/forms/shells/layout/content-schema-form-tabs.lib'
+import { loadContentEditFormState } from '../../../../lib/forms/shells/edit/content-edit-load'
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
 
 import { makeContentFormCtx } from '../../../../lib/fixtures/content-form-ctx'
@@ -89,6 +95,48 @@ describe('monster lair XP publish resolver', () => {
     values.lair = { enabled: true, experience: { mode: 'custom', value: 1 } }
     const issues = evaluateContentPublishValidation(publishSchema, values as never, fields)
     expect(issues?.some((issue) => issue.path === 'lair.experience.value')).toBe(true)
+  })
+
+  it('loaded published lich edit defaults omit movementAlternative before statistics mount', () => {
+    const loaded = loadContentEditFormState({
+      def: monsterFormDef,
+      entity: { ...getMonsterBySlug('srd-cc-5.2.1', 'lich'), status: 'published' },
+      optionsCtx: ctx,
+      campaignId: 'camp_1',
+      entityId: 'srd-cc-5.2.1:lich',
+    })
+    expect(Object.keys(loaded.defaultValues as object)).not.toContain('movementAlternative')
+  })
+
+  it('supplements lair XP when mount-synthesized movementAlternative masks publish parse', () => {
+    const loaded = loadContentEditFormState({
+      def: monsterFormDef,
+      entity: { ...getMonsterBySlug('srd-cc-5.2.1', 'lich'), status: 'published' },
+      optionsCtx: ctx,
+      campaignId: 'camp_1',
+      entityId: 'srd-cc-5.2.1:lich',
+    })
+    const tabs = augmentTabsWithHoistedName(
+      buildMonsterTabs(loaded.layoutCtx),
+      monsterFormDef.nameField(loaded.layoutCtx),
+    )
+    const fields = collectTabbedFormResolverItems(tabs)
+    const publishSchema = resolveMonsterFormSchema(loaded.layoutCtx, 'publish')
+    const values = {
+      ...(loaded.defaultValues as Record<string, unknown>),
+      movementAlternative: { modes: ['fly'], feet: 20 },
+      lair: { enabled: true, experience: { mode: 'custom', value: 1 } },
+    }
+    const primary = evaluateContentPublishFormIssues(publishSchema, values as never, fields)
+    expect(primary?.map((issue) => issue.path).join('|')).toContain('movementAlternative.modes')
+    const resolved = supplementPublishInvalidIssues(
+      publishSchema,
+      values,
+      fields,
+      loaded.defaultValues as Record<string, unknown>,
+      primary ?? [],
+    )
+    expect(resolved.map((issue) => issue.path)).toContain('lair.experience.value')
   })
 
   it('returns both forms and lair errors for edit-shell-loaded lich', async () => {

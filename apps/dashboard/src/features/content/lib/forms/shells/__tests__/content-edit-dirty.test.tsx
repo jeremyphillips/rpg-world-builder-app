@@ -75,14 +75,14 @@ it.each(Object.values(contentFormRegistry))(
     const change = key === 'classes' ? '8' : 'Changed'
     const path = key === 'classes' ? 'hitDie' : 'name'
     const saved = { ...entity, [path]: key === 'classes' ? 8 : change }
-    const persist = vi.fn(async () => {
+    const persist = vi.fn(async (_values?: unknown, submitForm?: UseFormReturn) => {
       await persistContentEditUpdate({
         def,
         entity,
         campaignId: TEST_CAMPAIGN_ID,
         layoutCtx: loaded.layoutCtx,
         wireInput: { [path]: change },
-        form,
+        form: submitForm ?? form,
         mutation: { mutateAsync: async () => saved },
         queryClient: client,
         setOverlayBaseline: vi.fn(),

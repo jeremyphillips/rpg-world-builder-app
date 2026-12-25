@@ -88,7 +88,7 @@ function FunctionStandardField({
     boundPaths,
   })
   const remotePreview = useFileFieldRemotePreview(resolveFieldConfigPrimaryName(resolved.authored))
-  const validation = useFieldErrorPresentation(fieldState.error?.message, resolved.fullName)
+  const validation = useFieldErrorPresentation(fieldState.error, resolved.fullName)
   assertOptionalDisclosureFieldConfig(resolved.authored)
   const labelVisibility = resolveFieldLabelVisibility(renderConfig)
 

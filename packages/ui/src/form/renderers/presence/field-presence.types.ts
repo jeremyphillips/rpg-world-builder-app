@@ -35,6 +35,8 @@ export type FieldPresenceChrome = {
   summary?: string
   sourcePreview?: FieldPresenceSourcePreview
   addDisabled: boolean
+  /** When true, omit the collapsed add affordance (add-gate only — not explicit `addDisabled`). */
+  hideCollapsedAdd: boolean
   disabledReason?: string
   revision?: string
 }

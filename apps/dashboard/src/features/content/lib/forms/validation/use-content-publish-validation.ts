@@ -3,7 +3,9 @@ import { useFormContext, useWatch, type FieldValues } from 'react-hook-form'
 import type { ZodType } from 'zod'
 import {
   collectTabbedFormResolverItems,
+  getFormPersistedSessionBaseline,
   resolveTabValidationState,
+  supplementPublishInvalidIssues,
   type FormIssue,
   type FormItem,
   type TabbedFormTab,
@@ -25,15 +27,23 @@ function computePublishValidation<TValues extends FieldValues>(
   values: TValues,
   tabs: TabbedFormTab[],
   fields: FormItem[],
+  sessionBaseline: Record<string, unknown>,
 ): Pick<ContentPublishValidation, 'isPublishReady' | 'issues' | 'invalidTabIds'> {
   const issues = evaluateContentPublishFormIssues(schema, values, fields)
   if (!issues) {
     return { isPublishReady: true, issues: [], invalidTabIds: new Set() }
   }
-  const tabStates = resolveTabValidationState(issues, tabs, fields)
+  const resolvedIssues = supplementPublishInvalidIssues(
+    schema,
+    values as Record<string, unknown>,
+    fields,
+    sessionBaseline,
+    issues,
+  )
+  const tabStates = resolveTabValidationState(resolvedIssues, tabs, fields)
   return {
     isPublishReady: false,
-    issues,
+    issues: resolvedIssues,
     invalidTabIds: new Set(
       tabStates.filter((state) => state.count > 0).map((state) => state.tabId),
     ),
@@ -53,13 +63,21 @@ export function useContentPublishValidation<TValues extends FieldValues>({
   tabs: TabbedFormTab[]
   debounceMs?: number
 }): ContentPublishValidation {
-  const { control, getValues } = useFormContext<TValues>()
+  const { control, formState, getValues } = useFormContext<TValues>()
   const watchedValues = useWatch({ control })
   const valuesSnapshot = JSON.stringify(watchedValues)
   const fields = useMemo(() => collectTabbedFormResolverItems(tabs), [tabs])
+  const publishSupplementBaseline = useMemo(
+    () =>
+      (getFormPersistedSessionBaseline(control) ?? formState.defaultValues ?? {}) as Record<
+        string,
+        unknown
+      >,
+    [control, formState.defaultValues],
+  )
 
   const [validation, setValidation] = useState<ContentPublishValidation>(() => ({
-    ...computePublishValidation(schema, getValues(), tabs, fields),
+    ...computePublishValidation(schema, getValues(), tabs, fields, publishSupplementBaseline),
     isChecking: false,
   }))
   const requestIdRef = useRef(0)
@@ -75,7 +93,16 @@ export function useContentPublishValidation<TValues extends FieldValues>({
     setValidation((current) => ({ ...current, isChecking: true }))
 
     const timeoutId = setTimeout(() => {
-      const next = computePublishValidation(schema, getValues(), tabs, fields)
+      const next = computePublishValidation(
+        schema,
+        getValues(),
+        tabs,
+        fields,
+        (getFormPersistedSessionBaseline(control) ?? formState.defaultValues ?? {}) as Record<
+          string,
+          unknown
+        >,
+      )
       if (requestId !== requestIdRef.current) return
 
       setValidation({ ...next, isChecking: false })
@@ -84,7 +111,16 @@ export function useContentPublishValidation<TValues extends FieldValues>({
     return () => {
       clearTimeout(timeoutId)
     }
-  }, [debounceMs, fields, getValues, schema, tabs, valuesSnapshot])
+  }, [
+    control,
+    debounceMs,
+    fields,
+    formState.defaultValues,
+    getValues,
+    schema,
+    tabs,
+    valuesSnapshot,
+  ])
 
   return validation
 }

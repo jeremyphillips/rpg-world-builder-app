@@ -4,7 +4,9 @@ import { useEffect, useRef } from 'react'
 import type { FieldValues } from 'react-hook-form'
 import { useFormContext } from 'react-hook-form'
 import {
+  getFormPersistedSessionBaseline,
   navigateInvalidSubmit,
+  supplementPublishInvalidIssues,
   useFormUiContext,
   type FormIssue,
   type FormItem,
@@ -65,28 +67,53 @@ export function ContentDraftPublishValidationSurfaceBridge({
         values,
         publishFields,
       )
+      const sessionBaseline = (getFormPersistedSessionBaseline(form.control) ??
+        form.formState.defaultValues ??
+        {}) as Record<string, unknown>
+      const resolvedIssues =
+        routingFailed || issues.length === 0
+          ? issues
+          : supplementPublishInvalidIssues(
+              publishSchema,
+              values as Record<string, unknown>,
+              publishFields,
+              sessionBaseline,
+              issues,
+            )
       if (routingFailed) {
-        applyCanonicalFormIssuesToRhf(form, issues)
+        applyCanonicalFormIssuesToRhf(form, resolvedIssues)
         currentUi.markSubmitAttempted()
         if (currentUi.publishPresentationEnabled) {
           currentUi.markPublishAttempted()
-          publishToSlotRef.current('publish-readiness', issues, onPublishIssuesChangeRef.current)
+          publishToSlotRef.current(
+            'publish-readiness',
+            resolvedIssues,
+            onPublishIssuesChangeRef.current,
+          )
+          onPublishIssuesChangeRef.current({ issues: resolvedIssues })
         }
         return null
       }
-      if (issues.length === 0) return null
+      if (resolvedIssues.length === 0) return null
 
-      applyCanonicalFormIssuesToRhf(form, issues)
+      applyCanonicalFormIssuesToRhf(form, resolvedIssues)
       currentUi.markSubmitAttempted()
 
       if (currentUi.publishPresentationEnabled) {
         currentUi.markPublishAttempted()
-        publishToSlotRef.current('publish-readiness', issues, onPublishIssuesChangeRef.current)
+        publishToSlotRef.current(
+          'publish-readiness',
+          resolvedIssues,
+          onPublishIssuesChangeRef.current,
+        )
+        onPublishIssuesChangeRef.current({ issues: resolvedIssues })
       }
 
-      navigateInvalidSubmit(form, publishFields, formId, currentUi)
+      navigateInvalidSubmit(form, publishFields, formId, currentUi, form.formState.errors, {
+        canonicalIssues: resolvedIssues,
+      })
 
-      return issues as unknown as ReturnType<DraftPublishValidationSurface>
+      return resolvedIssues as unknown as ReturnType<DraftPublishValidationSurface>
     }
 
     draftPublishValidationSurface.current = surface

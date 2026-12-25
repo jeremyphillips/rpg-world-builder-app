@@ -15,6 +15,7 @@ import {
   resolveInvalidSubmitTabId,
   resolveTabValidationState,
 } from '../errors/resolve-tab-validation-state'
+import { paintFormIssuesOnRhf } from '../errors/paint-form-issues-on-rhf.lib'
 import {
   prepareFormIssues,
   resolveValidationExpandKeys,
@@ -114,15 +115,27 @@ export function navigateTabbedFormInvalidSubmit<TFieldValues extends FieldValues
   fields: FormItem[],
   formId: string,
   tabs: TabbedFormTab[],
-  ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
+  ui: Pick<
+    FormUiContextValue,
+    | 'markSubmitAttempted'
+    | 'markPublishAttempted'
+    | 'publishPresentationEnabled'
+    | 'addValidationSessionExpandKeys'
+  >,
   errors: FieldErrors<TFieldValues>,
   setActiveTabId: (tabId: string) => void,
   activeTabId?: string,
   canonicalIssues?: readonly FormIssue[],
 ): void {
   ui.markSubmitAttempted()
+  if (ui.publishPresentationEnabled) {
+    ui.markPublishAttempted()
+  }
 
   const issues = canonicalIssues ?? prepareFormIssues(errors, fields)
+  if (ui.publishPresentationEnabled && issues.length > 0) {
+    paintFormIssuesOnRhf(form, issues)
+  }
   const tabId = resolveInvalidSubmitTabId(issues, tabs, fields, activeTabId)
 
   if (!tabId) {

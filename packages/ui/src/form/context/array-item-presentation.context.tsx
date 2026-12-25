@@ -10,6 +10,8 @@ import {
 } from '../errors/resolve-field-issue.lib'
 import {
   isFieldPathEligibleForPresentation,
+  isPresentationSessionExpanded,
+  issueMatchesFieldPath,
   shouldShowFieldErrorPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
 import { useFormValidationPresentation } from '../hooks/use-form-validation-presentation.client'
@@ -61,11 +63,24 @@ export function resolvePresentedFieldError(
   fieldPath: string | undefined,
   presentation: FieldValidationPresentationState,
 ): Pick<FieldErrorPresentation, 'error' | 'invalid'> & { hasError: boolean } {
+  const pathMatchedIssue =
+    fieldPath !== undefined
+      ? presentation.issues.find((issue) => issueMatchesFieldPath(issue, fieldPath))
+      : undefined
   const issueMessage =
     fieldPath !== undefined
-      ? resolveFieldIssueDisplayMessage(fieldPath, presentation.issues)
+      ? (resolveFieldIssueDisplayMessage(fieldPath, presentation.issues) ??
+        (pathMatchedIssue ? resolveFieldErrorMessage(pathMatchedIssue.message) : undefined))
       : undefined
-  const rhfMessage = resolveFieldErrorMessage(typeof message === 'string' ? message : undefined)
+  const rawRhfMessage =
+    typeof message === 'string'
+      ? message
+      : message && typeof message === 'object' && 'message' in message
+        ? (message as { message?: unknown }).message
+        : undefined
+  const rhfMessage = resolveFieldErrorMessage(
+    typeof rawRhfMessage === 'string' ? rawRhfMessage : undefined,
+  )
   const underlyingMessage = fieldPath !== undefined ? (issueMessage ?? rhfMessage) : rhfMessage
   const session = {
     validationPresentation: presentation.validationPresentation,
@@ -79,7 +94,8 @@ export function resolvePresentedFieldError(
   const hasUnderlyingIssue =
     Boolean(underlyingMessage) ||
     (fieldPath !== undefined &&
-      findRoutedIssueForFieldPath(presentation.issues, fieldPath) !== undefined)
+      (findRoutedIssueForFieldPath(presentation.issues, fieldPath) !== undefined ||
+        pathMatchedIssue !== undefined))
   const hasError = hasUnderlyingIssue && eligible
   const showPresentation =
     fieldPath !== undefined
@@ -92,16 +108,26 @@ export function resolvePresentedFieldError(
       : Boolean(underlyingMessage)
   const routedIssue =
     fieldPath !== undefined
-      ? findRoutedIssueForFieldPath(presentation.issues, fieldPath)
+      ? (findRoutedIssueForFieldPath(presentation.issues, fieldPath) ?? pathMatchedIssue)
       : undefined
   const visibleError =
     showPresentation && hasError
       ? (underlyingMessage ?? resolvePresentedIssueInlineMessage(routedIssue, message))
       : undefined
+  const sessionExpanded = isPresentationSessionExpanded(session)
+  const publishAttempted =
+    presentation.publishPresentationEnabled &&
+    (presentation.hasAttemptedPublish || presentation.hasAttemptedSubmit)
+  const showInvalidChrome =
+    (publishAttempted &&
+      eligible &&
+      Boolean(pathMatchedIssue ?? routedIssue) &&
+      hasUnderlyingIssue) ||
+    (hasError && (showPresentation || (sessionExpanded && Boolean(rhfMessage))))
 
   return {
     error: visibleError,
-    invalid: showPresentation && hasError ? true : undefined,
+    invalid: showInvalidChrome ? true : undefined,
     hasError,
   }
 }

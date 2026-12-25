@@ -85,6 +85,12 @@ export function monsterFormsSectionFields(ctx: ContentFormCtx): FormItem[] {
           kind: 'slot',
           composition: 'content',
           name: 'formsShapeShifting',
+          sharedBindingNames: [
+            'forms.definedForms',
+            'forms.trueForm.formId',
+            'forms.trueForm.kind',
+            'forms.differencesPresentation',
+          ],
           issuePaths: [
             'forms.definedForms',
             'forms.trueForm.formId',

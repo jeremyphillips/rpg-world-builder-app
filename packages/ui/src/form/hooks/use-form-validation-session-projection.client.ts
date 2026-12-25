@@ -5,13 +5,61 @@ import { useFormState, useWatch } from 'react-hook-form'
 
 import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationProducerContext } from '../lifecycle/form-validation-producer-context.client'
-import { projectFormValidationProducerIssues } from '../lifecycle/form-validation-producer-session.lib'
+import { mergePresentationIssues } from '../errors/merge-presentation-issues.lib'
+import {
+  dedupeFormIssues,
+  projectFormValidationProducerIssues,
+} from '../lifecycle/form-validation-producer-session.lib'
 import type { FormItem } from '../field-config'
+import type { FormIssue } from '../errors/form-issue.types'
 import { prepareFormIssues } from '../errors/resolve-invalid-submit-navigation'
 import {
   collectInactiveFieldPaths,
   filterIssuesForPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
+
+function resolveSessionPresentationIssues(input: {
+  producerMounted: boolean
+  producerIssues: FormIssue[] | null
+  rhfIssues: FormIssue[]
+  publishPresentationIssues: readonly FormIssue[]
+  publishPresentationEnabled: boolean
+  hasAttemptedSubmit: boolean
+  hasAttemptedPublish: boolean
+}): FormIssue[] {
+  const {
+    producerMounted,
+    producerIssues,
+    rhfIssues,
+    publishPresentationIssues,
+    publishPresentationEnabled,
+    hasAttemptedSubmit,
+    hasAttemptedPublish,
+  } = input
+
+  const adoptPublishOverlayIssues =
+    !producerMounted &&
+    publishPresentationEnabled &&
+    hasAttemptedPublish &&
+    publishPresentationIssues.length > 0
+  if (adoptPublishOverlayIssues) {
+    return hasAttemptedSubmit && rhfIssues.length > 0
+      ? mergePresentationIssues(publishPresentationIssues, rhfIssues)
+      : [...publishPresentationIssues]
+  }
+
+  if (producerMounted) {
+    const projected = producerIssues ?? []
+    if (hasAttemptedPublish || hasAttemptedSubmit) {
+      const merged = dedupeFormIssues([...projected, ...rhfIssues])
+      if (merged.length > 0) return merged
+    }
+    if (projected.length > 0) return projected
+    return rhfIssues
+  }
+
+  return rhfIssues
+}
 
 /** Canonical presentation list: producer session when mounted, otherwise routed RHF errors. */
 export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) {
@@ -19,6 +67,7 @@ export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) 
     fields: contextFields,
     hasAttemptedSubmit,
     hasAttemptedPublish,
+    publishPresentationIssues,
     publishPresentationEnabled,
     validationPresentation,
   } = useFormUiContext()
@@ -37,7 +86,27 @@ export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) 
     [errors, fields, formValues],
   )
 
-  const rawIssues = producerIssues ?? rhfIssues
+  const rawIssues = React.useMemo(
+    () =>
+      resolveSessionPresentationIssues({
+        producerMounted: producer !== null,
+        producerIssues,
+        rhfIssues,
+        publishPresentationIssues,
+        publishPresentationEnabled,
+        hasAttemptedSubmit,
+        hasAttemptedPublish,
+      }),
+    [
+      hasAttemptedPublish,
+      hasAttemptedSubmit,
+      producer,
+      producerIssues,
+      publishPresentationEnabled,
+      publishPresentationIssues,
+      rhfIssues,
+    ],
+  )
 
   const inactivePaths = React.useMemo(
     () => collectInactiveFieldPaths(fields, formValues),

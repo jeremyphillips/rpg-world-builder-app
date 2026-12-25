@@ -280,6 +280,7 @@ export function spellcastingFields(ctx: ContentFormCtx): FormItem[] {
               kind: 'slot',
               composition: 'content',
               name: 'spellcastingRecommendationsEditor',
+              boundNames: ['spellcasting.recommendations'],
               render: () => createElement(ClassSpellcastingRecommendationsField, { formCtx: ctx }),
             },
           ],

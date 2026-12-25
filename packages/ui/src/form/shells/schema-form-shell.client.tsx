@@ -63,6 +63,8 @@ interface SchemaFormShellProps<TFieldValues extends FieldValues> {
   form: SchemaFormUseFormReturn<TFieldValues>
   /** Mount baseline for session divergence — merged defaults passed into `useForm`. */
   initialBaseline?: DefaultValues<TFieldValues>
+  /** Persisted document baseline before mount-synthesized field defaults (publish supplement). */
+  documentBaseline?: DefaultValues<TFieldValues>
   formId: string
   fields: FormItem[]
   fileFieldProps?: FileFieldPropsMap
@@ -240,18 +242,25 @@ function SchemaFormArrayFieldErrorRemap() {
 function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
   form,
   initialBaseline,
+  documentBaseline,
   fields,
   children,
 }: {
   form: SchemaFormUseFormReturn<TFieldValues>
   initialBaseline?: DefaultValues<TFieldValues>
+  documentBaseline?: DefaultValues<TFieldValues>
   fields: FormItem[]
   children: React.ReactNode
 }) {
   if (!initialBaseline) return children
 
   return (
-    <SchemaFormShellBaselineActive form={form} initialBaseline={initialBaseline} fields={fields}>
+    <SchemaFormShellBaselineActive
+      form={form}
+      initialBaseline={initialBaseline}
+      documentBaseline={documentBaseline}
+      fields={fields}
+    >
       {children}
     </SchemaFormShellBaselineActive>
   )
@@ -260,15 +269,17 @@ function SchemaFormShellBaselineBridge<TFieldValues extends FieldValues>({
 function SchemaFormShellBaselineActive<TFieldValues extends FieldValues>({
   form,
   initialBaseline,
+  documentBaseline,
   fields,
   children,
 }: {
   form: SchemaFormUseFormReturn<TFieldValues>
   initialBaseline: DefaultValues<TFieldValues>
+  documentBaseline?: DefaultValues<TFieldValues>
   fields: FormItem[]
   children: React.ReactNode
 }) {
-  const sessionBaseline = useSchemaFormBaseline(form, initialBaseline, fields)
+  const sessionBaseline = useSchemaFormBaseline(form, initialBaseline, fields, documentBaseline)
   return (
     <FormSessionBaselineProvider value={sessionBaseline}>{children}</FormSessionBaselineProvider>
   )
@@ -277,6 +288,7 @@ function SchemaFormShellBaselineActive<TFieldValues extends FieldValues>({
 export function SchemaFormShell<TFieldValues extends FieldValues>({
   form,
   initialBaseline,
+  documentBaseline,
   formId,
   fields,
   fileFieldProps,
@@ -331,6 +343,7 @@ export function SchemaFormShell<TFieldValues extends FieldValues>({
             <SchemaFormShellBaselineBridge
               form={form}
               initialBaseline={initialBaseline}
+              documentBaseline={documentBaseline}
               fields={fields}
             >
               <SchemaFormElement

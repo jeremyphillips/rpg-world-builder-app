@@ -14,6 +14,10 @@ import { DEFAULT_FORM_DENSITY, type FormDensity } from '../form-density'
 import { FormValueSyncEffects } from '../chrome/form-value-sync-effects.client'
 import type { FormUiContextValue, FormValidationPresentation } from '../context/form-ui.context'
 import type { FormIssue } from '../errors/form-issue.types'
+import { paintFormIssuesOnRhf } from '../errors/paint-form-issues-on-rhf.lib'
+import { routeFormIssues } from '../errors/route-form-issues.lib'
+import { supplementPublishInvalidIssues } from '../errors/supplement-publish-invalid-issues.lib'
+import { evaluateFormSchema } from '../lifecycle/form-schema-evaluator'
 import { cancelPendingInvalidSubmitFocus } from '../config/invalid-submit-focus-generation.lib'
 import { navigateTabbedFormInvalidSubmit } from './navigate-tabbed-form-invalid-submit.client'
 import { TabbedFormChromeContext } from './tabbed-form-chrome.context'
@@ -262,9 +266,35 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       invalidForm: UseFormReturn<TFieldValues>,
       fields: FormItem[],
       invalidFormId: string,
-      ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
+      ui: Pick<
+        FormUiContextValue,
+        | 'markSubmitAttempted'
+        | 'markPublishAttempted'
+        | 'publishPresentationEnabled'
+        | 'addValidationSessionExpandKeys'
+      >,
       errors: FieldErrors<TFieldValues>,
     ) => {
+      let canonicalIssues: FormIssue[] | undefined
+      if (publishPresentationEnabled) {
+        const formValues = invalidForm.getValues() as Record<string, unknown>
+        const evaluation = evaluateFormSchema(schema as ZodType, formValues, {
+          items: fields,
+          formValues,
+        })
+        if (evaluation.kind === 'invalid' && evaluation.issues.length > 0) {
+          const callerBaseline = (defaultValues ?? {}) as Record<string, unknown>
+          canonicalIssues = supplementPublishInvalidIssues(
+            schema as ZodType,
+            formValues,
+            fields,
+            callerBaseline,
+            routeFormIssues(evaluation.issues, fields, formValues),
+          )
+          paintFormIssuesOnRhf(invalidForm, canonicalIssues)
+        }
+      }
+
       navigateTabbedFormInvalidSubmit(
         invalidForm,
         fields,
@@ -274,9 +304,17 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         errors,
         setActiveTabIdForValidation,
         activeTabId,
+        canonicalIssues,
       )
     },
-    [activeTabId, tabs, setActiveTabIdForValidation],
+    [
+      activeTabId,
+      defaultValues,
+      publishPresentationEnabled,
+      schema,
+      setActiveTabIdForValidation,
+      tabs,
+    ],
   )
 
   const validationSummary = (
@@ -321,6 +359,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       <SchemaFormShell
         form={form}
         initialBaseline={formDefaults}
+        documentBaseline={defaultValues}
         formId={formId}
         fields={allFields}
         fileFieldProps={fileFieldProps}

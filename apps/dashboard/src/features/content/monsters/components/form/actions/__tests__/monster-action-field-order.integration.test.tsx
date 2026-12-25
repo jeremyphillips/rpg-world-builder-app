@@ -55,7 +55,6 @@ function RetainedMonsterPath({ name }: { name: (typeof RETAINED_FORM_PATHS)[numb
 
 function Host({ formRef }: { formRef: { current: UseFormReturn<MonsterFormValues> | null } }) {
   const form = useForm<MonsterFormValues>({
-    shouldUnregister: true,
     defaultValues: monsterFormTestValues({
       name: 'Field order test',
       equipment: [{ entryId: 'bow', equipmentId: shortbow.id, quantity: 1, equipped: true }],

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useFormContext, useFormState } from 'react-hook-form'
 
 import { useFormUiContext } from '../context/form-ui.context'
@@ -24,7 +24,7 @@ export function FormValidationInteractiveProducerBridge({ fields }: { fields: Fo
 
   const publishedSignatureRef = useRef<string | null>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const replaceSlot = replaceSlotRef.current
     if (!replaceSlot) return
     if (!hasAttemptedSubmit && !hasAttemptedPublish) return

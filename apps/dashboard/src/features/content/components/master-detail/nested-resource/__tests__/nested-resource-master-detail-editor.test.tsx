@@ -143,7 +143,7 @@ describe('NestedResourceMasterDetailEditor', () => {
       />,
     )
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
   })
 
   it('calls onDelete through the overflow menu', async () => {

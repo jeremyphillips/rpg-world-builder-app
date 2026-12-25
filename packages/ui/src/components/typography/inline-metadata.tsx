@@ -49,14 +49,13 @@ function forEachInlineMetadataItem(
   visit: (item: ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>) => void,
 ): void {
   for (const child of Children.toArray(children)) {
-    if (child == null || child === false) continue
     if (!isValidElement(child)) continue
     if (child.type === InlineMetadataItem) {
       visit(child as ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>)
       continue
     }
     if (child.type === Fragment) {
-      forEachInlineMetadataItem(child.props.children, visit)
+      forEachInlineMetadataItem((child.props as { children?: ReactNode }).children, visit)
     }
   }
 }
@@ -65,17 +64,18 @@ function assertInlineMetadataChildren(children: ReactNode): void {
   if (process.env.NODE_ENV !== 'development') return
 
   for (const child of Children.toArray(children)) {
-    if (child == null || child === false) continue
     if (!isValidElement(child)) {
-      console.error(
-        'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
-        child,
-      )
+      if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+        console.error(
+          'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
+          child,
+        )
+      }
       continue
     }
     if (child.type === InlineMetadataItem) continue
     if (child.type === Fragment) {
-      assertInlineMetadataChildren(child.props.children)
+      assertInlineMetadataChildren((child.props as { children?: ReactNode }).children)
       continue
     }
     console.error(

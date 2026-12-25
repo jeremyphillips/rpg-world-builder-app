@@ -3,9 +3,14 @@ import {
   snapshotOrganizationMembershipTitlesFromPreset,
   type OrganizationAuthoringPresetId,
 } from '@rpg/contracts'
+import { getFormSessionBaseline, readFormValuePath } from '@rpg/ui/form'
 import { useEffect, useLayoutEffect } from 'react'
-import { useFormContext } from 'react-hook-form'
+import { useFormContext, type FieldValues, type UseFormReturn } from 'react-hook-form'
 
+import {
+  getContentFormPersistAcknowledgedResetDocument,
+  hasContentFormPersistAcknowledgedResetEpochActive,
+} from '../../../lib/forms/shells/submit/content-form-persist-baseline-reset.lib'
 import { membersTitlesFieldPath } from '../../lib/membership-titles/organization-membership-titles-form.lib'
 import {
   isOrganizationAuthoringPresetId,
@@ -19,6 +24,72 @@ function registerPersistedField(
 ) {
   if (value === undefined) return
   form.register(fieldPath, { value, shouldUnregister: false })
+}
+
+const PERSISTED_MEMBERSHIP_TITLE_ROW_KEYS = ['id', 'sourceTitleId'] as const
+
+function findBaselineMembershipTitleRow(
+  baselineTitles: readonly unknown[],
+  row: Record<string, unknown>,
+  index: number,
+): Record<string, unknown> | undefined {
+  const rowId = row.id
+  if (typeof rowId === 'string' && rowId.length > 0) {
+    const match = baselineTitles.find(
+      (candidate) =>
+        candidate != null &&
+        typeof candidate === 'object' &&
+        (candidate as Record<string, unknown>).id === rowId,
+    )
+    if (match != null && typeof match === 'object') {
+      return match as Record<string, unknown>
+    }
+  }
+  const atIndex = baselineTitles[index]
+  return atIndex != null && typeof atIndex === 'object'
+    ? (atIndex as Record<string, unknown>)
+    : undefined
+}
+
+/** Field-array reset keeps only rendered inputs; restore catalog ids from the session baseline. */
+function restorePersistedMembershipTitleRowFields(
+  row: Record<string, unknown>,
+  baselineTitles: readonly unknown[],
+  index: number,
+): Record<string, unknown> {
+  const baselineRow = findBaselineMembershipTitleRow(baselineTitles, row, index)
+  if (!baselineRow) return row
+
+  let next: Record<string, unknown> | null = null
+  const assign = (key: string, value: unknown) => {
+    if (value === undefined) return
+    if (!next) next = { ...row }
+    next[key] = value
+  }
+
+  for (const key of PERSISTED_MEMBERSHIP_TITLE_ROW_KEYS) {
+    if (row[key] === undefined && baselineRow[key] !== undefined) {
+      assign(key, baselineRow[key])
+    }
+  }
+
+  return next ?? row
+}
+
+function resolveMembershipTitlesBaselineReference(
+  form: UseFormReturn<FieldValues>,
+  titlesPath: string,
+): readonly unknown[] | undefined {
+  if (hasContentFormPersistAcknowledgedResetEpochActive(form)) {
+    const acknowledged = getContentFormPersistAcknowledgedResetDocument(form)
+    const fromAcknowledged = readFormValuePath(acknowledged, titlesPath)
+    if (Array.isArray(fromAcknowledged)) return fromAcknowledged
+  }
+  const sessionBaseline = getFormSessionBaseline(
+    form.control as Parameters<typeof getFormSessionBaseline>[0],
+  )?.baseline
+  const fromSession = readFormValuePath(sessionBaseline, titlesPath)
+  return Array.isArray(fromSession) ? fromSession : undefined
 }
 
 function membershipTitleRowNeedsPresetMaterialization(
@@ -56,6 +127,22 @@ export function OrganizationMembershipTitlesRegistration({ prefix }: { prefix?: 
   useLayoutEffect(() => {
     let rows = form.getValues(path) as Array<Record<string, unknown>> | undefined
     if (!Array.isArray(rows) || rows.length === 0) return
+
+    const baselineTitles = resolveMembershipTitlesBaselineReference(
+      form as UseFormReturn<FieldValues>,
+      path,
+    )
+    if (baselineTitles) {
+      const restored = rows.map((row, index) =>
+        row && typeof row === 'object'
+          ? restorePersistedMembershipTitleRowFields(row, baselineTitles, index)
+          : row,
+      )
+      if (JSON.stringify(restored) !== JSON.stringify(rows)) {
+        form.setValue(path, restored, { shouldDirty: false, shouldValidate: false })
+        rows = restored
+      }
+    }
 
     let nextRows = rows
     if (isOrganizationAuthoringPresetId(startingPointId)) {

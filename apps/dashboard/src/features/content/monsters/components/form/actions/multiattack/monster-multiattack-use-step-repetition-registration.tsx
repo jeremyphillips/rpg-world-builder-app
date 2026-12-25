@@ -1,9 +1,13 @@
-import { multiattackUseClauseHasRepetition } from '@rpg/contracts'
+import {
+  multiattackUseClauseHasRepetition,
+  multiattackUseClauseRepetitionRepairRequired,
+} from '@rpg/contracts'
+import { resolveDependsOnWatchName } from '@rpg/ui/form'
 import { useLayoutEffect, useRef } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
 
 import type { MonsterActionDraftRow } from '../../../../lib/actions/draft/monster-action-presets'
-import { multiattackUseStepActionKindFromWatch } from '../../../../lib/actions/multiattack/monster-multiattack-use-repetition.lib'
+import { multiattackActionKindById } from '../../../../lib/actions/multiattack/monster-multiattack-use-repetition.lib'
 import type { MonsterFormValues } from '../../../../lib/form/monster-form-values'
 
 const REPETITION_GHOST_STRIP_PASSES = 12
@@ -50,24 +54,39 @@ export function MonsterMultiattackUseStepRepetitionRegistration({
       const step = form.getValues(namePrefix) as Record<string, unknown> | undefined
       if (!step || typeof step !== 'object') return
 
-      const formValues = form.getValues() as Record<string, unknown>
-      const actionKind = multiattackUseStepActionKindFromWatch(
-        formValues,
-        sectionRowsDependsOn,
-        fallbackActionRows,
-      )
+      const sectionRowsPath = resolveDependsOnWatchName(sectionRowsDependsOn, namePrefix)
+      const watchedSectionRows = readNestedValue(form.getValues(), sectionRowsPath)
+      const actionRows =
+        Array.isArray(watchedSectionRows) && watchedSectionRows.length > 0
+          ? (watchedSectionRows as MonsterActionDraftRow[])
+          : [...(fallbackActionRows ?? [])]
+      const actionId = typeof step.actionId === 'string' ? step.actionId : undefined
+      const actionKind = multiattackActionKindById(actionId, actionRows)
+
+      if (multiattackUseClauseRepetitionRepairRequired(actionKind, step.count)) {
+        return
+      }
       const defaultStep = readNestedValue(form.formState.defaultValues, namePrefix)
       const defaultRecord =
         defaultStep && typeof defaultStep === 'object'
           ? (defaultStep as Record<string, unknown>)
           : {}
 
+      const repetitionRepairRequired = multiattackUseClauseRepetitionRepairRequired(
+        actionKind,
+        step.count,
+      )
+
       const next: Record<string, unknown> = { ...step }
       let changed = false
 
-      if (ghostStripPassesRef.current < REPETITION_GHOST_STRIP_PASSES) {
+      if (
+        !repetitionRepairRequired &&
+        ghostStripPassesRef.current < REPETITION_GHOST_STRIP_PASSES
+      ) {
         ghostStripPassesRef.current += 1
         for (const key of ['count', 'spellId', 'optional'] as const) {
+          if (key === 'spellId' && actionKind === 'spell') continue
           if (!(key in defaultRecord)) {
             form.unregister(`${namePrefix}.${key}` as never, { keepValue: false })
             if (stripKey(next, key)) {
@@ -77,7 +96,11 @@ export function MonsterMultiattackUseStepRepetitionRegistration({
         }
       }
 
-      if ('count' in next && !multiattackUseClauseHasRepetition(next.count)) {
+      if (
+        !repetitionRepairRequired &&
+        'count' in next &&
+        !multiattackUseClauseHasRepetition(next.count)
+      ) {
         changed = stripKey(next, 'count') || changed
       }
       if (actionKind !== 'spell' && stripKey(next, 'spellId')) {
@@ -88,7 +111,10 @@ export function MonsterMultiattackUseStepRepetitionRegistration({
       }
 
       if (!changed || JSON.stringify(step) === JSON.stringify(next)) {
-        if (ghostStripPassesRef.current < REPETITION_GHOST_STRIP_PASSES) {
+        if (
+          !repetitionRepairRequired &&
+          ghostStripPassesRef.current < REPETITION_GHOST_STRIP_PASSES
+        ) {
           queueMicrotask(stripInvalidUseStepKeys)
         }
         return
@@ -101,7 +127,9 @@ export function MonsterMultiattackUseStepRepetitionRegistration({
       }
 
       form.setValue(namePrefix, next, { shouldDirty: false, shouldValidate: false })
-      queueMicrotask(stripInvalidUseStepKeys)
+      if (!repetitionRepairRequired) {
+        queueMicrotask(stripInvalidUseStepKeys)
+      }
     }
 
     stripInvalidUseStepKeys()

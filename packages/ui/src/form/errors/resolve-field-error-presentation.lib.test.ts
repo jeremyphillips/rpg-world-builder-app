@@ -157,6 +157,32 @@ describe('resolve-field-error-presentation.lib', () => {
     expect(revealed.error).toBe(PRESENTED_FIELD_ERROR_FALLBACK)
   })
 
+  it('resolvePresentedFieldError paints invalid chrome for path-matched publish issues after attempt', () => {
+    const presentation = {
+      issues: [
+        {
+          path: 'lair.experience.value',
+          message: 'In-lair XP must exceed the normal XP of 33,000.',
+          severity: 'field' as const,
+        },
+      ],
+      hasAttemptedSubmit: false,
+      hasAttemptedPublish: true,
+      publishPresentationEnabled: true,
+      validationPresentation: 'progressive' as const,
+      inactivePaths: new Set<string>(),
+      revealedPaths: new Set<string>(),
+    }
+
+    const revealed = resolvePresentedFieldError(
+      { type: 'server', message: 'In-lair XP must exceed the normal XP of 33,000.' },
+      'lair.experience.value',
+      presentation,
+    )
+    expect(revealed.invalid).toBe(true)
+    expect(revealed.error).toMatch(/In-lair XP must exceed/)
+  })
+
   it('resolvePresentedFieldValidation suppresses inline copy but keeps invalid chrome', () => {
     const presentation = {
       issues: [
@@ -184,6 +210,46 @@ describe('resolve-field-error-presentation.lib', () => {
     expect(rowOwned.error).toBeUndefined()
     expect(rowOwned.invalid).toBe(true)
     expect(rowOwned.describedBy).toBe('row-summary')
+  })
+
+  it('keeps nested custom lair XP eligible when mode is custom', () => {
+    const fields: FormItem[] = [
+      {
+        type: 'switch',
+        name: 'lair.enabled',
+        label: 'Lair',
+      },
+      {
+        kind: 'group',
+        name: 'lair.experience',
+        visibility: {
+          dependsOn: ['lair.enabled'],
+          visibleWhen: (values) => values['lair.enabled'] === true,
+        },
+        fields: [
+          { type: 'select', name: 'lair.experience.mode', label: 'Mode' },
+          {
+            type: 'number',
+            name: 'lair.experience.value',
+            label: 'XP',
+            visibility: {
+              dependsOn: ['lair.experience.mode'],
+              visibleWhen: (values) => values['lair.experience.mode'] === 'custom',
+            },
+          },
+        ],
+      },
+    ]
+    const values = {
+      lair: {
+        enabled: true,
+        experience: { mode: 'custom', value: 1 },
+      },
+    }
+    const inactive = collectInactiveFieldPaths(fields, values)
+    const lairInactive = [...inactive].filter((path) => path.includes('lair'))
+    expect(lairInactive, 'lair inactive paths').toEqual([])
+    expect(isFieldPathEligibleForPresentation('lair.experience.value', inactive)).toBe(true)
   })
 
   it('treats interactivity-disabled fields as inactive for presentation', () => {

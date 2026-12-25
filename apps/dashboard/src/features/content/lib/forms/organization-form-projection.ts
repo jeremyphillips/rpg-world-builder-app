@@ -352,6 +352,7 @@ function buildOrganizationProfileGroup(options: {
     kind: 'slot',
     composition: 'content',
     name: fieldPath(prefix, '_organizationEditFamiliarType'),
+    boundNames: [fieldPath(prefix, 'organizationForm')],
     render: () =>
       createElement(OrganizationEditFamiliarTypeField, {
         prefix,

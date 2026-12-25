@@ -109,7 +109,7 @@ describe('monster lair fields through TabbedForm density', () => {
     const customXp = await screen.findByRole('spinbutton', {
       name: MONSTER_LAIR_EXPERIENCE_CUSTOM_LABEL,
     })
-    expect(customXp).toHaveClass('ui-field-control--md')
+    expect(customXp).toHaveClass('ui-field-control--numeric')
     expect(customXp.closest('[data-field-presentation-size="md"]')).toBeTruthy()
 
     expect(screen.getByRole('textbox', { name: 'Trait name' })).toHaveClass('ui-field-control--sm')

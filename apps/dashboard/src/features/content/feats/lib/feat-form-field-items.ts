@@ -131,6 +131,7 @@ export function buildFeatFields(ctx: ContentFormCtx): FormItem[] {
           kind: 'slot',
           composition: 'content',
           name: 'prerequisiteEditor',
+          boundNames: ['prerequisiteEditor'],
           render: () =>
             createElement(RequirementEditor, {
               name: 'prerequisiteEditor',

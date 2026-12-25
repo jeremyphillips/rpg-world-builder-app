@@ -71,5 +71,7 @@ export function createBoundFieldCommitScheduler<TFieldValues extends FieldValues
     getPublicationGeneration: () => readLiveDeps(control).progressiveValidationEpoch,
     resolveValidationScope: (paths) =>
       resolveFieldCommitValidationScope(paths, readLiveDeps(control).fields),
+    shouldSuppressPublication: () =>
+      readLiveDeps(control).shouldSuppressProgressiveMountValidation(),
   })
 }
