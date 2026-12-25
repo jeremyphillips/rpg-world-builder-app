@@ -31,6 +31,9 @@ export interface FormUiContextValue {
   markPublishAttempted: () => void
   /** Live publish-schema issues merged into presentation when {@link hasAttemptedPublish}. */
   publishPresentationIssues: FormIssue[]
+  /** Canonical issues from the latest failed submit/publish navigation (multi-reason paths preserved). */
+  invalidSubmitCanonicalIssues: FormIssue[]
+  recordInvalidSubmitCanonicalIssues: (issues: readonly FormIssue[]) => void
   /** When true, tab badges and publish overlay use {@link hasAttemptedPublish} instead of submit. */
   publishPresentationEnabled: boolean
   /** Ephemeral expand overrides keyed by `${fullName}:${collapseKey}`. */
@@ -80,6 +83,8 @@ const defaultContext: FormUiContextValue = {
   hasAttemptedPublish: false,
   markPublishAttempted: () => undefined,
   publishPresentationIssues: [],
+  invalidSubmitCanonicalIssues: [],
+  recordInvalidSubmitCanonicalIssues: () => undefined,
   publishPresentationEnabled: false,
   validationSessionExpandKeys: new Set(),
   addValidationSessionExpandKeys: () => undefined,
@@ -145,6 +150,13 @@ export function FormUiProvider({
   const [validationSessionRevealedPaths, setValidationSessionRevealedPaths] = React.useState<
     ReadonlySet<string>
   >(() => new Set())
+  const [invalidSubmitCanonicalIssues, setInvalidSubmitCanonicalIssues] = React.useState<
+    FormIssue[]
+  >([])
+
+  const recordInvalidSubmitCanonicalIssues = React.useCallback((issues: readonly FormIssue[]) => {
+    setInvalidSubmitCanonicalIssues(issues.length > 0 ? [...issues] : [])
+  }, [])
 
   const hasAttemptedSubmit = externalHasAttemptedSubmit ?? localHasAttemptedSubmit
   const hasAttemptedPublish = externalHasAttemptedPublish ?? localHasAttemptedPublish
@@ -233,6 +245,7 @@ export function FormUiProvider({
     bumpProgressiveValidationEpoch()
     setValidationSessionExpandKeys(new Set())
     setValidationSessionRevealedPaths(new Set())
+    setInvalidSubmitCanonicalIssues([])
     if (onResetValidationPresentation) {
       onResetValidationPresentation()
       return
@@ -262,6 +275,8 @@ export function FormUiProvider({
       hasAttemptedPublish,
       markPublishAttempted,
       publishPresentationIssues,
+      invalidSubmitCanonicalIssues,
+      recordInvalidSubmitCanonicalIssues,
       publishPresentationEnabled,
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
@@ -288,6 +303,8 @@ export function FormUiProvider({
       hasAttemptedPublish,
       markPublishAttempted,
       publishPresentationIssues,
+      invalidSubmitCanonicalIssues,
+      recordInvalidSubmitCanonicalIssues,
       publishPresentationEnabled,
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,

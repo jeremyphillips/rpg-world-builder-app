@@ -56,17 +56,21 @@ export function navigateInvalidSubmit<TFieldValues extends FieldValues>(
     | 'markPublishAttempted'
     | 'publishPresentationEnabled'
     | 'addValidationSessionExpandKeys'
-  >,
+  > & {
+    recordInvalidSubmitCanonicalIssues?: (issues: readonly FormIssue[]) => void
+  },
   errors: FieldErrors<TFieldValues> = form.formState.errors,
   options?: NavigateInvalidSubmitOptions,
 ): void {
+  const idPrefix = options?.idPrefix ?? formId
+  const canonicalIssues = options?.canonicalIssues
+  const formValues = form.getValues() as Record<string, unknown>
+  const navigationIssues = canonicalIssues ?? prepareFormIssues(errors, fields, formValues)
+  ui.recordInvalidSubmitCanonicalIssues?.(navigationIssues)
   ui.markSubmitAttempted()
   if (ui.publishPresentationEnabled) {
     ui.markPublishAttempted()
   }
-
-  const idPrefix = options?.idPrefix ?? formId
-  const canonicalIssues = options?.canonicalIssues
   if (ui.publishPresentationEnabled) {
     if (canonicalIssues && canonicalIssues.length > 0) {
       paintFormIssuesOnRhf(form, canonicalIssues)

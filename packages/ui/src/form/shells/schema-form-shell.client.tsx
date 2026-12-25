@@ -89,7 +89,14 @@ interface SchemaFormShellProps<TFieldValues extends FieldValues> {
     form: SchemaFormUseFormReturn<TFieldValues>,
     fields: FormItem[],
     formId: string,
-    ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
+    ui: Pick<
+      FormUiContextValue,
+      | 'markSubmitAttempted'
+      | 'markPublishAttempted'
+      | 'publishPresentationEnabled'
+      | 'addValidationSessionExpandKeys'
+      | 'recordInvalidSubmitCanonicalIssues'
+    >,
     errors: FieldErrors<TFieldValues>,
   ) => void
   className?: string | undefined

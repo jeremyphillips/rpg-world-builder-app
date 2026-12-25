@@ -14,7 +14,8 @@ import { useFormValidationProducerContext } from './form-validation-producer-con
  */
 export function FormValidationInteractiveProducerBridge({ fields }: { fields: FormItem[] }) {
   const producer = useFormValidationProducerContext()
-  const { hasAttemptedSubmit, hasAttemptedPublish } = useFormUiContext()
+  const { hasAttemptedSubmit, hasAttemptedPublish, invalidSubmitCanonicalIssues } =
+    useFormUiContext()
   const { errors } = useFormState()
   const { getValues } = useFormContext()
   const replaceSlotRef = useRef(producer?.replaceSlot)
@@ -29,12 +30,22 @@ export function FormValidationInteractiveProducerBridge({ fields }: { fields: Fo
     if (!replaceSlot) return
     if (!hasAttemptedSubmit && !hasAttemptedPublish) return
     const formValues = getValues() as Record<string, unknown>
-    const issues = prepareFormIssues(errors, fields, formValues)
+    const issues =
+      invalidSubmitCanonicalIssues.length > 0
+        ? invalidSubmitCanonicalIssues
+        : prepareFormIssues(errors, fields, formValues)
     const signature = issues.map((issue) => `${issue.path}\0${issue.message}`).join('\n')
     if (signature === publishedSignatureRef.current) return
     publishedSignatureRef.current = signature
     replaceSlot('interactive', issues)
-  }, [errors, fields, getValues, hasAttemptedPublish, hasAttemptedSubmit])
+  }, [
+    errors,
+    fields,
+    getValues,
+    hasAttemptedPublish,
+    hasAttemptedSubmit,
+    invalidSubmitCanonicalIssues,
+  ])
 
   return null
 }

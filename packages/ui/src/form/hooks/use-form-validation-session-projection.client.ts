@@ -23,6 +23,7 @@ function resolveSessionPresentationIssues(input: {
   producerIssues: FormIssue[] | null
   rhfIssues: FormIssue[]
   publishPresentationIssues: readonly FormIssue[]
+  invalidSubmitCanonicalIssues: readonly FormIssue[]
   publishPresentationEnabled: boolean
   hasAttemptedSubmit: boolean
   hasAttemptedPublish: boolean
@@ -32,6 +33,7 @@ function resolveSessionPresentationIssues(input: {
     producerIssues,
     rhfIssues,
     publishPresentationIssues,
+    invalidSubmitCanonicalIssues,
     publishPresentationEnabled,
     hasAttemptedSubmit,
     hasAttemptedPublish,
@@ -49,7 +51,7 @@ function resolveSessionPresentationIssues(input: {
   }
 
   if (producerMounted) {
-    const projected = producerIssues ?? []
+    const projected = dedupeFormIssues([...(producerIssues ?? []), ...invalidSubmitCanonicalIssues])
     if (hasAttemptedPublish || hasAttemptedSubmit) {
       const merged = dedupeFormIssues([...projected, ...rhfIssues])
       if (merged.length > 0) return merged
@@ -68,6 +70,7 @@ export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) 
     hasAttemptedSubmit,
     hasAttemptedPublish,
     publishPresentationIssues,
+    invalidSubmitCanonicalIssues,
     publishPresentationEnabled,
     validationPresentation,
   } = useFormUiContext()
@@ -93,6 +96,7 @@ export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) 
         producerIssues,
         rhfIssues,
         publishPresentationIssues,
+        invalidSubmitCanonicalIssues,
         publishPresentationEnabled,
         hasAttemptedSubmit,
         hasAttemptedPublish,
@@ -100,6 +104,7 @@ export function useFormValidationSessionProjection(fieldsOverride?: FormItem[]) 
     [
       hasAttemptedPublish,
       hasAttemptedSubmit,
+      invalidSubmitCanonicalIssues,
       producer,
       producerIssues,
       publishPresentationEnabled,

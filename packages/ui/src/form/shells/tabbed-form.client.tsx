@@ -272,6 +272,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         | 'markPublishAttempted'
         | 'publishPresentationEnabled'
         | 'addValidationSessionExpandKeys'
+        | 'recordInvalidSubmitCanonicalIssues'
       >,
       errors: FieldErrors<TFieldValues>,
     ) => {
