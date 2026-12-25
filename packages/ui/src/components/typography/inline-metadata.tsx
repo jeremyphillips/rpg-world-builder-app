@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 
 import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
 
@@ -44,18 +44,45 @@ export type InlineMetadataProps = {
   children: InlineMetadataChild | readonly InlineMetadataChild[]
 }
 
+function forEachInlineMetadataItem(
+  children: ReactNode,
+  visit: (item: ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>) => void,
+): void {
+  for (const child of Children.toArray(children)) {
+    if (child == null || child === false) continue
+    if (!isValidElement(child)) continue
+    if (child.type === InlineMetadataItem) {
+      visit(child as ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>)
+      continue
+    }
+    if (child.type === Fragment) {
+      forEachInlineMetadataItem(child.props.children, visit)
+    }
+  }
+}
+
 function assertInlineMetadataChildren(children: ReactNode): void {
   if (process.env.NODE_ENV !== 'development') return
 
-  Children.forEach(children, (child) => {
-    if (child == null || child === false) return
-    if (!isValidElement(child) || child.type !== InlineMetadataItem) {
+  for (const child of Children.toArray(children)) {
+    if (child == null || child === false) continue
+    if (!isValidElement(child)) {
       console.error(
         'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
         child,
       )
+      continue
     }
-  })
+    if (child.type === InlineMetadataItem) continue
+    if (child.type === Fragment) {
+      assertInlineMetadataChildren(child.props.children)
+      continue
+    }
+    console.error(
+      'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
+      child,
+    )
+  }
 }
 
 function InlineMetadataSeparator({
@@ -89,12 +116,9 @@ function InlineMetadataSeparator({
 
 function collectInlineMetadataItems(children: ReactNode): ReactElement<InlineMetadataItemProps>[] {
   const items: ReactElement<InlineMetadataItemProps>[] = []
-
-  for (const child of Children.toArray(children)) {
-    if (!isValidElement(child) || child.type !== InlineMetadataItem) continue
-    items.push(child as ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>)
-  }
-
+  forEachInlineMetadataItem(children, (item) => {
+    items.push(item)
+  })
   return items
 }
 
