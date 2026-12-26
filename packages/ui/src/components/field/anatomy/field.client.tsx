@@ -86,6 +86,11 @@ export function useOptionalFieldDescribedBy(): string | undefined {
   return React.useContext(FieldContext)?.describedBy
 }
 
+/** Error chrome from the nearest field root. False outside a root. */
+export function useOptionalFieldRootHasError(): boolean {
+  return React.useContext(FieldContext)?.hasError ?? false
+}
+
 export interface FieldRootProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Override the generated control id (e.g. to match an external schema). */
   id?: string

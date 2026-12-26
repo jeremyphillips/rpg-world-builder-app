@@ -6,7 +6,11 @@ import type { ZodType } from 'zod'
 
 import { cn } from '../../lib/utils'
 import type { FormDensity } from '../form-density'
-import { resolveSchemaFormFooter, SchemaFormShell } from './schema-form-shell.client'
+import { SchemaFormShell } from './schema-form-shell.client'
+import {
+  SchemaFormReactiveFooter,
+  SchemaFormReactiveHeader,
+} from './schema-form-reactive-chrome.client'
 import { FormShellChildren } from './form-shell-children.client'
 import type { ValidateSilently } from '../context/form-ui.context'
 import {
@@ -16,11 +20,11 @@ import {
   type FormValueSync,
 } from '../field-config'
 import { FORM_RHF_SHOULD_UNREGISTER } from './form-rhf-registration-policy.lib'
+import { makeResolver } from '../config/form-resolver'
 import { createMemoizedFormEvaluator } from '../lifecycle/memoized-form-evaluator.lib'
 import {
   touchSchemaFormDirtySnapshot,
   useMountCapturedSchemaFormDefaults,
-  useSchemaFormResolver,
   useSchemaFormValidateSilently,
 } from './schema-form-rhf-setup.client'
 import { assertOptionalDisclosureFieldConfigs } from '../config/optional-disclosure-config.lib'
@@ -146,12 +150,15 @@ export function Form<TFieldValues extends FieldValues>({
   const generatedId = React.useId()
   const formId = id ?? generatedId
 
-  const resolver = useSchemaFormResolver(schema, fields)
-  const validateSilently = useSchemaFormValidateSilently(schema, fields) as ValidateSilently
   const evaluateFormProgressive = React.useMemo(
     () => createMemoizedFormEvaluator(schema, fields),
     [schema, fields],
   )
+  const resolver = React.useMemo(
+    () => makeResolver<TFieldValues>(schema, fields, evaluateFormProgressive),
+    [schema, fields, evaluateFormProgressive],
+  )
+  const validateSilently = useSchemaFormValidateSilently(schema, fields) as ValidateSilently
   const formDefaults = useMountCapturedSchemaFormDefaults(fields, defaultValues)
 
   React.useEffect(() => {
@@ -166,8 +173,8 @@ export function Form<TFieldValues extends FieldValues>({
   })
   touchSchemaFormDirtySnapshot(form)
 
-  const resolvedFooter = resolveSchemaFormFooter(footer, form)
-  const resolvedHeader = resolveSchemaFormFooter(header, form)
+  const resolvedFooter = <SchemaFormReactiveFooter footer={footer} form={form} />
+  const resolvedHeader = <SchemaFormReactiveHeader header={header} form={form} />
   const layoutMode = resolveFormShellLayoutMode({
     sticky: stickyFooter,
     documentScroll,

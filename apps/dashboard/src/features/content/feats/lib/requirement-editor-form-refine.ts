@@ -119,6 +119,15 @@ function validateLeaf(
       return
     case 'spellcasting':
       return
+    case 'feature':
+      if (!leaf.featureId?.trim()) {
+        addCustomIssue(
+          ctx,
+          [...path, 'featureId'],
+          fieldValidationMessages.requiredText({ label: 'Feature' }),
+        )
+      }
+      return
   }
 }
 

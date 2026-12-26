@@ -40,7 +40,7 @@ import {
 } from '../../lib/forms/validation/tabbed-form-resolver-fields'
 import { SpeciesHeritageTab } from '../components/species-heritage-tab'
 import { SpeciesRulesTab } from '../components/species-rules-tab'
-import { SpeciesTraitsTab } from '../components/species-traits-tab'
+import { SpeciesTraitsTab, SpeciesTraitRowRegistrations } from '../components/species-traits-tab'
 import { heritageScalarFields } from './species-heritage-form-fields'
 import { cultureFields } from './species-culture-form-fields'
 import {
@@ -195,7 +195,16 @@ export function buildSpeciesTabs(ctx: ContentFormCtx): TabbedFormTab[] {
     {
       id: 'basics',
       label: 'Basics',
-      fields: attributesFields(ctx),
+      fields: [
+        {
+          kind: 'slot' as const,
+          composition: 'effect' as const,
+          name: '_speciesTraitRowRegistrations',
+          boundNames: ['traits'] as const,
+          render: () => createElement(SpeciesTraitRowRegistrations),
+        },
+        ...attributesFields(ctx),
+      ],
     },
     {
       id: 'traits',

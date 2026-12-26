@@ -38,23 +38,27 @@ export function useDeleteCharacter() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (characterId: DeleteCharacterMutationVariables) =>
-      deleteCharacterWithCampaignInvalidationContext(
+    mutationFn: async (characterId: DeleteCharacterMutationVariables) => {
+      const payload = await deleteCharacterWithCampaignInvalidationContext(
         characterId,
         queryClient.getQueryData<CampaignListItem[]>(campaignsQueryKey),
-      ),
-    onSuccess: async ({ result, characterId, campaignIds }) => {
-      if (result.status !== 'deleted') return
-      void queryClient.invalidateQueries({ queryKey: charactersQueryKey })
-      void queryClient.removeQueries({ queryKey: characterQueryKey(characterId) })
-      await Promise.all(
-        campaignIds.map((campaignId) =>
-          invalidateCampaignCharacterControlQueries(queryClient, { campaignId, characterId }),
-        ),
       )
-      if (campaignIds.length === 0) {
-        await queryClient.invalidateQueries({ queryKey: campaignsQueryKey })
+      if (payload.result.status === 'deleted') {
+        void queryClient.invalidateQueries({ queryKey: charactersQueryKey })
+        void queryClient.removeQueries({ queryKey: characterQueryKey(payload.characterId) })
+        await Promise.all(
+          payload.campaignIds.map((campaignId) =>
+            invalidateCampaignCharacterControlQueries(queryClient, {
+              campaignId,
+              characterId: payload.characterId,
+            }),
+          ),
+        )
+        if (payload.campaignIds.length === 0) {
+          await queryClient.invalidateQueries({ queryKey: campaignsQueryKey })
+        }
       }
+      return payload
     },
   })
 }

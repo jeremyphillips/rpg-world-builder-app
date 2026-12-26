@@ -75,35 +75,38 @@ it('leaves a newly created monster editor without prompting when untouched', asy
     typeof monsterFormDef.valueSyncs === 'function'
       ? monsterFormDef.valueSyncs(loaded.layoutCtx)
       : (monsterFormDef.valueSyncs ?? [])
-  renderWithDataRouter([
-    {
-      path: '/edit',
-      element: (
-        <QueryClientProvider client={queryClient}>
-          <Link to="/away">Leave editor</Link>
-          <TabbedForm
-            schema={loaded.schema}
-            tabs={monsterFormDef.buildTabs!(loaded.layoutCtx)}
-            defaultValues={{ ...loaded.defaultValues, media: emptyContentMediaSchema }}
-            valueSyncs={valueSyncs}
-            onSubmit={vi.fn()}
-            footer={(form) => (
-              <>
-                <BodyDirtyProbe onDirty={recordDirty} />
-                <ContentFormFooter
-                  mode="edit"
-                  form={form}
-                  pending={false}
-                  submitLabel="Save changes"
-                />
-              </>
-            )}
-          />
-        </QueryClientProvider>
-      ),
-    },
-    { path: '/away', element: <h1>Outside monster editor</h1> },
-  ])
+  renderWithDataRouter(
+    [
+      {
+        path: '/edit',
+        element: (
+          <QueryClientProvider client={queryClient}>
+            <Link to="/away">Leave editor</Link>
+            <TabbedForm
+              schema={loaded.schema}
+              tabs={monsterFormDef.buildTabs!(loaded.layoutCtx)}
+              defaultValues={{ ...loaded.defaultValues, media: emptyContentMediaSchema }}
+              valueSyncs={valueSyncs}
+              onSubmit={vi.fn()}
+              footer={(form) => (
+                <>
+                  <BodyDirtyProbe onDirty={recordDirty} />
+                  <ContentFormFooter
+                    mode="edit"
+                    form={form}
+                    pending={false}
+                    submitLabel="Save changes"
+                  />
+                </>
+              )}
+            />
+          </QueryClientProvider>
+        ),
+      },
+      { path: '/away', element: <h1>Outside monster editor</h1> },
+    ],
+    { initialEntries: ['/edit'] },
+  )
 
   const saveEnabled = !screen.getByRole('button', { name: 'Save changes' }).hasAttribute('disabled')
   await userEvent.setup().click(screen.getByRole('link', { name: 'Leave editor' }))

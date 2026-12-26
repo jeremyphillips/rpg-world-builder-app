@@ -13,9 +13,13 @@ import {
 import { scheduleInvalidSubmitFocusWithRevealBudget } from './navigate-invalid-submit-reveal.lib'
 import { resolveInvalidSubmitNavigation } from '../errors/resolve-invalid-submit-navigation'
 import type { FormIssue } from '../errors/form-issue.types'
+import { paintFormIssuesOnRhf } from '../errors/paint-form-issues-on-rhf.lib'
 import type { FormItem } from '../field-config'
 import type { FormUiContextValue } from '../context/form-ui.context'
-import { resolveInvalidSubmitNavigationFromIssues } from '../errors/resolve-invalid-submit-navigation'
+import {
+  prepareFormIssues,
+  resolveInvalidSubmitNavigationFromIssues,
+} from '../errors/resolve-invalid-submit-navigation'
 
 export const FORM_BRIDGE_MISMATCH_MESSAGE =
   'Something went wrong while checking this form. Try again or refresh the page.'
@@ -46,13 +50,34 @@ export function navigateInvalidSubmit<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
   fields: FormItem[],
   formId: string,
-  ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
+  ui: Pick<
+    FormUiContextValue,
+    | 'markSubmitAttempted'
+    | 'markPublishAttempted'
+    | 'publishPresentationEnabled'
+    | 'addValidationSessionExpandKeys'
+  > & {
+    recordInvalidSubmitCanonicalIssues?: (issues: readonly FormIssue[]) => void
+  },
   errors: FieldErrors<TFieldValues> = form.formState.errors,
   options?: NavigateInvalidSubmitOptions,
 ): void {
-  ui.markSubmitAttempted()
-
   const idPrefix = options?.idPrefix ?? formId
+  const canonicalIssues = options?.canonicalIssues
+  const formValues = form.getValues() as Record<string, unknown>
+  const navigationIssues = canonicalIssues ?? prepareFormIssues(errors, fields, formValues)
+  ui.recordInvalidSubmitCanonicalIssues?.(navigationIssues)
+  ui.markSubmitAttempted()
+  if (ui.publishPresentationEnabled) {
+    ui.markPublishAttempted()
+  }
+  if (ui.publishPresentationEnabled) {
+    if (canonicalIssues && canonicalIssues.length > 0) {
+      paintFormIssuesOnRhf(form, canonicalIssues)
+    } else if (Object.keys(errors).length > 0) {
+      paintFormIssuesOnRhf(form, prepareFormIssues(errors, fields))
+    }
+  }
 
   const navigation = options?.canonicalIssues
     ? resolveInvalidSubmitNavigationFromIssues(options.canonicalIssues, {

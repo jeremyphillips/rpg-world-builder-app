@@ -66,6 +66,7 @@ export function coreAttributesFields(ctx?: ContentFormCtx): FormItem[] {
                   kind: 'slot',
                   composition: 'content',
                   name: 'characterCreation.abilityScoreOrder',
+                  boundNames: ['characterCreation.abilityScoreOrder'],
                   chrome: { variant: 'container' },
                   render: () =>
                     createElement(SuggestedAbilityScoreOrderSlot, {

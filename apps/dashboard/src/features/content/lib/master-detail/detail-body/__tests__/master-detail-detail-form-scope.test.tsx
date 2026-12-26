@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
 import { DEFAULT_FORM_DENSITY, FormItems, FormSectionContext, type FormItem } from '@rpg/ui/form'
 import { describe, expect, it } from 'vitest'
@@ -10,11 +10,32 @@ import { damageFieldGroup } from '../../../forms/mechanics/effects/damage-field-
 import { MasterDetailDetailFormScope } from '../master-detail-detail-form-scope'
 import { wrapMasterDetailDetailFields } from '../wrap-master-detail-detail-fields'
 
-function legendTitleNode(label: string): HTMLElement {
-  const labelEl = screen.getByText(label)
-  const titled = labelEl.closest(
-    '.ui-field-legend--section, .ui-field-legend--subsection, .ui-field-legend--section--compact, .ui-field-legend--subsection--compact',
-  )
+const LEGEND_TITLE_TYPOGRAPHY_SELECTOR =
+  '.ui-field-legend--section, .ui-field-legend--subsection, .ui-field-legend--section--compact, .ui-field-legend--subsection--compact, .ui-field-label[data-field-presentation-size]'
+
+function fieldGroup(name: string): HTMLElement {
+  return screen.getByRole('group', { name })
+}
+
+function legendTitleTypographyNode(groupName: string): HTMLElement {
+  const fieldset = fieldGroup(groupName)
+  const matches = within(fieldset).getAllByText(groupName)
+  const visible =
+    matches.find((node) => node.closest('.sr-only') === null && node.closest('legend') === null) ??
+    matches.find((node) => node.closest('.sr-only') === null) ??
+    matches[0]
+  expect(visible).toBeTruthy()
+  const label = visible as HTMLElement
+  const titled =
+    label.classList.contains('ui-field-legend') ||
+    label.classList.contains('ui-field-legend--section') ||
+    label.classList.contains('ui-field-legend--subsection') ||
+    label.classList.contains('ui-field-legend--section--compact') ||
+    label.classList.contains('ui-field-legend--subsection--compact') ||
+    (label.classList.contains('ui-field-label') &&
+      label.hasAttribute('data-field-presentation-size'))
+      ? label
+      : label.closest(LEGEND_TITLE_TYPOGRAPHY_SELECTOR)
   expect(titled).toBeTruthy()
   return titled as HTMLElement
 }
@@ -55,7 +76,7 @@ function FormItemsHarness({
   return <FormProvider {...form}>{body}</FormProvider>
 }
 
-const damageGroup = damageFieldGroup({
+const damageGroupItem = damageFieldGroup({
   ctx: {},
   damageTypeName: 'damageType',
   rollName: 'roll',
@@ -64,16 +85,22 @@ const damageGroup = damageFieldGroup({
 
 describe('MasterDetailDetailFormScope', () => {
   it('renders section legends for top-level groups outside the detail scope', () => {
-    render(<FormItemsHarness items={[damageGroup]} />)
-    expect(legendTitleNode('Damage')).toHaveClass('ui-field-legend', 'ui-field-legend--section')
-    expect(legendTitleNode('Damage')).not.toHaveClass('ui-field-legend--subsection')
+    render(<FormItemsHarness items={[damageGroupItem]} />)
+    expect(legendTitleTypographyNode('Damage')).toHaveClass(
+      'ui-field-legend',
+      'ui-field-legend--section',
+    )
+    expect(legendTitleTypographyNode('Damage')).not.toHaveClass('ui-field-legend--subsection')
   })
 
   it('renders subsection legends inside the detail scope at depth 0', () => {
-    render(<FormItemsHarness items={wrapMasterDetailDetailFields([damageGroup])} scoped />)
+    render(<FormItemsHarness items={wrapMasterDetailDetailFields([damageGroupItem])} scoped />)
 
-    expect(legendTitleNode('Damage')).toHaveClass('ui-field-legend', 'ui-field-legend--subsection')
-    expect(legendTitleNode('Damage')).not.toHaveClass('ui-field-legend--section')
+    expect(legendTitleTypographyNode('Damage')).toHaveClass(
+      'ui-field-legend',
+      'ui-field-legend--subsection',
+    )
+    expect(legendTitleTypographyNode('Damage')).not.toHaveClass('ui-field-legend--section')
   })
 
   it('renders nested named groups as subsection without reverting to section', () => {
@@ -84,20 +111,22 @@ describe('MasterDetailDetailFormScope', () => {
           {
             kind: 'group',
             heading: { label: 'Effects' },
-            fields: [damageGroup],
+            fields: [damageGroupItem],
           },
         ])}
       />,
     )
 
-    expect(legendTitleNode('Effects')).toHaveClass('ui-field-legend--subsection')
-    expect(legendTitleNode('Damage')).toHaveClass('ui-field-legend--subsection')
+    expect(legendTitleTypographyNode('Effects')).toHaveClass('ui-field-legend--subsection')
+    expect(legendTitleTypographyNode('Damage')).toHaveClass('ui-field-legend--subsection')
   })
 
   it('preserves namedGroupDepth when the parent is already nested', () => {
-    render(<FormItemsHarness parentDepth={2} items={wrapMasterDetailDetailFields([damageGroup])} />)
+    render(
+      <FormItemsHarness parentDepth={2} items={wrapMasterDetailDetailFields([damageGroupItem])} />,
+    )
 
-    expect(legendTitleNode('Damage')).toHaveClass('ui-field-legend--subsection')
+    expect(legendTitleTypographyNode('Damage')).toHaveClass('ui-field-legend--subsection')
   })
 
   it('does not add a fieldset for the scope itself', () => {

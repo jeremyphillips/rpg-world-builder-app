@@ -33,15 +33,7 @@ import {
   TableHeader,
   TableRow,
 } from '../../data-table/table'
-import {
-  editableGridColumnHeaderVariants,
-  editableGridControlVariants,
-  editableGridDataCellVariants,
-  editableGridHeaderCellVariants,
-  editableGridStickyCellVariants,
-  editableGridStickyHeaderVariants,
-  editableGridTableVariants,
-} from './editable-grid.variants'
+import { editableGridControlVariants, editableGridTableVariants } from './editable-grid.variants'
 
 const BLANK_SELECT_VALUE = '__blank__'
 const ROW_LABEL_HEADER = 'Level'
@@ -232,7 +224,7 @@ function EditableGridColumnHeader({
   const hasTemplates = Boolean(templates?.length)
 
   return (
-    <div className={editableGridColumnHeaderVariants}>
+    <div className="ui-table-compact__col-head-inner">
       <span>{column.label}</span>
       {hasTemplates ? (
         <DropdownMenu>
@@ -302,7 +294,7 @@ export function EditableGrid({
     <Table className={editableGridTableVariants}>
       <TableHeader>
         <TableRow>
-          <TableHead scope="col" paint="none" className={editableGridStickyHeaderVariants}>
+          <TableHead scope="col" paint="none" className="ui-table-compact__sticky-head">
             {ROW_LABEL_HEADER}
           </TableHead>
           {columns.map((column) => (
@@ -310,7 +302,7 @@ export function EditableGrid({
               key={column.key}
               scope="col"
               paint="none"
-              className={editableGridHeaderCellVariants}
+              className="ui-table-compact__col-head"
             >
               <EditableGridColumnHeader
                 column={column}
@@ -331,13 +323,13 @@ export function EditableGrid({
       <TableBody>
         {rowIndexes.map((rowIndex) => (
           <TableRow key={rowIndex} className="group">
-            <TableHead scope="row" paint="none" className={editableGridStickyCellVariants}>
+            <TableHead scope="row" paint="none" className="ui-table-compact__sticky-cell">
               {rowLabel(rowIndex)}
             </TableHead>
             {columns.map((column) => {
               const cell = value[column.key]?.[rowIndex] ?? null
               return (
-                <TableCell key={column.key} paint="none" className={editableGridDataCellVariants}>
+                <TableCell key={column.key} paint="none" className="ui-table-compact__cell">
                   {column.control === 'select' ? (
                     <EditableGridSelectCell
                       column={column}

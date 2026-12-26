@@ -1,7 +1,12 @@
 import { ABILITY_SCORE_MIN, type abilitySchema } from '@rpg/contracts'
 import { z } from 'zod'
 
-export const REQUIREMENT_LEAF_TYPES = ['minLevel', 'abilityMinimum', 'spellcasting'] as const
+export const REQUIREMENT_LEAF_TYPES = [
+  'minLevel',
+  'abilityMinimum',
+  'spellcasting',
+  'feature',
+] as const
 
 export type RequirementLeafType = (typeof REQUIREMENT_LEAF_TYPES)[number]
 
@@ -18,6 +23,7 @@ export type RequirementLeafTypedForm =
       minimum: number
     }
   | { id: string; type: 'spellcasting' }
+  | { id: string; type: 'feature'; featureId: string }
 
 export type RequirementLeafForm = RequirementLeafDraftForm | RequirementLeafTypedForm
 
@@ -43,6 +49,7 @@ export const requirementLeafFormSchema = z.object({
   level: z.unknown().optional(),
   ability: z.unknown().optional(),
   minimum: z.unknown().optional(),
+  featureId: z.unknown().optional(),
 })
 
 export const requirementGroupFormSchema = z.object({
@@ -86,6 +93,8 @@ export function newRequirementLeaf(type: RequirementLeafType): RequirementLeafTy
       return { id, type, minimum: ABILITY_SCORE_MIN }
     case 'spellcasting':
       return { id, type }
+    case 'feature':
+      return { id, type, featureId: '' }
   }
 }
 

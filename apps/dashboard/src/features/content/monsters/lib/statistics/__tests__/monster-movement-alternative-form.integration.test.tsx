@@ -436,25 +436,44 @@ describe('movement alternative optional disclosure', () => {
       },
     ])
 
+    const resolverFields = collectTabbedFormResolverItems(tabs)
+    const onSubmit = vi.fn()
+
     function ProducerBoundary({ children }: { children: ReactNode }) {
+      const [producerSession, setProducerSession] = useState(() => session)
+      const replaceSlot = useCallback(
+        (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => {
+          setProducerSession((prev) => ingestContentFormValidationIssues(prev, slot, 1, issues))
+        },
+        [],
+      )
+
       return (
-        <FormValidationProducerProvider session={session} stamp={1}>
+        <FormValidationProducerProvider
+          session={producerSession}
+          stamp={1}
+          replaceSlot={replaceSlot}
+        >
+          <FormValidationInteractiveProducerBridge fields={resolverFields} />
           {children}
         </FormValidationProducerProvider>
       )
     }
 
     render(
-      <TabbedForm
-        id="monster-movement-collapsed"
-        schema={publishSchema}
-        tabs={tabs}
-        defaultValues={defaultValues}
-        producerBoundary={ProducerBoundary}
-        validationPresentation="progressive"
-        onSubmit={() => {}}
-        footer={<button type="submit">Publish</button>}
-      />,
+      <FormUiProvider fields={resolverFields} publishPresentationEnabled>
+        <TabbedForm
+          id="monster-movement-collapsed"
+          schema={publishSchema}
+          tabs={tabs}
+          defaultValues={defaultValues}
+          producerBoundary={ProducerBoundary}
+          validationPresentation="progressive"
+          publishPresentationEnabled
+          onSubmit={onSubmit}
+          footer={<button type="submit">Publish</button>}
+        />
+      </FormUiProvider>,
     )
 
     expect(screen.getByRole('button', { name: 'Add alternative movement' })).toBeInTheDocument()

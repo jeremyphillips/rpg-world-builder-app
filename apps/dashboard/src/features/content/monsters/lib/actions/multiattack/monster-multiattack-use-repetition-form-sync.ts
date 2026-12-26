@@ -34,6 +34,39 @@ function actionKind(
   return actions.find((row) => row.id === actionId)?.kind
 }
 
+function stripUseStepKeyWhenAbsent(
+  step: Record<string, unknown>,
+  key: 'count' | 'spellId' | 'optional',
+): Record<string, unknown> {
+  if (!(key in step)) return step
+  const { [key]: _removed, ...rest } = step
+  return rest
+}
+
+export function sanitizeMultiattackSingleUseStep(
+  step: Record<string, unknown>,
+  actions: readonly MonsterActionDraftRow[],
+): Record<string, unknown> {
+  const actionId = typeof step.actionId === 'string' ? step.actionId : undefined
+  const targetKind = actionKind(actionId, actions)
+  let next: Record<string, unknown> = step
+  if (
+    'count' in next &&
+    (next.count === undefined ||
+      targetKind !== 'spell' ||
+      !multiattackUseClauseHasRepetition(next.count))
+  ) {
+    next = stripUseStepKeyWhenAbsent(next, 'count')
+  }
+  if (targetKind !== 'spell' && 'spellId' in next) {
+    next = stripUseStepKeyWhenAbsent(next, 'spellId')
+  }
+  if (next.optional !== true && 'optional' in next) {
+    next = stripUseStepKeyWhenAbsent(next, 'optional')
+  }
+  return next
+}
+
 function clearSpellRepetitionOnActionChange(
   beforeStep: UseStepLike | undefined,
   afterStep: UseStepLike,
@@ -70,12 +103,11 @@ function reconcileStepList(
     if (!isSingleUseStep(step as UseStepLike)) return step
     const beforeStep = before[index] as UseStepLike | undefined
     const afterStep = step as UseStepLike
-    const hadCount = afterStep.count !== undefined
-    const reconciled = clearSpellRepetitionOnActionChange(beforeStep, afterStep, actions)
-    if (hadCount && reconciled.count === undefined) {
+    let reconciled = clearSpellRepetitionOnActionChange(beforeStep, afterStep, actions)
+    reconciled = sanitizeMultiattackSingleUseStep(reconciled as Record<string, unknown>, actions)
+    if (JSON.stringify(reconciled) !== JSON.stringify(afterStep)) {
       changed = true
-      const { count: _count, ...rest } = afterStep
-      return rest as MultiattackDraftStep
+      return reconciled as MultiattackDraftStep
     }
     return step
   })

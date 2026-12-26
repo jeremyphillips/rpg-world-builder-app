@@ -254,7 +254,7 @@ describe('MasterDetailListPanel', () => {
       <MasterDetailListPanel
         {...baseProps()}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}
@@ -269,9 +269,9 @@ describe('MasterDetailListPanel', () => {
     expect(scrollRegion).not.toHaveClass('master-detail-list-shell-viewport-cap')
     expect(listShell).toHaveClass('master-detail-list-shell-viewport-cap')
     expect(scrollRegion).not.toContainElement(screen.getByRole('button', { name: /Add feature/i }))
-    expect(scrollRegion).not.toContainElement(screen.getByText('1 unavailable'))
+    expect(scrollRegion).not.toContainElement(screen.getByText(/1 unavailable/))
     expect(
-      screen.getByText('1 unavailable').closest('.master-detail-list__supplement'),
+      screen.getByText(/1 unavailable/).closest('.master-detail-list__supplement'),
     ).toBeInTheDocument()
   })
 
@@ -280,7 +280,7 @@ describe('MasterDetailListPanel', () => {
       <MasterDetailListPanel
         {...baseProps()}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}
@@ -350,7 +350,7 @@ describe('MasterDetailListPanel', () => {
         selectedItemId="bite"
         onSelectItem={onSelectItem}
         countSupplement={{
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: () => {},
         }}
@@ -374,7 +374,7 @@ describe('MasterDetailListPanel', () => {
     )
 
     expect(screen.getAllByRole('navigation')).toHaveLength(1)
-    expect(screen.getAllByText('1 unavailable')).toHaveLength(1)
+    expect(screen.getAllByText(/1 unavailable/)).toHaveLength(1)
     expect(screen.getByRole('region', { name: 'Actions' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Reactions' })).toBeInTheDocument()
 

@@ -8,7 +8,6 @@ import { NumberInputSteppers } from './number-input-steppers.client'
 import { useNumberInput } from './number-input.use.client'
 import { resolveDigitInlineSizeClasses } from '../../anatomy/field-digit-metrics'
 import { resolveFieldGroupInputSegmentClasses } from '../../groups/field-group.styles'
-import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import { fieldControlVariants } from '../../anatomy/field-control.variants'
 import {
   numberInputCompositeShellFieldClasses,
@@ -116,7 +115,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
                   compositeShell ? numberInputCompositeShellFieldClasses : undefined,
                 )
               : hideSteppers
-                ? cn(fieldControlVariants({ size: resolvedSize }), UI_FIELD_CONTROL_NUMERIC_CLASS)
+                ? cn(fieldControlVariants({ size: resolvedSize }), 'ui-field-control--numeric')
                 : numberInputFieldVariants({ size, grouped }),
             digits && 'min-w-0 w-full',
             className,

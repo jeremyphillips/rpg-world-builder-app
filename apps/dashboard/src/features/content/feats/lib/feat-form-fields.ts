@@ -58,6 +58,7 @@ export function createFeatFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL) {
       prerequisiteEditor: createPrerequisiteEditorSchema(maxLevel),
       repeatableAllowed: z.boolean(),
       repeatableNotes: z.string().optional(),
+      repeatableConstraintDistinctSpellList: z.boolean().optional(),
       benefitSections: z.array(featBenefitSectionFormSchema).default([]),
     })
     .superRefine((values, ctx) => {
@@ -76,6 +77,7 @@ export function createFeatDraftFormSchema(maxLevel: number = MAX_CHARACTER_LEVEL
       prerequisiteEditor: createPrerequisiteEditorSchema(maxLevel),
       repeatableAllowed: z.boolean(),
       repeatableNotes: z.string().optional(),
+      repeatableConstraintDistinctSpellList: z.boolean().optional(),
       benefitSections: z.array(featBenefitSectionFormSchema).default([]),
     })
     .superRefine(refineFeatRepeatableNotes)

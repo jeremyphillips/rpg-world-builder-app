@@ -11,7 +11,7 @@ export const abilityScoreCardVariants = cva('dash-ability-score-card', {
       resting: '',
       dragOver: 'dash-ability-score-card--drag-over',
       draggingFrom: 'dash-ability-score-card--dragging-from',
-      invalid: 'dash-ability-score-card--invalid',
+      invalid: 'dash-ability-score-card--invalid border-destructive',
     },
     size: {
       sm: '',
@@ -139,9 +139,6 @@ export const abilityScoreCardDragOverPreviewHintClasses = cn(
   'pointer-events-none absolute inset-x-0 top-full -translate-y-1 truncate text-center text-control-action-xs text-muted-foreground',
 )
 
-/** Covers the card hit target; popover trigger sits above chrome but below header adornment tooltips. */
-export const abilityScoreCardChooseOverlayClasses = 'dash-ability-score-card__choose'
-
 export const abilityScoreCardStepperStackClasses =
   'relative flex shrink-0 flex-col items-center gap-0.5'
 
@@ -164,8 +161,5 @@ export const abilityScoreCardFooterActionLabelClasses = 'text-style-caption font
 /** Checkbox on footer row — surface stays visible over outline hover/active on the label. */
 export const abilityScoreCardFooterCheckboxClasses =
   'bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground'
-
-/** Entire footer row — compact padding and card bottom radius (no shared button primitive). */
-export const abilityScoreCardFooterClasses = 'dash-ability-score-card__footer'
 
 export type AbilityScoreCardState = 'resting' | 'dragOver' | 'draggingFrom' | 'invalid'

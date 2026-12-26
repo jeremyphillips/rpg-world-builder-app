@@ -245,7 +245,7 @@ describe('ComboboxField', () => {
     const search = screen.getByRole('searchbox', { name: 'Search spells…' })
 
     expect(trigger).toHaveClass('invisible')
-    expect(search).toHaveClass('dark:bg-transparent')
+    expect(search).toHaveClass('ui-search-bar__embedded-input')
     expect(search.closest('.ui-interactive-list__toolbar')).not.toBeNull()
   })
 

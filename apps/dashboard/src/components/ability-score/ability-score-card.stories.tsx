@@ -10,7 +10,6 @@ import { AbilityScoreCard } from './ability-score-card'
 import {
   abilityScoreCardFooterActionLabelClasses,
   abilityScoreCardFooterCheckboxClasses,
-  abilityScoreCardFooterClasses,
 } from './ability-score-card.variants'
 import { AbilityScoreNumeric } from './ability-score-numeric'
 import { AbilityScoreRecommendationIndicator } from './ability-score-recommendation-indicator'
@@ -102,7 +101,7 @@ export const NumericWithFooter: Story = {
       max={30}
       onCommit={() => undefined}
       footer={
-        <label className={abilityScoreCardFooterClasses}>
+        <label className="dash-ability-score-card__footer">
           <Checkbox
             className={abilityScoreCardFooterCheckboxClasses}
             checked={false}

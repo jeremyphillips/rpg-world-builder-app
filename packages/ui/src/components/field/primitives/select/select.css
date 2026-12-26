@@ -105,6 +105,6 @@
     height: 1px;
     margin-block: calc(var(--spacing) * 1);
     margin-inline: calc(var(--spacing) * -1);
-    background-color: var(--border);
+    background-color: var(--ui-border-color);
   }
 }

@@ -2,6 +2,7 @@ import { useFormContext } from 'react-hook-form'
 import { Button, Text } from '@rpg/ui'
 
 import { RESOLUTION_SECTION_LABELS } from '../../lib/form/resolution-form-labels'
+import { isResolutionFormConfigured } from '../../lib/form/resolution-form-visibility'
 import {
   createDefaultResolutionFormValues,
   RESOLUTION_FIELD_NAME,
@@ -24,7 +25,7 @@ export function SpellResolutionEmptyState() {
         variant="outline"
         size="sm"
         onClick={() => {
-          if (getValues(RESOLUTION_FIELD_NAME)) return
+          if (isResolutionFormConfigured(getValues() as Record<string, unknown>)) return
 
           setValue(RESOLUTION_FIELD_NAME, createDefaultResolutionFormValues(), {
             shouldDirty: true,

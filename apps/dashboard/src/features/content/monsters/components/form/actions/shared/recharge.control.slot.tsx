@@ -1,4 +1,4 @@
-import { Field } from '@rpg/ui'
+import { Field, NumberInput } from '@rpg/ui'
 import { useFieldControlProps } from '@rpg/ui/form'
 import { useWatch } from 'react-hook-form'
 
@@ -18,12 +18,11 @@ export function MonsterActionRechargeControlSlot({ namePrefix }: { namePrefix?: 
 
   return (
     <Field.Control>
-      <input
-        type="number"
-        inputMode="numeric"
+      <NumberInput
         id={controlProps.id}
-        min={2}
-        max={6}
+        stepperMin={2}
+        stepperMax={6}
+        hideSteppers
         disabled={controlProps.disabled}
         aria-label={MONSTER_LIMIT_RECHARGES_ON_LABEL}
         aria-describedby={controlProps['aria-describedby']}

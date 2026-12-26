@@ -54,6 +54,11 @@ export {
   resolveFormIssuePresentationPath,
 } from './resolve-form-issue-presentation-path.lib'
 export { routeFormIssues, FORM_ISSUE_ROUTING_FALLBACK_LOG } from './route-form-issues.lib'
+export { mergePresentationIssues } from './merge-presentation-issues.lib'
+export {
+  publishSupplementKeyBaseline,
+  supplementPublishInvalidIssues,
+} from './supplement-publish-invalid-issues.lib'
 export {
   buildValidationSessionExpandKey,
   resolveValidationExpandKeys,
@@ -90,6 +95,7 @@ export {
 export {
   encodeFieldPathAsRevealKey,
   expandRevealKeysToLivePaths,
+  reconcileValidationSessionRevealKeysAfterArrayIdentityChange,
   normalizeFieldPathsAsRevealKeys,
   parseArrayCellRevealKey,
   resolveArrayCellRevealKeyToLivePath,

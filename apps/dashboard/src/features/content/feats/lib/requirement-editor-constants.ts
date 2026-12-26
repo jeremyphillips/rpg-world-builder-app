@@ -32,11 +32,13 @@ export const SENTENCE_OPERATOR_LABELS = {
 } as const
 
 export const SPELLCASTING_SENTENCE_LABEL = 'Has Spellcasting feature'
+export const FEATURE_PREREQUISITE_SENTENCE_LABEL = 'Has class feature'
 
 export const REQUIREMENT_LEAF_TYPE_LABELS: Record<RequirementLeafType, string> = {
   minLevel: 'Character level',
   abilityMinimum: 'Ability score',
   spellcasting: 'Spellcasting',
+  feature: 'Class feature',
 }
 
 export const REQUIREMENT_LEAF_TYPE_OPTIONS = REQUIREMENT_LEAF_TYPES.map((type) => ({

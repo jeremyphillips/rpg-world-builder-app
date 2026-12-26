@@ -8,7 +8,6 @@ import {
   FormValidationProducerProvider,
   type FormIssue,
   type FormItem,
-  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
@@ -19,6 +18,7 @@ import {
   isPersistWindowNamedFieldUserAuthoredDivergence,
   isPersistWindowWholeFormUserAuthoredDivergence,
 } from './content-form-persist-baseline-reset.lib'
+import type { ContentFormInvalidSubmitUi } from './content-form-submit-presentation.lib'
 
 function areAuthoringSnapshotsEqual(
   left: Record<string, unknown>,
@@ -43,10 +43,7 @@ export type FormSubmitStampWatchRefs = {
   /** True while commit pipeline runs before persist; suppresses no-op stamp bumps. */
   commitPipelineActiveRef?: React.RefObject<boolean>
   commitPipelineValuesSnapshotRef?: React.RefObject<Record<string, unknown> | null>
-  uiRef: React.RefObject<Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null>
+  uiRef: React.RefObject<ContentFormInvalidSubmitUi | null>
   setSnapshotStamp: (stamp: number) => void
 }
 

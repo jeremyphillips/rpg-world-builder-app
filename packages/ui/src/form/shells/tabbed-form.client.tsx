@@ -4,12 +4,20 @@ import * as React from 'react'
 import type { DefaultValues, FieldErrors, FieldValues, UseFormReturn } from 'react-hook-form'
 import type { ZodType } from 'zod'
 
-import { resolveSchemaFormFooter, SchemaFormShell } from './schema-form-shell.client'
+import { SchemaFormShell } from './schema-form-shell.client'
+import {
+  SchemaFormReactiveFooter,
+  SchemaFormReactiveHeader,
+} from './schema-form-reactive-chrome.client'
 import { type FileFieldPropsMap, type FormItem, type FormValueSync } from '../field-config'
 import { DEFAULT_FORM_DENSITY, type FormDensity } from '../form-density'
 import { FormValueSyncEffects } from '../chrome/form-value-sync-effects.client'
 import type { FormUiContextValue, FormValidationPresentation } from '../context/form-ui.context'
 import type { FormIssue } from '../errors/form-issue.types'
+import { paintFormIssuesOnRhf } from '../errors/paint-form-issues-on-rhf.lib'
+import { routeFormIssues } from '../errors/route-form-issues.lib'
+import { supplementPublishInvalidIssues } from '../errors/supplement-publish-invalid-issues.lib'
+import { evaluateFormSchema } from '../lifecycle/form-schema-evaluator'
 import { cancelPendingInvalidSubmitFocus } from '../config/invalid-submit-focus-generation.lib'
 import { navigateTabbedFormInvalidSubmit } from './navigate-tabbed-form-invalid-submit.client'
 import { TabbedFormChromeContext } from './tabbed-form-chrome.context'
@@ -251,16 +259,43 @@ export function TabbedForm<TFieldValues extends FieldValues>({
     }),
     [formId, tabs, activeTabId, setActiveTabIdForValidation],
   )
-  const resolvedFooter = resolveSchemaFormFooter(footer, form)
-  const resolvedHeader = resolveSchemaFormFooter(header, form)
+  const resolvedFooter = <SchemaFormReactiveFooter footer={footer} form={form} />
+  const resolvedHeader = <SchemaFormReactiveHeader header={header} form={form} />
   const handleInvalidSubmit = React.useCallback(
     (
       invalidForm: UseFormReturn<TFieldValues>,
       fields: FormItem[],
       invalidFormId: string,
-      ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'>,
+      ui: Pick<
+        FormUiContextValue,
+        | 'markSubmitAttempted'
+        | 'markPublishAttempted'
+        | 'publishPresentationEnabled'
+        | 'addValidationSessionExpandKeys'
+        | 'recordInvalidSubmitCanonicalIssues'
+      >,
       errors: FieldErrors<TFieldValues>,
     ) => {
+      let canonicalIssues: FormIssue[] | undefined
+      if (publishPresentationEnabled) {
+        const formValues = invalidForm.getValues() as Record<string, unknown>
+        const evaluation = evaluateFormSchema(schema as ZodType, formValues, {
+          items: fields,
+          formValues,
+        })
+        if (evaluation.kind === 'invalid' && evaluation.issues.length > 0) {
+          const callerBaseline = (defaultValues ?? {}) as Record<string, unknown>
+          canonicalIssues = supplementPublishInvalidIssues(
+            schema as ZodType,
+            formValues,
+            fields,
+            callerBaseline,
+            routeFormIssues(evaluation.issues, fields, formValues),
+          )
+          paintFormIssuesOnRhf(invalidForm, canonicalIssues)
+        }
+      }
+
       navigateTabbedFormInvalidSubmit(
         invalidForm,
         fields,
@@ -270,9 +305,17 @@ export function TabbedForm<TFieldValues extends FieldValues>({
         errors,
         setActiveTabIdForValidation,
         activeTabId,
+        canonicalIssues,
       )
     },
-    [activeTabId, tabs, setActiveTabIdForValidation],
+    [
+      activeTabId,
+      defaultValues,
+      publishPresentationEnabled,
+      schema,
+      setActiveTabIdForValidation,
+      tabs,
+    ],
   )
 
   const validationSummary = (
@@ -317,6 +360,7 @@ export function TabbedForm<TFieldValues extends FieldValues>({
       <SchemaFormShell
         form={form}
         initialBaseline={formDefaults}
+        documentBaseline={defaultValues}
         formId={formId}
         fields={allFields}
         fileFieldProps={fileFieldProps}

@@ -135,6 +135,34 @@ export function normalizeFieldPathsAsRevealKeys(
   return paths.map((path) => encodeFieldPathAsRevealKey(path, sections, formValues))
 }
 
+/** Re-keys indexed array reveal entries to stable identity and drops legacy index paths after reorder. */
+export function reconcileValidationSessionRevealKeysAfterArrayIdentityChange(
+  revealedPaths: ReadonlySet<string>,
+  fields: readonly FormItem[],
+  priorValues: Record<string, unknown>,
+  nextValues: Record<string, unknown>,
+): Set<string> {
+  const priorSections = collectArraySections([...fields], priorValues)
+  const nextSections = collectArraySections([...fields], nextValues)
+  const next = new Set<string>()
+
+  for (const key of revealedPaths) {
+    if (parseArrayCellRevealKey(key, nextSections)) {
+      next.add(key)
+      continue
+    }
+    const stableFromPrior = encodeFieldPathAsRevealKey(key, priorSections, priorValues)
+    if (stableFromPrior !== key) {
+      next.add(stableFromPrior)
+      continue
+    }
+    if (encodeFieldPathAsRevealKey(key, nextSections, nextValues) !== key) continue
+    next.add(key)
+  }
+
+  return next
+}
+
 /** Adds live indexed paths for stable array reveal keys so presentation can use prefix matching. */
 export function expandRevealKeysToLivePaths(
   revealedPaths: ReadonlySet<string>,
@@ -150,6 +178,8 @@ export function expandRevealKeysToLivePaths(
       continue
     }
     if (parseArrayCellRevealKey(key, sections)) continue
+    // Indexed array paths are not stable across reorder — stable `full:id:leaf` keys own projection.
+    if (encodeFieldPathAsRevealKey(key, sections, formValues) !== key) continue
     next.add(key)
   }
   return next

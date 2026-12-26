@@ -45,7 +45,6 @@ import {
 import { resolveTableBuilderFormSchema } from '../../../lib/table-builder/resolve-table-builder-form-schema'
 import { TableBuilder } from '../table-builder'
 import { TableBuilderExtendedProgressionDock } from './internal/extended-progression-dock'
-import { tableBuilderModalDeleteButtonClasses } from './table-builder-modal.variants'
 import { TableBuilderHostConfigProvider } from '../../../lib/table-builder/table-builder-host-context'
 
 export type TableBuilderModalMode = 'create' | 'edit'
@@ -234,7 +233,7 @@ function TableBuilderModalChrome({
                 <ActionButton
                   action="delete"
                   variant="destructive"
-                  className={tableBuilderModalDeleteButtonClasses}
+                  className="mr-auto"
                   onClick={() => setConfirmingDelete(true)}
                 >
                   {TABLE_BUILDER_DELETE_LABEL}

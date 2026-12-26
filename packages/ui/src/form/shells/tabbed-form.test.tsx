@@ -6,6 +6,18 @@ import { z } from 'zod'
 
 import * as React from 'react'
 
+import { FormUiProvider } from '../context/form-ui.context'
+import type { FormIssue } from '../errors/form-issue.types'
+import type { FormItem } from '../field-config'
+import {
+  FormValidationInteractiveProducerBridge,
+  FormValidationProducerProvider,
+} from '../lifecycle'
+import {
+  createEmptyFormValidationProducerSession,
+  replaceFormValidationProducerSlot,
+} from '../lifecycle/form-validation-producer-session.lib'
+import type { FormValidationProducerSlot } from '../lifecycle/form-evaluation.types'
 import { TabbedForm, TABBED_FORM_SECTIONS_ARIA_LABEL } from './tabbed-form.client'
 import type { TabbedFormTab } from './tabbed-form.client'
 import { useTabbedFormChrome } from './tabbed-form-chrome.context'
@@ -497,6 +509,58 @@ describe('TabbedForm', () => {
     expect(notesInput).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Identity' })).toHaveTextContent('Identity')
     expect(within(getSectionsNav()).getByRole('button', { name: /Notes/ })).toHaveTextContent('1')
+  })
+
+  it('exposes aria-invalid on a failed publish when a producer boundary is mounted', async () => {
+    const user = userEvent.setup()
+    const publishSchema = z.object({ name: z.string().min(1, 'Name is required') })
+    const publishTabs: TabbedFormTab[] = [
+      {
+        id: 'identity',
+        label: 'Identity',
+        fields: [{ type: 'text', name: 'name', label: 'Name', required: true }],
+      },
+    ]
+    const resolverFields = publishTabs[0]!.fields as FormItem[]
+
+    function ProducerBoundary({ children }: { children: React.ReactNode }) {
+      const [session, setSession] = React.useState(() => createEmptyFormValidationProducerSession())
+      const replaceSlot = React.useCallback(
+        (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => {
+          setSession((prev) => replaceFormValidationProducerSlot(prev, slot, 0, issues))
+        },
+        [],
+      )
+
+      return (
+        <FormValidationProducerProvider session={session} stamp={0} replaceSlot={replaceSlot}>
+          <FormValidationInteractiveProducerBridge fields={resolverFields} />
+          {children}
+        </FormValidationProducerProvider>
+      )
+    }
+
+    render(
+      <FormUiProvider fields={resolverFields} publishPresentationEnabled>
+        <TabbedForm
+          id="publish-producer-aria"
+          schema={publishSchema}
+          tabs={publishTabs}
+          defaultValues={{ name: '' }}
+          producerBoundary={ProducerBoundary}
+          validationPresentation="progressive"
+          publishPresentationEnabled
+          onSubmit={vi.fn()}
+          footer={<button type="submit">Publish</button>}
+        />
+      </FormUiProvider>,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Publish' }))
+
+    await waitFor(() => {
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAttribute('aria-invalid', 'true')
+    })
   })
 
   it('shows tab badges after a failed submit when publish presentation is enabled', async () => {

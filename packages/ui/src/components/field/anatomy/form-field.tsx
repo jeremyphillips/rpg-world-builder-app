@@ -390,6 +390,13 @@ export function FormField({
     actionSize: controlSize ?? size,
   })
   const composed = composeControl(regions, wrapControl, size)
+  const layoutControlParticipation =
+    presence.active &&
+    regions.bareControl &&
+    regions.control != null &&
+    controlParticipation?.kind === 'absent'
+      ? ({ kind: 'interactive', band: controlBand } as const)
+      : controlParticipation
   const showMessageRegion = !presence.active || presence.open || Boolean(presence.chrome?.labeled)
   const headerHasVisibleContent =
     showOwnedLabelSlot({
@@ -431,7 +438,7 @@ export function FormField({
           recommendationSummaryA11y={recommendationSummaryA11y}
           heading={regions.label}
           wrapControl={composed.wrap}
-          controlParticipation={controlParticipation}
+          controlParticipation={layoutControlParticipation}
         >
           {composed.node}
         </FormFieldSettingsRoot>
@@ -461,7 +468,7 @@ export function FormField({
                 size={size}
                 controlSize={controlSize}
                 controlBand={controlBand}
-                controlParticipation={controlParticipation}
+                controlParticipation={layoutControlParticipation}
                 showMessageRegion={showMessageRegion}
                 labelLayout={mapFormLabelPositionToLayout(labelPosition)}
               />
@@ -486,7 +493,7 @@ export function FormField({
                 controlBand={controlBand}
                 wrapControl={composed.wrap}
                 size={size}
-                controlParticipation={controlParticipation}
+                controlParticipation={layoutControlParticipation}
               />
               <Field.Error />
             </>
@@ -544,7 +551,7 @@ export function FormField({
                 size={size}
                 controlSize={controlSize}
                 controlBand={controlBand}
-                controlParticipation={controlParticipation}
+                controlParticipation={layoutControlParticipation}
                 showMessageRegion={showMessageRegion}
               />
             </Field.Root>

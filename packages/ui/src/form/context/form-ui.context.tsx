@@ -8,6 +8,7 @@ import type { SilentValidationResult } from '../config/form-resolver'
 import type { FormSchemaEvaluationResult } from '../lifecycle/form-evaluation.types'
 import type { FormIssue } from '../errors/form-issue.types'
 import { cancelPendingInvalidSubmitFocus } from '../config/invalid-submit-focus-generation.lib'
+import { reconcileValidationSessionRevealKeysAfterArrayIdentityChange } from '../errors/validation-session-reveal-keys.lib'
 
 export type FormValidationPresentation = 'progressive' | 'always'
 
@@ -30,6 +31,9 @@ export interface FormUiContextValue {
   markPublishAttempted: () => void
   /** Live publish-schema issues merged into presentation when {@link hasAttemptedPublish}. */
   publishPresentationIssues: FormIssue[]
+  /** Canonical issues from the latest failed submit/publish navigation (multi-reason paths preserved). */
+  invalidSubmitCanonicalIssues: FormIssue[]
+  recordInvalidSubmitCanonicalIssues: (issues: readonly FormIssue[]) => void
   /** When true, tab badges and publish overlay use {@link hasAttemptedPublish} instead of submit. */
   publishPresentationEnabled: boolean
   /** Ephemeral expand overrides keyed by `${fullName}:${collapseKey}`. */
@@ -39,6 +43,11 @@ export interface FormUiContextValue {
   /** Field paths committed for progressive error chrome within the current session. */
   validationSessionRevealedPaths: ReadonlySet<string>
   markFieldsRevealed: (paths: readonly string[]) => void
+  /** Re-keys session reveal paths when array row identity changes without validation. */
+  reconcileValidationSessionRevealKeysForArrayIdentity: (
+    priorValues: Record<string, unknown>,
+    nextValues: Record<string, unknown>,
+  ) => void
   /** Clears progressive submit/publish presentation flags after confirmed save or discard. */
   resetValidationPresentation: () => void
   /**
@@ -59,6 +68,11 @@ export interface FormUiContextValue {
   notifySubmitValidationStarted: () => void
   /** Synchronous gate for mount-time progressive validation (submit / reset boundaries). */
   shouldSuppressProgressiveMountValidation: () => boolean
+  /**
+   * Called when array row order/identity changes without `shouldValidate` so remapped
+   * errors and suppressed mount validation do not enqueue progressive evaluation.
+   */
+  notifyArrayRowIdentityChange: () => void
 }
 
 const defaultContext: FormUiContextValue = {
@@ -69,18 +83,22 @@ const defaultContext: FormUiContextValue = {
   hasAttemptedPublish: false,
   markPublishAttempted: () => undefined,
   publishPresentationIssues: [],
+  invalidSubmitCanonicalIssues: [],
+  recordInvalidSubmitCanonicalIssues: () => undefined,
   publishPresentationEnabled: false,
   validationSessionExpandKeys: new Set(),
   addValidationSessionExpandKeys: () => undefined,
   removeValidationSessionExpandKeys: () => undefined,
   validationSessionRevealedPaths: new Set(),
   markFieldsRevealed: () => undefined,
+  reconcileValidationSessionRevealKeysForArrayIdentity: () => undefined,
   resetValidationPresentation: () => undefined,
   sessionResetGeneration: 0,
   evaluateFormProgressive: undefined,
   progressiveValidationEpoch: 0,
   notifySubmitValidationStarted: () => undefined,
   shouldSuppressProgressiveMountValidation: () => false,
+  notifyArrayRowIdentityChange: () => undefined,
 }
 
 export const FormUiContext = React.createContext<FormUiContextValue>(defaultContext)
@@ -132,6 +150,13 @@ export function FormUiProvider({
   const [validationSessionRevealedPaths, setValidationSessionRevealedPaths] = React.useState<
     ReadonlySet<string>
   >(() => new Set())
+  const [invalidSubmitCanonicalIssues, setInvalidSubmitCanonicalIssues] = React.useState<
+    FormIssue[]
+  >([])
+
+  const recordInvalidSubmitCanonicalIssues = React.useCallback((issues: readonly FormIssue[]) => {
+    setInvalidSubmitCanonicalIssues(issues.length > 0 ? [...issues] : [])
+  }, [])
 
   const hasAttemptedSubmit = externalHasAttemptedSubmit ?? localHasAttemptedSubmit
   const hasAttemptedPublish = externalHasAttemptedPublish ?? localHasAttemptedPublish
@@ -177,6 +202,20 @@ export function FormUiProvider({
     })
   }, [])
 
+  const reconcileValidationSessionRevealKeysForArrayIdentity = React.useCallback(
+    (priorValues: Record<string, unknown>, nextValues: Record<string, unknown>) => {
+      setValidationSessionRevealedPaths((previous) =>
+        reconcileValidationSessionRevealKeysAfterArrayIdentityChange(
+          previous,
+          fields,
+          priorValues,
+          nextValues,
+        ),
+      )
+    },
+    [fields],
+  )
+
   const [sessionResetGeneration, setSessionResetGeneration] = React.useState(0)
   const [progressiveValidationEpoch, setProgressiveValidationEpoch] = React.useState(0)
   const suppressProgressiveMountValidationRef = React.useRef(false)
@@ -191,12 +230,22 @@ export function FormUiProvider({
     () => suppressProgressiveMountValidationRef.current,
     [],
   )
+  const notifyArrayRowIdentityChange = React.useCallback(() => {
+    suppressProgressiveMountValidationRef.current = true
+    bumpProgressiveValidationEpoch()
+    queueMicrotask(() => {
+      queueMicrotask(() => {
+        suppressProgressiveMountValidationRef.current = false
+      })
+    })
+  }, [bumpProgressiveValidationEpoch])
   const resetValidationPresentation = React.useCallback(() => {
     suppressProgressiveMountValidationRef.current = false
     setSessionResetGeneration((generation) => generation + 1)
     bumpProgressiveValidationEpoch()
     setValidationSessionExpandKeys(new Set())
     setValidationSessionRevealedPaths(new Set())
+    setInvalidSubmitCanonicalIssues([])
     if (onResetValidationPresentation) {
       onResetValidationPresentation()
       return
@@ -226,12 +275,15 @@ export function FormUiProvider({
       hasAttemptedPublish,
       markPublishAttempted,
       publishPresentationIssues,
+      invalidSubmitCanonicalIssues,
+      recordInvalidSubmitCanonicalIssues,
       publishPresentationEnabled,
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
       validationSessionRevealedPaths,
       markFieldsRevealed,
+      reconcileValidationSessionRevealKeysForArrayIdentity,
       resetValidationPresentation,
       sessionResetGeneration,
       validateSilently,
@@ -239,6 +291,7 @@ export function FormUiProvider({
       progressiveValidationEpoch,
       notifySubmitValidationStarted,
       shouldSuppressProgressiveMountValidation,
+      notifyArrayRowIdentityChange,
     }),
     [
       uiStateKey,
@@ -250,12 +303,15 @@ export function FormUiProvider({
       hasAttemptedPublish,
       markPublishAttempted,
       publishPresentationIssues,
+      invalidSubmitCanonicalIssues,
+      recordInvalidSubmitCanonicalIssues,
       publishPresentationEnabled,
       validationSessionExpandKeys,
       addValidationSessionExpandKeys,
       removeValidationSessionExpandKeys,
       validationSessionRevealedPaths,
       markFieldsRevealed,
+      reconcileValidationSessionRevealKeysForArrayIdentity,
       resetValidationPresentation,
       validateSilently,
       evaluateFormProgressive,
@@ -263,6 +319,7 @@ export function FormUiProvider({
       bumpProgressiveValidationEpoch,
       notifySubmitValidationStarted,
       shouldSuppressProgressiveMountValidation,
+      notifyArrayRowIdentityChange,
     ],
   )
 

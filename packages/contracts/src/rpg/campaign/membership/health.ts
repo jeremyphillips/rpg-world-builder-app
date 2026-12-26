@@ -75,15 +75,19 @@ function ownedParticipationsInCampaign(
   )
 }
 
-/** PC capabilities: the controlled id only when health is `ready`. */
+/** PC capabilities: granted ids when health is `ready`. */
 export function resolvePcCharacterIdsFromHealth(
   health: CampaignMemberHealthArm,
   controlledCharacterId: string | null,
+  readyPcCharacterIds?: readonly string[],
 ): readonly string[] {
-  if (health === 'ready' && controlledCharacterId) {
-    return [controlledCharacterId]
+  if (health !== 'ready' || !controlledCharacterId) {
+    return []
   }
-  return []
+  if (readyPcCharacterIds && readyPcCharacterIds.length > 0) {
+    return [...readyPcCharacterIds]
+  }
+  return [controlledCharacterId]
 }
 
 /**
@@ -116,6 +120,28 @@ export function resolveCampaignMemberRelationship(
   }
 
   if (ownedInCampaign.length > 1) {
+    const allOwnedByUser = ownedInCampaign.every(
+      (participation) => participation.ownerUserId === userId,
+    )
+    const controlsAParticipatingCharacter =
+      controlledCharacterId !== null &&
+      ownedInCampaign.some((participation) => participation.characterId === controlledCharacterId)
+    if (
+      role === 'pc' &&
+      allOwnedByUser &&
+      controlsAParticipatingCharacter &&
+      controlledCharacterId &&
+      input.controlledCharacter.kind === 'present' &&
+      input.controlledCharacter.exists &&
+      input.controlledCharacter.ownerUserId === userId &&
+      input.controlledCharacterOpenParticipationCampaignId === campaignId
+    ) {
+      return finish(
+        'ready',
+        controlledCharacterId,
+        ownedInCampaign.map((participation) => participation.characterId),
+      )
+    }
     return finish('integrity.multiple_participations', controlledCharacterId)
   }
 
@@ -174,9 +200,14 @@ export function resolveCampaignMemberRelationship(
 function finish(
   health: CampaignMemberHealthArm,
   controlledCharacterId: string | null,
+  readyPcCharacterIds?: readonly string[],
 ): CampaignMemberRelationshipResult {
   return {
     health,
-    pcCharacterIds: resolvePcCharacterIdsFromHealth(health, controlledCharacterId),
+    pcCharacterIds: resolvePcCharacterIdsFromHealth(
+      health,
+      controlledCharacterId,
+      readyPcCharacterIds,
+    ),
   }
 }

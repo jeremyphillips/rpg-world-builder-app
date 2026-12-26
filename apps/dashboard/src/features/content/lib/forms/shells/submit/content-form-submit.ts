@@ -9,7 +9,6 @@ import {
   useSubmitHandler,
   type FormIssue,
   type FormItem,
-  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
   type UseSubmitHandlerResult,
@@ -27,6 +26,7 @@ import {
 import { createContentFormPersistAttemptAuthority } from './content-form-persist-attempt-authority.lib'
 import { endContentFormPersistAcknowledgedResetEpoch } from './content-form-persist-baseline-reset.lib'
 import { runContentFormCommitAttempt } from './content-form-submit-commit.lib'
+import type { ContentFormInvalidSubmitUi } from './content-form-submit-presentation.lib'
 import {
   FormSubmitProducerBoundary,
   FormSubmitProducerStampBridge,
@@ -47,7 +47,10 @@ export {
   type ContentFormInvalidPresentation,
   type UseContentFormSubmitOptions,
 } from './content-form-submit-types.lib'
-export { presentContentFormInvalidSubmit } from './content-form-submit-presentation.lib'
+export {
+  presentContentFormInvalidSubmit,
+  type ContentFormInvalidSubmitUi,
+} from './content-form-submit-presentation.lib'
 export {
   useContentFormSubmitProducerBinding,
   type ContentFormSubmitProducerBinding,
@@ -89,10 +92,7 @@ export function useContentFormSubmit<TValues extends FieldValues>(
   const persistSupersededRef = useRef(false)
   const commitPipelineActiveRef = useRef(false)
   const commitPipelineValuesSnapshotRef = useRef<Record<string, unknown> | null>(null)
-  const internalUiRef = useRef<Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null>(null)
+  const internalUiRef = useRef<ContentFormInvalidSubmitUi | null>(null)
 
   const stampRef = producerBinding?.stampRef ?? internalStampRef
   const persistingRef = producerBinding?.persistingRef ?? internalPersistingRef

@@ -111,6 +111,7 @@ export function buildCampaignAccessFields(ctx: CampaignAccessFormCtx): FormItem[
       kind: 'slot',
       composition: 'content',
       name: 'available',
+      boundNames: ['available'],
       separator: 'subtle',
       render: () =>
         createElement(CampaignAccessAvailableSwitch, {

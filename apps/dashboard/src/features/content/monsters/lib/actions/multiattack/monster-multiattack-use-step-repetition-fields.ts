@@ -2,6 +2,7 @@ import { multiattackUseClauseHasRepetition } from '@rpg/contracts'
 import type { FormItem } from '@rpg/ui/form'
 import { createElement } from 'react'
 
+import { MonsterMultiattackUseStepRepetitionRegistration } from '../../../components/form/actions/multiattack/monster-multiattack-use-step-repetition-registration'
 import { MonsterMultiattackUseStepOptionalControlSlot } from '../../../components/form/actions/multiattack/multiattack-use-step-optional.control.slot'
 import type { MonsterActionSection } from '../references/monster-action-equipment-references'
 import type { MonsterActionDraftRow } from '../draft/monster-action-presets'
@@ -29,6 +30,18 @@ export function monsterMultiattackUseStepRepetitionGroupItems(input: {
 
   return [
     {
+      kind: 'slot',
+      composition: 'effect',
+      name: 'multiattackUseStepRepetitionRegistration',
+      boundNames: ['count', 'spellId', 'optional'],
+      render: ({ namePrefix }) =>
+        createElement(MonsterMultiattackUseStepRepetitionRegistration, {
+          namePrefix: namePrefix ?? '',
+          sectionRowsDependsOn,
+          fallbackActionRows: input.fallbackActionRows,
+        }),
+    },
+    {
       type: 'number',
       name: 'count',
       label: MONSTER_MULTIATTACK_TIMES_LABEL,
@@ -36,7 +49,6 @@ export function monsterMultiattackUseStepRepetitionGroupItems(input: {
       min: 1,
       step: 1,
       digits: 2,
-      emptySeed: 2,
       omitImplicitDefault: true,
       shouldUnregister: true,
       optionalDisclosure: {

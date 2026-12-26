@@ -213,7 +213,9 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
       tabbedFormTabs,
       searchParams.get(CONTENT_FORM_TAB_SEARCH_PARAM),
     )
-  }, [searchParams, tabbedFormTabs])
+    // TabbedForm keeps `defaultActiveTabId` stable for the entity; URL tab changes use `activeTabId` only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- freeze default from first render per formKey
+  }, [formKey, tabbedFormTabs])
   const activeTabId = React.useMemo(
     () =>
       resolveContentFormActiveTabId(
@@ -249,7 +251,9 @@ function ContentSchemaFormShellBody<TFormValues extends FieldValues>({
         formKey={formKey}
         form={form as UseFormReturn<FieldValues>}
       />
-      {formMode === 'edit' && headerProps.ctx.validationIntent === 'draft' ? (
+      {formMode === 'edit' &&
+      (headerProps.ctx.validationIntent === 'draft' ||
+        headerProps.ctx.validationIntent === 'publish') ? (
         <ContentDraftPublishValidationSurfaceBridge
           def={headerProps.def}
           ctx={headerProps.ctx}

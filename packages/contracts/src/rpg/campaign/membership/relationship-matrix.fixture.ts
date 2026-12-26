@@ -36,6 +36,7 @@ const campaignId = 'camp_1'
 const userId = 'user_pc'
 const membershipId = 'mem_1'
 const characterA = 'char_a'
+const characterB = 'char_b'
 const otherUser = 'user_other'
 const duplicateMembershipId = 'mem_dup'
 
@@ -227,6 +228,24 @@ const MATRIX: MatrixRow[] = [
     participation: 'active',
     onboardingOverview: 'character_added',
     pcCharacterIds: [characterA],
+    viewerStateKind: 'ready',
+    onboardingAccess: { kind: 'complete', characterId: characterA },
+  },
+  {
+    name: 'ready (dual controlled PCs)',
+    input: baseInput({
+      controlledCharacterId: characterA,
+      controlledCharacter: characterPresent(userId),
+      controlledCharacterOpenParticipationCampaignId: campaignId,
+      userOpenParticipationsInCampaign: [
+        { characterId: characterA, ownerUserId: userId, openParticipationCampaignId: campaignId },
+        { characterId: characterB, ownerUserId: userId, openParticipationCampaignId: campaignId },
+      ],
+    }),
+    health: 'ready',
+    participation: 'active',
+    onboardingOverview: 'character_added',
+    pcCharacterIds: [characterA, characterB],
     viewerStateKind: 'ready',
     onboardingAccess: { kind: 'complete', characterId: characterA },
   },

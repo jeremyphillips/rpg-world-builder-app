@@ -9,7 +9,7 @@ import {
 
 import { makeTestCampaign } from '../../../test/fixtures/campaigns'
 import { expectHttpErrorAsync } from '../../../test/expect-http-error'
-import { overlayNameOnlyUpdate } from '../../../test/helpers/system-overlay-write'
+import { overlayNameOnlyUpdate, overlayVersionOf } from '../../../test/helpers/system-overlay-write'
 import { useIntegrationDb } from '../../../test/setup/integration-db'
 import { resolveContentListForCampaign } from '../content.service'
 import { contentEntityBody } from './resolve-system-overlay.lib'
@@ -148,7 +148,7 @@ describe('system overlay diagnostics write', () => {
         catalogSeed: seedBody,
         baseline,
         name: 'Renamed Swarm',
-        expectedOverlayVersion: null,
+        expectedOverlayVersion: overlayVersionOf(resolved as unknown as Record<string, unknown>),
       }),
     )
 
@@ -217,7 +217,7 @@ describe('system overlay diagnostics write', () => {
         catalogSeed: seedBody,
         baseline,
         name: 'Named Despite Conflict',
-        expectedOverlayVersion: null,
+        expectedOverlayVersion: overlayVersionOf(listed as unknown as Record<string, unknown>),
       }),
     )
 
@@ -258,11 +258,16 @@ describe('system overlay diagnostics write', () => {
       patch: stored,
     })
 
+    const listed = (
+      await resolveContentListForCampaign(monstersWriteConfig.readConfig, campaign.id)
+    ).items.find((row) => row.id === SWARM_ID)
+    expect(listed).toBeDefined()
+
     await expectHttpErrorAsync(
       () =>
         updateContentEntity(monstersWriteConfig, campaign.id, SWARM_ID, {
           systemOverlayIntent: { collections: { traits: { reset: true } } },
-          expectedOverlayVersion: null,
+          expectedOverlayVersion: overlayVersionOf(listed as unknown as Record<string, unknown>),
         }),
       { status: 422, code: 'overlay_validation' },
     )
@@ -291,7 +296,7 @@ describe('system overlay diagnostics write', () => {
       () =>
         updateContentEntity(monstersWriteConfig, campaign.id, SWARM_ID, {
           systemOverlayIntent: { set: { name: '' } },
-          expectedOverlayVersion: null,
+          expectedOverlayVersion: overlayVersionOf(listed as unknown as Record<string, unknown>),
         }),
       { status: 400, code: 'validation_error' },
     )

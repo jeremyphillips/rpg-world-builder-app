@@ -8,7 +8,7 @@ import { resolveAvailabilityVisibilitySummary } from './availability-visibility-
 import { AvailabilityVisibilitySupplement } from './availability-visibility-supplement'
 
 export type MasterDetailAvailabilityVisibilitySupplementInput = {
-  scope: Pick<CampaignAvailabilityScope, 'unavailableCount'>
+  scope: Pick<CampaignAvailabilityScope, 'availableCount' | 'unavailableCount'>
   mode: MasterDetailCampaignAvailabilityFilter
   onModeChange: (next: MasterDetailCampaignAvailabilityFilter) => void
 }
@@ -20,6 +20,7 @@ export function buildMasterDetailAvailabilityVisibilitySupplement(
   const resolved = resolveAvailabilityVisibilitySummary({
     mode: input.mode,
     unavailableCount: input.scope.unavailableCount,
+    availableCount: input.scope.availableCount,
   })
   if (!resolved) return null
 

@@ -3,7 +3,6 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '../../../../lib/utils'
 import { fieldControlVariants } from '../../anatomy/field-control.variants'
 import { resolveFieldControlDigitsSizeClass } from '../../anatomy/field-control.styles'
-import { UI_FIELD_CONTROL_NUMERIC_CLASS } from '../../anatomy/field-control.styles'
 import { fieldDigitWidthVariants } from '../../anatomy/field-digit-metrics'
 import { fieldGroupedSegmentStartClasses } from '../../anatomy/field-input-chrome.variants'
 import {
@@ -24,22 +23,22 @@ const groupedNumberInputFieldSizeClasses = {
   xs: cn(
     resolveFieldGroupInputSegmentClasses('xs'),
     resolveFieldGroupInputSegmentDigitsTrailingClass('xs'),
-    UI_FIELD_CONTROL_NUMERIC_CLASS,
+    'ui-field-control--numeric',
   ),
   sm: cn(
     resolveFieldGroupInputSegmentClasses('sm'),
     resolveFieldGroupInputSegmentDigitsTrailingClass('sm'),
-    UI_FIELD_CONTROL_NUMERIC_CLASS,
+    'ui-field-control--numeric',
   ),
   md: cn(
     resolveFieldGroupInputSegmentClasses('md'),
     resolveFieldGroupInputSegmentDigitsTrailingClass('md'),
-    UI_FIELD_CONTROL_NUMERIC_CLASS,
+    'ui-field-control--numeric',
   ),
   lg: cn(
     resolveFieldGroupInputSegmentClasses('lg'),
     resolveFieldGroupInputSegmentDigitsTrailingClass('lg'),
-    UI_FIELD_CONTROL_NUMERIC_CLASS,
+    'ui-field-control--numeric',
   ),
 } as const
 
@@ -63,7 +62,7 @@ export const numberInputFieldVariants = cva('', {
       class: cn(
         fieldControlVariants({ size: 'xs' }),
         resolveFieldControlDigitsSizeClass('xs'),
-        UI_FIELD_CONTROL_NUMERIC_CLASS,
+        'ui-field-control--numeric',
       ),
     },
     {
@@ -72,7 +71,7 @@ export const numberInputFieldVariants = cva('', {
       class: cn(
         fieldControlVariants({ size: 'sm' }),
         resolveFieldControlDigitsSizeClass('sm'),
-        UI_FIELD_CONTROL_NUMERIC_CLASS,
+        'ui-field-control--numeric',
       ),
     },
     {
@@ -81,7 +80,7 @@ export const numberInputFieldVariants = cva('', {
       class: cn(
         fieldControlVariants({ size: 'md' }),
         resolveFieldControlDigitsSizeClass('md'),
-        UI_FIELD_CONTROL_NUMERIC_CLASS,
+        'ui-field-control--numeric',
       ),
     },
     {
@@ -90,7 +89,7 @@ export const numberInputFieldVariants = cva('', {
       class: cn(
         fieldControlVariants({ size: 'lg' }),
         resolveFieldControlDigitsSizeClass('lg'),
-        UI_FIELD_CONTROL_NUMERIC_CLASS,
+        'ui-field-control--numeric',
       ),
     },
     {

@@ -48,8 +48,11 @@ API list handlers build a viewer from `req.campaignMembership` via
 - `observer` or `pc` with empty `pcCharacterIds` → `{ kind: 'none' }`
 
 `pcCharacterIds` is the health-derived PC id list for the viewer (empty unless
-relationship health is `ready`). Control without open participation, repair arms,
-and integrity arms do not grant viewer access. The same resolved ids are passed to
+relationship health is `ready`). When a PC controls a participating character and
+owns more than one open participation in the campaign, the gated `ready` arm lists
+every owned participation id — not only `controlledCharacterId`. Control without open
+participation, repair arms, and integrity arms do not grant viewer access. The same
+resolved ids are passed to
 campaign character list/detail handlers and organization-reference reads on the
 character — not the raw membership control field in isolation.
 

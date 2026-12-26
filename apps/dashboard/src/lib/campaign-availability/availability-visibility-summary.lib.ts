@@ -1,8 +1,11 @@
 import type { CampaignAvailabilityFilter } from '@rpg/contracts'
 
+import { formatAvailabilityCountSummary } from '@/features/content/lib/campaign-access/availability-count-summary.lib'
+
 export type AvailabilityVisibilityInput = {
   mode: CampaignAvailabilityFilter
   unavailableCount: number
+  availableCount?: number
 }
 
 export type AvailabilityVisibilityActionLabel = 'Show' | 'Hide'
@@ -58,8 +61,13 @@ export function resolveAvailabilityVisibilitySummary(
   const action = resolveAvailabilityVisibilityAction(input.mode)
   if (!action) return null
 
+  const countLabel =
+    input.availableCount !== undefined && input.availableCount > 0
+      ? formatAvailabilityCountSummary(input.availableCount, input.unavailableCount)
+      : formatUnavailableCountLabel(input.unavailableCount)
+
   return {
-    countLabel: formatUnavailableCountLabel(input.unavailableCount),
+    countLabel,
     ...action,
   }
 }

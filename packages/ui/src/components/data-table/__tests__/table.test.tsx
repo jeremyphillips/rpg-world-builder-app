@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render } from '@testing-library/react'
 
-import { UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS } from '../table-compact.styles'
 import { Table, TableCell, TableHead, TableRow } from '../table'
 
 describe('Table paint prop', () => {
@@ -66,7 +65,7 @@ describe('Table paint prop', () => {
 
   it('Table merges wrapClassName onto ui-table-wrap', () => {
     const { container } = render(
-      <Table wrapClassName={UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS}>
+      <Table wrapClassName="ui-table-compact__frame">
         <tbody>
           <tr>
             <td>a</td>
@@ -74,8 +73,6 @@ describe('Table paint prop', () => {
         </tbody>
       </Table>,
     )
-    expect(container.querySelector('.ui-table-wrap')).toHaveClass(
-      UI_TABLE_COMPACT_READ_ONLY_FRAME_CLASS,
-    )
+    expect(container.querySelector('.ui-table-wrap')).toHaveClass('ui-table-compact__frame')
   })
 })

@@ -5,13 +5,13 @@ import type {
   CampaignMemberRelationshipResult,
   CampaignRole,
 } from '@rpg/contracts'
+import { isValidObjectId } from 'mongoose'
 import {
   resolveCampaignMemberRelationship,
   resolveCampaignOnboardingAccessFromHealth,
   resolveCampaignOverviewMemberOnboardingStateFromHealth,
   resolveCampaignViewerParticipationFromHealth,
   resolveCampaignViewerStateFromHealth,
-  resolvePcCharacterIdsFromHealth,
 } from '@rpg/contracts'
 
 import { CharacterModel, listCharactersForUser } from '../../character'
@@ -35,6 +35,10 @@ async function loadControlledCharacterFact(
 ): Promise<CampaignMemberControlledCharacterFact> {
   if (!controlledCharacterId) {
     return { kind: 'absent' }
+  }
+
+  if (!isValidObjectId(controlledCharacterId)) {
+    return { kind: 'present', exists: false, ownerUserId: null }
   }
 
   const character = await CharacterModel.findById(controlledCharacterId)
@@ -230,7 +234,7 @@ export function resolveOnboardingAccessForLoadedRelationship(
 
 export function pcCharacterIdsForRelationship(
   relationship: CampaignMemberRelationshipResult,
-  controlledCharacterId: string | null,
+  _controlledCharacterId?: string | null,
 ): string[] {
-  return [...resolvePcCharacterIdsFromHealth(relationship.health, controlledCharacterId)]
+  return [...relationship.pcCharacterIds]
 }

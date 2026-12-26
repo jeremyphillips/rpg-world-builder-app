@@ -12,7 +12,7 @@ describe('buildAvailabilityCountSupplement', () => {
     const { container } = render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 0 },
+          scope: { availableCount: 2, unavailableCount: 0 },
           mode: 'available',
           onModeChange: vi.fn(),
         })}
@@ -26,14 +26,14 @@ describe('buildAvailabilityCountSupplement', () => {
     render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange: vi.fn(),
         })}
       </>,
     )
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
     const showAction = screen.getByRole('button', { name: 'Show all campaign availability states' })
     expect(showAction).toBeInTheDocument()
     expect(showAction).toHaveClass('ui-button--xs')
@@ -46,7 +46,7 @@ describe('buildAvailabilityCountSupplement', () => {
     const { rerender } = render(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'available',
           onModeChange,
         })}
@@ -59,14 +59,14 @@ describe('buildAvailabilityCountSupplement', () => {
     rerender(
       <>
         {buildAvailabilityCountSupplement({
-          scope: { unavailableCount: 1 },
+          scope: { availableCount: 2, unavailableCount: 1 },
           mode: 'all',
           onModeChange,
         })}
       </>,
     )
 
-    expect(screen.getByText('1 unavailable')).toBeInTheDocument()
+    expect(screen.getByText(/1 unavailable/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Hide unavailable items' }))
     expect(onModeChange).toHaveBeenCalledWith('available')
   })

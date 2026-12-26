@@ -43,7 +43,7 @@ export function MonsterSpellFrequencyIncompleteLimitControlSlot({
         aria-required={controlProps['aria-required']}
         disabled={controlProps.disabled}
       >
-        <SelectValue placeholder="Choose" />
+        <SelectValue placeholder="Select…" />
       </SelectTrigger>
       <SelectContent>
         {spellFrequencyLimitKindOptions().map((option) => (

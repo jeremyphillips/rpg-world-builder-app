@@ -5,10 +5,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@rpg/ui'
 import { forwardRef, type HTMLAttributes, type ReactNode } from 'react'
 
 import { AbilityScoreCard } from './ability-score-card'
-import {
-  abilityScoreCardChooseOverlayClasses,
-  type AbilityScoreCardState,
-} from './ability-score-card.variants'
+import type { AbilityScoreCardState } from './ability-score-card.variants'
 import type { FixedScoreSelectOption } from './fixed-score-select-option.types'
 import {
   resolveAbilityScoreSelectCardProps,
@@ -77,7 +74,7 @@ export const AbilityScoreSelect = forwardRef<HTMLElement, AbilityScoreSelectProp
           <PopoverTrigger asChild>
             <button
               type="button"
-              className={abilityScoreCardChooseOverlayClasses}
+              className="dash-ability-score-card__choose"
               aria-label={chooseLabel}
             />
           </PopoverTrigger>

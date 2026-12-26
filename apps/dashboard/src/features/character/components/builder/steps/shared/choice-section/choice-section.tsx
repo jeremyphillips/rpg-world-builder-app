@@ -8,7 +8,6 @@ import { ChoiceSectionHeader } from './choice-section-header'
 import {
   choiceSectionBodyStackClasses,
   choiceSectionChoiceBlocksClasses,
-  choiceSectionDividerClasses,
 } from './choice-section.variants'
 
 export type ChoiceSectionProps = {
@@ -68,7 +67,7 @@ export function ChoiceSection({
       />
 
       {!isMultiBlockSection ? (
-        <div className={choiceSectionDividerClasses} role="presentation" aria-hidden />
+        <div className="dash-builder-divider" role="presentation" aria-hidden />
       ) : null}
 
       {isMultiBlockSection ? (

@@ -21,13 +21,18 @@ import {
 
 type EditableRequirementLeaf = Exclude<
   RequirementExpression,
-  { kind: 'all' } | { kind: 'any' } | { kind: 'classLevel' } | { kind: 'feature' }
+  { kind: 'all' } | { kind: 'any' } | { kind: 'classLevel' }
 >
 
 export function isSupportedEditorLeaf(
   expr: RequirementExpression,
 ): expr is EditableRequirementLeaf {
-  return expr.kind === 'minLevel' || expr.kind === 'abilityMinimum' || expr.kind === 'spellcasting'
+  return (
+    expr.kind === 'minLevel' ||
+    expr.kind === 'abilityMinimum' ||
+    expr.kind === 'spellcasting' ||
+    expr.kind === 'feature'
+  )
 }
 
 export function leafFromExpression(expr: EditableRequirementLeaf): RequirementLeafForm {
@@ -39,6 +44,8 @@ export function leafFromExpression(expr: EditableRequirementLeaf): RequirementLe
       return { id, type: 'abilityMinimum', ability: expr.ability, minimum: expr.minimum }
     case 'spellcasting':
       return { id, type: 'spellcasting' }
+    case 'feature':
+      return { id, type: 'feature', featureId: expr.featureId }
   }
 }
 
@@ -161,6 +168,8 @@ export function leafToExpression(
       }
     case 'spellcasting':
       return { kind: 'spellcasting' }
+    case 'feature':
+      return { kind: 'feature', featureId: leaf.featureId.trim() }
   }
 }
 
@@ -198,6 +207,10 @@ function tryLeafToExpression(
       return tryAbilityMinimumPreview(leaf)
     case 'spellcasting':
       return { kind: 'spellcasting' }
+    case 'feature':
+      return leaf.featureId.trim()
+        ? { kind: 'feature', featureId: leaf.featureId.trim() }
+        : undefined
   }
 }
 

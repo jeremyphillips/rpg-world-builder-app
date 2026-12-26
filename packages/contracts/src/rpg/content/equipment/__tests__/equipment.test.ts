@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 import {
   averageWeaponDamage,
   createEquipmentDraftInputSchema,
@@ -527,6 +528,7 @@ describe('equipmentPatchSchema', () => {
       createdAt: '2024-05-21T00:00:00.000Z',
       updatedAt: '2024-05-21T00:00:00.000Z',
       patch: { version: 1 as const, revision: 1, set: { cost: { amount: 2, currency: 'cp' } } },
+      ...testStoredOverlayPatchGeneration,
     }
     expect(equipmentPatchSchema.safeParse(valid).success).toBe(true)
 

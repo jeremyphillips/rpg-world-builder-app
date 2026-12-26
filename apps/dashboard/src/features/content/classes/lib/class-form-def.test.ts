@@ -8,7 +8,6 @@ import {
   buildContentPurposeSelectors,
   createClassInputSchema,
   deriveContentKey,
-  type CharacterClass,
   updateClassInputSchema,
 } from '@rpg/contracts'
 
@@ -19,7 +18,8 @@ const SRD_CLASSES = loadSeedClasses('srd-cc-5.2.1')
 
 function classFormEvaluateCtx(ctx?: Parameters<typeof classFormDef.toInput>[1]): ContentFormCtx {
   if (!ctx?.entity) return ctx ?? {}
-  const entity = ctx.entity as CharacterClass
+  const entity = ctx.entity
+  if (!('rulesetId' in entity) || typeof entity.rulesetId !== 'string') return ctx
   const rulesetId = entity.rulesetId
   return {
     ...ctx,

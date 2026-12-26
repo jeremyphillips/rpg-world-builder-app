@@ -1,5 +1,20 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+const assignControlledPcToCampaignMemberMock = vi.hoisted(() => vi.fn())
+
+vi.mock('../campaign/participation/assign-controlled-pc.service', async (importOriginal) => {
+  const actual = await importOriginal()
+  const assignControlledPcToCampaignMember = actual.assignControlledPcToCampaignMember as (
+    ...args: never[]
+  ) => Promise<unknown>
+  assignControlledPcToCampaignMemberMock.mockImplementation(assignControlledPcToCampaignMember)
+  return {
+    ...actual,
+    assignControlledPcToCampaignMember: (...args: never[]) =>
+      assignControlledPcToCampaignMemberMock(...args),
+  }
+})
+
 import {
   acceptCampaignInvite,
   computeInviteExpiresAt,
@@ -7,7 +22,6 @@ import {
   generateInviteToken,
   hashInviteToken,
 } from '../campaign-invite'
-import * as campaignFeature from '../campaign'
 import { completeCampaignOnboardingForUser } from '../campaign'
 import {
   findCampaignMembershipLean,
@@ -343,7 +357,7 @@ describe('campaign.member.assigned notification integration', () => {
 
     const character = await createPcRecord(minimalStandalonePcInput, player.id)
 
-    vi.spyOn(campaignFeature, 'assignControlledPcToCampaignMember').mockRejectedValueOnce(
+    assignControlledPcToCampaignMemberMock.mockRejectedValueOnce(
       new Error('injected assign failure'),
     )
 

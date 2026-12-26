@@ -23,7 +23,7 @@ describe('FieldGroupLegend composition boundary', () => {
       ),
       'utf8',
     )
-    expect(legendSource).toMatch(/form-section-header/)
+    expect(legendSource).toMatch(/fieldset-legend-header-composition/)
     expect(legendSource).not.toMatch(/react-hook-form/)
   })
 })

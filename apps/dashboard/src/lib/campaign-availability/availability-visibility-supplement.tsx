@@ -10,7 +10,7 @@ export type {
 } from './availability-visibility-items.types'
 
 export function AvailabilityVisibilityItems(props: AvailabilityVisibilityItemsProps): ReactNode {
-  return <>{createAvailabilityVisibilityItems(props)}</>
+  return createAvailabilityVisibilityItems(props)
 }
 
 export function AvailabilityVisibilitySupplement({

@@ -16,7 +16,7 @@ describe('campaign relationship model import guard', () => {
 
   it('allows membership repository imports for read surfaces', async () => {
     await harness.expectRestrictedImport(
-      `import { listMembershipCampaignIdsForUser } from '../campaign/campaign-membership.model'`,
+      `import { listMembershipCampaignIdsForUser } from '../campaign'`,
       path.join('src/features/conversation/direct-message-campaign-context.lib.ts'),
       false,
     )

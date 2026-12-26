@@ -1,4 +1,4 @@
-import { ActionButton, Button, Text, TextField, cn, fieldArrayItemVariants } from '@rpg/ui'
+import { ActionButton, Button, Text, TextField, cn } from '@rpg/ui'
 
 import { useSettlementCreateComposition } from './use-settlement-create-composition'
 
@@ -29,7 +29,7 @@ export function LocationSettlementStartingDistrictsSlot() {
             const inputId = `starting-district-${district.id}`
 
             return (
-              <li key={district.id} className={cn(fieldArrayItemVariants(), 'items-end gap-2')}>
+              <li key={district.id} className={cn('ui-field-array-item', 'items-end gap-2')}>
                 <div className="min-w-0 flex-1">
                   <TextField
                     id={inputId}

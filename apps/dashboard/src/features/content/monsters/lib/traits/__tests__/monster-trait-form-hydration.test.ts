@@ -89,8 +89,8 @@ describe('hydrateMonsterTraitFormRows', () => {
     ).not.toHaveProperty('resolution')
   })
 
-  it('canonicalizes monster sizes in descending chip order', () => {
-    expect(canonicalizeMonsterFormSizes(['small', 'medium'])).toEqual(['medium', 'small'])
+  it('canonicalizes monster sizes in ascending rank for form persistence', () => {
+    expect(canonicalizeMonsterFormSizes(['small', 'medium'])).toEqual(['small', 'medium'])
   })
 
   it('hydrates save traits to match traits value-sync settle shape', () => {

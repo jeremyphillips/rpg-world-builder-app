@@ -150,7 +150,8 @@ describe('filter-presentation.lib', () => {
     const textField = fieldAt(0)
     const presentation = resolveFilterFieldPresentation(textField, compactChrome)
 
-    expect(presentation.controlBandClassName).toContain('min-h-8')
+    expect(presentation.controlBandClassName).toContain('ui-field-control-band--sm')
+    expect(presentation.controlBandClassName).toContain('ui-field-control-band--single-line')
     expect(mapFilterLayoutToLabelLayout(textField)).toBe('hidden')
   })
 
@@ -176,9 +177,8 @@ describe('filter-presentation.lib', () => {
     const presentation = resolveFilterFieldPresentation(chipsField, compactChrome)
     expect(presentation.type).toBe('chips')
     if (presentation.type === 'chips') {
-      expect(presentation.controlBandClassName).toContain('min-h-0')
-      expect(presentation.controlBandClassName).not.toContain('min-h-8')
-      expect(presentation.controlBandClassName).not.toContain('min-h-9')
+      expect(presentation.controlBandClassName).toContain('ui-field-control-band--content-sized')
+      expect(presentation.controlBandClassName).not.toContain('ui-field-control-band--single-line')
     }
   })
 })

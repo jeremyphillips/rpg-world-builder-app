@@ -97,7 +97,13 @@ function creatureTypeOptions(ctx: ContentFormCtx) {
 }
 
 function ownedSlot(name: string): FormItem {
-  return { kind: 'slot', composition: 'effect', name, render: () => null }
+  return {
+    kind: 'slot',
+    composition: 'effect',
+    name,
+    boundNames: [name],
+    render: () => null,
+  }
 }
 
 export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
@@ -106,6 +112,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
       kind: 'slot',
       composition: 'effect',
       name: 'publishCatalogWriteGate',
+      boundNames: [],
       render: () => <MonsterPublishCatalogWriteGate ctx={ctx} />,
     },
     {
@@ -186,6 +193,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
           composition: 'content',
           hostsNestedForm: true,
           name: 'abilityScores',
+          boundNames: ['abilityScores'],
           render: () => <AbilityScoresSlot ctx={ctx} />,
         },
       ],
@@ -222,6 +230,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
       composition: 'content',
       hostsNestedForm: true,
       name: 'equipment',
+      boundNames: ['equipment'],
       render: () => <EquipmentSlot ctx={ctx} />,
     },
   ]
@@ -232,6 +241,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
       composition: 'content',
       hostsNestedForm: true,
       name: 'traits',
+      boundNames: ['traits'],
       render: () => <TraitsSlot ctx={ctx} />,
     },
   ]
@@ -280,6 +290,7 @@ export function buildMonsterTabs(ctx: ContentFormCtx): TabbedFormTab[] {
       composition: 'content',
       hostsNestedForm: true,
       name: 'actions',
+      boundNames: ['actions'],
       render: () => <ActionsSlot ctx={ctx} />,
     },
     ownedSlot('bonusActions'),

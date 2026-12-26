@@ -22,6 +22,7 @@ export type FieldCommitSchedulerDeps<TFieldValues extends FieldValues> = {
   getValues: () => TFieldValues
   getPublicationGeneration: () => number
   resolveValidationScope: (paths: readonly string[]) => readonly string[]
+  shouldSuppressPublication?: () => boolean
 }
 
 type InFlightJob = {
@@ -59,6 +60,10 @@ export function createFieldCommitScheduler<TFieldValues extends FieldValues>(
   const runEvaluation = () => {
     if (inFlight !== null) return
     if (pendingPaths.size === 0) return
+    if (deps.shouldSuppressPublication?.()) {
+      pendingPaths.clear()
+      return
+    }
 
     const scopePaths = [...pendingPaths]
     pendingPaths.clear()
@@ -107,6 +112,7 @@ export function createFieldCommitScheduler<TFieldValues extends FieldValues>(
 
   const enqueueValidation = (paths: readonly string[]) => {
     if (paths.length === 0) return
+    if (deps.shouldSuppressPublication?.()) return
     pathGenerationCounter += 1
     const generation = pathGenerationCounter
     for (const path of paths) {

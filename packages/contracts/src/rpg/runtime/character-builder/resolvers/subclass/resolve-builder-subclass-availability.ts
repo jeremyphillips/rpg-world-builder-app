@@ -4,7 +4,6 @@ import {
   type ResolvedSubclass,
 } from '../../../../content/classes/class'
 import { resolveSubclassingRules } from '../../../../campaign/patches/campaign-subclassing-patch'
-import { isContentCampaignEligible } from '../../../content-access/content-resolution-policy'
 import { isContentPlayableFor } from '../../../content-access/content-resolution-policy'
 import type { CharacterBuildContext } from '../../context'
 import type { CharacterBuilderDraft } from '../../draft/draft'
@@ -43,7 +42,6 @@ function isSubclassSelectable(
 ): boolean {
   if (!rulesEnabled) return false
   if (!isContentPlayableFor(subclass, context.playActor)) return false
-  if (!isContentCampaignEligible(subclass)) return false
 
   const unlockLevel = subclassChoiceFeatureLevel(characterClass)
   if (unlockLevel === undefined) return false

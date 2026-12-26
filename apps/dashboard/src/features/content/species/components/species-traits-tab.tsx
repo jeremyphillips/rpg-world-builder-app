@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react'
-import { useWatch } from 'react-hook-form'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useController, useFormContext, useWatch } from 'react-hook-form'
 
 import { creatureTraitTemplateSenseId } from '@rpg/contracts'
 
@@ -20,6 +20,37 @@ import { speciesHostRowIdForAcquisitionSelection } from '../../lib/acquisition'
 import { useSpeciesTraitAcquisition } from './species-trait-add-menu'
 
 const TRAITS_FIELD_NAME = 'traits'
+
+function SpeciesTraitRowRegistration({ index }: { index: number }) {
+  const prefix = `${TRAITS_FIELD_NAME}.${index}`
+  useController({ name: `${prefix}.id`, shouldUnregister: false })
+  useController({ name: `${prefix}.kind`, shouldUnregister: false })
+  useController({ name: `${prefix}.name`, shouldUnregister: false })
+  useController({ name: `${prefix}.resolution`, shouldUnregister: false })
+  useController({ name: `${prefix}.available`, shouldUnregister: false })
+  useController({ name: `${prefix}.grantGroups`, shouldUnregister: false })
+  useController({ name: `${prefix}.overrideDisplay`, shouldUnregister: false })
+  return null
+}
+
+/** Keeps trait row identity and save resolution registered when detail fields mount with `shouldUnregister`. */
+export function SpeciesTraitRowRegistrations() {
+  const form = useFormContext()
+  const traits = form.watch(TRAITS_FIELD_NAME) as unknown[] | undefined
+  const rowCount = Array.isArray(traits) ? traits.length : 0
+
+  useEffect(() => {
+    form.register(TRAITS_FIELD_NAME, { shouldUnregister: false })
+  }, [form])
+
+  return (
+    <>
+      {Array.from({ length: rowCount }, (_, index) => (
+        <SpeciesTraitRowRegistration key={index} index={index} />
+      ))}
+    </>
+  )
+}
 
 export interface SpeciesTraitsTabProps {
   formCtx: ContentFormCtx
@@ -92,21 +123,24 @@ export function SpeciesTraitsTab({ formCtx }: SpeciesTraitsTabProps) {
   })
 
   return (
-    <FormEmbeddedMasterDetailEditor
-      editor={editor}
-      formCtx={formCtx}
-      fieldName={TRAITS_FIELD_NAME}
-      itemFields={fields}
-      itemNoun={TRAIT_MASTER_DETAIL_ITEM_NOUN}
-      listTitle="Traits"
-      ariaLabel="Traits"
-      addLabel="Add trait"
-      idPrefix="species-trait"
-      acquisition={acquisition}
-      rowTitle={rowTitle}
-      resolveFieldSections={resolveFieldSections}
-      facing={facing}
-      access={{ kind: 'availability', fieldName: 'available' }}
-    />
+    <>
+      <SpeciesTraitRowRegistrations />
+      <FormEmbeddedMasterDetailEditor
+        editor={editor}
+        formCtx={formCtx}
+        fieldName={TRAITS_FIELD_NAME}
+        itemFields={fields}
+        itemNoun={TRAIT_MASTER_DETAIL_ITEM_NOUN}
+        listTitle="Traits"
+        ariaLabel="Traits"
+        addLabel="Add trait"
+        idPrefix="species-trait"
+        acquisition={acquisition}
+        rowTitle={rowTitle}
+        resolveFieldSections={resolveFieldSections}
+        facing={facing}
+        access={{ kind: 'availability', fieldName: 'available' }}
+      />
+    </>
   )
 }

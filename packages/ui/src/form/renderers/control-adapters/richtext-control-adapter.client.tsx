@@ -2,7 +2,7 @@
 
 import {
   useOptionalFieldDescribedBy,
-  useFieldRootContext,
+  useOptionalFieldRootHasError,
   type FieldSize,
 } from '../../../components/field/anatomy/field.client'
 import { RichTextEditor } from '../../../components/rich-text/rich-text-editor.client'
@@ -51,9 +51,9 @@ export function RichTextControlAdapter({
   onBlur,
 }: RichTextControlAdapterProps) {
   const contextDescribedBy = useOptionalFieldDescribedBy()
-  const { hasError } = useFieldRootContext('RichTextControlAdapter')
+  const contextHasError = useOptionalFieldRootHasError()
   const resolvedDescribedBy = describedBy ?? contextDescribedBy
-  const resolvedInvalid = invalid ?? hasError
+  const resolvedInvalid = invalid ?? contextHasError
 
   return (
     <RichTextEditor

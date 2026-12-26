@@ -31,7 +31,7 @@ export function FeatAbilityScoreAdjustments({ context, draft }: FeatAbilityScore
   if (adjustedAbilities.length === 0) return null
 
   return (
-    <div className="space-y-2 rounded-md border border-border/60 p-4">
+    <div className="space-y-2 rounded-md border border-border p-4">
       <Text as="p" variant="label">
         Effective ability scores
       </Text>

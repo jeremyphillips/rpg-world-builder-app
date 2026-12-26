@@ -80,10 +80,6 @@ export const UI_FIELD_GROUP_CARET_SLOT_CLASS = 'ui-field-group__caret-slot' as c
 const UI_FIELD_GROUP_CARET_SLOT_GROUPED_START_CLASS =
   'ui-field-group__caret-slot--grouped-start' as const
 
-export const UI_FIELD_GROUP_VALUE_SLOT_CLASS = 'ui-field-group__value-slot' as const
-
-export const UI_FIELD_GROUP_VALUE_SLOT_FILL_CLASS = 'ui-field-group__value-slot--fill' as const
-
 export const UI_FIELD_GROUP_VALUE_SLOT_START_CLASS = 'ui-field-group__value-slot--start' as const
 
 export const UI_FIELD_GROUP_VALUE_SLOT_START_COMPACT_CLASS =

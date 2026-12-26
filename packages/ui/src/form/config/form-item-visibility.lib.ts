@@ -16,6 +16,11 @@ export const FORM_ITEM_BINDING_CONFLICT_SUFFIX = 'Editor configuration conflict.
 
 const FORM_ITEM_MISSING_BINDING_DECLARATION_PREFIX = 'Missing detail slot binding declaration for'
 
+/** Transactional and resolver-owned slots use a `_` prefix and skip commit-time declaration checks. */
+function isUnderscorePrefixedSlot(item: FormItem): boolean {
+  return 'kind' in item && item.kind === 'slot' && item.name.startsWith('_')
+}
+
 export type FormContainerItem = Extract<
   FormItem,
   { kind: 'group' | 'row' | 'columns' | 'dependent' }
@@ -423,6 +428,7 @@ function walkMissingFormItemBindingDeclaration(
         break
       }
       case 'slot':
+        if (isUnderscorePrefixedSlot(item)) break
         if (item.boundNames === undefined && !item.sharedBindingNames?.length) {
           return formatFormItemMissingBindingDeclarationMessage(qualify(item.name))
         }
@@ -492,17 +498,22 @@ function walkMissingResolverBindingDeclarations(
     }
 
     if (item.kind === 'columns') {
-      const missing = walkMissingResolverBindingDeclarations(
-        resolveColumnsCollapseSequence(item.columns, item.collapseOrder),
-        formValues,
-        namePrefix,
-      )
+      const children = resolveColumnsCollapseSequence(item.columns, item.collapseOrder)
+      const missingBinding = walkMissingFormItemBindingDeclaration(children, formValues, namePrefix)
+      if (missingBinding) return missingBinding
+      const missing = walkMissingResolverBindingDeclarations(children, formValues, namePrefix)
       if (missing) return missing
       continue
     }
 
-    const missing = walkMissingResolverBindingDeclarations(item.fields, formValues, namePrefix)
-    if (missing) return missing
+    if (item.kind === 'group' || item.kind === 'row') {
+      const children = formContainerChildItems(item)
+      const missingBinding = walkMissingFormItemBindingDeclaration(children, formValues, namePrefix)
+      if (missingBinding) return missingBinding
+      const missing = walkMissingResolverBindingDeclarations(children, formValues, namePrefix)
+      if (missing) return missing
+      continue
+    }
   }
   return undefined
 }

@@ -25,6 +25,8 @@ const RESET_WRAPPED = Symbol('rpgFormSessionBaselineResetWrapped')
 
 type FormSessionBaselineRecord = {
   baseline: unknown
+  /** Loaded or last-persisted document — excludes mount-only late baseline absorption. */
+  persistedBaseline: unknown
   generation: number
   items?: FormItem[]
   listeners: Set<() => void>
@@ -126,6 +128,17 @@ export function getFormSessionBaseline<TFieldValues extends FieldValues>(
   return formSessionBaselineRegistry.get(control as unknown as Control<FieldValues>)
 }
 
+export function getFormPersistedSessionBaseline<TFieldValues extends FieldValues>(
+  control: Control<TFieldValues> | undefined,
+): unknown {
+  const record = getFormSessionBaseline(control)
+  if (!record) return undefined
+  if (record.persistedBaseline === undefined) {
+    record.persistedBaseline = cloneFormBaselineValue(record.baseline)
+  }
+  return record.persistedBaseline
+}
+
 function installFormSessionResetWrapper<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
 ): void {
@@ -149,6 +162,7 @@ function installFormSessionResetWrapper<TFieldValues extends FieldValues>(
               ),
             )
       record.baseline = nextBaseline
+      record.persistedBaseline = cloneFormBaselineValue(nextBaseline)
       nextBaselineGeneration(record)
       notifyBaselineListeners(record)
     }
@@ -161,18 +175,23 @@ export function registerFormSessionBaseline<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
   initialBaseline: DefaultValues<TFieldValues>,
   items?: FormItem[],
+  documentBaseline?: DefaultValues<TFieldValues>,
 ): FormSessionBaselineRecord {
   const control = form.control as Control<FieldValues>
   const existing = formSessionBaselineRegistry.get(control)
+  const initialClone = cloneFormBaselineValue(initialBaseline)
+  const persistedClone = cloneFormBaselineValue(documentBaseline ?? initialBaseline)
   const record: FormSessionBaselineRecord = existing ?? {
-    baseline: cloneFormBaselineValue(initialBaseline),
+    baseline: initialClone,
+    persistedBaseline: persistedClone,
     generation: 0,
     items,
     listeners: new Set(),
     absorbedLatePaths: new Set(),
   }
   if (!existing) {
-    record.baseline = cloneFormBaselineValue(initialBaseline)
+    record.baseline = initialClone
+    record.persistedBaseline = persistedClone
     record.items = items
   }
   record.form = form as UseFormReturn<FieldValues>
@@ -193,10 +212,11 @@ export function useSchemaFormBaseline<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
   initialBaseline: DefaultValues<TFieldValues>,
   items?: FormItem[],
+  documentBaseline?: DefaultValues<TFieldValues>,
 ): FormSessionBaselineContextValue {
   const registeredRef = React.useRef<boolean | null>(null)
   if (registeredRef.current === null) {
-    registerFormSessionBaseline(form, initialBaseline, items)
+    registerFormSessionBaseline(form, initialBaseline, items, documentBaseline)
     registeredRef.current = true
   }
 

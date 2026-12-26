@@ -756,13 +756,23 @@ const dashboardMasterDetailAvailabilityVisibilitySyntaxGuard = {
     'src/lib/overview/**/*.{ts,tsx}',
     'src/lib/data-table/**/*.{ts,tsx}',
   ],
-  ignores: ['**/*.{test,integration.test,stories}.{ts,tsx}', 'src/lib/campaign-availability/**'],
+  ignores: [
+    '**/*.{test,integration.test,stories}.{ts,tsx}',
+    'src/lib/campaign-availability/**',
+    'src/features/**/components/form/slots/**/*.{ts,tsx}',
+    'src/features/content/monsters/components/form/actions/**/*.slot.{ts,tsx}',
+  ],
   rules: {
     'no-restricted-syntax': [
       'error',
       {
         selector: "BinaryExpression[left.property.name='actionLabel'][operator='===']",
         message: masterDetailAvailabilityVisibilityInferenceMessage,
+      },
+      {
+        selector: "CallExpression[callee.name='resolvedDisplayName']",
+        message:
+          'Construct display identity through content-row-identity adapters or contracts naming helpers — not resolvedDisplayName() in feature code.',
       },
     ],
   },
@@ -1694,4 +1704,5 @@ export default [
   dashboardDomainAcquisitionPresentationImportGuard,
   dashboardDomainLibSubsystemImportGuard,
   ...clientSafetyGuards,
+  dashboardFormSlotGuards,
 ]

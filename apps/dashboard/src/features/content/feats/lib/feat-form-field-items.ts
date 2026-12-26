@@ -131,6 +131,7 @@ export function buildFeatFields(ctx: ContentFormCtx): FormItem[] {
           kind: 'slot',
           composition: 'content',
           name: 'prerequisiteEditor',
+          boundNames: ['prerequisiteEditor'],
           render: () =>
             createElement(RequirementEditor, {
               name: 'prerequisiteEditor',
@@ -164,6 +165,15 @@ export function buildFeatFields(ctx: ContentFormCtx): FormItem[] {
           internalLinkOptions: ctx.options?.richTextInternalLinkOptions,
           contentTypeOptions: ctx.options?.richTextContentTypeOptions,
           visibility: visibleWhenRepeatableNotes(),
+        },
+        {
+          type: 'switch',
+          name: 'repeatableConstraintDistinctSpellList',
+          label: 'Distinct spell list constraint',
+          visibility: {
+            dependsOn: ['repeatableAllowed', 'repeatableConstraintDistinctSpellList'],
+            visibleWhen: () => false,
+          },
         },
       ],
     },

@@ -241,7 +241,7 @@ export function CampaignChangesDrawer({
         <DrawerShell {...shellProps} bodyMode="composed">
           <DrawerShell.Body>{body}</DrawerShell.Body>
           <DrawerShell.Footer>
-            <Text variant="caption" className="mb-2 text-muted-foreground">
+            <Text variant="caption" className="mb-2">
               {CUSTOMIZATION_RESET_UNSAVED_HELPER}
             </Text>
             <div className={dialogPanelActionRowClasses}>{actionButtons}</div>

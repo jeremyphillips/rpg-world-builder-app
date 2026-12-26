@@ -4,7 +4,7 @@ Production `kind: 'slot'` declarations in the dashboard. Tests, stories, and
 prose mentions are not declarations. `locations/README.md` names `kind: 'slot'`
 and is not one.
 
-**92 static literals in 41 files, 89 identities.**
+**94 static literals in 43 files, 91 identities.**
 
 The ratchet allowlist is
 `apps/dashboard/src/test/form-slot-literal-baseline.json`. Each key is the
@@ -41,6 +41,8 @@ records the reason for each shared declaration.
 | `multiattackPersist`                                                    | Keeps `steps`, `replacement`, and `alternative` registered while the action detail is unmounted. |
 | `multiattackUseStepActionTransition`                                    | Clears `count` when switching away from a spell action invalidates the existing repetition.      |
 | `multiattackUseStepChoiceAcquisition`                                   | Converts the single-use fields into a choice sequence in one row update.                         |
+| `multiattackUseStepRepetitionRegistration`                              | Registers repetition `count` and optional control bindings inside the use-step repetition group. |
+| `_speciesTraitRowRegistrations`                                         | Registers trait row field bindings on the Basics tab while traits live in master–detail.         |
 | `_saveRepeatSave`, `_saveSharedOutcomeAdd`, `_saveSharedOutcomeSection` | Update repeat save or shared outcome array lifecycle alongside effect editors.                   |
 | `outsideWaterBreathToggle`                                              | Adds or removes the duration amount and unit together.                                           |
 
@@ -55,20 +57,22 @@ See the [mounted array regression](../../../packages/ui/src/form/containers/arra
 
 ## Baseline (static literals per file)
 
-| File                                                                     | Literals |
-| ------------------------------------------------------------------------ | -------: |
-| `spells/resolution/lib/form/resolution-form-slots.ts`                    |       11 |
-| `monsters/lib/form/monster-form-fields.tsx`                              |        7 |
-| `character/lib/steps/abilities-form-fields.ts`                           |        6 |
-| `monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx`   |        6 |
-| `character/lib/steps/identity-form-fields.ts`                            |        5 |
-| `lib/forms/organization-form-projection.ts`                              |        4 |
-| `monsters/lib/creature-details/monster-creature-details-form-fields.tsx` |        4 |
-| `campaign/.../character-configuration-form-fields.ts`                    |        3 |
-| `classes/lib/class-spellcasting-form-fields.ts`                          |        3 |
-| `monsters/lib/actions/detail-fields/shared-mechanics.tsx`                |        3 |
-| `monsters/lib/statistics/monster-armor-class-fields.tsx`                 |        3 |
-| Remaining 28 files                                                       | 1–2 each |
+| File                                                                                 | Literals |
+| ------------------------------------------------------------------------------------ | -------: |
+| `spells/resolution/lib/form/resolution-form-slots.ts`                                |       11 |
+| `monsters/lib/form/monster-form-fields.tsx`                                          |        7 |
+| `character/lib/steps/abilities-form-fields.ts`                                       |        6 |
+| `monsters/lib/actions/multiattack/monster-multiattack-form-fields.tsx`               |        6 |
+| `monsters/lib/actions/multiattack/monster-multiattack-use-step-repetition-fields.ts` |        3 |
+| `character/lib/steps/identity-form-fields.ts`                                        |        5 |
+| `lib/forms/organization-form-projection.ts`                                          |        4 |
+| `monsters/lib/creature-details/monster-creature-details-form-fields.tsx`             |        4 |
+| `campaign/.../character-configuration-form-fields.ts`                                |        3 |
+| `classes/lib/class-spellcasting-form-fields.ts`                                      |        3 |
+| `monsters/lib/actions/detail-fields/shared-mechanics.tsx`                            |        3 |
+| `monsters/lib/statistics/monster-armor-class-fields.tsx`                             |        3 |
+| `species/lib/species-form-fields.ts`                                                 |        1 |
+| Remaining 28 files                                                                   | 1–2 each |
 
 `ownedSlot` in `monster-form-fields.tsx` is one factory covering five names:
 `experiencePointsOverride`, `proficiencies.savingThrows`, `bonusActions`,
@@ -250,8 +254,9 @@ Writes replace a prior `uses` limit and clear `count` / `recovery` when switchin
 to recharge.
 
 Spell row **component omission** is a schema **group** on `omittedComponents`
-with `optionalDisclosure`. One control slot in `component-requirements.slot.tsx`
-owns the list and renders the inline Verbal, Somatic, and Material choices. Checked boxes
+with `optionalDisclosure`. One control slot in
+`monster-spell-component-omission-fields.tsx` (`_omittedSpellComponents`) owns the list
+and renders the inline Verbal, Somatic, and Material choices. Checked boxes
 normalize into the optional slug list; clearing the last selection or removing
 the disclosure writes `undefined`.
 

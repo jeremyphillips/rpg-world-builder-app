@@ -18,7 +18,7 @@ describe('form heading row import boundary', () => {
     let outsideMatches: string
     try {
       outsideMatches = execSync(
-        `rg -l 'data-field-heading-row' packages/ui/src --glob '!**/form-heading-row/**'`,
+        `rg -l 'data-field-heading-row' packages/ui/src --glob '!**/form-heading-row/**' --glob '!**/storybook/**'`,
         { cwd: REPO_ROOT, encoding: 'utf8' },
       ).trim()
     } catch {

@@ -117,6 +117,25 @@ export function collectCurrentFormValidationProducerIssues(
   return dedupeFormIssues(merged)
 }
 
+function preserveProducerClaimsWhenRoutingDowngrades(
+  source: FormIssue,
+  routed: FormIssue,
+): FormIssue {
+  const sourceClaim = source.claim
+  if (!sourceClaim || (sourceClaim.kind !== 'field' && sourceClaim.kind !== 'slot')) {
+    return routed
+  }
+  const routedKind = routed.claim?.kind
+  if (routedKind === 'field' || routedKind === 'slot') {
+    return routed
+  }
+  return {
+    ...routed,
+    claim: sourceClaim,
+    presentationPath: routed.presentationPath ?? source.presentationPath ?? sourceClaim.target,
+  }
+}
+
 export function projectFormValidationProducerIssues(
   session: FormValidationProducerSession,
   stamp: number,
@@ -125,7 +144,10 @@ export function projectFormValidationProducerIssues(
 ): FormIssue[] {
   const raw = collectCurrentFormValidationProducerIssues(session, stamp)
   if (raw.length === 0) return []
-  return routeFormIssues(raw, fields, formValues)
+  const routed = routeFormIssues(raw, fields, formValues)
+  return routed.map((issue, index) =>
+    preserveProducerClaimsWhenRoutingDowngrades(raw[index] ?? issue, issue),
+  )
 }
 
 export function isFormValidationProducerSlotStale(

@@ -19,5 +19,6 @@ export function resolveFieldCommitPhase(
   registrationCommitPhase?: FieldCommitPhase,
 ): FieldCommitPhase {
   if (registrationCommitPhase) return registrationCommitPhase
+  if (config.type === 'number' && config.control === 'stepper') return 'change'
   return CHANGE_COMMIT_FIELD_TYPES.has(config.type) ? 'change' : 'blur'
 }

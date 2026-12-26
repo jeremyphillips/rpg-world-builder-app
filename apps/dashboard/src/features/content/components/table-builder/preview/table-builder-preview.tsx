@@ -24,7 +24,6 @@ import { generalDraftToGridPresentation } from '../../../lib/table-builder/table
 import { withTierSeparatorAfterStandardMax } from '../../../lib/tables/table-grid-tier-separator.lib'
 import { tableBuilderSectionClasses } from '../table-builder.variants'
 import { TableBuilderInsetGate } from '../table-builder-inset-gate'
-import { tableBuilderPreviewTableWrapClasses } from './table-builder-preview.variants'
 
 function applyExtendedProgressionSeparators(
   presentation: TableGridPresentation,
@@ -137,7 +136,7 @@ export function TableBuilderPreview() {
       {!hasColumns ? (
         <TableBuilderInsetGate description={TABLE_BUILDER_PREVIEW_NO_COLUMNS_DESCRIPTION} />
       ) : (
-        <div className={tableBuilderPreviewTableWrapClasses}>
+        <div className="ui-table-compact__frame">
           <TableGrid
             presentation={presentation}
             caption={TABLE_BUILDER_PREVIEW_TITLE}

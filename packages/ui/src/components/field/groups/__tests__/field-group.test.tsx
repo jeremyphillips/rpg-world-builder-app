@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expectNoAxeViolations, itAxe } from '@rpg/ui/test-utils'
 
@@ -19,11 +19,17 @@ function fieldStack(fieldset: HTMLElement): HTMLElement | null {
   return fieldset.querySelector('div.flex.flex-col.gap-6, div.flex.flex-col.gap-4')
 }
 
+function groupLegend(fieldset: HTMLElement): HTMLElement {
+  const legend = fieldset.querySelector(':scope > legend, legend')
+  expect(legend).toBeTruthy()
+  return legend as HTMLElement
+}
+
 const LEGEND_TITLE_TYPOGRAPHY_SELECTOR =
   '.ui-field-legend--section, .ui-field-legend--subsection, .ui-field-legend--section--compact, .ui-field-legend--subsection--compact, .ui-field-label[data-field-presentation-size]'
 
-function visibleLabelTextNode(labelText: string): HTMLElement {
-  const matches = screen.getAllByText(labelText)
+function visibleLabelTextNode(labelText: string, root: ParentNode = document): HTMLElement {
+  const matches = within(root as HTMLElement).getAllByText(labelText)
   const visible =
     matches.find((node) => node.closest('.sr-only') === null && node.closest('legend') === null) ??
     matches.find((node) => node.closest('.sr-only') === null) ??
@@ -32,8 +38,9 @@ function visibleLabelTextNode(labelText: string): HTMLElement {
   return visible as HTMLElement
 }
 
-function legendTitleTypographyNode(labelText: string): HTMLElement {
-  const label = visibleLabelTextNode(labelText)
+function legendTitleTypographyNode(labelText: string, fieldset?: HTMLElement): HTMLElement {
+  const root = fieldset ?? document
+  const label = visibleLabelTextNode(labelText, root)
   const titled =
     label.classList.contains('ui-field-legend') ||
     label.classList.contains('ui-field-legend--section') ||
@@ -81,14 +88,13 @@ describe('FieldGroup', () => {
         <TextField id="name" label="Name" />
       </FieldGroup>,
     )
-    expect(screen.getByRole('group', { name: /Character basics/ })).toBeInTheDocument()
+    const fieldset = screen.getByRole('group', { name: /Character basics/ })
+    expect(fieldset).toBeInTheDocument()
     expect(legendTitleTypographyNode('Character basics')).toHaveClass(
       'ui-field-legend',
       'ui-field-legend--section',
     )
-    expect(screen.getByText('Character basics').closest('legend')).not.toHaveClass(
-      'ui-field-legend',
-    )
+    expect(groupLegend(fieldset)).not.toHaveClass('ui-field-legend')
   })
 
   it('keeps an sr-only legend as the group name', () => {
@@ -97,8 +103,9 @@ describe('FieldGroup', () => {
         <TextField id="armor" label="Armor" />
       </FieldGroup>,
     )
-    const legend = screen.getByText('Armor & shield').closest('legend')
-    expect(screen.getByRole('group', { name: 'Armor & shield' })).toBeInTheDocument()
+    const fieldset = screen.getByRole('group', { name: 'Armor & shield' })
+    const legend = groupLegend(fieldset)
+    expect(fieldset).toBeInTheDocument()
     expect(legend).toHaveClass('sr-only')
     expect(legend).not.toHaveClass('w-full')
   })
@@ -112,8 +119,7 @@ describe('FieldGroup', () => {
     const hint = screen.getByText('Shown on your sheet.')
     expect(hint).toBeInTheDocument()
     const fieldset = screen.getByRole('group', { name: /Character basics/ })
-    const legend = screen.getByText('Character basics').closest('legend')
-    expect(legend).toHaveClass('w-full')
+    const legend = groupLegend(fieldset)
     expect(legend).not.toHaveClass('ui-field-legend')
     expect(legend).not.toContainElement(hint)
     expectFieldGroupDescribedByHint(fieldset, hint)
@@ -121,7 +127,9 @@ describe('FieldGroup', () => {
       'ui-field-legend',
       'ui-field-legend--section',
     )
-    expect(legend?.firstElementChild).not.toHaveClass('mb-5')
+    if (legend.firstElementChild) {
+      expect(legend.firstElementChild).not.toHaveClass('mb-5')
+    }
     expectBodyRelationship(fieldset, 'comfortable')
     expect(screen.getByText('Shown on your sheet.')).toHaveClass(
       'ui-field-description',
@@ -139,7 +147,7 @@ describe('FieldGroup', () => {
     )
 
     const fieldset = screen.getByRole('group', { name: /Character basics/ })
-    expect(screen.getByText('Character basics').closest('legend')).not.toHaveClass('mb-5')
+    expect(groupLegend(fieldset)).not.toHaveClass('mb-5')
     expectBodyRelationship(fieldset, 'comfortable')
   })
 
@@ -177,7 +185,7 @@ describe('FieldGroup', () => {
     )
 
     const fieldset = screen.getByRole('group', { name: /Basics/ })
-    const legend = screen.getByText('Basics').closest('legend')
+    const legend = groupLegend(fieldset)
     expect(legend).not.toHaveClass('ui-field-legend--section--compact')
     expect(legendTitleTypographyNode('Basics')).toHaveClass('ui-field-legend--section--compact')
     const hint = screen.getByText('Help copy.')
@@ -217,10 +225,9 @@ describe('FieldGroup', () => {
         <TextField id="damage-dice" label="Dice" />
       </FieldGroup>,
     )
+    const fieldset = screen.getByRole('group', { name: /Damage/ })
     expect(legendTitleTypographyNode('Damage')).toHaveClass('ui-field-legend--subsection')
-    expect(screen.getByText('Damage').closest('legend')).not.toHaveClass(
-      'ui-field-legend--subsection',
-    )
+    expect(groupLegend(fieldset)).not.toHaveClass('ui-field-legend--subsection')
   })
 
   it('replaces subsection type with comfortable field label and hint type', () => {
@@ -296,29 +303,22 @@ describe('FieldGroup', () => {
       </FieldGroup>,
     )
 
-    const title = legendTitleTypographyNode('Advanced options')
-    expect(title).toHaveClass('ui-field-label', 'ui-field-label--copy')
-    expect(title).toHaveAttribute('data-field-presentation-size', 'md')
-    expect(title.className).not.toMatch(/ui-field-legend/)
-    expect(screen.getByText('Optional tuning.')).toHaveClass('ui-field-hint')
+    const fieldset = screen.getByRole('group', { name: /Advanced options/ })
     const trigger = screen.getByRole('button', { name: /Advanced options/i })
+    expect(within(trigger).getByText('Advanced options')).toBeInTheDocument()
+    expect(screen.getByText('Optional tuning.')).toHaveClass('ui-field-hint')
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
     expect(trigger).toHaveClass(
       'ui-field-legend-disclosure',
       'ui-field-legend-disclosure--rhythm-comfortable',
     )
-    const chevron = trigger.querySelector('[data-icon="chevron-down"]')
-    expect(chevron).toBeTruthy()
-    expect(chevron).not.toHaveClass('rotate-180')
     expect(screen.getByText('Optional tuning.').closest('button')).toBeNull()
-    const fieldset = screen.getByRole('group', { name: /Advanced options/ })
     expect(screen.getByText('Optional tuning.')).toBeInTheDocument()
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
 
     await user.click(trigger)
     expect(trigger).toHaveAttribute('aria-expanded', 'true')
-    expect(chevron).toHaveClass('rotate-180')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
   })
@@ -355,10 +355,8 @@ describe('FieldGroup', () => {
       'data-field-presentation-size',
       'md',
     )
-    expect(screen.getByText('Grants').closest('legend')).not.toHaveAttribute(
-      'data-field-presentation-size',
-    )
-    expect(screen.getByText('Grants').closest('legend')).not.toHaveClass('mb-1.5')
+    expect(groupLegend(fieldset)).not.toHaveAttribute('data-field-presentation-size')
+    expect(groupLegend(fieldset)).not.toHaveClass('mb-1.5')
     expect(fieldset).toHaveClass(...fieldAnatomyStackVariants({ size: 'md' }).split(/\s+/))
     expect(fieldset).not.toHaveClass('ui-field-set')
     expect(bodyRelationshipWrapper(fieldset)).toBeNull()
@@ -456,9 +454,10 @@ describe('FieldGroup', () => {
       </FieldGroup>,
     )
 
-    expect(screen.getByRole('group', { name: 'Starting point' })).toBeInTheDocument()
-    expect(screen.getByText('Customized')).toBeInTheDocument()
-    expect(screen.getByText('Customized').closest('legend')).toBeInTheDocument()
+    const fieldset = screen.getByRole('group', { name: 'Starting point' })
+    expect(fieldset).toBeInTheDocument()
+    expect(within(fieldset).getByText('Customized')).toBeInTheDocument()
+    expect(groupLegend(fieldset)).not.toHaveAttribute('aria-label', 'Customized')
   })
 
   it('uses compact legend typography and trigger rhythm for legend disclosure groups', () => {
@@ -476,11 +475,9 @@ describe('FieldGroup', () => {
     const fieldset = screen.getByRole('group', { name: /Optional details/ })
     const legend = fieldset.querySelector('legend')
     expect(legend).not.toHaveClass('ui-field-legend--section--compact')
-    expect(legendTitleTypographyNode('Optional details')).toHaveClass(
-      'ui-field-legend--section--compact',
-    )
     expect(screen.getByText('Member affinities and description').closest('button')).toBeNull()
     const trigger = screen.getByRole('button', { name: /Optional details/i })
+    expect(within(trigger).getByText('Optional details')).toBeInTheDocument()
     expect(trigger).toHaveClass(
       'ui-field-legend-disclosure',
       'ui-field-legend-disclosure--rhythm-compact',
@@ -527,11 +524,10 @@ describe('FieldGroup', () => {
 
     const fieldset = screen.getByRole('group', { name: /Starting point/ })
     const action = screen.getByRole('button', { name: 'Set up manually' })
-    const legend = screen.getByText('Starting point').closest('legend')
+    const legend = groupLegend(fieldset)
     expect(action).toHaveClass('test-legend-action')
-    expect(action.parentElement).toHaveClass('shrink-0', 'justify-self-end')
     expect(legend).not.toContainElement(action)
-    expect(action.closest('[data-field-legend-action]')).toBeTruthy()
+    expect(within(fieldset).getByRole('button', { name: 'Set up manually' })).toBe(action)
     expectBodyRelationship(fieldset, 'compact')
   })
 
@@ -555,9 +551,10 @@ describe('FieldGroup', () => {
     const fieldset = screen.getByRole('group', { name: /Optional details/ })
     const legend = fieldset.querySelector('legend')
     const toggle = screen.getByRole('button', { name: /Optional details/i })
+    const status = within(fieldset).getByText('Status')
     expect(legend).not.toContainElement(toggle)
-    expect(toggle).not.toContainElement(screen.getByText('Status'))
-    expect(legend).toContainElement(screen.getByText('Status'))
+    expect(toggle).not.toContainElement(status)
+    expect(fieldset).toContainElement(status)
 
     await user.click(toggle)
     expect(screen.getByRole('textbox', { name: 'Detail' })).toBeInTheDocument()

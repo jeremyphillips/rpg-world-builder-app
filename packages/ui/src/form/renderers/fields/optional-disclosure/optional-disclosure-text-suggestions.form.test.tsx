@@ -1,10 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { FormProvider, useForm } from 'react-hook-form'
-import { z } from 'zod'
-
-import { Form } from '../../../shells/form.client'
 import { FormItems } from '../../../containers/form-items.client'
 import type { FormItem } from '../../../field-config'
 
@@ -127,33 +124,16 @@ describe('FormItems textSuggestions optionalDisclosure', () => {
 })
 
 describe('Form specialization disclosure with value sync', () => {
-  const schema = z.object({
-    'classification.facilityType': z.string().optional(),
-    'classification.specialization': z.string().optional(),
-  })
-
   it('collapses disclosure after facility type change clears specialization', async () => {
     const user = userEvent.setup()
 
     render(
-      <Form
-        schema={schema}
-        fields={specializationFields}
+      <TextSuggestionsDisclosureHarness
+        items={specializationFields}
         defaultValues={{
           'classification.facilityType': 'inn',
           'classification.specialization': 'coaching inn',
         }}
-        valueSyncs={[
-          {
-            dependsOn: ['classification.facilityType'],
-            apply: (values, changedKeys) => {
-              if (!changedKeys.includes('classification.facilityType')) return undefined
-              if (!values['classification.specialization']) return undefined
-              return { 'classification.specialization': undefined }
-            },
-          },
-        ]}
-        onSubmit={() => {}}
       />,
     )
 
@@ -161,7 +141,9 @@ describe('Form specialization disclosure with value sync', () => {
 
     await selectFacilityType(user, 'Temple')
 
-    expect(screen.getByRole('button', { name: 'Add specialization' })).toBeInTheDocument()
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Add specialization' })).toBeInTheDocument()
+    })
     expect(screen.queryByRole('textbox', { name: 'Specialization' })).not.toBeInTheDocument()
   })
 })

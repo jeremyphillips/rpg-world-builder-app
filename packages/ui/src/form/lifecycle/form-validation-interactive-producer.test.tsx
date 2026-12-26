@@ -3,8 +3,9 @@
  */
 import * as React from 'react'
 import { describe, expect, it, vi } from 'vitest'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 import { act, render, waitFor } from '@testing-library/react'
+import { useLayoutEffect } from 'react'
 import { z } from 'zod'
 
 import { FormUiProvider } from '../context/form-ui.context'
@@ -22,6 +23,15 @@ import { createValidateSilently } from '../config/form-resolver'
 const schema = z.object({ name: z.string().min(1, 'Name is required.') })
 const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
 
+/** Seeds RHF errors before sibling bridges read `useFormState` in layout effects. */
+function SeedRhfNameError() {
+  const form = useFormContext<{ name: string }>()
+  useLayoutEffect(() => {
+    form.setError('name', { type: 'custom', message: 'Name required' })
+  }, [form])
+  return null
+}
+
 describe('interactive producer slot', () => {
   it('does not publish from createValidateSilently', async () => {
     const validateSilently = createValidateSilently(schema, fields)
@@ -35,14 +45,11 @@ describe('interactive producer slot', () => {
       const form = useForm({ defaultValues: { name: '' } })
       const session = createEmptyFormValidationProducerSession()
 
-      React.useLayoutEffect(() => {
-        form.setError('name', { type: 'custom', message: 'Name required' })
-      }, [form])
-
       return (
         <FormProvider {...form}>
           <FormUiProvider fields={fields} hasAttemptedSubmit>
             <FormValidationProducerProvider session={session} stamp={1} replaceSlot={replaceSlot}>
+              <SeedRhfNameError />
               <FormValidationInteractiveProducerBridge fields={fields} />
             </FormValidationProducerProvider>
           </FormUiProvider>
@@ -74,14 +81,11 @@ describe('interactive producer slot', () => {
         [],
       )
 
-      React.useLayoutEffect(() => {
-        form.setError('name', { type: 'custom', message: 'Name required' })
-      }, [form])
-
       return (
         <FormProvider {...form}>
           <FormUiProvider fields={fields} hasAttemptedSubmit>
             <FormValidationProducerProvider session={session} stamp={1} replaceSlot={replaceSlot}>
+              <SeedRhfNameError />
               <FormValidationInteractiveProducerBridge fields={fields} />
             </FormValidationProducerProvider>
           </FormUiProvider>

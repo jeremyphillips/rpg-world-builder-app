@@ -62,9 +62,10 @@ describe('OrganizationLocationConnectionListRow', () => {
     const link = screen.getByRole('link', { name: 'Yawning Portal' })
     expect(link).toBeInTheDocument()
     expect(link.textContent).toBe('Yawning Portal')
-    expect(link.parentElement?.parentElement).toHaveTextContent(
-      'Yawning Portal · Building · Brewery',
-    )
+    const headingRow = link.parentElement?.parentElement as HTMLElement
+    expect(headingRow).toHaveTextContent('Yawning Portal')
+    expect(headingRow).toHaveTextContent('Building · Brewery')
+    expect(headingRow.querySelector('[data-inline-metadata-separator]')?.textContent).toContain('·')
     expect(screen.getByText('Building · Brewery')).toBeInTheDocument()
     expect(
       link.parentElement?.parentElement?.querySelector('[aria-hidden="true"]')?.textContent,

@@ -1,6 +1,5 @@
 import { subclassChoiceFeatureLevel } from '../../../content/classes/class'
 import { resolveSubclassingRules } from '../../../campaign/patches/campaign-subclassing-patch'
-import { isContentCampaignEligible } from '../../content-access/content-resolution-policy'
 import { isContentPlayableFor } from '../../content-access/content-resolution-policy'
 import { characterBuilderValidationMessages } from '../messages/character-builder-messages'
 import type { CharacterBuildContext } from '../context'
@@ -95,9 +94,8 @@ export function validateSubclassSelection(
 
   const known = catalogIndex.subclasses.has(subclassId)
   const playable = isContentPlayableFor(subclass, context.playActor)
-  const eligible = isContentCampaignEligible(subclass)
 
-  if (known && (!playable || !eligible)) {
+  if (known && !playable) {
     return [
       validationIssue(
         'subclass_unavailable',

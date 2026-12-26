@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { z } from 'zod'
 
 import { Form } from '../shells/form.client'
@@ -58,11 +58,16 @@ describe('group field container', () => {
     expect(shell).toBeInstanceOf(HTMLElement)
     const fieldset = screen.getByRole('group', { name: /Defenses/ })
     expect(shell).toContainElement(fieldset)
-    expect(fieldset).toHaveClass('border-0', 'flex', 'flex-col')
-    expect(shell).toContainElement(screen.getByText('Defenses'))
+    expect(fieldset).toHaveClass('ui-field-set')
+    expect(fieldset).not.toHaveClass('ui-field-anatomy')
+    const defensesGroup = screen.getByRole('group', { name: /Defenses/ })
+    expect(shell).toContainElement(defensesGroup)
+    expect(shell).toContainElement(
+      screen.getByText('Defenses', { selector: '[aria-hidden="true"]' }),
+    )
     expect(shell).toContainElement(screen.getByText('Saving throws and armor training.'))
-    expect(shell).toContainElement(screen.getByText('Saving throws'))
-    expect(shell).toContainElement(screen.getByText('Armor training'))
+    expect(shell).toContainElement(within(defensesGroup).getByText('Saving throws'))
+    expect(shell).toContainElement(within(defensesGroup).getByText('Armor training'))
   })
 
   it('keeps nested groups inside the parent field container', () => {
@@ -109,8 +114,9 @@ describe('group field container', () => {
 
     expect(container.querySelectorAll('.bg-field-container')).toHaveLength(1)
     const shell = container.querySelector('.bg-field-container')
-    expect(shell).toContainElement(screen.getByText('Granted skills & tools'))
-    expect(shell).toContainElement(screen.getByText('Granted skills'))
+    const grantedGroup = screen.getByRole('group', { name: /Granted skills & tools/ })
+    expect(shell).toContainElement(grantedGroup)
+    expect(shell).toContainElement(within(grantedGroup).getByText('Granted skills'))
     expect(shell).toContainElement(screen.getByRole('group', { name: 'Tools' }))
     expect(shell).toContainElement(screen.getByLabelText('Specific tools'))
   })
@@ -159,9 +165,10 @@ describe('group field container', () => {
 
     expect(container.querySelectorAll('.bg-field-container')).toHaveLength(1)
     const shell = container.querySelector('.bg-field-container')
-    expect(shell).toContainElement(screen.getByText('Weapons'))
-    expect(shell).toContainElement(screen.getByText('Weapon proficiency mode'))
-    expect(shell).toContainElement(screen.getByText('Weapon categories'))
+    const weaponsGroup = screen.getByRole('group', { name: 'Weapons' })
+    expect(shell).toContainElement(weaponsGroup)
+    expect(shell).toContainElement(within(weaponsGroup).getByText('Weapon proficiency mode'))
+    expect(shell).toContainElement(within(weaponsGroup).getByText('Weapon categories'))
   })
 
   it('opts out of the shared group container with fieldChrome none', () => {
@@ -263,12 +270,14 @@ describe('group field container', () => {
         />,
       )
 
-      const parentTitle = screen.getByText('Armor')
+      const parentTitle = screen.getByText('Armor', { selector: '[aria-hidden="true"]' })
       expect(parentTitle).toHaveClass('ui-field-legend')
       expect(parentTitle).toHaveClass(
         density === 'compact' ? 'ui-field-legend--section--compact' : 'ui-field-legend--section',
       )
-      const childTitle = screen.getByText('Advanced options').closest('.ui-field-label')
+      const childTitle = screen
+        .getByText('Advanced options', { selector: '[aria-hidden="true"]' })
+        .closest('.ui-field-label')
       expect(childTitle).toHaveClass('ui-field-label', 'ui-field-label--copy')
       expect(childTitle).toHaveAttribute(
         'data-field-presentation-size',

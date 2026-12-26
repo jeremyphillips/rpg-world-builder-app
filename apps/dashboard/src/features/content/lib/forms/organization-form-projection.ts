@@ -54,6 +54,7 @@ import { buildNpcTemplateFieldOptions } from '@/lib/npc-template/npc-template-fo
 
 import {
   buildOrganizationMembershipTitlesArrayField,
+  membersTitlesFieldPath,
   normalizeOrganizationMembershipTitleFormRows,
   type OrganizationMembershipTitleFormRow,
 } from '../../organizations/lib/membership-titles/organization-membership-titles-form.lib'
@@ -218,6 +219,10 @@ export type OrganizationFormValues = Omit<ParsedOrganization, 'members'> & {
   }
 }
 
+function organizationCreateDefaultMembershipTitle(): OrganizationMembershipTitleFormRow {
+  return createDefaultOrganizationMembershipTitleDefinition(() => 'create-default')
+}
+
 export function createOrganizationCreateDefaultValues(): Partial<OrganizationFormValues> {
   return {
     functions: [],
@@ -225,7 +230,7 @@ export function createOrganizationCreateDefaultValues(): Partial<OrganizationFor
     members: {
       classAffinityIds: [],
       speciesAffinityIds: [],
-      titles: [createDefaultOrganizationMembershipTitleDefinition()],
+      titles: [organizationCreateDefaultMembershipTitle()],
     },
   }
 }
@@ -347,6 +352,7 @@ function buildOrganizationProfileGroup(options: {
     kind: 'slot',
     composition: 'content',
     name: fieldPath(prefix, '_organizationEditFamiliarType'),
+    boundNames: [fieldPath(prefix, 'organizationForm')],
     render: () =>
       createElement(OrganizationEditFamiliarTypeField, {
         prefix,
@@ -380,6 +386,7 @@ function buildOrganizationMembershipTitlesRegistrationSlot(prefix?: string): For
     kind: 'slot',
     composition: 'effect',
     name: fieldPath(prefix, '_organizationMembershipTitlesRegistration'),
+    boundNames: [membersTitlesFieldPath(prefix)],
     render: () => createElement(OrganizationMembershipTitlesRegistration, { prefix }),
   }
 }
@@ -541,6 +548,7 @@ export function buildOrganizationFields(
           kind: 'slot',
           composition: 'content',
           name: fieldPath(prefix, 'startingPointId'),
+          boundNames: [organizationStartingPointFieldPath(prefix)],
           render: () =>
             createElement(OrganizationStartingPointField, {
               prefix,
@@ -558,6 +566,16 @@ export function buildOrganizationFields(
       kind: 'slot',
       composition: 'content',
       name: fieldPath(prefix, '_organizationQuickCreateProfileSections'),
+      sharedBindingNames: [
+        fieldPath(prefix, 'organizationDomain'),
+        fieldPath(prefix, 'organizationForm'),
+        fieldPath(prefix, 'functions'),
+        fieldPath(prefix, 'practices'),
+        fieldPath(prefix, 'description'),
+        fieldPath(prefix, 'members.classAffinityIds'),
+        fieldPath(prefix, 'members.speciesAffinityIds'),
+        fieldPath(prefix, 'members.npcTemplateId'),
+      ],
       render: () =>
         createElement(OrganizationQuickCreateProfileSections, {
           prefix,

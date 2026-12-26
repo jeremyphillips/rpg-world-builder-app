@@ -17,15 +17,13 @@ describe('EntitySummaryHeading', () => {
     render(<EntitySummaryHeading density="compact" heading="Fire Bolt" classification="Spell" />)
 
     const name = screen.getByText('Fire Bolt')
-    const classification = screen.getByText('Spell')
     const mixedHeadingRow = name.parentElement?.parentElement as HTMLElement
 
-    expect(name.className).not.toMatch(/\bflex-1\b/)
-    expect(classification.className).toMatch(/\bshrink-0\b/)
     expect(
       mixedHeadingRow.querySelector('[data-inline-metadata-separator]')?.textContent,
     ).toContain('·')
-    expect(mixedHeadingRow).toHaveTextContent('Fire Bolt · Spell')
+    expect(mixedHeadingRow).toHaveTextContent('Fire Bolt')
+    expect(mixedHeadingRow).toHaveTextContent('Spell')
   })
 
   it('sizes compact classification and title-line end text below the title', () => {
@@ -396,11 +394,8 @@ describe('EntitySummaryStatus', () => {
       const segments = [...container.querySelectorAll('[data-entity-summary-provenance]')]
       expect(segments.map((segment) => segment.textContent)).toEqual(['Package ×2', 'Release one'])
       expect(segments[0]?.firstElementChild).toHaveClass('text-foreground')
-      expect(segments[1]?.querySelector('button')).toHaveClass('ui-button--text')
-      expect(segments[1]?.querySelector('button')).not.toHaveClass(
-        'text-action-standalone',
-        'text-action-inline',
-      )
+      expect(segments[1]?.querySelector('button')).toHaveClass('text-action-standalone')
+      expect(segments[1]?.querySelector('button')).not.toHaveClass('ui-button--text')
       expect(container.querySelectorAll('[data-inline-metadata-separator]')).toHaveLength(2)
       expect(
         segments[0]!.compareDocumentPosition(

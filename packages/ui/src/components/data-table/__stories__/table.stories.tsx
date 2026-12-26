@@ -1,13 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { ClassReferenceTable } from '../../../stories/semantic-classes/class-reference-table'
-import {
-  TABLE_COMPACT_CLASS_SPECS,
-  UI_TABLE_COMPACT_CELL_CLASS,
-  UI_TABLE_COMPACT_COL_HEAD_CLASS,
-  UI_TABLE_COMPACT_STICKY_CELL_CLASS,
-  UI_TABLE_COMPACT_STICKY_HEAD_CLASS,
-} from '../table-compact.styles'
+import { TABLE_COMPACT_CLASS_SPECS } from '../table-compact.styles'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../table'
 
 const meta = {
@@ -53,37 +47,37 @@ export const CompactSingleClass: Story = {
     <Table className="ui-table--fixed">
       <TableHeader>
         <TableRow>
-          <TableHead paint="none" scope="col" className={UI_TABLE_COMPACT_STICKY_HEAD_CLASS}>
+          <TableHead paint="none" scope="col" className="ui-table-compact__sticky-head">
             Level
           </TableHead>
-          <TableHead paint="none" scope="col" className={UI_TABLE_COMPACT_COL_HEAD_CLASS}>
+          <TableHead paint="none" scope="col" className="ui-table-compact__col-head">
             Cantrips
           </TableHead>
-          <TableHead paint="none" scope="col" className={UI_TABLE_COMPACT_COL_HEAD_CLASS}>
+          <TableHead paint="none" scope="col" className="ui-table-compact__col-head">
             Spells
           </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         <TableRow className="group">
-          <TableHead paint="none" scope="row" className={UI_TABLE_COMPACT_STICKY_CELL_CLASS}>
+          <TableHead paint="none" scope="row" className="ui-table-compact__sticky-cell">
             1
           </TableHead>
-          <TableCell paint="none" className={UI_TABLE_COMPACT_CELL_CLASS}>
+          <TableCell paint="none" className="ui-table-compact__cell">
             3
           </TableCell>
-          <TableCell paint="none" className={UI_TABLE_COMPACT_CELL_CLASS}>
+          <TableCell paint="none" className="ui-table-compact__cell">
             2
           </TableCell>
         </TableRow>
         <TableRow className="group">
-          <TableHead paint="none" scope="row" className={UI_TABLE_COMPACT_STICKY_CELL_CLASS}>
+          <TableHead paint="none" scope="row" className="ui-table-compact__sticky-cell">
             2
           </TableHead>
-          <TableCell paint="none" className={UI_TABLE_COMPACT_CELL_CLASS}>
+          <TableCell paint="none" className="ui-table-compact__cell">
             3
           </TableCell>
-          <TableCell paint="none" className={UI_TABLE_COMPACT_CELL_CLASS}>
+          <TableCell paint="none" className="ui-table-compact__cell">
             3
           </TableCell>
         </TableRow>

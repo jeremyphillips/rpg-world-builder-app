@@ -22,10 +22,11 @@ export type TooltipTriggerProps = React.ComponentPropsWithoutRef<
 const TooltipTrigger = React.forwardRef<
   React.ComponentRef<typeof TooltipPrimitive.Trigger>,
   TooltipTriggerProps
->(({ className, interactive = false, ...props }, ref) => (
+>(({ className, interactive = false, asChild, ...props }, ref) => (
   <TooltipPrimitive.Trigger
     ref={ref}
-    className={cn(tooltipTriggerCursorVariants({ interactive }), className)}
+    asChild={asChild}
+    className={cn(!asChild && tooltipTriggerCursorVariants({ interactive }), className)}
     {...props}
   />
 ))
@@ -94,7 +95,7 @@ export function InfoTooltip({ 'aria-label': ariaLabel, children, className }: In
             aria-label={ariaLabel}
             onClick={(event) => event.preventDefault()}
             className={cn(
-              'inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+              'inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
               className,
             )}
           >

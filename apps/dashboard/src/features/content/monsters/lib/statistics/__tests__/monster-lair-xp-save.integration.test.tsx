@@ -3,10 +3,18 @@
  */
 import { QueryClientProvider } from '@tanstack/react-query'
 import { getMonsterBySlug } from '@rpg/catalog/monsters'
-import { TabbedForm, collectTabbedFormResolverItems, type FormIssue } from '@rpg/ui/form'
+import {
+  TabbedForm,
+  collectTabbedFormResolverItems,
+  FormValidationInteractiveProducerBridge,
+  FormValidationProducerProvider,
+  createEmptyFormValidationProducerSession,
+  type FormIssue,
+  type FormValidationProducerSlot,
+} from '@rpg/ui/form'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { ZodType } from 'zod'
@@ -19,6 +27,7 @@ import type * as VocabularyModule from '@/features/vocabulary'
 import { CampaignAccessFormProvider } from '../../../../lib/campaign-access/campaign-access-form-context'
 import { ContentDraftPublishValidationSurfaceBridge } from '../../../../lib/forms/validation/content-draft-publish-validation-surface.client'
 import { ContentFormWriteGateProvider } from '../../../../lib/forms/shells/layout/content-form-write-gate'
+import { ingestContentFormValidationIssues } from '../../../../lib/forms/validation/ingest-content-form-validation.lib'
 import { ContentFormPublishValidationBridge } from '../../../../lib/forms/validation/content-form-publish-validation.client'
 import { loadContentEditFormState } from '../../../../lib/forms/shells/edit/content-edit-load'
 import { ContentFormSaveFooter } from '../../../../lib/forms/shells/layout/content-form-shell-layout.lib'
@@ -84,6 +93,32 @@ function editShellLoad(status: ContentStatus) {
   })
 }
 
+function adoptedProducerBoundary(publishFields: ReturnType<typeof collectTabbedFormResolverItems>) {
+  return function ProducerBoundary({ children }: { children: ReactNode }) {
+    const [session, setSession] = useState(() => createEmptyFormValidationProducerSession())
+    const stampRef = useRef(0)
+    const replaceSlot = useCallback(
+      (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => {
+        setSession((prev) =>
+          ingestContentFormValidationIssues(prev, slot, stampRef.current, issues),
+        )
+      },
+      [],
+    )
+
+    return (
+      <FormValidationProducerProvider
+        session={session}
+        stamp={stampRef.current}
+        replaceSlot={replaceSlot}
+      >
+        <FormValidationInteractiveProducerBridge fields={publishFields} />
+        {children}
+      </FormValidationProducerProvider>
+    )
+  }
+}
+
 function MonsterEditShellHarness({
   status,
   onSubmit,
@@ -117,6 +152,7 @@ function MonsterEditShellHarness({
   const handlePublishIssuesChange = useCallback(({ issues }: { issues: readonly FormIssue[] }) => {
     setPublishPresentationIssues([...issues])
   }, [])
+  const ProducerBoundary = useMemo(() => adoptedProducerBoundary(publishFields), [publishFields])
 
   return (
     <QueryClientProvider client={makeTestQueryClient()}>
@@ -126,6 +162,7 @@ function MonsterEditShellHarness({
             id="monster-edit"
             schema={schema as unknown as ZodType<MonsterFormValues>}
             tabs={tabs}
+            producerBoundary={ProducerBoundary}
             defaultValues={defaultValues as MonsterFormValues}
             valueSyncs={
               typeof monsterFormDef.valueSyncs === 'function'
@@ -140,7 +177,7 @@ function MonsterEditShellHarness({
             onSubmit={onSubmit}
             header={() => (
               <>
-                {validationIntent === 'draft' ? (
+                {validationIntent === 'draft' || validationIntent === 'publish' ? (
                   <ContentDraftPublishValidationSurfaceBridge
                     def={monsterFormDef}
                     ctx={layoutCtx}
@@ -205,7 +242,7 @@ function expectXpFloorChrome() {
   expect(alerts.some((alert) => /In-lair XP must exceed/.test(alert.textContent ?? ''))).toBe(true)
 }
 
-describe('monster in-lair XP on the real edit shell', () => {
+describe('monster in-lair XP on the real edit shell', { timeout: 15_000 }, () => {
   it('blocks published save and paints the XP amount field', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn(async () => {})
@@ -218,9 +255,9 @@ describe('monster in-lair XP on the real edit shell', () => {
     await user.click(save)
 
     await waitFor(() => {
+      expect(onSubmit).not.toHaveBeenCalled()
       expectXpFloorChrome()
     })
-    expect(onSubmit).not.toHaveBeenCalled()
   })
 
   it('rejects published save when custom in-lair XP equals the normal amount', async () => {

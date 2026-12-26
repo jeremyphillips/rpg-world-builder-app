@@ -225,19 +225,18 @@ export function requirePlayActorFromQuery(
 
 /**
  * Narrows PC catalog discovery to a single play actor when requested.
- * Ignored for non-PC roles and when the id is not in the viewer's open controlled set.
+ * Ignored for non-PC roles. Unknown PC play actors narrow to an empty filter set.
  */
 export function resolveCatalogFilterPcCharacterIds(input: {
   campaignRole: string
   pcCharacterIds: readonly string[]
   playActorCharacterId?: string
 }): string[] {
-  if (
-    input.campaignRole === 'pc' &&
-    input.playActorCharacterId &&
-    input.pcCharacterIds.includes(input.playActorCharacterId)
-  ) {
-    return [input.playActorCharacterId]
+  if (input.campaignRole === 'pc' && input.playActorCharacterId) {
+    if (input.pcCharacterIds.includes(input.playActorCharacterId)) {
+      return [input.playActorCharacterId]
+    }
+    return []
   }
 
   return [...input.pcCharacterIds]

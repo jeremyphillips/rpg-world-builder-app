@@ -127,6 +127,6 @@ describe('monsterActionSpellMechanics spellcasting hints', () => {
 
     expect(screen.getByRole('combobox', { name: 'Ability' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Include proficiency bonus' })).toBeInTheDocument()
-    expect(screen.queryByText(MONSTER_ATTACK_BONUS_LABEL)).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: MONSTER_ATTACK_BONUS_LABEL })).toBeInTheDocument()
   })
 })

@@ -62,6 +62,7 @@ function monsterLairExperienceGroup(): FormItem {
       },
       {
         type: 'number',
+        control: 'stepper',
         name: MONSTER_LAIR_EXPERIENCE_VALUE_FIELD,
         label: MONSTER_LAIR_EXPERIENCE_CUSTOM_LABEL,
         min: 0,

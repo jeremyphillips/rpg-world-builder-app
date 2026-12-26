@@ -126,7 +126,6 @@
   "packages/ui/src/components/field/groups/field-group-summary-disclosure-collapsed.variants.ts:fieldGroupSummaryStatusDetailSeparatorClasses:single-utility-alias",
   "packages/ui/src/components/field/groups/field-group-summary-disclosure.variants.ts:fieldGroupSummaryDisclosurePanelPaddingClasses:single-utility-alias",
   "packages/ui/src/components/field/groups/field-group-summary-trigger.variants.ts:fieldGroupSummaryTriggerSecondaryClasses:single-utility-alias",
-  "packages/ui/src/components/field/groups/field-group-summary-trigger.variants.ts:fieldGroupSummaryTriggerTypographyClasses:single-utility-alias",
   "packages/ui/src/components/field/groups/field-group.styles.ts:UI_FIELD_GROUP_BLOCK_CLASS:single-semantic-alias",
   "packages/ui/src/components/field/groups/field-group.styles.ts:UI_FIELD_GROUP_CARET_SLOT_CLASS:single-semantic-alias",
   "packages/ui/src/components/field/groups/field-group.styles.ts:UI_FIELD_GROUP_DIVIDER_PRIMARY_CLASS:single-semantic-alias",

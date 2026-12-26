@@ -643,7 +643,7 @@ async function updateSystemPatch<T extends StoredEntity>(
   const overlayVersion = readOverlayVersionFromPatchDocument(patchDocumentForRead)
   return {
     ...(parsed as Record<string, unknown>),
-    overlayVersion,
+    ...(overlayVersion !== null ? { overlayVersion } : {}),
   } as unknown as T
 }
 

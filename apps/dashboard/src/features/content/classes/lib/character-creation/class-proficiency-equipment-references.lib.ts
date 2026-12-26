@@ -27,7 +27,8 @@ export function findProficiencyEquipmentReferences(
   const references: ProficiencyEquipmentReference[] = []
 
   for (const option of startingEquipment.options) {
-    for (const [itemIndex, item] of option.items.entries()) {
+    const items = option.items ?? []
+    for (const [itemIndex, item] of items.entries()) {
       if (!isProficiencyLinkedGrantRow(item)) continue
       if (item.proficiencyChoiceId !== choiceId) continue
 

@@ -14,7 +14,13 @@ import {
 import { navigateInvalidSubmit } from './navigate-invalid-submit.client'
 import type { FormItem } from '../field-config'
 
-const ui = { markSubmitAttempted: vi.fn(), addValidationSessionExpandKeys: vi.fn() }
+const ui = {
+  markSubmitAttempted: vi.fn(),
+  markPublishAttempted: vi.fn(),
+  publishPresentationEnabled: false,
+  addValidationSessionExpandKeys: vi.fn(),
+  recordInvalidSubmitCanonicalIssues: vi.fn(),
+}
 
 describe('invalid submit focus generation', () => {
   it('polls for focus targets when pilot reveal budget is enabled', async () => {

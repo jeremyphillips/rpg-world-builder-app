@@ -1,3 +1,6 @@
+import { makeClassStored } from '@/test/fixtures/factories/additional/class-stored'
+
+import { populatedBuilderCatalog } from '../../../lib/fixtures/character-builder-fixtures'
 import type {
   QuickNpcCreateContext,
   QuickNpcCreateFormOrganization,
@@ -7,6 +10,26 @@ import type {
   QuickNpcSetupValues,
   QuickNpcStandaloneSetupValues,
 } from './quick-npc-form-fields'
+
+/** Minimal fighter class for Quick NPC lib tests — no feat-grant features that block finalization. */
+export const quickNpcMinimalFighterClass = makeClassStored({
+  slug: 'quick-fighter',
+  name: 'Quick Fighter',
+  primaryAbilities: ['str'],
+  features: [],
+  characterCreation: {
+    proficiencies: {
+      skills: {
+        choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }],
+      },
+    },
+  },
+})
+
+export const quickNpcBuilderCatalogFixture = {
+  ...populatedBuilderCatalog,
+  classes: [quickNpcMinimalFighterClass],
+}
 
 export const quickNpcTestOrganization = {
   id: 'organization-lantern-guild',

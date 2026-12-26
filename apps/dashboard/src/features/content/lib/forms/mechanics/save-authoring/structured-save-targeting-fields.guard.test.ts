@@ -38,6 +38,7 @@ const ALLOWLIST: Record<GuardedSymbol, ReadonlySet<string>> = {
     'lib/forms/mechanics/save-authoring/structured-save-targeting-fields.ts',
     'lib/forms/mechanics/save-authoring/structured-save-targeting-fields.test.ts',
     'lib/forms/mechanics/save-authoring/structured-save-targeting-fields.guard.test.ts',
+    'lib/forms/fields/resolution/resolution-target-authoring-fields.test.ts',
     'monsters/lib/actions/detail-fields/section-composers.tsx',
     'spells/resolution/lib/form/resolution-form-slots.ts',
   ]),

@@ -86,14 +86,15 @@ const PREVIEW_READY_WITH_DEFAULTS_ONLY = new Set<string>([
   'death-burst',
 ])
 
+function draftPreviewReady(row: Record<string, unknown>): boolean {
+  return resolveMonsterTraitDraftFacing({ row, monster: monsterHost }).status === 'ready'
+}
+
 function rulesPreviewReady(row: Record<string, unknown>): boolean {
+  if (!draftPreviewReady(row)) return false
   return Boolean(
     resolveTraitStatBlockRulesFacingForFormRow({ row, monster: monsterHost })?.proseText.trim(),
   )
-}
-
-function draftPreviewReady(row: Record<string, unknown>): boolean {
-  return resolveMonsterTraitDraftFacing({ row, monster: monsterHost }).status === 'ready'
 }
 
 describe('adaptMonsterTraitDraftRow', () => {

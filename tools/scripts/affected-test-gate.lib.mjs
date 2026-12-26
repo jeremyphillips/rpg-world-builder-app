@@ -166,6 +166,25 @@ export function hasMeaningfulTestExecution(totals) {
 }
 
 /**
+ * Turbo suppresses Vitest summaries on cache hits; all-cached success still
+ * implies a prior verified test run for the same task inputs.
+ *
+ * @param {string} haystack
+ */
+export function isFullTurboCacheHitVerified(haystack) {
+  const text = stripAnsi(haystack)
+  const tasksMatch = text.match(/Tasks:\s+(\d+)\s+successful,\s+\1\s+total/)
+  const cacheMatch = text.match(/Cached:\s+(\d+)\s+cached,\s+(\d+)\s+total/)
+  if (!tasksMatch || !cacheMatch) {
+    return false
+  }
+  const successful = Number(tasksMatch[1])
+  const cached = Number(cacheMatch[1])
+  const total = Number(cacheMatch[2])
+  return successful > 0 && successful === total && cached === total
+}
+
+/**
  * @param {{
  *   turboExitCode: number | null | undefined
  *   failedTasks: readonly string[]
@@ -183,6 +202,7 @@ export function classifyAffectedGateOutcome(input) {
     failedTasks,
     packageCount,
     testTotals,
+    fullTurboCacheVerified = false,
     requirePackageVerification,
     requireMeaningfulTests,
     allowEmptyAffected,
@@ -205,7 +225,7 @@ export function classifyAffectedGateOutcome(input) {
   }
 
   if (requireMeaningfulTests && packageCount !== null && packageCount > 0) {
-    if (!hasMeaningfulTestExecution(testTotals)) {
+    if (!hasMeaningfulTestExecution(testTotals) && !fullTurboCacheVerified) {
       return { outcome: 'required_no_tests_executed', exitCode: 1 }
     }
   }
@@ -322,6 +342,7 @@ export function extractGateRunTelemetry(output, logContents = '') {
   return {
     packageCount: parseRunningPackageCount(combined),
     testTotals: aggregateVitestExecutionTotals(combined),
+    fullTurboCacheVerified: isFullTurboCacheHitVerified(combined),
   }
 }
 

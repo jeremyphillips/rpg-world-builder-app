@@ -63,19 +63,20 @@ function DropTargetPromptIdleChrome({
         {description}
       </p>
       {showBrowse ? (
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={disabled}
-          tabIndex={hideInPlace ? -1 : undefined}
-          aria-hidden={hideInPlace || undefined}
-          className={preservedHiddenClass}
-          onClick={onBrowse}
-        >
-          <Icon name="upload" size="sm" />
-          Browse files
-        </Button>
+        <span className={hideInPlace ? preservedHiddenClass : undefined}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={disabled}
+            tabIndex={hideInPlace ? -1 : undefined}
+            aria-hidden={hideInPlace || undefined}
+            onClick={onBrowse}
+          >
+            <Icon name="upload" size="sm" />
+            Browse files
+          </Button>
+        </span>
       ) : null}
       {requirements ? (
         <p

@@ -58,7 +58,7 @@ describe('DropTargetPrompt', () => {
     expect(surface.getBoundingClientRect().height).toBe(idleHeight)
     expect(surface.querySelector('p.text-style-supporting')).toHaveClass('invisible')
     expect(surface.querySelector('p.text-style-caption')).toHaveClass('invisible')
-    expect(surface.querySelector('button')).toHaveClass('invisible')
+    expect(surface.querySelector('button')?.parentElement).toHaveClass('invisible')
   })
 
   it('unmounts idle chrome on cover active state', () => {

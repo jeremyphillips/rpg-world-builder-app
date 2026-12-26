@@ -69,11 +69,7 @@ export function CampaignChangeEntry({ entry, indentLevel = 0 }: CampaignChangeEn
           <Text variant="body-compact" className="font-medium">
             {entry.title}
           </Text>
-          {entry.caption ? (
-            <Text variant="caption" className="text-muted-foreground">
-              {entry.caption}
-            </Text>
-          ) : null}
+          {entry.caption ? <Text variant="caption">{entry.caption}</Text> : null}
         </div>
         <Badge appearance="soft" size="sm" tone={ENTRY_BADGE_TONE[entry.kind]}>
           {CUSTOMIZATION_ENTRY_BADGE_LABEL[entry.kind]}

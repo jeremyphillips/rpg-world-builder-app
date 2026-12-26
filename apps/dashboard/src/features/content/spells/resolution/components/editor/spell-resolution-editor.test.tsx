@@ -207,8 +207,8 @@ describe('SpellResolutionEditor', () => {
     await waitFor(() => {
       expect(screen.getByRole('group', { name: /^Outcome branches/ })).toBeInTheDocument()
       expect(screen.getByText(RESOLUTION_SECTION_LABELS.outcomesHint)).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'On failed save' })).toBeInTheDocument()
-      expect(screen.getByRole('heading', { name: 'On successful save' })).toBeInTheDocument()
+      expect(screen.getByRole('group', { name: 'On failed save' })).toBeInTheDocument()
+      expect(screen.getByRole('group', { name: 'On successful save' })).toBeInTheDocument()
     })
   })
 

@@ -14,8 +14,10 @@ import {
   populatedBuilderCatalog,
 } from '../../../../lib/fixtures/character-builder-fixtures'
 import {
+  quickNpcBuilderCatalogFixture,
   quickNpcMemberSetupValues,
   quickNpcMemberSetupWithChosenTitle,
+  quickNpcMinimalFighterClass,
   quickNpcOrganizationMemberCreateContext,
 } from '../../../lib/quick-npc/quick-npc-test-fixtures'
 import { createNpc } from '../../../api/npc-client'
@@ -89,16 +91,7 @@ const organizationCatalogRow = {
   connections: { locations: [] },
 }
 
-const quickFighter = {
-  ...populatedBuilderCatalog.classes[0]!,
-  characterCreation: {
-    proficiencies: {
-      skills: {
-        choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }],
-      },
-    },
-  },
-}
+const quickFighter = quickNpcMinimalFighterClass
 
 const setup = quickNpcMemberSetupWithChosenTitle({
   speciesId: populatedBuilderCatalog.species[0]!.id,
@@ -111,7 +104,7 @@ function buildContextFixture(
 ): CharacterBuildContext {
   return createCampaignNpcBuilderContextFixture({
     catalog: {
-      ...populatedBuilderCatalog,
+      ...quickNpcBuilderCatalogFixture,
       classes: overrides.classes ?? [quickFighter],
       organizations: [organizationCatalogRow],
     },
@@ -178,7 +171,7 @@ describe('QuickNpcAuthoringForm', () => {
     const user = userEvent.setup()
     const { props } = renderForm({
       setup: quickNpcMemberSetupValues({
-        speciesId: populatedBuilderCatalog.species[0]!.id,
+        speciesId: 'srd-cc-5.2.1:dwarf',
         membershipTitle: 'omt_guildmaster',
         npcTemplateId: 'criminal',
         classId: quickFighter.id,
@@ -249,7 +242,7 @@ describe('QuickNpcAuthoringForm', () => {
     })
 
     expect(screen.getByText('Guildmaster')).toBeInTheDocument()
-    expect(screen.getByText('Criminal · Level 5 Fighter')).toBeInTheDocument()
+    expect(screen.getByText('Criminal · Level 5 Quick Fighter')).toBeInTheDocument()
   })
 
   it('surfaces builder issues inline and keeps the form open when resolution fails', async () => {

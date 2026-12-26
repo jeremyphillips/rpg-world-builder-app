@@ -82,10 +82,17 @@ function renderFeatures(features: FeatureRow[]) {
   }
 }
 
-async function openSelectedAvailability(user: ReturnType<typeof userEvent.setup>) {
-  const triggers = screen.getAllByRole('button', { name: 'Campaign availability' })
-  await user.click(triggers[triggers.length - 1]!)
-  expect(await screen.findByRole('dialog', { name: 'Campaign availability' })).toBeInTheDocument()
+async function openSpellcastingAvailabilityDialog(user: ReturnType<typeof userEvent.setup>) {
+  const actionsButtons = screen.getAllByRole('button', { name: /Actions for /i })
+  await user.click(actionsButtons[actionsButtons.length - 1]!)
+  await user.click(screen.getByRole('menuitem', { name: 'Campaign availability' }))
+  return within(await screen.findByRole('dialog', { name: 'Campaign availability' }))
+}
+
+async function toggleSelectedAvailabilityInOverflowMenu(user: ReturnType<typeof userEvent.setup>) {
+  const actionsButtons = screen.getAllByRole('button', { name: /Actions for /i })
+  await user.click(actionsButtons[actionsButtons.length - 1]!)
+  await user.click(screen.getByRole('switch', { name: 'Available in campaign' }))
 }
 
 describe('ClassFeaturesTab availability', () => {
@@ -97,8 +104,8 @@ describe('ClassFeaturesTab availability', () => {
       screen.getByText('Optional introductory text shown before the generated rules.'),
     ).toBeInTheDocument()
 
-    await openSelectedAvailability(user)
-    await user.click(screen.getByRole('switch', { name: 'Available in this campaign' }))
+    const dialog = await openSpellcastingAvailabilityDialog(user)
+    await user.click(dialog.getByRole('switch', { name: 'Available in this campaign' }))
 
     expect(await screen.findByRole('alertdialog')).toHaveAccessibleName(
       'Make Spellcasting unavailable?',
@@ -112,23 +119,31 @@ describe('ClassFeaturesTab availability', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(harness.form.getValues(`features.${spellcastingIndex}.available`)).toBe(true)
     expect(screen.getByTestId('form-dirty')).toHaveTextContent('false')
-    expect(screen.getByRole('switch', { name: 'Available in this campaign' })).toBeChecked()
+    expect(dialog.getByRole('switch', { name: 'Available in this campaign' })).toBeChecked()
 
-    await user.click(screen.getByRole('switch', { name: 'Available in this campaign' }))
-    await user.click(await screen.findByRole('button', { name: 'Make unavailable' }))
+    await user.click(dialog.getByRole('switch', { name: 'Available in this campaign' }))
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', {
+        name: 'Make unavailable',
+      }),
+    )
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(harness.form.getValues(`features.${spellcastingIndex}.available`)).toBe(true)
+    expect(screen.getByTestId('form-dirty')).toHaveTextContent('false')
+    expect(dialog.getByRole('switch', { name: 'Available in this campaign' })).not.toBeChecked()
+
+    await user.click(screen.getByRole('button', { name: 'Apply' }))
+
     expect(harness.form.getValues(`features.${spellcastingIndex}.available`)).toBe(false)
     expect(screen.getByTestId('form-dirty')).toHaveTextContent('true')
-    expect(screen.getByRole('switch', { name: 'Available in this campaign' })).not.toBeChecked()
   })
 
   it('writes a custom feature availability change without a confirm dialog', async () => {
     const user = userEvent.setup()
     const harness = renderFeatures([rage])
 
-    await openSelectedAvailability(user)
-    await user.click(screen.getByRole('switch', { name: 'Available in this campaign' }))
+    await toggleSelectedAvailabilityInOverflowMenu(user)
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     const rageIndex = featureIndex(harness.form, 'rage')
@@ -142,8 +157,7 @@ describe('ClassFeaturesTab availability', () => {
     const list = within(screen.getByRole('navigation', { name: 'Features' }))
 
     await user.click(list.getByRole('button', { name: /Rage/i }))
-    await openSelectedAvailability(user)
-    await user.click(screen.getByRole('switch', { name: 'Available in this campaign' }))
+    await toggleSelectedAvailabilityInOverflowMenu(user)
 
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(harness.form.getValues(`features.${featureIndex(harness.form, 'rage')}.available`)).toBe(

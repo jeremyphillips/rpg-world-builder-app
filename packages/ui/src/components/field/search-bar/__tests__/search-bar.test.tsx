@@ -49,7 +49,7 @@ describe('SearchBar', () => {
 
     const clear = screen.getByRole('button', { name: 'Clear search' })
     expect(clear.className).toContain('ui-field-group__caret-slot')
-    expect(clear.className).toContain('inset-y-0')
+    expect(clear.className).toContain('ui-field-clear--inset')
     const searchInput = screen.getByRole('searchbox')
     expect(searchInput).toHaveClass(
       'ui-search-bar__field-input--md',

@@ -110,7 +110,7 @@ describe('grant field validation presentation', () => {
     await waitFor(() => {
       expect(weaponsTrigger).toHaveAttribute('aria-invalid', 'true')
     })
-    expect(screen.getByRole('alert')).toHaveTextContent(/weapon/i)
+    expect(screen.getByText('Choose at least one weapon.')).toBeInTheDocument()
   })
 
   it('renders validation messages when grant arrays use the disclosure shell', async () => {

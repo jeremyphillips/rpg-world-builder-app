@@ -79,3 +79,15 @@
     margin-bottom: 0;
   }
 }
+
+@utility prose-sm {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  --icon-inline: var(--icon-glyph-sm);
+}
+
+@utility prose-md {
+  font-size: var(--text-md);
+  line-height: var(--text-md--line-height);
+  --icon-inline: var(--icon-glyph-md);
+}

@@ -18,7 +18,11 @@ import { useAdoptedFormSubmit } from '@/lib/form-validation-adoption.lib'
 import { useSpeciesNameTrailingAction } from '../../../hooks/use-species-name-trailing-action'
 import { useCreateNpc } from '../../hooks/use-create-npc'
 import { useRulesetPatch } from '@/features/homebrew'
-import { isQuickNpcSetupStillValid } from '../../lib/quick-npc/quick-npc-authoring-validation.lib'
+import {
+  isQuickNpcSetupStillValid,
+  normalizeQuickNpcSetupForValidation,
+  QUICK_NPC_AUTHORING_SETUP_INVALID_MESSAGE,
+} from '../../lib/quick-npc/quick-npc-authoring-validation.lib'
 import { formatQuickNpcCreationError } from '../../lib/quick-npc/quick-npc-create'
 import { reconcileQuickNpcAuthoringRequirementValues } from '../../lib/quick-npc/quick-npc-authoring-requirements-reconcile.lib'
 import {
@@ -190,16 +194,18 @@ function QuickNpcAuthoringTabsSync({
 
 function QuickNpcSubmitPendingSync({
   form,
+  createPending,
   onPendingChange,
 }: {
   form: UseFormReturn<QuickNpcAuthoringTabFormValues>
+  createPending: boolean
   onPendingChange?: (pending: boolean) => void
 }) {
   const isSubmitting = form.formState.isSubmitting
 
   React.useEffect(() => {
-    onPendingChange?.(isSubmitting)
-  }, [isSubmitting, onPendingChange])
+    onPendingChange?.(isSubmitting || createPending)
+  }, [createPending, isSubmitting, onPendingChange])
 
   return null
 }
@@ -225,7 +231,7 @@ export function QuickNpcAuthoringForm({
   const rulesetPatch = useRulesetPatch(campaignId).data
   const armorClassRules = rulesetPatch?.mechanics.armorClass
   const createFlowDensity = useCreateFlowFormDensity()
-  const { mutateAsync, isSuccess } = useCreateNpc()
+  const { mutateAsync, isSuccess, isPending: createPending } = useCreateNpc()
   const organization =
     createContext.kind === 'organization-member' ? createContext.organization : undefined
   const skipNarrativeGenerationRef = React.useRef(false)
@@ -304,14 +310,19 @@ export function QuickNpcAuthoringForm({
 
   const { onSubmit, formError } = useAdoptedFormSubmit<QuickNpcAuthoringTabFormValues>(
     async (tabValues) => {
-      if (!isQuickNpcSetupStillValid(setup, buildContext)) {
+      const validatedSetup = normalizeQuickNpcSetupForValidation(setup, organization)
+      if (
+        !isQuickNpcSetupStillValid(validatedSetup, buildContext, {
+          organization,
+        })
+      ) {
         onChangeSetup({
           equipmentSelections: tabValues.equipmentSelections,
           requiredSpellIds: tabValues.requiredSpellIds,
           startingChoiceOverrides: tabValues.startingChoiceOverrides,
           classPackage: tabValues.classPackage,
         })
-        return
+        throw new Error(QUICK_NPC_AUTHORING_SETUP_INVALID_MESSAGE)
       }
 
       const parsed = schema.parse(tabValues)
@@ -321,11 +332,12 @@ export function QuickNpcAuthoringForm({
       try {
         const prepared = prepareQuickNpcAuthoringCreate({
           createContext,
-          setup,
+          setup: validatedSetup,
           tabValues: parsed,
           buildContext,
         })
-        if (!(await confirmAdvisories(prepared.advisories))) return
+        const confirmed = await confirmAdvisories(prepared.advisories)
+        if (!confirmed) return
 
         const input = await resolveQuickNpcAuthoringCreateInput({
           prepared,
@@ -387,7 +399,11 @@ export function QuickNpcAuthoringForm({
               createContext={createContext}
               onTabsChange={setTabs}
             />
-            <QuickNpcSubmitPendingSync form={form} onPendingChange={onPendingChange} />
+            <QuickNpcSubmitPendingSync
+              form={form}
+              createPending={createPending}
+              onPendingChange={onPendingChange}
+            />
             <QuickNpcPreparedBuildSync
               form={form}
               setup={setup}
@@ -466,13 +482,17 @@ export function QuickNpcAuthoringForm({
                   <Button
                     type="button"
                     variant="outline"
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || createPending}
                     onClick={onCancel}
                   >
                     Cancel
                   </Button>
-                  <FormShellSubmitButton disabled={isSubmitting || isSuccess}>
-                    {isSubmitting ? 'Creating…' : QUICK_NPC_CREATE_SUBMIT_LABEL}
+                  <FormShellSubmitButton
+                    disabled={isSubmitting || createPending || isSuccess}
+                    pending={isSubmitting || createPending}
+                    pendingLabel="Creating…"
+                  >
+                    {QUICK_NPC_CREATE_SUBMIT_LABEL}
                   </FormShellSubmitButton>
                 </div>
               </div>

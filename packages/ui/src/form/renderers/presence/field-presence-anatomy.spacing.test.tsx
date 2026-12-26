@@ -68,6 +68,7 @@ function openFrame(): FieldPresenceFrame {
       expandWhenPopulated: true,
       labeled: false,
       addDisabled: false,
+      hideCollapsedAdd: false,
     },
   }
 }

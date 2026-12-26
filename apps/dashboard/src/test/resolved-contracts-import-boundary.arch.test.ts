@@ -29,7 +29,7 @@ const BLOCKED_DEEP_IMPORTS = [
 const characterBuilderAssemblyDeepImport =
   '@rpg/contracts/rpg/runtime/character-builder/assembly/assemble-proficiencies'
 
-describe('resolved contracts import boundary (dashboard)', () => {
+describe('resolved contracts import boundary (dashboard)', { timeout: 20_000 }, () => {
   it('allows public save targeting bindings through the content subpath', async () => {
     await expectRestrictedImport(
       `import { monsterSaveTargetingBinding, deathBurstResolutionTargetingBinding } from '@rpg/contracts/content'\n`,

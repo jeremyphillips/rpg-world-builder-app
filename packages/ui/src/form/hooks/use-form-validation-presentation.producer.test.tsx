@@ -61,12 +61,12 @@ describe('useFormValidationPresentation producer authority', () => {
     expect(result.current.issues.map((issue) => issue.path)).toEqual(['name'])
   })
 
-  it('does not replace RHF issues with publishPresentationIssues when no producer is mounted', () => {
+  it('adopts publishPresentationIssues after a publish attempt when no producer is mounted', () => {
     const { result } = renderHook(() => useFormValidationPresentation(), {
       wrapper: ({ children }) => Shell({ children }),
     })
 
-    expect(result.current.issues.map((issue) => issue.path)).not.toContain('level')
+    expect(result.current.issues.map((issue) => issue.path)).toEqual(['level'])
   })
 
   it('returns an empty list from producer projection when slots are clear', () => {

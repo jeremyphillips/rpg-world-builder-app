@@ -16,22 +16,15 @@ import {
 } from './quick-npc-form-fields'
 import { buildQuickNpcAutomaticPreferences } from './quick-npc-template-recommendations.lib'
 import {
+  quickNpcBuilderCatalogFixture,
+  quickNpcMinimalFighterClass,
   quickNpcMemberSetupValues,
   quickNpcOrganizationMemberCreateContext,
   quickNpcStandaloneCreateContext,
   quickNpcStandaloneSetupValues,
 } from './quick-npc-test-fixtures'
 
-const quickFighter = {
-  ...populatedBuilderCatalog.classes[0]!,
-  characterCreation: {
-    proficiencies: {
-      skills: {
-        choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }],
-      },
-    },
-  },
-}
+const quickFighter = quickNpcMinimalFighterClass
 
 const lanternGuild = {
   id: 'organization-1',
@@ -57,8 +50,7 @@ const lanternGuild = {
 function quickNpcTestContext(): CharacterBuildContext {
   return createCampaignNpcBuilderContextFixture({
     catalog: {
-      ...populatedBuilderCatalog,
-      classes: [quickFighter],
+      ...quickNpcBuilderCatalogFixture,
       organizations: [lanternGuild],
     },
   })

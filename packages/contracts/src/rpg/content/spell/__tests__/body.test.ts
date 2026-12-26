@@ -10,6 +10,7 @@ import {
   updateSpellInputSchema,
 } from '../body'
 import { CHILL_TOUCH_RESOLUTION, ELDRITCH_BLAST_RESOLUTION } from '../resolution/fixtures'
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 
 const timestamps = {
   createdAt: '2026-01-01T00:00:00.000Z',
@@ -336,6 +337,7 @@ describe('spellPatchSchema', () => {
       campaignId: 'camp_1',
       targetId: fireBolt.id,
       patch: { version: 1 as const, revision: 0, set: { name: 'Ember Bolt' } },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     }
     expect(spellPatchSchema.parse(patch).patch).toEqual(patch.patch)
@@ -413,6 +415,7 @@ describe('spell modeling schema', () => {
           },
         },
       },
+      ...testStoredOverlayPatchGeneration,
       ...timestamps,
     })
     const modeling = parsed.patch.set?.modeling as { gaps?: Array<{ code: string }> } | undefined
@@ -458,6 +461,7 @@ describe('spell resolution PATCH semantics', () => {
         campaignId: 'camp_1',
         targetId: 'srd-cc-5.2.1:chill-touch',
         patch: { version: 1, revision: 0, set: { resolution: CHILL_TOUCH_RESOLUTION } },
+        ...testStoredOverlayPatchGeneration,
         ...timestamps,
       }).patch.set?.resolution,
     ).toEqual(CHILL_TOUCH_RESOLUTION)

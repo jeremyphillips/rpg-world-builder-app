@@ -87,7 +87,7 @@ describe('GlobalSearchGroupSection', () => {
 
     expect(heading).toHaveClass('ui-list-group-heading--first')
     expect(list).toBeInTheDocument()
-    expect(row).toHaveClass('ui-destination-item__link', 'ui-interactive-row--hover')
+    expect(row).toHaveClass('ui-destination-item__link', 'ui-interactive-row')
   })
 
   it('renders truncated groups with show-all and bottom spacing', () => {

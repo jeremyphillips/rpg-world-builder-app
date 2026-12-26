@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from 'react'
+import { Children, Fragment, isValidElement, type ReactElement, type ReactNode } from 'react'
 
 import { INLINE_METADATA_SEPARATOR } from '@rpg/contracts/primitives'
 
@@ -44,18 +44,45 @@ export type InlineMetadataProps = {
   children: InlineMetadataChild | readonly InlineMetadataChild[]
 }
 
+function forEachInlineMetadataItem(
+  children: ReactNode,
+  visit: (item: ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>) => void,
+): void {
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement(child)) continue
+    if (child.type === InlineMetadataItem) {
+      visit(child as ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>)
+      continue
+    }
+    if (child.type === Fragment) {
+      forEachInlineMetadataItem((child.props as { children?: ReactNode }).children, visit)
+    }
+  }
+}
+
 function assertInlineMetadataChildren(children: ReactNode): void {
   if (process.env.NODE_ENV !== 'development') return
 
-  Children.forEach(children, (child) => {
-    if (child == null || child === false) return
-    if (!isValidElement(child) || child.type !== InlineMetadataItem) {
-      console.error(
-        'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
-        child,
-      )
+  for (const child of Children.toArray(children)) {
+    if (!isValidElement(child)) {
+      if (typeof child === 'string' || typeof child === 'number' || typeof child === 'bigint') {
+        console.error(
+          'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
+          child,
+        )
+      }
+      continue
     }
-  })
+    if (child.type === InlineMetadataItem) continue
+    if (child.type === Fragment) {
+      assertInlineMetadataChildren((child.props as { children?: ReactNode }).children)
+      continue
+    }
+    console.error(
+      'InlineMetadata only accepts InlineMetadata.Item elements as children (plus null, false, or undefined).',
+      child,
+    )
+  }
 }
 
 function InlineMetadataSeparator({
@@ -89,12 +116,9 @@ function InlineMetadataSeparator({
 
 function collectInlineMetadataItems(children: ReactNode): ReactElement<InlineMetadataItemProps>[] {
   const items: ReactElement<InlineMetadataItemProps>[] = []
-
-  for (const child of Children.toArray(children)) {
-    if (!isValidElement(child) || child.type !== InlineMetadataItem) continue
-    items.push(child as ReactElement<InlineMetadataItemProps, typeof InlineMetadataItem>)
-  }
-
+  forEachInlineMetadataItem(children, (item) => {
+    items.push(item)
+  })
   return items
 }
 

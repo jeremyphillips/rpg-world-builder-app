@@ -30,6 +30,7 @@ export function buildContentAvailabilitySlotItem(
     kind: 'slot',
     composition: 'content',
     name: CONTENT_IDENTITY_AVAILABILITY_SLOT_NAME,
+    boundNames: [],
     render: () => (
       <CampaignAvailabilityField
         campaignId={options.campaignId}

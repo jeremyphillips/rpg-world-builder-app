@@ -6,7 +6,13 @@ import {
   navigateInvalidSubmit,
 } from './navigate-invalid-submit.client'
 
-const ui = { markSubmitAttempted: vi.fn(), addValidationSessionExpandKeys: vi.fn() }
+const ui = {
+  markSubmitAttempted: vi.fn(),
+  markPublishAttempted: vi.fn(),
+  publishPresentationEnabled: false,
+  addValidationSessionExpandKeys: vi.fn(),
+  recordInvalidSubmitCanonicalIssues: vi.fn(),
+}
 
 describe('navigateInvalidSubmit bridge mismatch', () => {
   it('shows safe retry copy and a diagnostic when RHF blocks without a canonical issue', () => {

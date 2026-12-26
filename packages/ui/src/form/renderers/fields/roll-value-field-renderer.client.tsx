@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from 'react'
 
-import { useController } from 'react-hook-form'
+import { useController, useFormContext } from 'react-hook-form'
 
 import { DIE_FACES } from '@rpg/contracts/primitives'
 
@@ -59,6 +59,14 @@ function partsFromRollValue(value: unknown): {
   }
 }
 
+function syncRollAtomRegistration(
+  registration: { onChange: (event: { target: { name: string; value: unknown } }) => void },
+  path: string,
+  value: unknown,
+): void {
+  registration.onChange({ target: { name: path, value } })
+}
+
 function applyPatchToRoll(
   patch: RollValueFieldPatchResult,
   current: RollFormRecord | undefined,
@@ -106,6 +114,7 @@ export function RollValueFieldRenderer({
 }: RollValueFieldRendererProps) {
   const projected = projectRollValueControl(config)
   const { presentationSize, controlSize } = useSchemaFieldSizing(config.controlSizeOverride)
+  const { register } = useFormContext()
   const { field } = useController({ name: fullName })
   const parts = useMemo(() => partsFromRollValue(field.value), [field.value])
   const routed = useFieldIssue(fullName)
@@ -119,9 +128,18 @@ export function RollValueFieldRenderer({
     (patch: RollValueFieldPatchResult) => {
       const current =
         field.value && typeof field.value === 'object' ? (field.value as RollFormRecord) : undefined
-      field.onChange(applyPatchToRoll(patch, current))
+      const next = applyPatchToRoll(patch, current)
+      field.onChange(next)
+      if (patch.diceCount !== undefined) {
+        const path = `${fullName}.dice.count`
+        syncRollAtomRegistration(register(path), path, patch.diceCount)
+      }
+      if (patch.diceFaces !== undefined) {
+        const path = `${fullName}.dice.faces`
+        syncRollAtomRegistration(register(path), path, patch.diceFaces)
+      }
     },
-    [field],
+    [field, fullName, register],
   )
   const binding = rollValueRegistrationValue(config)
   const disclosure = config.optionalDisclosure

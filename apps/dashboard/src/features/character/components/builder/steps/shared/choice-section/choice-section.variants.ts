@@ -21,8 +21,6 @@ export const choiceSectionIdentityLineClasses = 'text-foreground'
 
 export const choiceSectionHeaderDetailsClasses = 'col-span-2 row-start-2 min-w-0 space-y-1'
 
-export const choiceSectionDividerClasses = 'dash-builder-divider'
-
 /** Selected and granted entity rows within a flat choice section. */
 export const choiceSectionEntityListClasses = `space-y-2 ${choiceSubsectionBodyMarginClasses}`
 

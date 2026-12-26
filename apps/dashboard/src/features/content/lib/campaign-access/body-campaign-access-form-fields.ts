@@ -3,7 +3,7 @@ import type {
   ContentCampaignAccessPatch,
   ResolvedContentCampaignAccess,
 } from '@rpg/contracts'
-import { defineDependentField } from '@rpg/ui/form'
+import { defineDependentField, prefixFormItems } from '@rpg/ui/form'
 import type { FieldConfig, FormItem, GroupConfig, GroupFieldItem } from '@rpg/ui/form'
 
 import {
@@ -38,6 +38,8 @@ export type BodyCampaignAccessFormCtx = {
   participantOptions?: ReadonlyArray<{ value: string; label: string }>
   presentation?: CampaignAvailabilityPresentation
   inheritedRestrictionHint?: string
+  /** Prefix for schema-backed paths when fields are embedded on a parent form (e.g. `campaignAccess`). */
+  namePrefix?: string
 }
 
 function filterParticipantOptions(
@@ -177,5 +179,6 @@ export function buildBodyCampaignAccessStagedFieldItems(
       buildBodyPlayerAccessField(ctx, participantOptions),
     ],
   }
-  return [group]
+  const items: FormItem[] = [group]
+  return ctx.namePrefix ? prefixFormItems(items, ctx.namePrefix) : items
 }

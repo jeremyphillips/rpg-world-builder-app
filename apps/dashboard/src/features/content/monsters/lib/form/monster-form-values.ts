@@ -86,7 +86,7 @@ export type MonsterFormProficiencies = Omit<Monster['proficiencies'], 'weapons'>
 
 export type MonsterEquipmentFormEntry = Monster['equipment'][number]
 
-/** Matches size chip option order (`buildActiveSizeFieldOptions` uses descending rank). */
+/** Persists sizes in ascending rank; chip UI order uses `rankSizeOptionsForChips` separately. */
 export function canonicalizeMonsterFormSizes(
   sizes: Monster['sizes'] | undefined,
 ): Monster['sizes'] | undefined {
@@ -97,7 +97,7 @@ export function canonicalizeMonsterFormSizes(
     if (!result.success) return sizes
     parsed.push(result.data)
   }
-  return sortCreatureSizes(parsed)
+  return sortCreatureSizes(parsed, 'asc')
 }
 
 export type MonsterFormValues = FieldValues & {

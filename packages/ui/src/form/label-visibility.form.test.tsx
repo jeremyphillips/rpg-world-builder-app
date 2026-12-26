@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 
@@ -56,11 +56,10 @@ describe('labelVisibility from field config', () => {
     )
 
     const limit = screen.getByRole('combobox', { name: 'Limit' })
-    expect(screen.getByText('Limit').closest('label')).toHaveClass('sr-only')
+    expect(screen.getByText('Limit', { selector: 'label.sr-only' })).toHaveClass('sr-only')
     expect(
-      limit.closest('[data-field-anatomy]')?.querySelector('[data-field-label-region]')
-        ?.childElementCount,
-    ).toBe(0)
+      limit.closest('[data-field-anatomy]')?.querySelector('[data-field-label-region]'),
+    ).toBeNull()
 
     const title = screen.getByLabelText('Title')
     expect(title.closest('[class*="grid-cols-"]')).toBeNull()
@@ -78,7 +77,7 @@ describe('labelVisibility from field config', () => {
 
 describe('inline select label visibility', () => {
   it('omits the label column when the label is sr-only', () => {
-    const { container } = render(
+    render(
       <SelectField
         id="limit"
         label="Limit"
@@ -88,9 +87,12 @@ describe('inline select label visibility', () => {
       />,
     )
 
-    const row = container.querySelector('.gap-3')
-    expect(row).not.toContainElement(screen.getByText('Limit'))
+    const row = screen.getByRole('combobox', { name: 'Limit' }).closest('[data-field-anatomy]')
+    expect(row).not.toBeNull()
+    expect(
+      within(row as HTMLElement).queryByText('Limit', { selector: ':not(.sr-only)' }),
+    ).toBeNull()
     expect(screen.getByRole('combobox', { name: 'Limit' })).toBeInTheDocument()
-    expect(screen.getByText('Limit').closest('label')).toHaveClass('sr-only')
+    expect(screen.getByText('Limit', { selector: 'label.sr-only' })).toHaveClass('sr-only')
   })
 })

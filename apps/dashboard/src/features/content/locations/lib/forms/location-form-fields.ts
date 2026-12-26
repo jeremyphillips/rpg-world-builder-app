@@ -261,6 +261,7 @@ export function buildSettlementStartingDistrictsFormItems(
           kind: 'slot',
           composition: 'content',
           name: 'startingDistricts',
+          boundNames: [],
           render: () => createElement(LocationSettlementStartingDistrictsSlot),
         },
       ],

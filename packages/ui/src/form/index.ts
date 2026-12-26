@@ -383,6 +383,7 @@ export {
   UNLABELED_ITEM_LABEL,
   type RawZodIssueLike,
 } from './config/field-error-map'
+export { prefixFormItems } from './config/prefix-form-items.lib'
 export {
   makeResolver,
   createValidateSilently,
@@ -467,6 +468,8 @@ export {
   resolveInvalidSubmitNavigationFromIssues,
   prepareFormIssues,
   routeFormIssues,
+  mergePresentationIssues,
+  supplementPublishInvalidIssues,
   resolveTabValidationState,
   collectTabPathPrefixes,
   pathOwnsIssue,
@@ -638,6 +641,7 @@ export {
   FormSessionBaselineContext,
   FormSessionBaselineProvider,
   getFormSessionBaseline,
+  getFormPersistedSessionBaseline,
   isFormInstanceDiverged,
   registerFormSessionBaseline,
   useFormBodyUnsaved,

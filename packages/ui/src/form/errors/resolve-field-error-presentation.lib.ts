@@ -290,11 +290,13 @@ export function shouldShowFieldErrorPresentation(
 }
 
 export function issueMatchesFieldPath(
-  issue: Pick<FormIssue, 'path' | 'presentationPath'>,
+  issue: Pick<FormIssue, 'path' | 'presentationPath' | 'claim'>,
   fieldPath: string,
 ): boolean {
   const presentationPath = issue.presentationPath ?? issue.path
-  return presentationPath === fieldPath || issue.path === fieldPath
+  if (presentationPath === fieldPath || issue.path === fieldPath) return true
+  const claim = issue.claim
+  return (claim?.kind === 'field' || claim?.kind === 'slot') && claim.target === fieldPath
 }
 
 export function filterIssuesForPresentation(

@@ -5,6 +5,7 @@ import { createSpeciesInputSchema, type Species, type SpeciesBodyTrait } from '.
 import { resolveCreatureSenses } from '../../../../runtime/creature/grants/senses'
 import { resolveCreatureTraitGrants } from '../../../../runtime/creature/grants/traits'
 import { collectActiveCharacterGrants } from '../../../../runtime/character-builder/resolvers/grants/collect-active-character-grants'
+import { heritageChoiceKey } from '../../../../runtime/character-builder/resolvers/species/resolve-species-heritage-choice-sets'
 import { createEmptyCharacterBuilderDraft } from '../../../../runtime/character-builder/draft/draft'
 import {
   indexCharacterBuildCatalog,
@@ -122,9 +123,11 @@ describe('collectActiveCharacterGrants with sense templates', () => {
   }
 
   it('includes projected sense grants and merges with heritage', () => {
+    const heritageKey = heritageChoiceKey(elfSpecies.id)
     const draft = {
       ...createEmptyCharacterBuilderDraft(),
       species: { speciesId: elfSpecies.id, heritageId: drowDarkvisionGrant.id },
+      choiceSelections: { [heritageKey]: [drowDarkvisionGrant.id] },
     }
 
     const cohort = collectActiveCharacterGrants({

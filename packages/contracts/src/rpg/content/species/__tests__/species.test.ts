@@ -7,6 +7,7 @@ import {
   speciesSchema,
   updateSpeciesInputSchema,
 } from '../.'
+import { testStoredOverlayPatchGeneration } from '../../lib/system-overlay/__tests__/overlay-patch-test-fixtures'
 
 const ELF_BODY = {
   name: 'Elf',
@@ -242,6 +243,7 @@ describe('speciesPatchSchema', () => {
         ...base,
         campaignId: 'camp-1',
         targetId: 'srd-cc-5.2.1:elf',
+        ...testStoredOverlayPatchGeneration,
       }).success,
     ).toBe(true)
   })

@@ -42,6 +42,7 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
           kind: 'slot',
           composition: 'content',
           name: 'armorClass.preview',
+          boundNames: [],
           render: () => <MonsterArmorClassPreview ctx={ctx} />,
         },
         {
@@ -81,6 +82,7 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
                           kind: 'slot',
                           composition: 'content',
                           name: 'armorClass.bodyArmor',
+                          sharedBindingNames: ['armorClass.bodyArmor'],
                           render: () => <BodyArmorSlot ctx={ctx} />,
                         },
                       ],
@@ -101,6 +103,7 @@ export function monsterArmorClassFields(ctx: ContentFormCtx): FormItem[] {
                           kind: 'slot',
                           composition: 'content',
                           name: 'armorClass.shield',
+                          sharedBindingNames: ['armorClass.shield'],
                           render: () => <ShieldSlot ctx={ctx} />,
                         },
                       ],

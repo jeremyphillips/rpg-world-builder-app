@@ -91,7 +91,8 @@ async function choose(
   optionName: string | RegExp,
 ) {
   await user.click(screen.getByRole('combobox', { name: comboboxName }))
-  await user.click(await screen.findByRole('option', { name: optionName }))
+  const option = await screen.findByRole('option', { name: optionName })
+  await user.click(option)
 }
 
 describe('monster ability calculation fields', () => {
@@ -100,14 +101,18 @@ describe('monster ability calculation fields', () => {
     const formRef: { current: UseFormReturn<MonsterFormValues> | null } = { current: null }
     render(
       <Host
-        action={draftAction({ id: 'acid', kind: 'attack', name: 'Acid spit' })}
+        action={draftAction({
+          id: 'acid',
+          kind: 'attack',
+          name: 'Acid spit',
+        })}
         formRef={formRef}
       />,
     )
 
     expect(screen.getByRole('combobox', { name: 'Ability' })).toBeInTheDocument()
-    await choose(user, 'Ability', 'Strength')
-    await user.click(screen.getByRole('button', { name: 'Include proficiency bonus' }))
+    await choose(user, 'Ability', /^Strength/)
+    await user.click(screen.getByRole('button', { name: /Include proficiency bonus/ }))
     expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(true)
     await user.click(screen.getByRole('button', { name: 'Remove proficiency bonus' }))
     expect(formRef.current?.getValues('actions.0.bonusSource.proficient')).toBe(false)

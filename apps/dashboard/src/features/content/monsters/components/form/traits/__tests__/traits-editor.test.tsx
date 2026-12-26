@@ -119,7 +119,7 @@ describe('MonsterTraitsEditor', () => {
       buildMonsterInput(form, { entity: seed }, 'draft'),
     )
     render(<Host values={values} onSubmit={onSubmit} />)
-    expect(screen.getByText('Grant groups')).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Grant groups' })).toBeInTheDocument()
     await user.type(screen.getByRole('textbox', { name: 'Monster name' }), ' edited')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(onSubmit).toHaveBeenCalled())

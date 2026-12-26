@@ -9,11 +9,11 @@ import {
   type FormIssue,
   type FormItem,
   type FormSubmitHandler,
-  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
 
+import { CONTENT_FORM_VALIDATION_OPERATION_MESSAGE } from '../../validation/normalize-content-form-issues.lib'
 import {
   CONTENT_FORM_COMMIT_STAGE_FORM,
   runContentFormCommitPipeline,
@@ -27,6 +27,7 @@ import type { ContentFormInvalidPresentation } from './content-form-submit-types
 import {
   presentContentFormInvalidSubmit,
   presentPersistValidationFailure,
+  type ContentFormInvalidSubmitUi,
 } from './content-form-submit-presentation.lib'
 
 export type ContentFormCommitRunInput<TValues extends FieldValues> = {
@@ -42,10 +43,7 @@ export type ContentFormCommitRunInput<TValues extends FieldValues> = {
   attempt: FormActionAttempt
   readCurrent: () => FormActionAttempt
   invalidPresentation?: ContentFormInvalidPresentation
-  ui: Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null
+  ui: ContentFormInvalidSubmitUi | null
   producerSession: FormValidationProducerSession
   persist: FormSubmitHandler<TValues>
   persistSupersededRef?: React.MutableRefObject<boolean>
@@ -93,6 +91,20 @@ export async function runContentFormCommitAttempt<TValues extends FieldValues>(
     }
 
     if (pipeline.message) {
+      if (
+        input.invalidPresentation &&
+        pipeline.message === CONTENT_FORM_VALIDATION_OPERATION_MESSAGE
+      ) {
+        const session = applyCommitValidationBlocked(
+          input,
+          {
+            stageId: pipeline.stageId,
+            issues: [{ path: 'root', message: pipeline.message, severity: 'crossRow' }],
+          },
+          readCurrent,
+        )
+        return { kind: 'validation-blocked', session }
+      }
       return {
         kind: 'operation-blocked',
         session: input.producerSession,

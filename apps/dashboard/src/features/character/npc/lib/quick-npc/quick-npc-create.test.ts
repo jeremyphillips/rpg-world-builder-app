@@ -27,21 +27,13 @@ import {
 } from './quick-npc-create'
 import { quickNpcAuthoringTabDefaultValues } from './quick-npc-form-fields'
 import {
+  quickNpcBuilderCatalogFixture,
+  quickNpcMinimalFighterClass,
   quickNpcStandaloneCreateContext,
   quickNpcStandaloneSetupValues,
 } from './quick-npc-test-fixtures'
 
-/** Fighter variant whose skill choice is satisfiable by the fixture catalog. */
-const quickFighter = {
-  ...populatedBuilderCatalog.classes[0]!,
-  characterCreation: {
-    proficiencies: {
-      skills: {
-        choices: [{ id: 'class-skills', choose: 1, from: ['athletics'] }],
-      },
-    },
-  },
-}
+const quickFighter = quickNpcMinimalFighterClass
 
 const lanternGuild = {
   id: 'organization-1',
@@ -67,8 +59,7 @@ const lanternGuild = {
 function quickNpcTestContext(): CharacterBuildContext {
   return createCampaignNpcBuilderContextFixture({
     catalog: {
-      ...populatedBuilderCatalog,
-      classes: [quickFighter],
+      ...quickNpcBuilderCatalogFixture,
       organizations: [lanternGuild],
     },
   })
