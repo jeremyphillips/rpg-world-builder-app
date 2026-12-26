@@ -61,6 +61,7 @@ export function runAffectedTests(options) {
   }
 
   const affectedFilter = process.env.TURBO_AFFECTED_FILTER ?? '...[HEAD]'
+  const outputLogs = mode === 'gate' ? 'new-only' : 'errors-only'
 
   const child = spawn(
     'pnpm',
@@ -73,7 +74,7 @@ export function runAffectedTests(options) {
       '--concurrency=2',
       '--ui=stream',
       '--log-order=grouped',
-      '--output-logs=errors-only',
+      `--output-logs=${outputLogs}`,
       `--filter=${affectedFilter}`,
       `--log-file=${turboLogPath}`,
     ],
@@ -108,12 +109,16 @@ export function runAffectedTests(options) {
     }
 
     const integrityOptions = resolveAffectedGateIntegrityOptions(mode, env)
-    const { packageCount, testTotals } = extractGateRunTelemetry(output, logContents)
+    const { packageCount, testTotals, fullTurboCacheVerified } = extractGateRunTelemetry(
+      output,
+      logContents,
+    )
     const { outcome, exitCode } = classifyAffectedGateOutcome({
       turboExitCode: code,
       failedTasks,
       packageCount,
       testTotals,
+      fullTurboCacheVerified,
       ...integrityOptions,
     })
 

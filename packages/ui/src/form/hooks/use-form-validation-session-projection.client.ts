@@ -6,10 +6,7 @@ import { useFormState, useWatch } from 'react-hook-form'
 import { useFormUiContext } from '../context/form-ui.context'
 import { useFormValidationProducerContext } from '../lifecycle/form-validation-producer-context.client'
 import { mergePresentationIssues } from '../errors/merge-presentation-issues.lib'
-import {
-  dedupeFormIssues,
-  projectFormValidationProducerIssues,
-} from '../lifecycle/form-validation-producer-session.lib'
+import { projectFormValidationProducerIssues } from '../lifecycle/form-validation-producer-session.lib'
 import type { FormItem } from '../field-config'
 import type { FormIssue } from '../errors/form-issue.types'
 import { prepareFormIssues } from '../errors/resolve-invalid-submit-navigation'
@@ -17,6 +14,32 @@ import {
   collectInactiveFieldPaths,
   filterIssuesForPresentation,
 } from '../errors/resolve-field-error-presentation.lib'
+
+function producerOwnedPresentationPaths(issues: readonly FormIssue[]): ReadonlySet<string> {
+  const owned = new Set<string>()
+  for (const issue of issues) {
+    const claim = issue.claim
+    if (claim?.kind === 'field' || claim?.kind === 'slot') {
+      owned.add(claim.target)
+    }
+  }
+  return owned
+}
+
+function mergeProducerProjectedWithRhf(
+  projected: readonly FormIssue[],
+  rhfIssues: readonly FormIssue[],
+): FormIssue[] {
+  const producerOwnedPaths = producerOwnedPresentationPaths(projected)
+  if (producerOwnedPaths.size === 0) {
+    return mergePresentationIssues(projected, rhfIssues)
+  }
+  const supplementalRhf = rhfIssues.filter((issue) => {
+    const owner = issue.claim?.target ?? issue.presentationPath ?? issue.path
+    return !producerOwnedPaths.has(owner)
+  })
+  return mergePresentationIssues(projected, supplementalRhf)
+}
 
 function resolveSessionPresentationIssues(input: {
   producerMounted: boolean
@@ -51,9 +74,9 @@ function resolveSessionPresentationIssues(input: {
   }
 
   if (producerMounted) {
-    const projected = dedupeFormIssues([...(producerIssues ?? []), ...invalidSubmitCanonicalIssues])
+    const projected = mergePresentationIssues(producerIssues ?? [], invalidSubmitCanonicalIssues)
     if (hasAttemptedPublish || hasAttemptedSubmit) {
-      const merged = dedupeFormIssues([...projected, ...rhfIssues])
+      const merged = mergeProducerProjectedWithRhf(projected, rhfIssues)
       if (merged.length > 0) return merged
     }
     if (projected.length > 0) return projected

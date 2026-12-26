@@ -9,7 +9,6 @@ import {
   type FormIssue,
   type FormItem,
   type FormSubmitHandler,
-  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
 } from '@rpg/ui/form'
@@ -28,6 +27,7 @@ import type { ContentFormInvalidPresentation } from './content-form-submit-types
 import {
   presentContentFormInvalidSubmit,
   presentPersistValidationFailure,
+  type ContentFormInvalidSubmitUi,
 } from './content-form-submit-presentation.lib'
 
 export type ContentFormCommitRunInput<TValues extends FieldValues> = {
@@ -43,10 +43,7 @@ export type ContentFormCommitRunInput<TValues extends FieldValues> = {
   attempt: FormActionAttempt
   readCurrent: () => FormActionAttempt
   invalidPresentation?: ContentFormInvalidPresentation
-  ui: Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null
+  ui: ContentFormInvalidSubmitUi | null
   producerSession: FormValidationProducerSession
   persist: FormSubmitHandler<TValues>
   persistSupersededRef?: React.MutableRefObject<boolean>

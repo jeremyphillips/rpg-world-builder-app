@@ -29,6 +29,7 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     hasAttemptedPublish,
     publishPresentationEnabled,
     validationPresentation,
+    usesProducerSession,
   } = session
   const formValues = (useWatch() ?? {}) as Record<string, unknown>
   const arraySections = React.useMemo(
@@ -77,6 +78,7 @@ export function useFormValidationPresentation(fieldsOverride?: FormItem[]) {
     validationPresentation,
     revealedPaths,
     shouldShowRowIssues,
+    usesProducerSession,
   }
 }
 

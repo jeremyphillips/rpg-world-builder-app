@@ -12,17 +12,29 @@ import { optionalGroupPresent } from '../../containers/optional-disclosure-group
 import { useFormUiContext } from '../../context/form-ui.context'
 import { useFormValidationPresentation } from '../../hooks/use-form-validation-presentation.client'
 import { isPresentationSessionExpanded } from '../../errors/resolve-field-error-presentation.lib'
+import { resolveFieldErrorMessage } from '../../errors/resolve-field-error-message'
 import { pathOwnsIssue } from '../../errors/resolve-tab-validation-state'
+import type { FormIssue } from '../../errors/form-issue.types'
 import type { OptionalDisclosureSourcePreviewContent } from '../../../components/field/anatomy/optional-disclosure-source-preview.client'
 import type { FieldPresenceCommands } from './field-presence.types'
 
 export type GroupFieldPresenceChromeState = {
   open: boolean
   summaryText?: string
+  collapsedValidationMessage?: string
   sourcePreview?: OptionalDisclosureSourcePreviewContent
   attemptRemove: () => void
   confirmDialog: ReactNode
   handleCollapsedOpenChange: (nextOpen: boolean) => void
+}
+
+function issueBelongsToOptionalDisclosureGroup(issue: FormIssue, fullName: string): boolean {
+  const candidates = [issue.path, issue.presentationPath, issue.claim?.target].filter(
+    (path): path is string => typeof path === 'string' && path.length > 0,
+  )
+  return candidates.some(
+    (path) => path === fullName || pathOwnsIssue(fullName, path) || pathOwnsIssue(path, fullName),
+  )
 }
 
 export function useGroupFieldPresenceChrome({
@@ -65,24 +77,30 @@ export function useGroupFieldPresenceChrome({
     publishPresentationEnabled,
   })
 
-  const hasValidationUnderGroup = useMemo(() => {
-    if (!validationSessionExpanded) return false
-    return issues.some((issue) => {
-      const candidates = [issue.path, issue.presentationPath, issue.claim?.target].filter(
-        (path): path is string => typeof path === 'string' && path.length > 0,
-      )
-      return candidates.some(
-        (path) =>
-          path === fullName || pathOwnsIssue(fullName, path) || pathOwnsIssue(path, fullName),
-      )
-    })
+  const groupValidationIssues = useMemo(() => {
+    if (!validationSessionExpanded) return []
+    return issues.filter((issue) => issueBelongsToOptionalDisclosureGroup(issue, fullName))
   }, [validationSessionExpanded, issues, fullName])
+
+  const hasValidationUnderGroup = groupValidationIssues.length > 0
+
+  const validationOpensGroup = hasValidationUnderGroup && disclosure.expandWhenPopulated !== false
 
   const open =
     manualOpen ||
-    hasValidationUnderGroup ||
+    validationOpensGroup ||
     (disclosure.expandWhenPresent === true && present) ||
     (disclosure.expandWhenPopulated !== false && commands.isPopulated && !collapsedByUser)
+
+  const collapsedValidationMessage = useMemo(() => {
+    if (open || !hasValidationUnderGroup) return undefined
+    const fieldIssues = groupValidationIssues.filter(
+      (issue) => issue.severity === 'field' && issue.claim?.kind !== 'row',
+    )
+    const primary = fieldIssues[0] ?? groupValidationIssues[0]
+    const message = primary ? resolveFieldErrorMessage(primary.message) : undefined
+    return message && message.length > 0 ? message : undefined
+  }, [groupValidationIssues, hasValidationUnderGroup, open])
 
   const dependencyValues = useDependsOnValues(
     optionalDisclosureDependsOnPaths(disclosure),
@@ -112,6 +130,7 @@ export function useGroupFieldPresenceChrome({
   return {
     open,
     summaryText,
+    collapsedValidationMessage,
     sourcePreview,
     attemptRemove: attemptClear,
     confirmDialog,

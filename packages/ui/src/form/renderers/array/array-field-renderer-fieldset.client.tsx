@@ -154,13 +154,11 @@ export function ArrayFieldRendererFieldset({
                 itemProps={state.itemProps}
                 onMove={onMove}
               />
-              {state.hasContainerIssue ? (
-                <ArrayFieldContainerError
-                  fullName={state.fullName}
-                  errorId={containerErrorId}
-                  size={state.legendFieldSize}
-                />
-              ) : null}
+              <ArrayFieldContainerError
+                fullName={state.fullName}
+                errorId={containerErrorId}
+                size={state.legendFieldSize}
+              />
             </>
           )}
         </FormSectionContext.Provider>

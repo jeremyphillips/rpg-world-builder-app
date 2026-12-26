@@ -10,13 +10,13 @@ import {
   type FormIssue,
   type FormItem,
   type FormSubmitHandler,
-  type FormUiContextValue,
   type FormValidationProducerSession,
   type FormValidationProducerSlot,
   type MapFormError,
 } from '@rpg/ui/form'
 
 import { runContentFormCommitAttempt } from '@/features/content/lib/forms/shells/submit/content-form-submit-commit.lib'
+import type { ContentFormInvalidSubmitUi } from '@/features/content/lib/forms/shells/submit/content-form-submit-presentation.lib'
 import {
   ContentFormSubmitSuperseded,
   ContentFormSubmitValidationFailed,
@@ -90,10 +90,7 @@ export function useRunnerFormSubmit<TValues extends FieldValues>(
   const persistSupersededRef = useRef(false)
   const commitPipelineActiveRef = useRef(false)
   const commitPipelineValuesSnapshotRef = useRef<Record<string, unknown> | null>(null)
-  const uiRef = useRef<Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null>(null)
+  const uiRef = useRef<ContentFormInvalidSubmitUi | null>(null)
 
   const [producerSession, setProducerSession] = useState<FormValidationProducerSession>(() =>
     createEmptyFormValidationProducerSession(),

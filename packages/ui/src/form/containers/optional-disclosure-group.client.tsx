@@ -19,6 +19,7 @@ import {
   fieldAnatomyStackVariants,
   fieldStackRhythmVariants,
 } from '../../components/field/anatomy/field.variants'
+import { FieldErrorText } from '../../components/field/anatomy/field.client'
 import { cn } from '../../lib/utils'
 import { useGroupFieldPresenceCommands } from '../renderers/presence/use-group-field-presence-commands.client'
 import { useGroupFieldPresenceChrome } from '../renderers/presence/use-group-field-presence-chrome.client'
@@ -167,6 +168,12 @@ function OptionalDisclosureGroupBody({
     />
   ) : null
 
+  const collapsedValidationNode = presence.collapsedValidationMessage ? (
+    <FieldErrorText id={`${controlId}-validation`} size={groupSize}>
+      {presence.collapsedValidationMessage}
+    </FieldErrorText>
+  ) : null
+
   const legendAction = presence.open ? (
     <OptionalDisclosureAction
       action={actions.openAction}
@@ -182,11 +189,15 @@ function OptionalDisclosureGroupBody({
   ) : undefined
 
   const collapsedRegion = presence.open ? null : labeled ? (
-    summaryNode
-  ) : summaryNode ? (
+    <>
+      {summaryNode}
+      {collapsedValidationNode}
+    </>
+  ) : summaryNode || collapsedValidationNode ? (
     <div className="flex min-w-0 flex-col gap-1">
       {addButton}
       {summaryNode}
+      {collapsedValidationNode}
     </div>
   ) : (
     addButton

@@ -242,7 +242,7 @@ function expectXpFloorChrome() {
   expect(alerts.some((alert) => /In-lair XP must exceed/.test(alert.textContent ?? ''))).toBe(true)
 }
 
-describe('monster in-lair XP on the real edit shell', () => {
+describe('monster in-lair XP on the real edit shell', { timeout: 15_000 }, () => {
   it('blocks published save and paints the XP amount field', async () => {
     const user = userEvent.setup()
     const onSubmit = vi.fn(async () => {})

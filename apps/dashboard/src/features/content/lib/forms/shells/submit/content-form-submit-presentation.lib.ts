@@ -21,6 +21,15 @@ import { mapWireIssuesToAuthoring } from './pipeline/map-wire-issues-to-authorin
 import { reportUnattributed } from './pipeline/content-form-commit-pipeline.lib'
 import type { ContentFormInvalidPresentation } from './content-form-submit-types.lib'
 
+export type ContentFormInvalidSubmitUi = Pick<
+  FormUiContextValue,
+  | 'markSubmitAttempted'
+  | 'markPublishAttempted'
+  | 'publishPresentationEnabled'
+  | 'addValidationSessionExpandKeys'
+  | 'recordInvalidSubmitCanonicalIssues'
+>
+
 function resolveFirstInvalidPath<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
   fields: FormItem[],
@@ -43,7 +52,7 @@ function resolveFirstInvalidPath<TFieldValues extends FieldValues>(
 
 export function presentContentFormInvalidSubmit<TFieldValues extends FieldValues>(
   form: UseFormReturn<TFieldValues>,
-  ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'> | null,
+  ui: ContentFormInvalidSubmitUi | null,
   presentation: ContentFormInvalidPresentation,
   options: {
     canonicalIssues: readonly FormIssue[]
@@ -82,7 +91,7 @@ export function presentPersistValidationFailure<TFieldValues extends FieldValues
   form: UseFormReturn<TFieldValues>,
   error: unknown,
   presentation: ContentFormInvalidPresentation | undefined,
-  ui: Pick<FormUiContextValue, 'markSubmitAttempted' | 'addValidationSessionExpandKeys'> | null,
+  ui: ContentFormInvalidSubmitUi | null,
   session: FormValidationProducerSession,
   stamp: number,
   provenance: ContentPreparedWriteProvenance = {},

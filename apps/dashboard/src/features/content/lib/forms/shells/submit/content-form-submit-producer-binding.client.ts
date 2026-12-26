@@ -3,9 +3,10 @@
 import { useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import {
   createEmptyFormValidationProducerSession,
-  type FormUiContextValue,
   type FormValidationProducerSession,
 } from '@rpg/ui/form'
+
+import type { ContentFormInvalidSubmitUi } from './content-form-submit-presentation.lib'
 
 export type ContentFormSubmitProducerBinding = {
   producerSession: FormValidationProducerSession
@@ -14,10 +15,7 @@ export type ContentFormSubmitProducerBinding = {
   snapshotStamp: number
   setSnapshotStamp: Dispatch<SetStateAction<number>>
   persistingRef: React.MutableRefObject<number>
-  uiRef: React.MutableRefObject<Pick<
-    FormUiContextValue,
-    'markSubmitAttempted' | 'markPublishAttempted' | 'addValidationSessionExpandKeys'
-  > | null>
+  uiRef: React.MutableRefObject<ContentFormInvalidSubmitUi | null>
 }
 
 /** One producer session and stamp for multiple submit hooks on the same form. */

@@ -16,8 +16,8 @@ import {
 import {
   createEmptyFormValidationProducerSession,
   replaceFormValidationProducerSlot,
-  type FormValidationProducerSlot,
 } from '../lifecycle/form-validation-producer-session.lib'
+import type { FormValidationProducerSlot } from '../lifecycle/form-evaluation.types'
 import { TabbedForm, TABBED_FORM_SECTIONS_ARIA_LABEL } from './tabbed-form.client'
 import type { TabbedFormTab } from './tabbed-form.client'
 import { useTabbedFormChrome } from './tabbed-form-chrome.context'

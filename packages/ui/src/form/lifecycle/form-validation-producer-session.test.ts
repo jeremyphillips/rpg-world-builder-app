@@ -53,6 +53,32 @@ describe('form-validation-producer-session', () => {
     ])
   })
 
+  it('projects interactive producer copy onto array item fields', () => {
+    const fields: FormItem[] = [
+      {
+        kind: 'array',
+        name: 'grants',
+        fields: [{ type: 'text', name: 'label', label: 'Label', required: true }],
+      },
+    ]
+    let session = createEmptyFormValidationProducerSession()
+    session = replaceFormValidationProducerSlot(session, 'interactive', 2, [
+      issue('grants.0.label', 'Current interactive copy', {
+        claim: { kind: 'field', target: 'grants.0.label' },
+      }),
+    ])
+    const projected = projectFormValidationProducerIssues(session, 2, fields, {
+      grants: [{ label: '' }],
+    })
+    expect(projected).toEqual([
+      expect.objectContaining({
+        path: 'grants.0.label',
+        message: 'Current interactive copy',
+        claim: { kind: 'field', target: 'grants.0.label' },
+      }),
+    ])
+  })
+
   it('routes producer session issues through compiled ownership', () => {
     const fields: FormItem[] = [{ type: 'text', name: 'name', label: 'Name', required: true }]
     let session = createEmptyFormValidationProducerSession()

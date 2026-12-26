@@ -6,7 +6,7 @@ function issuePresentationKey(issue: FormIssue): string {
 }
 
 /** Distinct routed reasons on one owner may share a presentation path. */
-function issuePresentationMergeKey(issue: FormIssue): string {
+export function issuePresentationMergeKey(issue: FormIssue): string {
   const message = issue.message ?? ''
   const ruleId = issue.ruleId ?? ''
   return `${issuePresentationKey(issue)}\0${message}\0${ruleId}`

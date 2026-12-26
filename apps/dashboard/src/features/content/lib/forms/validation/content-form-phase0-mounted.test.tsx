@@ -532,8 +532,23 @@ describe('content form phase 0 mounted presentation', () => {
     ])
 
     function StampGuardProducerBoundary({ children }: { children: ReactNode }) {
+      const [producerSession, setProducerSession] = useState(() => session)
+      const stampRef = useRef(2)
+      const replaceSlot = useCallback(
+        (slot: FormValidationProducerSlot, issues: readonly FormIssue[]) => {
+          setProducerSession((prev) =>
+            ingestContentFormValidationIssues(prev, slot, stampRef.current, issues),
+          )
+        },
+        [],
+      )
+
       return (
-        <FormValidationProducerProvider session={session} stamp={2} replaceSlot={vi.fn()}>
+        <FormValidationProducerProvider
+          session={producerSession}
+          stamp={stampRef.current}
+          replaceSlot={replaceSlot}
+        >
           <FormValidationInteractiveProducerBridge fields={submitFields} />
           {children}
         </FormValidationProducerProvider>
